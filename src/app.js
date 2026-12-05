@@ -2,6 +2,8 @@ import { createId, formatRelativeTime, formatTime, nowIso } from './core/id.js';
 import { AetherStore, MEMORY_TYPES, createDefaultState } from './core/store.js';
 import { LocalDialogueEngine } from './core/engine.js';
 import { SensorController } from './core/sensors.js';
+import { transitionRuntimeState } from './core/runtime.js';
+import { approvePlan, requestPlanApproval } from './core/planner.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -369,9 +371,10 @@ function submitText(text, source = 'typed') {
       store.deleteMemory(result.deleteMemoryId);
     }
     if (result.plan) {
-      const task = store.createTask(result.plan.title, result.plan.steps);
-      store.addEvent('cognition.plan_created', { task_id: task.id, title: result.plan.title, steps: result.plan.steps }, { source: 'local-cognition', confidence: result.confidence });
-      store.addEvent('action.approval_requested', { task_id: task.id, title: task.title }, { source: 'policy', confidence: 1, status: 'awaiting-approval' });
+      const plan = store.createPlan(requestPlanApproval(result.plan));
+      const task = store.createTask(plan.title, plan.steps.map((step) => step.title), plan.id);
+      store.addEvent('cognition.plan_created', { plan_id: plan.id, task_id: task.id, title: plan.title, steps: plan.steps.map((step) => ({ id: step.id, title: step.title, dependencies: step.dependencies })) }, { source: 'local-cognition', confidence: result.confidence });
+      store.addEvent('action.approval_requested', { plan_id: plan.id, task_id: task.id, title: task.title }, { source: 'policy', confidence: 1, status: 'awaiting-approval' });
     }
     if (result.memories?.length) {
       store.markMemoriesAccessed(result.memories.map((memory) => memory.id));
@@ -478,18 +481,28 @@ function deleteMemory(id) {
 function approveTask(id) {
   const task = store.state.tasks.find((item) => item.id === id);
   if (!task || task.status !== 'awaiting-approval') return;
+  const plan = task.planId ? store.state.plans.find((item) => item.id === task.planId) : null;
+  if (plan) {
+    const approved = approvePlan(plan, plan.approval.token, { by: 'user' });
+    if (!approved.ok) {
+      showToast('Approval token mismatch; the plan remains blocked.', { error: true });
+      return;
+    }
+    store.updatePlan(plan.id, { status: approved.plan.status, approval: approved.plan.approval });
+  }
   store.updateTask(id, { status: 'approved', approvedAt: nowIso() });
-  store.addEvent('action.approval_granted', { task_id: id, title: task.title }, { source: 'user-controls', status: 'approved' });
+  store.addEvent('action.approval_granted', { task_id: id, plan_id: task.planId, title: task.title }, { source: 'user-controls', status: 'approved' });
   store.addMessage('assistant', `Approval recorded for “${task.title}”. No external action was executed: this build only records the policy decision.`, { confidence: 1, source: 'policy-boundary' });
-  store.addEvent('action.completed', { task_id: id, outcome: 'approval-recorded-only' }, { source: 'policy', status: 'completed' });
+  store.addEvent('action.completed', { task_id: id, plan_id: task.planId, outcome: 'approval-recorded-only' }, { source: 'policy', status: 'completed' });
   showToast('Approval recorded. No external action was executed.');
 }
 
 function rejectTask(id) {
   const task = store.state.tasks.find((item) => item.id === id);
   if (!task || task.status !== 'awaiting-approval') return;
+  if (task.planId) store.updatePlan(task.planId, { status: 'cancelled', approval: { ...(store.state.plans.find((plan) => plan.id === task.planId)?.approval || {}), status: 'rejected' } });
   store.updateTask(id, { status: 'rejected', rejectedAt: nowIso() });
-  store.addEvent('action.cancelled', { task_id: id, title: task.title }, { source: 'user-controls', status: 'cancelled' });
+  store.addEvent('action.cancelled', { task_id: id, plan_id: task.planId, title: task.title }, { source: 'user-controls', status: 'cancelled' });
   showToast('Plan rejected; no action was executed.');
 }
 

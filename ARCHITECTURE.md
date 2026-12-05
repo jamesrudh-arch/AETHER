@@ -55,6 +55,12 @@ user / browser sensor event
 - Performs a self-critique pass over request coverage, unsupported response claims, contradictions and uncertainty.
 - Returns calibrated workflow confidence and warnings; confidence is not treated as proof.
 
+### `src/core/planner.js`
+
+- Creates inspectable plans with objective, outcome, requirements, constraints, ordered steps, dependencies, risks, alternatives, resources and completion criteria.
+- Validates step references, supports edits and progress tracking, records failure recovery choices and issues approval tokens.
+- Does not execute tools; the agency boundary owns authorization and execution.
+
 ### `src/core/sensors.js`
 
 - Detects browser Speech Recognition and Speech Synthesis without polyfilling claims.

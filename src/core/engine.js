@@ -1,5 +1,6 @@
 import { analyzeContext, evaluateResponse, tokenize } from './intelligence.js';
 import { searchMemories } from './memory.js';
+import { createPlan } from './planner.js';
 
 const STOP_WORDS = new Set('a an and are as at be but by can could did do for from how i if in is it me my of on or please tell that the their there this to was we what when where which with you your'.split(' '));
 
@@ -78,9 +79,9 @@ export class LocalDialogueEngine {
     }
 
     if (intent === 'agency.plan') {
-      const subject = value.replace(/^(please\s+)?(plan|help me do|steps for|break down)\s*/i, '').replace(/[.!?]+$/, '').trim() || 'the requested task';
-      const steps = [`Clarify the outcome for ${subject}`, 'Identify inputs, constraints and permissions', 'Execute only approved local steps', 'Review the result and record the outcome'];
-      return finish({ intent, plan: { title: `Plan: ${subject}`, steps }, text: `I drafted a four-step plan for ${subject}. It is paused for approval because planning is not the same as permission to act:\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`, confidence: 0.91 });
+      const plan = createPlan({ objective: value, context: { sessionId: state.session.id, currentTopic: state.session.currentTopic } });
+      const stepText = plan.steps.map((step) => `${step.order}. ${step.title}`).join('\n');
+      return finish({ intent, plan, text: `I drafted an inspectable plan for “${plan.outcome}”. It is paused for approval because planning is not the same as permission to act:\n${stepText}\n\nCompletion criteria: ${plan.completionCriteria.join(' · ')}`, confidence: 0.91 });
     }
 
     if (intent === 'system.status') {

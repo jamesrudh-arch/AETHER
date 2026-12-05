@@ -1,5 +1,6 @@
 import { createId, monotonicMs, nowIso } from './id.js';
 import { buildCorrection, createMemoryRecord, normalizeMemoryRecord, searchMemories } from './memory.js';
+import { editPlan, updatePlanStep, validatePlan } from './planner.js';
 
 export const STORAGE_KEY = 'aether-local-runtime-v1';
 export const MAX_EVENTS = 320;
@@ -49,6 +50,7 @@ export function createDefaultState() {
     memories: [],
     events: [],
     tasks: [],
+    plans: [],
     metrics: {
       turns: 0,
       responseLatencies: [],
@@ -82,7 +84,8 @@ function migrate(raw) {
     messages: Array.isArray(raw.messages) ? raw.messages : base.messages,
     memories: Array.isArray(raw.memories) ? raw.memories : [],
     events: Array.isArray(raw.events) ? raw.events : [],
-    tasks: Array.isArray(raw.tasks) ? raw.tasks : []
+    tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
+    plans: Array.isArray(raw.plans) ? raw.plans : []
   };
   merged.memories = merged.memories.map((memory) => {
     try { return normalizeMemoryRecord(memory); } catch { return null; }
@@ -219,10 +222,11 @@ export class AetherStore {
     return true;
   }
 
-  createTask(title, steps = []) {
+  createTask(title, steps = [], planId = null) {
     const task = {
       id: createId('task'),
       title,
+      planId,
       status: 'awaiting-approval',
       createdAt: nowIso(),
       steps: steps.map((label, index) => ({ id: createId('step'), label, index, status: 'pending' }))
@@ -230,6 +234,36 @@ export class AetherStore {
     this.state.tasks.unshift(task);
     this.notify('task.created');
     return task;
+  }
+
+  createPlan(plan) {
+    const validation = validatePlan(plan);
+    if (!validation.valid) throw new Error(`Invalid plan: ${validation.errors.join('; ')}`);
+    this.state.plans.unshift(plan);
+    this.notify('plan.created');
+    return plan;
+  }
+
+  updatePlan(id, patch) {
+    const current = this.state.plans.find((plan) => plan.id === id);
+    if (!current) return { plan: null, validation: { valid: false, errors: ['unknown plan'] } };
+    const result = editPlan(current, patch);
+    if (!result.validation.valid) return result;
+    const index = this.state.plans.findIndex((plan) => plan.id === id);
+    this.state.plans[index] = result.plan;
+    this.notify('plan.updated');
+    return result;
+  }
+
+  updatePlanStep(planId, stepId, patch) {
+    const current = this.state.plans.find((plan) => plan.id === planId);
+    if (!current) return { plan: null, validation: { valid: false, errors: ['unknown plan'] } };
+    const result = updatePlanStep(current, stepId, patch);
+    if (!result.validation.valid) return result;
+    const index = this.state.plans.findIndex((plan) => plan.id === planId);
+    this.state.plans[index] = result.plan;
+    this.notify('plan.step.updated');
+    return result;
   }
 
   updateTask(id, patch) {
