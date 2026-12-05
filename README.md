@@ -1,6 +1,6 @@
 # AETHER · Local Runtime
 
-AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blueprint. Phase 3.3 provides explicit continuity signals, model-aware context budgets, a separate consent boundary for remote private context, modular browser voice controls, and a capture-only image/perception seam. Phase 3.4 audits those paths for real-runtime reliability without promoting unavailable browser, provider, analyzer or device evidence. The UI does not label an unvalidated provider or unsupported sensor capability as active.
+AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blueprint. Phase 3.3 provides explicit continuity signals, model-aware context budgets, a separate consent boundary for remote private context, modular browser voice controls, and a capture-only image/perception seam. Phase 3.4 audits those paths for real-runtime reliability, and Phase 3.5 investigates the first genuine WebLLM session through controlled browser acceptance. The UI does not label an unvalidated provider or unsupported sensor capability as active.
 
 ## What is actually implemented
 
@@ -66,6 +66,12 @@ The browser uses the same-origin `/api/inference` route after **Allow network pr
 
 WebLLM model loading is separate from startup. It requires a browser with WebGPU, a compatible device budget, access to the model artifact hosts allowed by the deployment CSP, and a user click. Progress, cancellation, resource probes and failure status are visible. A failed or cancelled load leaves the local provider available and does not mark WebLLM active. Model artifacts may consume significant bandwidth, storage, memory, battery and thermal budget.
 
+The Phase 3.5 initial candidate is `Llama-3.2-1B-Instruct-q4f16_1-MLC`: the installed WebLLM 0.2.89 catalogue reports a 4,096-token context, `low_resource_required: true` and an estimated 879.04 MB VRAM requirement. These are catalogue values, not iPhone measurements. The model artefact licence must be reviewed separately before commercial use. This sandbox has not downloaded or executed the model.
+
+## Phase 3.5 controlled acceptance boundary
+
+The WebLLM package and model catalogue can be inspected in Node, but genuine download, initialization, generation, streaming, cancellation and resource evidence require a compatible browser/WebGPU runtime. The current sandbox has no browser executable, WebGPU implementation, permitted model-artifact route, iOS simulator or physical iPhone. Therefore the first genuine intelligence session remains **NOT TESTED**, not simulated by the deterministic local adapter. See [PHASE3_5_AUDIT.md](PHASE3_5_AUDIT.md) for the model investigation, exact prerequisite probe and controlled browser/persistence/voice/mobile procedure.
+
 ## Project map
 
 ```text
@@ -104,7 +110,8 @@ CHANGELOG.md               recoverable delivery notes
 PHASE3_AUDIT.md            earlier Phase 3 capability audit
 PHASE3_2_AUDIT.md          Phase 3.2 implementation/evidence audit
 PHASE3_3_AUDIT.md          Phase 3.3 continuity/capability audit
-PHASE3_4_AUDIT.md          current real-runtime acceptance/reliability audit
+PHASE3_4_AUDIT.md          Phase 3.4 real-runtime acceptance/reliability audit
+PHASE3_5_AUDIT.md          current controlled browser/genuine inference audit
 ```
 
 ## Data and privacy
@@ -123,6 +130,6 @@ Use Settings → Download JSON backup. The generated file is a versioned `aether
 
 ## Current boundary and evidence
 
-Phase 3.4 is an acceptance/reliability audit of the Phase 3.3 integration seams. The repository has no WebGPU-capable browser, browser automation executable, iOS simulator, physical iPhone, configured remote upstream or visual analyzer in this sandbox. The latest audit therefore keeps real WebLLM inference, configured remote inference, browser speech/camera behavior, visual understanding, real IndexedDB lifecycle, PWA/Safari behavior and iPhone 13 mini/iPhone 16 evidence explicitly **NOT TESTED** or **UNAVAILABLE**. Automated Node boundaries pass, and a fresh local Node server was directly probed for safe gateway/static error behavior; those results do not upgrade browser/provider/device acceptance.
+Phase 3.5 investigated the first genuine WebLLM path without changing the working architecture. The installed catalogue and adapter probe are available, but the sandbox has no browser executable, WebGPU runtime, permitted model-artifact route, configured remote provider, visual analyzer, iOS simulator or physical iPhone. The first genuine intelligence session, real browser persistence, voice/camera behavior, PWA/Safari lifecycle and iPhone 13 mini/iPhone 16 evidence therefore remain explicitly **NOT TESTED** or **UNAVAILABLE**. Deterministic local responses and mocked provider boundaries are not model evidence.
 
-See [PHASE3_4_AUDIT.md](PHASE3_4_AUDIT.md) for the exact environment inventory, command results, capability-by-capability status matrix, direct server probes and reproducible browser/device procedure. See [PHASE3_3_AUDIT.md](PHASE3_3_AUDIT.md) and [PHASE3_2_AUDIT.md](PHASE3_2_AUDIT.md) for historical evidence. See [TEST_REPORT.md](TEST_REPORT.md) for the automated matrix. No simulated capability should be promoted to operational status without direct evidence and a corresponding test or device report.
+See [PHASE3_5_AUDIT.md](PHASE3_5_AUDIT.md) for the selected model, exact prerequisite probe, status matrix and controlled browser acceptance procedure. See [PHASE3_4_AUDIT.md](PHASE3_4_AUDIT.md), [PHASE3_3_AUDIT.md](PHASE3_3_AUDIT.md) and [PHASE3_2_AUDIT.md](PHASE3_2_AUDIT.md) for historical evidence. See [TEST_REPORT.md](TEST_REPORT.md) for the automated matrix. No simulated capability should be promoted to operational status without direct evidence and a corresponding test or device report.

@@ -141,3 +141,16 @@ The full current audit is in [PHASE3_4_AUDIT.md](PHASE3_4_AUDIT.md). It supersed
 - Direct local Node server probes: **REAL RUNTIME VERIFIED** only for safe unconfigured gateway/static behavior (`/api/inference/health` 200, unconfigured POST 503, traversal probes 403 and security headers present). This is not upstream-provider evidence.
 - No browser executable, WebGPU runtime, configured remote provider, visual analyzer, iOS simulator or physical iPhone was available. Real WebLLM inference, real remote inference, browser voice/camera permissions and behavior, image understanding, browser IndexedDB lifecycle, service-worker execution, PWA/Safari behavior, and iPhone 13 mini/iPhone 16 acceptance remain **NOT TESTED** or **UNAVAILABLE**.
 - No new feature integration or simulated test was added. The existing 66 tests were sufficient to cover the audited regression boundaries; the report provides the external/manual procedure needed to collect missing evidence.
+
+## Phase 3.5 controlled acceptance addendum
+
+The full current report is in [PHASE3_5_AUDIT.md](PHASE3_5_AUDIT.md). It records model investigation and does not overwrite the historical Phase 3.4 result.
+
+- `npm ci`: **PASS**, 12 packages installed, 0 vulnerabilities.
+- Installed WebLLM catalogue inspection: **AUTOMATED TESTED**. `@mlc-ai/web-llm@0.2.89` exposes `Llama-3.2-1B-Instruct-q4f16_1-MLC` with catalogue VRAM `879.04 MB`, `low_resource_required: true` and a `4096`-token context.
+- WebLLM prerequisite probe: **AUTOMATED TESTED**. The adapter returned `ok: false, reason: "browser runtime is unavailable"`; Node exposed neither `window` nor `navigator.gpu`, and `/dev/dri` was absent.
+- Fresh local static/gateway sanity probe: **REAL RUNTIME VERIFIED** only for non-model behavior. `/` returned 200, health returned 200 with `configured:false`, unconfigured POST returned 503, traversal probes returned 403 and security headers were present.
+- Selected candidate: `Llama-3.2-1B-Instruct-q4f16_1-MLC`. It remains a candidate only; the model artefact licence requires separate review.
+- Actual model download, initialization, prompt, generated response, streaming, cancellation, recovery and resource measurement: **NOT TESTED**. `CreateMLCEngine()` was not reached.
+- Real multi-turn model continuity, real browser IndexedDB lifecycle, voice permissions/playback, visual analysis, PWA/Safari and iPhone 13 mini/iPhone 16: **NOT TESTED** or **UNAVAILABLE**.
+- The deterministic local adapter and existing provider/persistence/privacy boundaries remain automated evidence only; no mock is counted as genuine inference.

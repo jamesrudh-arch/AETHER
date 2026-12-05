@@ -12,6 +12,12 @@ Phase 3.4 treats capability status as an evidence property, not a visual label. 
 
 `PHASE3_4_AUDIT.md` records the audited commit, environment inventory, exact command results, direct local-server probes, one status per acceptance capability and the external browser/Safari/device procedure. The audit deliberately leaves real WebLLM, configured remote inference, browser permission/audio/camera behavior, visual analysis, browser IndexedDB lifecycle, service-worker execution and iPhone 13 mini/iPhone 16 behavior unverified when the required environment is absent.
 
+## Phase 3.5 model and runtime evidence boundary
+
+The first genuine-inference candidate is `Llama-3.2-1B-Instruct-q4f16_1-MLC`, selected from the installed WebLLM 0.2.89 catalogue because it is already wired, marked low-resource, reports `879.04 MB` catalogue VRAM and has a `4096`-token context. The value is not a device measurement, and the upstream model licence still requires review. The package describes an MLC model artefact plus a compiled WebAssembly library loaded through WebGPU; package installation alone does not execute either.
+
+Phase 3.5 did not call `CreateMLCEngine()` because the sandbox has no browser, `navigator.gpu`, `/dev/dri`, permitted model-artifact route, iOS simulator or physical device. The adapter's real prerequisite probe returned `browser runtime is unavailable`; this is a controlled failure, not successful inference. The selected provider remains catalogued/unverified, and deterministic local rules remain the truthful fallback. `PHASE3_5_AUDIT.md` records the candidate comparison, exact probe output, no-claim evidence matrix and controlled browser/persistence/voice/mobile procedure.
+
 ## Runtime loop
 
 ```text
