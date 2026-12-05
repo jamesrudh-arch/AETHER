@@ -4,6 +4,7 @@ import { LocalDialogueEngine } from './core/engine.js';
 import { SensorController } from './core/sensors.js';
 import { transitionRuntimeState } from './core/runtime.js';
 import { approvePlan, requestPlanApproval } from './core/planner.js';
+import { ModelOrchestrator, ModelRegistry, createLocalRulesImplementation } from './core/models.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -12,6 +13,9 @@ const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 const store = new AetherStore();
 const engine = new LocalDialogueEngine({ getState: () => store.state });
+const modelRegistry = new ModelRegistry({ networkAllowed: false, lowResource: store.state.identity.lowResource });
+const modelOrchestrator = new ModelOrchestrator({ registry: modelRegistry });
+modelOrchestrator.registerImplementation('local-rules', createLocalRulesImplementation(engine));
 let currentView = validView(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'conversation';
 let requestSequence = 0;
 let responseBusy = false;
@@ -361,7 +365,9 @@ function submitText(text, source = 'typed') {
   const delay = store.state.identity.lowResource ? 180 : 340;
   window.setTimeout(async () => {
     if (requestId !== requestSequence) return;
-    const result = engine.respond(value);
+    const generated = await modelOrchestrator.generate(value, { capability: 'conversation' });
+    const result = generated.ok ? generated.result : engine.respond(value);
+    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', reason: generated.decision?.reason || 'fallback', capability: 'conversation' }, { source: 'model-orchestrator', confidence: 1, status: generated.ok ? 'observed' : 'fallback' });
     if (result.intent === 'memory.write' && result.memory) {
       store.addEvent('memory.write_requested', { content: result.memory.content, source: 'explicit user command' }, { source: 'dialogue', confidence: 1, status: 'approval-granted' });
       store.addMemory(result.memory);

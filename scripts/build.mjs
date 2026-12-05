@@ -12,6 +12,7 @@ const required = [
   'src/core/engine.js',
   'src/core/intelligence.js',
   'src/core/memory.js',
+  'src/core/models.js',
   'src/core/planner.js',
   'src/core/research.js',
   'src/core/sensors.js',
