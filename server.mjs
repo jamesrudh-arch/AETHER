@@ -23,16 +23,27 @@ const mime = {
 };
 
 function safePath(urlPath) {
-  const decoded = decodeURIComponent(urlPath.split('?')[0]);
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath.split('?')[0]);
+  } catch {
+    return null;
+  }
   const requested = decoded === '/' ? '/index.html' : decoded;
   const absolute = normalize(join(root, requested));
   if (absolute !== root && !absolute.startsWith(root + sep)) return null;
   return absolute;
 }
 
+const securityHeaders = {
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+  'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
+  'Referrer-Policy': 'no-referrer'
+};
+
 async function serve(request, response) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.writeHead(405, { 'Allow': 'GET, HEAD' });
+    response.writeHead(405, { ...securityHeaders, 'Allow': 'GET, HEAD' });
     response.end('Method not allowed');
     return;
   }
@@ -40,7 +51,7 @@ async function serve(request, response) {
   let pathname = request.url || '/';
   let filePath = safePath(pathname);
   if (!filePath) {
-    response.writeHead(403);
+    response.writeHead(403, securityHeaders);
     response.end('Forbidden');
     return;
   }
@@ -57,6 +68,7 @@ async function serve(request, response) {
     const body = await readFile(filePath);
     const contentType = mime[extname(filePath)] || 'application/octet-stream';
     response.writeHead(200, {
+      ...securityHeaders,
       'Content-Type': contentType,
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff'

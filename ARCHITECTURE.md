@@ -127,6 +127,12 @@ The state is visible in the top bar, conversation panel, avatar and Diagnostics.
 
 A request matching the local planner creates a task with `awaiting-approval` status, a planner approval record and an `AgencyEngine` action with a separate approval token. It emits both `cognition.plan_created` and `action.approval_requested`. Diagnostics → Agency queue exposes Approve and Reject controls. Both the agency token and planner token must pass before a plan is marked approved. Phase 2 records the approval but deliberately does not execute an external side effect. This keeps the boundary testable without pretending that a side effect occurred.
 
+## Security and browser boundary
+
+The static server sends a restrictive same-origin Content Security Policy, disables object embedding, limits camera/microphone permissions to the current origin, and sends `nosniff` and `no-referrer` headers. The path resolver rejects traversal and malformed percent-encoding. This is transport/content hardening for a static prototype, not a substitute for HTTPS, browser isolation or server-side authentication.
+
+The UI escapes user-controlled text before rendering HTML and only renders ingested report links when their URL protocol is `http:` or `https:`. API keys and provider credentials are not accepted into frontend state. LocalStorage remains readable by scripts running in the same origin and is not encrypted at rest.
+
 ## Data records
 
 ### Memory

@@ -73,6 +73,7 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 | JavaScript syntax | PASS | `npm run check` passed for server, build script, app and all core modules, including personality |
 | Git whitespace check | PASS | `git diff --check` passed before commit |
 | Static server | PASS | `npm run dev` bound to `0.0.0.0:4173` |
+| Static security headers | PASS | Same-origin CSP, `nosniff`, `Permissions-Policy` and `no-referrer` are emitted; malformed/traversal paths are rejected without a server crash |
 | HTTP root | PASS | `GET /` returned HTTP 200 |
 | Application module | PASS | `GET /src/app.js` returned HTTP 200 after Phase 2 workspace integration |
 | Core modules | PASS | `GET /src/core/store.js`, `engine.js`, `sensors.js`, `runtime.js`, `agency.js`, `research.js`, `models.js` and `personality.js` returned HTTP 200 |
