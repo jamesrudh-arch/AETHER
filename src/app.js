@@ -84,9 +84,14 @@ function closeConfirmation() {
 
 function setRuntimeState(nextState, reason = 'state transition') {
   const previous = store.state.session.state;
+  const transition = transitionRuntimeState(previous, nextState);
+  if (!transition.ok) {
+    store.addEvent('system.resource_warning', { resource: 'runtime-state', from: previous, to: nextState, reason: transition.reason }, { source: 'runtime', status: 'blocked' });
+    return false;
+  }
   if (previous === nextState) {
     updateAvatar(nextState);
-    return;
+    return true;
   }
   store.update((state) => {
     state.session.state = nextState;
@@ -94,6 +99,7 @@ function setRuntimeState(nextState, reason = 'state transition') {
   }, `session.state:${nextState}`);
   store.addEvent('avatar.state_changed', { from: previous, to: nextState, reason }, { source: 'runtime' });
   updateAvatar(nextState);
+  return true;
 }
 
 function updateAvatar(state = store.state.session.state) {
@@ -228,6 +234,23 @@ function renderCapabilityTable({ hasSpeechRecognition, hasSpeechSynthesis, hasCa
   element.innerHTML = `<div class="capability-cell capability-head">System</div><div class="capability-cell capability-head">Evidence</div><div class="capability-cell capability-head">Status</div>${rows.map(([name, evidence, status, cls]) => `<div class="capability-cell">${safe(name)}</div><div class="capability-cell">${safe(evidence)}</div><div class="capability-cell capability-state ${cls}">${safe(status)}</div>`).join('')}`;
 }
 
+function renderTasks() {
+  const list = $('#taskList');
+  if (!list) return;
+  if (!store.state.tasks.length) {
+    list.innerHTML = '<div class="task-empty">No proposed plans. Ask AETHER to plan a task and it will appear here before any approval boundary.</div>';
+    return;
+  }
+  list.innerHTML = store.state.tasks.map((task) => {
+    const completedSteps = task.steps.filter((step) => step.status === 'completed').length;
+    const statusClass = task.status === 'approved' ? 'approved' : task.status === 'rejected' ? 'rejected' : '';
+    const buttons = task.status === 'awaiting-approval'
+      ? `<div class="task-actions"><button class="button button-quiet" type="button" data-action="reject-task" data-id="${safe(task.id)}">Reject</button><button class="button button-primary" type="button" data-action="approve-task" data-id="${safe(task.id)}">Approve</button></div>`
+      : '';
+    return `<article class="task-record"><div class="task-record-main"><strong>${safe(task.title)}</strong><small>${completedSteps}/${task.steps.length} steps · approval only; no external side effect connected</small><span class="task-record-status ${statusClass}">${safe(task.status)}</span></div>${buttons}</article>`;
+  }).join('');
+}
+
 function renderSettings() {
   const identity = store.state.identity;
   const name = $('#identityName');
@@ -274,6 +297,7 @@ function render() {
   renderMemory();
   renderTimeline();
   renderDiagnostics();
+  renderTasks();
   renderSettings();
   updateAvatar(store.state.session.state);
   setText('#sidebarSessionId', store.state.session.id.replace('session_', '').slice(0, 18));
@@ -347,6 +371,7 @@ function submitText(text, source = 'typed') {
     if (result.plan) {
       const task = store.createTask(result.plan.title, result.plan.steps);
       store.addEvent('cognition.plan_created', { task_id: task.id, title: result.plan.title, steps: result.plan.steps }, { source: 'local-cognition', confidence: result.confidence });
+      store.addEvent('action.approval_requested', { task_id: task.id, title: task.title }, { source: 'policy', confidence: 1, status: 'awaiting-approval' });
     }
     if (result.memories?.length) {
       store.update((state) => { state.metrics.memoryRetrievals += 1; }, 'metrics.memory.retrieval');
@@ -446,6 +471,24 @@ function deleteMemory(id) {
     store.addEvent('memory.write_requested', { memory_id: id, operation: 'delete' }, { source: 'memory-controls', status: 'approval-granted' });
     showToast('Memory deleted from the local store.');
   } });
+}
+
+function approveTask(id) {
+  const task = store.state.tasks.find((item) => item.id === id);
+  if (!task || task.status !== 'awaiting-approval') return;
+  store.updateTask(id, { status: 'approved', approvedAt: nowIso() });
+  store.addEvent('action.approval_granted', { task_id: id, title: task.title }, { source: 'user-controls', status: 'approved' });
+  store.addMessage('assistant', `Approval recorded for “${task.title}”. No external action was executed: this build only records the policy decision.`, { confidence: 1, source: 'policy-boundary' });
+  store.addEvent('action.completed', { task_id: id, outcome: 'approval-recorded-only' }, { source: 'policy', status: 'completed' });
+  showToast('Approval recorded. No external action was executed.');
+}
+
+function rejectTask(id) {
+  const task = store.state.tasks.find((item) => item.id === id);
+  if (!task || task.status !== 'awaiting-approval') return;
+  store.updateTask(id, { status: 'rejected', rejectedAt: nowIso() });
+  store.addEvent('action.cancelled', { task_id: id, title: task.title }, { source: 'user-controls', status: 'cancelled' });
+  showToast('Plan rejected; no action was executed.');
 }
 
 function clearChat() {
@@ -566,6 +609,8 @@ function handleClick(event) {
   if (action === 'reset-data') resetData();
   if (action === 'edit-memory') editMemory(actionElement.dataset.id);
   if (action === 'delete-memory') deleteMemory(actionElement.dataset.id);
+  if (action === 'approve-task') approveTask(actionElement.dataset.id);
+  if (action === 'reject-task') rejectTask(actionElement.dataset.id);
   if (action === 'focus-memory-form') { navigate('memory'); window.setTimeout(() => $('#memoryContent').focus(), 50); }
   if (action === 'close-modal') closeConfirmation();
   if (action === 'copy-report') copyAuditSummary();

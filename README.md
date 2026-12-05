@@ -23,6 +23,8 @@ The Diagnostics view is the source of truth for implemented, partial, blocked an
 Requirements: Node.js 18+ (only built-in Node modules are used).
 
 ```bash
+npm ci
+npm run build
 npm test
 npm run check
 npm run dev
@@ -46,7 +48,11 @@ src/core/id.js             IDs, timestamps and display helpers
 src/core/store.js          local persistence and typed record lifecycle
 src/core/engine.js         deterministic local dialogue and retrieval adapter
 src/core/sensors.js        opt-in browser microphone, speech and camera APIs
+src/core/runtime.js        validated runtime states and transitions
+scripts/build.mjs          dependency-free production shell check
 server.mjs                 zero-dependency static server
+package.json               scripts and project metadata
+package-lock.json          reproducible npm lockfile
 sw.js                      app-shell service worker
 manifest.webmanifest       PWA metadata
 tests/core.test.mjs        deterministic unit tests

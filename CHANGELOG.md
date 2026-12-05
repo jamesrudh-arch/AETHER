@@ -10,3 +10,11 @@
 - Added a CSS digital-human state prototype and capability register.
 - Added a zero-dependency Node static server, PWA shell and automated core tests.
 - Documented architecture, dependency/cost boundaries, test evidence and iPhone 13 mini test instructions.
+
+## 0.1.1 · 2026-12-05
+
+- Audited GitHub and confirmed the original application was on `arena/525782f8-aether`, while `main` still pointed at the README-only base commit.
+- Added the npm lockfile, ignored generated files, and a dependency-free production shell check.
+- Added validated runtime transition rules and tests.
+- Added a visible policy-gated agency queue with explicit approval/rejection events and no external side effects.
+- Expanded the audit and acceptance report with repository evidence and actual verification status.

@@ -47,6 +47,12 @@ user / browser sensor event
 - Reports unsupported, denied and failed sensor states as `system.resource_warning` events.
 - Camera sampling is capture-only in this version; there is no bundled object/face/pose model.
 
+### `src/core/runtime.js`
+
+- Defines the allowed runtime states and transitions.
+- Rejects unknown or unsafe transitions as a blocked `system.resource_warning` rather than mutating state silently.
+- Keeps interruption and recovery transitions explicit and unit-tested.
+
 ### `src/app.js`
 
 - Coordinates views, forms, navigation, state transitions, confirmation boundaries and rendering.
@@ -69,6 +75,10 @@ The avatar is a CSS prototype, not a generated image or third-party asset. Its v
 - `DISCONNECTED`: reserved for future lifecycle and transport failures.
 
 The state is visible in the top bar, conversation panel, avatar and Diagnostics.
+
+## Policy and approval boundary
+
+A request matching the local planner creates a task with `awaiting-approval` status and emits both `cognition.plan_created` and `action.approval_requested`. Diagnostics → Agency queue exposes Approve and Reject controls. Approve records `action.approval_granted` and a completed `approval-recorded-only` outcome; it does not call a network, send a message, spend money or execute an external tool. This keeps the boundary testable without pretending that a side effect occurred.
 
 ## Data records
 

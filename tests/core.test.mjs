@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LocalDialogueEngine, detectIntent, retrieveMemories } from '../src/core/engine.js';
 import { AetherStore, createDefaultState, STORAGE_KEY } from '../src/core/store.js';
+import { canTransition, transitionRuntimeState } from '../src/core/runtime.js';
 
 class MemoryStorage {
   #data = new Map();
@@ -57,4 +58,23 @@ test('store persists typed event envelopes and supports memory lifecycle', () =>
   const restored = new AetherStore(storage);
   assert.equal(restored.state.events.length, 1);
   assert.equal(storage.getItem(STORAGE_KEY) !== null, true);
+  const snapshot = restored.exportSnapshot();
+  assert.equal(snapshot.app, 'AETHER local runtime');
+  assert.equal(typeof snapshot.exportedAt, 'string');
+});
+
+test('runtime state machine allows interruption and blocks unknown states', () => {
+  assert.equal(canTransition('SPEAKING', 'INTERRUPTED'), true);
+  assert.equal(canTransition('INTERRUPTED', 'THINKING'), true);
+  assert.equal(transitionRuntimeState('IDLE', 'THINKING').ok, true);
+  assert.equal(transitionRuntimeState('IDLE', 'NOT_A_STATE').ok, false);
+});
+
+test('agency plans are held at an approval boundary', () => {
+  const store = new AetherStore(new MemoryStorage());
+  const task = store.createTask('Plan a local review', ['Clarify outcome', 'Review result']);
+  assert.equal(task.status, 'awaiting-approval');
+  assert.equal(task.steps.length, 2);
+  store.updateTask(task.id, { status: 'approved' });
+  assert.equal(store.state.tasks[0].status, 'approved');
 });

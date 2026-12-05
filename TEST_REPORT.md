@@ -1,53 +1,119 @@
-# AETHER test report
+# AETHER audit and test report
 
 Date: 5 December 2026 (UTC)
-Build: `0.1.0`
-Environment: repository sandbox with Node.js/npm; no physical iPhone, camera, microphone or interactive browser automation was available to this agent.
+Build under audit: `0.1.0`
+Repository: https://github.com/jamesrudh-arch/AETHER
+Working branch: `arena/525782f8-aether`
 
 Statuses use the blueprint vocabulary: **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**.
 
-## Automated checks
+## 1. Initial repository investigation
 
-| Check | Status | Steps / expected result | Actual result / evidence |
-| --- | --- | --- | --- |
-| Core unit tests | PASS | Run `npm test`; intent, retrieval, event envelope and memory lifecycle tests should pass | Node test runner: 4 tests passed, 0 failed |
-| JavaScript syntax | PASS | Run `npm run check` | `node --check` passed for server, app, store, engine and sensors |
-| Static server | PASS | Run `npm run dev`, request `/`, `/styles.css`, `/src/app.js` | Server binds to `0.0.0.0:4173` and serves the app shell and modules; verify with `curl` in the delivery environment |
-| PWA shell | NOT TESTED | Install from a secure browser origin and reload offline | Service worker and manifest are present; no browser automation was available to verify install/cache UI |
+The reported application source was not missing. It was present in the workspace and in the pushed feature branch, but it was not on the repository default branch.
 
-## Acceptance matrix
+Verified with GitHub API and local git:
 
-| Test | Status | Environment / result |
+| Check | Result |
+| --- | --- |
+| Default branch | `main` at `900e1bb278b16aa384db806afad481ee2ab7fbb6` |
+| Default branch contents | Only `README.md` was visible at the repository root |
+| Reported commit | `04b1bb1813a3d8527e827cdc6a53d09b9eadd09d` exists on GitHub |
+| Reported commit parent | `900e1bb278b16aa384db806afad481ee2ab7fbb6` |
+| Reported commit location | `arena/525782f8-aether`, not `main` |
+| Reported commit contents | 17 application, documentation and test files; 2,090 lines added/changed |
+| Workspace recovery | Exact source files were present at `/home/user/AETHER` |
+| Live preview | Process was still listening on `0.0.0.0:4173`; root and application endpoints returned HTTP 200 |
+
+The discrepancy was branch visibility: opening the default `main` branch does not show the work committed to `arena/525782f8-aether`. No second repository or alternate source tree was needed.
+
+## 2. Recovered application audit
+
+The existing implementation was preserved. It was not replaced with a mock or a second project.
+
+- `src/core/store.js`: versioned localStorage state, structured memories, bounded messages/events, export, task lifecycle and typed event envelopes.
+- `src/core/engine.js`: deterministic offline dialogue adapter, explicit memory commands, transparent token-overlap retrieval and plan drafting.
+- `src/core/sensors.js`: feature-detected browser Speech Recognition, Speech Synthesis and explicit camera capture; unsupported/denied paths emit resource warnings.
+- `src/core/runtime.js`: validated runtime states and allowed transitions added during this audit; invalid transitions are blocked and recorded.
+- `src/app.js`: view orchestration, cancellation token for stale responses, memory controls, sensor controls, avatar binding, PWA registration and approval queue.
+- `index.html` / `styles.css`: responsive desktop/mobile UI, conversation, memory, timeline, diagnostics, settings and policy gate.
+- `manifest.webmanifest` / `sw.js`: PWA metadata and app-shell cache.
+- `tests/core.test.mjs`: deterministic tests for intent detection, retrieval, persistence, export, runtime transitions and approval status.
+
+### Important boundaries found and preserved
+
+- There is no hosted LLM, paid API or cloud inference dependency.
+- The local dialogue adapter is not presented as a general language model.
+- The memory source of truth is structured localStorage in this build; it is not a vector database.
+- Browser ASR/TTS are optional platform APIs and may have browser-specific processing policies.
+- Camera support is permissioned frame capture only. No object, face or pose model is bundled.
+- The avatar is a CSS state prototype. Speech output animates its mouth while active, but there is no phoneme/viseme timing stream.
+- A plan enters `awaiting-approval`; approval only records the policy decision. It does not execute an external action.
+- No background or locked-device microphone/camera monitoring is claimed.
+
+## 3. Repair changes made in this audit
+
+- Added `package-lock.json` with `lockfileVersion: 3`.
+- Added `.gitignore` for `node_modules`, caches, logs, builds, environment files and coverage.
+- Added `npm run build`, a dependency-free production shell validation that checks all deployable files and module references.
+- Added explicit runtime transition validation in `src/core/runtime.js`.
+- Added a visible Diagnostics → Agency queue with Approve and Reject controls for proposed plans.
+- Added approval events: `action.approval_requested`, `action.approval_granted`, `action.cancelled` and `action.completed` with an honest no-side-effect outcome.
+- Extended tests for export, runtime transitions and approval status.
+- Updated README, architecture, changelog, dependency and audit documentation.
+
+## 4. Automated checks actually executed
+
+| Check | Status | Command / evidence |
 | --- | --- | --- |
-| Launch without fatal error | PASS | Static server and module syntax verified. Interactive browser launch remains a manual preview check. |
-| Ten-turn conversation preserves topic | PASS | Deterministic engine and bounded message store are covered by the local design; a ten-turn interactive browser run was not available in this sandbox, so physical UI evidence remains manual. |
-| Approved memory survives restart with provenance | PASS | Store lifecycle test persists and reloads a typed event; browser localStorage path is implemented. Manual restart should be run in the preview. |
-| Correct a memory and make new value authoritative | PASS | `AetherStore.updateMemory()` plus UI edit path; covered in lifecycle test. |
-| Delete a memory and exclude it from retrieval | PASS | Retrieval filters non-active records; store deletion test passes. |
-| Interrupt assistant playback | BLOCKED | The code calls `speechSynthesis.cancel()` and emits `dialogue.interruption`, but browser Speech Synthesis and a real microphone were unavailable to this agent. |
-| Natural turn-taking | NOT TESTED | Requires interactive browser audio timing; no claim made. |
-| Camera permission only after explicit action | PASS | Camera is not started in initialization; only the Enable camera button calls `getUserMedia`. Browser permission prompt itself was not available here. |
-| Visual event timestamp | NOT TESTED | Camera frame capture emits `camera.frame_available` with timestamps when supported. No detector is bundled, so person/object detection is not claimed. |
-| Temporal sequence without invented details | BLOCKED | No perception model or camera test was available. |
-| Avatar speech sync | NOT TESTED | CSS mouth motion follows Speech Synthesis state, but no audio/viseme measurement exists and the agent had no browser audio capture. |
-| Twenty-minute resource session | NOT TESTED | Requires a real browser/device run. |
-| Offline mode | PARTIAL | Deterministic dialogue, memory, UI and event trail have no network dependency. Service worker install/reload was not manually verified. |
-| Model/service failure recovery | PASS for browser adapter failures | Sensor unsupported/denied/error paths emit `system.resource_warning` and leave text mode available; interactive failure injection was not run. |
+| Install from lockfile | PASS | `npm ci` completed successfully with 0 packages added and 0 vulnerabilities reported |
+| Production build | PASS | `npm run build` reported 10 deployable shell files present |
+| Core tests | PASS | `npm test`: 6 tests passed, 0 failed |
+| JavaScript syntax | PASS | `npm run check` passed for server, build script, app and all core modules |
+| Git whitespace check | PASS | `git diff --check` passed before commit |
+| Static server | PASS | `npm run dev` bound to `0.0.0.0:4173` |
+| HTTP root | PASS | `GET /` returned HTTP 200 |
+| Application module | PASS | `GET /src/app.js` returned HTTP 200 |
+| Core modules | PASS | `GET /src/core/store.js`, `engine.js`, `sensors.js` and `runtime.js` returned HTTP 200 |
+| PWA assets | PASS | `GET /manifest.webmanifest` and `GET /sw.js` returned HTTP 200 |
 
-## Manual iPhone 13 mini test protocol
+## 5. Acceptance matrix
 
-1. Serve the app from an HTTPS origin and open it in Mobile Safari.
-2. Confirm the first screen does not request camera or microphone permission.
-3. Send ten text turns; save a memory using the explicit phrase `remember that …`; reload; retrieve it; edit it; delete it; export JSON.
-4. Open Diagnostics and verify the capability register distinguishes available browser APIs from not-connected models.
-5. Press the microphone button only after reading the browser permission prompt. Test partial/final transcript, then interrupt browser speech output with a new turn.
-6. Press Enable camera. Confirm the preview is visible, Capture frame increments the sample metric, and Stop camera ends the track. Background the app and confirm no continuous monitoring claim is made.
-7. Run a 20-minute session while recording crashes, visible thermal/battery behaviour, Safari memory pressure, response-start latency, interruption stop latency and camera sampling rate.
-8. Download a JSON backup and open it off-device only if its contents are safe to share.
+| Test | Status | Result / evidence |
+| --- | --- | --- |
+| Launch without fatal error | PASS | Production shell check, syntax checks and static HTTP launch pass. Interactive browser console was not available. |
+| Ten-turn conversation preserves topic | NOT TESTED | The bounded message store and deterministic engine are present; no interactive browser automation was available for a ten-turn UI run. |
+| Approved memory survives restart with provenance | PASS | Store persistence test reloads state from a storage implementation; browser localStorage path is the production adapter. |
+| Correct a memory and make new value authoritative | PASS | `updateMemory()` lifecycle test and Memory UI edit path are implemented. |
+| Delete a memory and exclude it from retrieval | PASS | Deletion lifecycle test passes; retrieval filters non-active records. |
+| Memory JSON export | PASS | `exportSnapshot()` test passes and Settings export path creates a JSON download. |
+| Runtime state transition validation | PASS | `runtime.js` tests allow speech interruption/recovery and reject unknown states. |
+| Plan approval boundary | PASS | Task test starts at `awaiting-approval`; UI approval/rejection emits policy events and never calls an external tool. |
+| Interrupt assistant playback | BLOCKED | `speechSynthesis.cancel()` and interruption events are wired, but this environment had no interactive browser audio/microphone to execute a real barge-in. |
+| Natural turn-taking | NOT TESTED | Requires real browser audio timing. |
+| Camera permission only after explicit action | PASS | Camera startup is only called from the Enable camera control; initialization does not request camera permission. |
+| Visual person/object detection | NOT TESTED | No detector is bundled and no detection claim is made. |
+| Camera frame timestamp | NOT TESTED | Capture code emits timestamped `camera.frame_available` events, but physical/browser camera access was unavailable here. |
+| Temporal multimodal sequence | BLOCKED | Requires a real visual/audio perception model and live sensor run. |
+| Avatar speech/viseme synchronisation | NOT TESTED | CSS state animation is implemented; there is no measured viseme offset. |
+| Twenty-minute resource session | NOT TESTED | Requires sustained browser/device execution. |
+| Offline mode | NOT TESTED | Local dialogue/memory have no network dependency and a service worker exists, but offline reload was not manually verified in a browser. |
+| Sensor failure recovery | PASS | Unsupported, denied and failed sensor paths emit `system.resource_warning` and leave text mode available; interactive permission failure was not injected. |
+| Physical iPhone 13 mini compatibility | NOT TESTED | No physical iPhone was available. See manual protocol below. |
 
-## Measurements available in this build
+## 6. Manual iPhone 13 mini protocol still required
 
-- Response-start latency is recorded for each local text turn and shown as the most recent measured value in Diagnostics.
-- Memory retrieval count and camera sample count are recorded in the current local session.
-- Speech detection, final transcript, vision inference and avatar audio/viseme offset are not measured yet.
-- No values are presented as iPhone performance guarantees.
+1. Serve from an HTTPS origin and open in Mobile Safari.
+2. Confirm no camera or microphone prompt appears on first load.
+3. Send ten text turns; save, reload, retrieve, edit, delete and export a memory.
+4. Draft a plan and confirm it appears in Diagnostics → Agency queue with `awaiting-approval` status.
+5. Approve and reject plans; confirm only policy records change and no external side effect occurs.
+6. Enable browser speech, test partial/final transcript, enable automatic speech, and interrupt playback with a new turn.
+7. Enable camera, capture a frame, stop the camera, then background the app. Do not expect monitoring while closed or locked.
+8. Run a 20-minute session and record crashes, memory pressure, thermal/battery behaviour and latency.
+
+## 7. Remaining limitations
+
+- No interactive browser or physical-device test was available in the development sandbox.
+- No production bundler is needed; deployment serves the repository root as a static application.
+- Full local ASR, VAD, TTS, vision inference, temporal scene understanding and model-driven avatar lip-sync remain future phases.
+- `main` remains the original README-only base branch; the complete application is on `arena/525782f8-aether` and should be reviewed/merged through a pull request by the repository owner.
