@@ -3,7 +3,7 @@ import { validateModelResponse } from './context.js';
 
 export const PROVIDER_STATUS = Object.freeze(['enabled', 'available', 'optional', 'unavailable', 'error', 'disabled']);
 export const TASK_CAPABILITIES = Object.freeze(['conversation', 'analysis', 'planning', 'memory', 'research', 'speech-to-text', 'text-to-speech', 'vision', 'embeddings']);
-export const PROVIDER_RUNTIME_STATES = Object.freeze(['catalogued', 'loading', 'ready', 'active', 'degraded', 'failed', 'unavailable']);
+export const PROVIDER_RUNTIME_STATES = Object.freeze(['catalogued', 'loading', 'loaded', 'ready', 'active', 'degraded', 'failed', 'unavailable']);
 
 export function providerCatalog() {
   return [
@@ -57,15 +57,16 @@ export function providerCatalog() {
     },
     {
       id: 'remote-openai-compatible',
-      name: 'User-hosted OpenAI-compatible endpoint',
-      status: 'disabled',
+      name: 'Server-managed OpenAI-compatible endpoint',
+      status: 'optional',
       execution: 'user-controlled server',
       capabilities: ['conversation', 'analysis', 'planning', 'research', 'vision'],
       cost: 'variable; may be paid',
       network: true,
-      privacy: 'data leaves the browser to a user-configured endpoint',
+      privacy: 'data leaves the browser to a server-managed endpoint only after network policy is enabled',
       licence: 'depends on server and model',
-      note: 'No frontend API key path. Requires an explicit server-side configuration.'
+      models: [{ id: 'server-configured', name: 'Server-configured model', contextWindow: null, quantization: 'server-managed', licence: 'server policy' }],
+      note: 'Optional same-origin gateway. The browser never receives a provider credential; the server must be configured separately.'
     }
   ];
 }
@@ -152,6 +153,7 @@ export class ModelOrchestrator {
     this.providers = new Map(Object.entries(providers));
     this.runtime = new Map();
     this.activeRequests = new Map();
+    this.activeLoads = new Map();
   }
 
   registerImplementation(providerId, implementation) {
@@ -160,7 +162,7 @@ export class ModelOrchestrator {
     const provider = this.registry.get(providerId);
     this.runtime.set(providerId, {
       providerId,
-      status: implementation.load ? 'catalogued' : 'ready',
+      status: 'catalogued',
       modelId: providerId === this.registry.activeProviderId && this.registry.activeModelId
         ? this.registry.activeModelId
         : provider?.models?.[0]?.id || null,
@@ -216,18 +218,43 @@ export class ModelOrchestrator {
     if (!implementation || !provider) return { ok: false, error: 'provider implementation is not loaded' };
     if (['disabled', 'unavailable', 'error'].includes(provider.status)) return { ok: false, error: `provider is ${provider.status}` };
     if (signal?.aborted) return { ok: false, error: 'load cancelled' };
+    if (this.activeLoads.has(providerId)) return { ok: false, error: `provider ${providerId} is already loading` };
     const current = this.getProviderState(providerId);
+    const controller = new AbortController();
+    const relayAbort = () => controller.abort();
+    signal?.addEventListener('abort', relayAbort, { once: true });
     this.runtime.set(providerId, { ...current, status: 'loading', modelId: modelId || current.modelId, lastError: null, updatedAt: nowIso() });
-    try {
-      const result = implementation.load ? await implementation.load({ modelId: modelId || current.modelId, signal, onProgress }) : { modelId: modelId || current.modelId };
-      const next = { ...this.getProviderState(providerId), status: 'ready', modelId: result?.modelId || modelId || current.modelId, updatedAt: nowIso(), lastError: null, loadResult: result || null };
+    const loadPromise = (async () => {
+      const result = implementation.load ? await implementation.load({ modelId: modelId || current.modelId, signal: controller.signal, onProgress }) : { modelId: modelId || current.modelId };
+      if (controller.signal.aborted) throw Object.assign(new Error('load cancelled'), { name: 'AbortError' });
+      const next = { ...this.getProviderState(providerId), status: current.status === 'active' && result?.reused ? 'active' : 'loaded', modelId: result?.modelId || modelId || current.modelId, updatedAt: nowIso(), lastError: null, loadResult: result || null };
       this.runtime.set(providerId, next);
       return { ok: true, provider, runtime: next, result };
+    })();
+    this.activeLoads.set(providerId, { controller, implementation, promise: loadPromise });
+    try {
+      const cancellation = new Promise((_, reject) => {
+        if (controller.signal.aborted) reject(Object.assign(new Error('load cancelled'), { name: 'AbortError' }));
+        else controller.signal.addEventListener('abort', () => reject(Object.assign(new Error('load cancelled'), { name: 'AbortError' })), { once: true });
+      });
+      loadPromise.catch(() => undefined);
+      return await Promise.race([loadPromise, cancellation]);
     } catch (error) {
       const next = { ...this.getProviderState(providerId), status: error?.name === 'AbortError' ? 'catalogued' : 'failed', updatedAt: nowIso(), lastError: error?.message || String(error) };
       this.runtime.set(providerId, next);
-      return { ok: false, provider, runtime: next, error: next.lastError };
+      return { ok: false, provider, runtime: next, error: next.lastError, cancelled: error?.name === 'AbortError' };
+    } finally {
+      signal?.removeEventListener('abort', relayAbort);
+      this.activeLoads.delete(providerId);
     }
+  }
+
+  async cancelLoad(providerId) {
+    const load = this.activeLoads.get(providerId);
+    if (!load) return { ok: false, error: 'unknown model load' };
+    load.controller.abort();
+    try { await load.implementation.cancelLoad?.(); } catch { /* provider cleanup remains best-effort */ }
+    return { ok: true, providerId };
   }
 
   async fallback(request, decision, capability, requestId, error, signal) {
@@ -254,7 +281,7 @@ export class ModelOrchestrator {
     const implementation = this.providers.get(decision.providerId);
     if (!implementation) return { ok: false, requestId, decision, error: `No implementation loaded for ${decision.providerId}` };
     const runtime = this.getProviderState(decision.providerId);
-    if (implementation.load && runtime.status !== 'ready' && runtime.status !== 'active') {
+    if (implementation.load && runtime.status !== 'loaded' && runtime.status !== 'active') {
       if (!autoLoad) {
         return this.fallback(request, decision, capability, requestId, { reason: 'provider-not-ready-fallback', message: `Provider ${decision.providerId} is not ready; load a model explicitly first` }, signal);
       }

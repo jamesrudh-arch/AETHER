@@ -61,6 +61,15 @@ test('memory correction supersedes the old record and keeps retrieval current', 
   assert.equal(store.searchMemories('focus window').records[0].content, 'My focus window is evening');
 });
 
+test('duplicate memory writes return one authoritative record with a deduplication signal', () => {
+  const store = new AetherStore(new MemoryStorage());
+  const first = store.addMemory({ content: 'I prefer concise project updates', source: 'user-approved form' });
+  const duplicate = store.addMemory({ content: 'I prefer concise project updates.', source: 'user-approved form' });
+  assert.equal(duplicate.duplicate, true);
+  assert.equal(duplicate.duplicateOf, first.id);
+  assert.equal(store.state.memories.length, 1);
+});
+
 test('expired retention records are not returned', () => {
   const result = searchMemories([
     record('old-episode', 'My old project decision', { type: 'episodic', updatedAt: '2025-01-01T00:00:00.000Z' }),

@@ -2,35 +2,41 @@
 
 Date: 5 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
-Audited head: `af2f0608f0412e805b3518895089bd2d3f6e21ed` (`Refresh Phase 2 service worker cache`)
-Remote head: independently matched `origin/arena/525782f8-aether`
+P3.1 audited head: `af2f0608f0412e805b3518895089bd2d3f6e21ed` (`Refresh Phase 2 service worker cache`)
+P3.1 remote head: independently matched `origin/arena/525782f8-aether`
 Pull request: [#1](https://github.com/jamesrudh-arch/AETHER/pull/1), open
 
-This document records the Phase 2 baseline audit and the P3.1 implementation update. It describes what the current repository actually executes, not what the catalog or interface suggests. Browser WebGPU/model inference and physical-device behavior remain unverified unless a later evidence entry says otherwise.
+This document records the Phase 2 baseline and P3.1 audit. Phase 3.2 supersedes its persistence/gateway status; see `PHASE3_2_AUDIT.md` for the current evidence matrix. It describes what the repository actually executes, not what the catalog or interface suggests. Browser WebGPU/model inference and physical-device behavior remain unverified unless a later evidence entry says otherwise.
 
 ### P3.1 implementation update
 
 The provider gateway increment is now present in `src/core/models.js`, `src/core/context.js`, `src/core/providers/webllm.js` and `src/core/providers/remote.js`. It adds bounded context assembly, untrusted-content delimiters, output validation, provider runtime states, health checks, explicit model loading, streaming callbacks, cancellation and deterministic fallback. `@mlc-ai/web-llm@0.2.89` is locked as an optional runtime dependency and lazy-loaded only after the user presses **Load 1B model**. No model weights are bundled. The adapter has not been executed in a WebGPU-capable browser in this sandbox, so WebLLM remains `UNVERIFIED` until a real inference request is observed.
 
+### P3.2 implementation update
+
+Phase 3.2 adds the durable local runtime and server boundary described in `PHASE3_2_AUDIT.md`: IndexedDB-first checksummed snapshots with legacy migration and explicit fallback, opt-in retention and checksummed backups, evidence-aware/deduplicated memory, bounded untrusted summaries, model-load cancellation/resource observations, and a registered same-origin server-managed gateway. The latest Node suite has 58 passing tests. The browser/device evidence gate remains open.
+
 ## 1. Verification baseline
 
-The working tree was clean before this audit. The branch is based on the README-only `main` history and contains the Phase 1 and Phase 2 commits through `af2f060`.
+At the P3.1 audit checkpoint the working tree was clean. The branch is based on the README-only `main` history and contained the Phase 1 and Phase 2 commits through `af2f060`; Phase 3.2 changes and final validation are tracked in `PHASE3_2_AUDIT.md`.
 
 | Check | Result |
 | --- | --- |
 | Current branch | `arena/525782f8-aether` |
-| Local and remote head | `af2f0608f0412e805b3518895089bd2d3f6e21ed` |
+| P3.1 baseline local and remote head | `af2f0608f0412e805b3518895089bd2d3f6e21ed` |
 | Pull request | Open, #1, base `main` |
 | Existing automated tests before P3.1 | 35 passed, 0 failed |
 | P3.1 automated tests after implementation | 43 passed, 0 failed |
+| P3.2 automated tests after implementation | 58 passed, 0 failed |
 | JavaScript syntax check | Passed for server, app and all core modules |
-| Production shell check | Passed; 20 deployable shell/module files |
+| Production shell check at P3.1 checkpoint | Passed; 20 deployable shell/module files |
+| Phase 3.2 final production shell check | Passed; 21 deployable shell/module files |
 | Static preview | `0.0.0.0:4173` serves the application |
 | Security HTTP check | CSP, Permissions-Policy, Referrer-Policy and nosniff present; traversal and malformed percent-encoded paths return 403 |
 | Physical device | Not available; iPhone 13 mini and iPhone 16 remain unverified |
 | Browser automation | Not available in this sandbox; no browser console or sensor execution is claimed |
 
-The current tests are deterministic Node tests. They do not prove model inference, WebGPU/WASM execution, browser storage across a real restart, microphone/camera behavior, or physical-device performance.
+The automated tests are deterministic Node tests. They do not prove model inference, WebGPU/WASM execution, browser storage across a real restart, microphone/camera behavior, or physical-device performance.
 
 ## 2. Repository and runtime map
 
@@ -39,7 +45,8 @@ The project remains a vanilla static PWA with a zero-dependency Node server and 
 ```text
 index.html / styles.css       visual shell and responsive views
 src/app.js                    browser orchestration, rendering and controls
-src/core/store.js             versioned localStorage state and event envelopes
+src/core/store.js             hydration, retention, event envelopes and backup lifecycle
+src/core/persistence.js        IndexedDB/localStorage/memory backends and checksums
 src/core/engine.js            deterministic local dialogue adapter
 src/core/intelligence.js      claims, evidence, contradiction checks, self-evaluation
 src/core/memory.js            weighted in-memory record retrieval and lifecycle
@@ -58,7 +65,7 @@ server.mjs                   static delivery and security headers
 tests/*.test.mjs              deterministic unit tests
 ```
 
-`AetherStore` is the source of truth. `app.js` calls `ModelOrchestrator`, registers `local-rules` and a lazy WebLLM implementation, and keeps policy intents on the deterministic path. WebLLM is an implementation seam but is not labelled active until a successful inference request. Transformers.js remains catalogue-only, and the server-managed remote adapter is tested but not connected to the static shell.
+`AetherStore` is the source of truth. `app.js` calls `ModelOrchestrator`, registers local rules, lazy WebLLM and the optional same-origin server-managed implementation, and keeps policy intents on the deterministic path. WebLLM and remote providers are not labelled active until a successful validated inference. Transformers.js remains catalogue-only.
 
 ## 3. Capability audit: operational status versus description
 
@@ -91,11 +98,11 @@ Status meanings:
 - Correction supersedes the old record; deletion removes the active record; conflicts can be ranked with confirmation required.
 - Working/episodic/semantic/procedural/environmental/reflective retention classes exist.
 - Conversation persistence is opt-in; the default persisted snapshot is greeting-only. Explicit export includes the live session.
-- Persistence is a whole-state `localStorage` JSON write. It is not encrypted, transactional or suitable for large model/context artifacts.
+- Phase 3.2 replaces the primary path with IndexedDB `snapshots/current` envelopes and serialized writes; localStorage remains a legacy migration/fallback and memory-only recovery is explicit. Browser data is not encrypted at rest and large model/context artifacts are not stored here.
 - Retention is enforced at retrieval time, not by a scheduled purge. Project namespaces, durable episodic event summarisation and cross-session semantic consolidation are absent.
 - Tests cover in-memory storage adapters, not actual page refresh, browser restart, browser update, quota exhaustion, private browsing or network interruption.
 
-**Phase 3 gap:** introduce a persistence abstraction with IndexedDB as the browser backend, retain a localStorage migration/fallback, separate session context from durable memory, add project IDs and memory compaction, and test migration/deletion/retention behavior without claiming device durability until a browser run proves it.
+**P3.2 implementation:** the persistence abstraction, IndexedDB backend, legacy migration/fallback, opt-in retention, project IDs, duplicate signal, checksummed backup boundary and Node storage tests are present. Browser quota/private-mode/reload durability still requires real browser evidence.
 
 ### 3.3 Planning Engine
 
@@ -140,11 +147,11 @@ Status meanings:
 - `context.js` bounds system/history/memory/evidence/user content, labels external records as untrusted and rejects empty/oversized output.
 - `app.js` registers the local rules implementation and a lazy WebLLM implementation. Settings exposes an explicit model-load action and progress/status text; startup does not download weights.
 - `webllm.js` checks browser/WebGPU support, loads the selected prebuilt model via `CreateMLCEngine`, supports non-stream and stream chat completion paths, and calls `interruptGenerate()` on cancellation.
-- `remote.js` provides a tested OpenAI-compatible SSE adapter with HTTPS/same-origin endpoint validation and server-managed auth only; it has no frontend API-key path and is not connected to the static shell.
+- `remote.js` provides a tested OpenAI-compatible SSE adapter with HTTPS/same-origin endpoint validation and server-managed auth only; the static shell registers the same-origin gateway, while network policy remains off by default and server configuration is required.
 - Provider states and fallback tests pass, but no browser WebGPU/model load/inference, first-token latency, resource, integrity or thermal measurement has been observed here.
 - A provider is not displayed as `ACTIVE / VERIFIED` until an actual validated response succeeds. Local rules remains the default and truthful fallback.
 
-**Remaining Phase 3 gap:** run the browser model smoke test, then add worker isolation, artifact integrity/manifest checks, persistence of model health/cache metadata and measured resource budgets.
+**Remaining browser evidence gap:** run the browser model smoke test, then consider worker isolation, artifact integrity/manifest checks, persisted model health/cache metadata and device-specific resource budgets. The Phase 3.2 code records available resource probes but cannot prove VRAM/thermal behavior.
 
 ### 3.7 Voice interaction
 
@@ -214,7 +221,7 @@ Research was checked against official project repositories and package metadata 
 - `whisper.cpp` repository: <https://github.com/ggml-org/whisper.cpp>. It is an MIT-licensed native/WebAssembly-capable ASR candidate, but no binary/model is bundled or verified here.
 - `sherpa-onnx` remains a candidate for offline ASR/TTS/VAD, but iPhone/PWA packaging and model licences still require a target-device test.
 - Ollama repository: <https://github.com/ollama/ollama>. It is a user-controlled local runtime/API candidate; it cannot be assumed to be present on an iPhone and should be represented as an optional companion endpoint.
-- Cloud inference can provide the easiest general model quality, but it introduces paid usage, network availability, data transfer and credential handling. A future connector must use a user-controlled backend/proxy; API keys must not enter the PWA bundle or localStorage.
+- Cloud inference can provide the easiest general model quality, but it introduces paid usage, network availability, data transfer and credential handling. The optional Phase 3.2 gateway uses a server-managed credential boundary; API keys must not enter the PWA bundle or localStorage.
 
 ### Browser standards
 
@@ -281,19 +288,21 @@ The implementation will be committed in small stages. Existing tests run after e
 
 ### P3.1 — Provider gateway and real browser inference seam · partial complete
 
+> Phase 3.2 follow-up status and exact current test matrix are maintained in `PHASE3_2_AUDIT.md`.
+
 - **Implemented:** provider/model records, health/load/ready/active states, request IDs, abort propagation, streaming callbacks, bounded context assembly and output validation.
 - **Implemented:** lazy WebLLM implementation with explicit model-download UI. It is not loaded on page startup and remains unverified until browser inference evidence exists.
 - **Implemented:** local rules remains a truthful fallback; provider failures and malformed outputs are recorded without presenting fallback text as model output.
 - **Implemented:** model IDs, context window/quantization metadata, licence reminders, progress/error UI, remote credential boundary tests and smoke-test instructions.
 - **Not complete:** dedicated Worker isolation, artifact integrity measurements and actual browser WebGPU inference evidence.
-- **Acceptance status:** 43 deterministic tests pass. The browser acceptance gate is **NOT TESTED** in this sandbox; only a browser run with a selected model and a successful validated response may show `ACTIVE / VERIFIED`. If no compatible WebGPU browser is available, status must remain unverified and local fallback must continue working.
+- **P3.1 acceptance status:** 43 deterministic tests passed at the P3.1 checkpoint. The browser acceptance gate is **NOT TESTED** in this sandbox; only a browser run with a selected model and a successful validated response may show `ACTIVE / VERIFIED`. The current 58-test Phase 3.2 matrix is in `PHASE3_2_AUDIT.md`.
 
-### P3.2 — Durable memory and project context
+### P3.2 — Durable memory and project context · implemented with browser evidence pending
 
-- Add a persistence adapter with IndexedDB implementation, migration from localStorage and a bounded fallback.
-- Add project/workspace IDs, episodic event summaries, semantic records, retention jobs, deletion propagation and context selection budgets.
-- Add refresh/reload/quota/migration tests using a browser harness where available; keep storage adapter unit tests deterministic.
-- Acceptance: a real browser refresh and restart protocol demonstrates persistence; failure or quota states remain visible.
+- Implemented IndexedDB snapshot persistence, legacy localStorage migration, localStorage/memory fallback and visible health/recovery state.
+- Implemented project IDs, evidence classes, retention-aware records, bounded summaries, duplicate detection, correction/supersession, conflict surfacing and deletion.
+- Implemented checksummed backup export/import, migration/corruption/unavailable-storage/write-race tests and the explicit real-browser refresh/restart protocol.
+- Acceptance: automated storage boundary is PASS; real browser refresh/restart/quota/private-mode evidence remains **NOT TESTED** and must not be inferred from fake IndexedDB.
 
 ### P3.3 — Planner/executor/evidence loop
 
@@ -382,4 +391,4 @@ Physical validation is not complete in this sandbox. The following protocol is r
 
 ## Audit conclusion
 
-Phase 2 remains a strong, tested policy-and-context foundation. P3.1 now adds an operational provider gateway and a real WebLLM adapter seam, but it does not claim verified model inference until a browser run succeeds. The next evidence gate is an explicit model load and measurable inference on a supported browser/device; the next implementation gates are Worker isolation, durable memory and real tool execution. The local rules fallback remains available, and no unverified provider may be labelled active.
+Phase 2 remains a strong, tested policy-and-context foundation. P3.1 plus P3.2 now provide an operational provider boundary, durable local snapshot/backup boundary, project/evidence-aware memory and an optional server-managed gateway. Browser WebGPU/model inference, real browser storage durability, Safari/iPhone behavior and sustained device resource evidence remain open gates. The local rules fallback remains available, and no unverified provider may be labelled active.

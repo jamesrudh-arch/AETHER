@@ -60,7 +60,9 @@ test('store persists typed event envelopes and supports memory lifecycle', () =>
   assert.equal(storage.getItem(STORAGE_KEY) !== null, true);
   const snapshot = restored.exportSnapshot();
   assert.equal(snapshot.app, 'AETHER local runtime');
+  assert.equal(snapshot.format, 'aether-backup');
   assert.equal(typeof snapshot.exportedAt, 'string');
+  assert.equal(typeof snapshot.checksum, 'string');
 });
 
 test('conversation retention is opt-in while explicit export still includes the current session', () => {

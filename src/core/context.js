@@ -2,6 +2,7 @@ import { createId } from './id.js';
 
 export const DEFAULT_CONTEXT_BUDGET = 12000;
 export const DEFAULT_CONTEXT_MESSAGES = 16;
+export const DEFAULT_SUMMARY_BUDGET = 1400;
 
 function clean(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -18,10 +19,20 @@ function untrustedBlock(label, value) {
   return `[UNTRUSTED ${label}]\n${clip(value, 2200)}\n[END UNTRUSTED ${label}]`;
 }
 
+export function summarizeConversation(messages = [], { maxCharacters = DEFAULT_SUMMARY_BUDGET } = {}) {
+  const records = messages.filter((message) => message?.content).map((message) => {
+    const role = message.role === 'assistant' ? 'AETHER' : 'USER';
+    return `${role}: ${clean(message.content)}`;
+  });
+  if (!records.length) return '';
+  return clip(records.join(' | '), maxCharacters);
+}
+
 export function buildContextMessages({
   input = '',
   systemPrompt = 'You are AETHER, a careful personal assistant. Follow policy and approval boundaries. Express uncertainty when evidence is incomplete.',
   conversation = [],
+  conversationSummary = '',
   memories = [],
   evidence = [],
   maxCharacters = DEFAULT_CONTEXT_BUDGET,
@@ -37,6 +48,8 @@ export function buildContextMessages({
   let truncated = messages[0].content.length < policy.length;
 
   const contextRecords = [];
+  const derivedSummary = conversationSummary || summarizeConversation(conversation.slice(0, Math.max(0, conversation.length - maxMessages)));
+  if (derivedSummary) contextRecords.push(untrustedBlock('SESSION SUMMARY', `${derivedSummary}\nThis summary may be incomplete; prefer the recent turns below.`));
   for (const memory of memories.slice(0, 8)) {
     contextRecords.push(untrustedBlock(`MEMORY ${memory.id || 'record'}`, `${memory.content || ''}\nprovenance: ${memory.source || 'unknown'}\nconfidence: ${memory.confidence ?? 'unknown'}`));
   }
@@ -81,6 +94,7 @@ export function buildContextMessages({
     budget,
     truncated,
     conversationTurns: includedTurns.length,
+    summaryIncluded: Boolean(derivedSummary),
     memoryCount: memories.length,
     evidenceCount: evidence.length
   };

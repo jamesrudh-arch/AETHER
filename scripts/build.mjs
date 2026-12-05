@@ -7,6 +7,7 @@ const required = [
   'manifest.webmanifest',
   'sw.js',
   'src/app.js',
+  'src/core/persistence.js',
   'src/core/agency.js',
   'src/core/id.js',
   'src/core/store.js',

@@ -1,4 +1,4 @@
-const CACHE = 'aether-shell-v4';
+const CACHE = 'aether-shell-v5';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   '/src/core/agency.js',
   '/src/core/id.js',
   '/src/core/store.js',
+  '/src/core/persistence.js',
   '/src/core/engine.js',
   '/src/core/intelligence.js',
   '/src/core/memory.js',
@@ -35,7 +36,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) return;
+  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin) || new URL(event.request.url).pathname.startsWith('/api/')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
       const copy = response.clone();

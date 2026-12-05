@@ -8,6 +8,7 @@ import { ModelOrchestrator, ModelRegistry, createLocalRulesImplementation } from
 import { AgencyEngine, createLocalAgencyTools } from './core/agency.js';
 import { buildContextMessages } from './core/context.js';
 import { ResearchEngine } from './core/research.js';
+import { createRemoteOpenAIImplementation } from './core/providers/remote.js';
 import { createWebLLMImplementation } from './core/providers/webllm.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -16,12 +17,21 @@ const safe = (value) => String(value ?? '').replace(/[&<>'"]/g, (character) => (
 const safeHttpUrl = (value) => { try { const url = new URL(String(value || '')); return ['http:', 'https:'].includes(url.protocol) ? safe(url.href) : '#'; } catch { return '#'; } };
 const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+const startupStartedAt = performance.now();
 const store = new AetherStore();
+// Hydrate IndexedDB/localStorage before wiring controls so an early turn cannot race a restored snapshot.
+const hydrationStartedAt = performance.now();
+await store.ready;
+store.update((state) => {
+  state.metrics.startupMs = Math.round(performance.now() - startupStartedAt);
+  state.metrics.hydrationMs = Math.round(performance.now() - hydrationStartedAt);
+}, 'runtime.startup_measured');
 const engine = new LocalDialogueEngine({ getState: () => store.state });
 const modelRegistry = new ModelRegistry({ activeProviderId: store.state.identity.activeProviderId || 'local-rules', activeModelId: store.state.identity.activeModelId || null, networkAllowed: store.state.identity.networkAllowed === true, lowResource: store.state.identity.lowResource });
 const modelOrchestrator = new ModelOrchestrator({ registry: modelRegistry });
 modelOrchestrator.registerImplementation('local-rules', createLocalRulesImplementation(engine));
 modelOrchestrator.registerImplementation('webllm', createWebLLMImplementation());
+modelOrchestrator.registerImplementation('remote-openai-compatible', createRemoteOpenAIImplementation({ endpoint: '/api/inference' }));
 const agency = new AgencyEngine({ tools: [
   ...createLocalAgencyTools({ store }),
   {
@@ -184,7 +194,7 @@ function renderMemory() {
   }
   list.innerHTML = visible.map((memory) => `<article class="memory-record">
     <div class="memory-type-icon" title="${safe(labelForMemory(memory.type))}">${memory.type === 'episodic' ? '◷' : memory.type === 'procedural' ? '⌘' : memory.type === 'environmental' ? '⌂' : memory.type === 'reflective' ? '↗' : '◇'}</div>
-    <div class="memory-record-body"><p class="memory-record-content">${safe(memory.content)}</p><div class="memory-record-meta"><span class="memory-class">${safe(labelForMemory(memory.type))}</span><span>·</span><span>${formatRelativeTime(memory.updatedAt)}</span><span>·</span><span>${Math.round(memory.confidence * 100)}% confidence</span><span>·</span><span>${safe(memory.source)}</span></div></div>
+    <div class="memory-record-body"><p class="memory-record-content">${safe(memory.content)}</p><div class="memory-record-meta"><span class="memory-class">${safe(labelForMemory(memory.type))}</span><span>·</span><span>${formatRelativeTime(memory.updatedAt)}</span><span>·</span><span>${Math.round(memory.confidence * 100)}% confidence</span><span>·</span><span>${safe(memory.source)}</span><span>·</span><span>${safe(memory.evidenceClass || 'user-statement')}</span></div></div>
     <div class="memory-actions"><button type="button" data-action="edit-memory" data-id="${safe(memory.id)}" aria-label="Edit memory">✎</button><button class="delete" type="button" data-action="delete-memory" data-id="${safe(memory.id)}" aria-label="Delete memory">×</button></div>
   </article>`).join('');
 }
@@ -309,12 +319,13 @@ function renderModelSettings() {
   list.innerHTML = providers.map((provider) => {
     const runtime = modelOrchestrator.getProviderState(provider.id);
     const selectedModel = provider.models?.find((model) => model.id === runtime.modelId) || provider.models?.[0];
-    const runtimeLabels = { catalogued: 'CATALOGUED', loading: 'LOADING', ready: 'LOADED / UNVERIFIED', active: 'ACTIVE / VERIFIED', degraded: 'DEGRADED', failed: 'FAILED', unavailable: 'UNAVAILABLE' };
+    const runtimeLabels = { catalogued: 'CATALOGUED', loading: 'LOADING', loaded: 'LOADED / UNVERIFIED', ready: 'READY / VERIFIED', active: 'ACTIVE / VERIFIED', degraded: 'DEGRADED', failed: 'FAILED', unavailable: 'UNAVAILABLE' };
     const runtimeLabel = runtime.status === 'active' && provider.id === modelRegistry.activeProviderId ? 'ACTIVE / VERIFIED' : (runtimeLabels[runtime.status] || runtime.status.toUpperCase());
     const modelPicker = provider.models?.length ? `<label class="model-choice">Model<select data-model-picker="${safe(provider.id)}">${provider.models.map((model) => `<option value="${safe(model.id)}"${model.id === selectedModel?.id ? ' selected' : ''}>${safe(model.name || model.id)}</option>`).join('')}</select></label>` : '';
     const action = provider.id === 'webllm' && selectedModel
-      ? `${modelPicker}<button class="button button-quiet" type="button" data-action="load-model" data-provider-id="${safe(provider.id)}" data-model-id="${safe(selectedModel.id)}">${runtime.status === 'ready' || runtime.status === 'active' ? 'Use loaded model' : 'Load model'}</button>`
-      : provider.id === 'local-rules' ? `${modelPicker}<button class="button button-quiet" type="button" data-action="select-model" data-provider-id="${safe(provider.id)}">Use</button>` : '';
+      ? `${modelPicker}<button class="button button-quiet" type="button" data-action="${runtime.status === 'loading' ? 'cancel-model-load' : 'load-model'}" data-provider-id="${safe(provider.id)}" data-model-id="${safe(selectedModel.id)}">${runtime.status === 'loading' ? 'Cancel load' : runtime.status === 'loaded' || runtime.status === 'active' ? 'Use loaded model' : 'Load model'}</button>`
+      : provider.id === 'local-rules' ? `${modelPicker}<button class="button button-quiet" type="button" data-action="select-model" data-provider-id="${safe(provider.id)}">Use</button>`
+        : provider.id === 'remote-openai-compatible' ? `${modelPicker}<button class="button button-quiet" type="button" data-action="select-model" data-provider-id="${safe(provider.id)}">Use server gateway</button>` : '';
     return `<article class="model-provider ${provider.id === modelRegistry.activeProviderId && runtime.status === 'active' ? 'is-active' : ''}"><div><strong>${safe(provider.name)}</strong><small>${safe(provider.id)} · ${safe(provider.execution)} · ${safe(provider.cost)} · ${safe(selectedModel?.quantization || 'no model selected')}</small><p>${safe(provider.note)}</p></div><span class="model-provider-status">${safe(runtimeLabel)}</span><div class="model-provider-actions">${action}</div></article>`;
   }).join('');
   $('#networkModelSetting').checked = modelRegistry.networkAllowed;
@@ -343,7 +354,17 @@ function renderDiagnostics() {
   const hasSpeechRecognition = sensors.speechSupported;
   const hasSpeechSynthesis = sensors.synthesisSupported;
   const hasCamera = Boolean(navigator.mediaDevices?.getUserMedia);
-  setText('#storageHealth', storageAvailable() ? 'localStorage is available' : 'memory-only fallback active');
+  const storage = store.storageHealth();
+  const fallbackActive = storage.stateStatus === 'fallback' || storage.backend?.includes('fallback') || storage.stateBackend?.includes('fallback');
+  const recovered = storage.stateStatus === 'recovered' || Boolean(storage.stateRecovery);
+  const storageLabel = fallbackActive ? `Fallback active (${storage.stateBackend || storage.backend})` : recovered ? `Recovered (${storage.stateBackend || storage.backend})` : storage.backend === 'indexeddb' || storage.stateBackend?.startsWith('indexeddb') ? `IndexedDB ${storage.stateStatus}` : storage.backend === 'localstorage' ? 'localStorage fallback' : 'memory-only fallback';
+  setText('#storageHealth', storage.error ? `${storageLabel}: ${storage.error}` : storageLabel);
+  const storageGood = !storage.error && !fallbackActive && !recovered;
+  setHealthBadge('#storageHealthBadge', storageGood ? 'READY' : recovered ? 'RECOVERED' : 'FALLBACK', storageGood ? 'good' : 'warn');
+  const localRuntime = modelOrchestrator.getProviderState('local-rules');
+  const localVerified = localRuntime.status === 'active';
+  setText('#dialogueHealth', localVerified ? 'Deterministic local rules · last inference validated' : 'Deterministic local rules · validation pending first inference');
+  setHealthBadge('#dialogueHealthBadge', localVerified ? 'ACTIVE' : 'CATALOGUED', localVerified ? 'good' : 'warn');
   setText('#micHealth', hasSpeechRecognition ? 'Web Speech Recognition is available' : 'Web Speech Recognition is not exposed here');
   setText('#cameraHealth', store.state.diagnostics.cameraPermission === 'granted' ? 'Permission granted for this session' : store.state.diagnostics.cameraPermission === 'denied' ? 'Permission denied; retry from the button' : hasCamera ? 'Permission is not requested on load' : 'getUserMedia is unavailable');
   setText('#speechHealth', hasSpeechSynthesis ? 'Speech Synthesis is available' : 'Speech Synthesis is not exposed here');
@@ -355,6 +376,9 @@ function renderDiagnostics() {
   setText('#metricTurns', store.state.metrics.turns);
   const latencies = store.state.metrics.responseLatencies;
   setText('#metricLatency', latencies.length ? Math.round(latencies[latencies.length - 1]) : '—');
+  setText('#metricStartup', Number.isFinite(store.state.metrics.startupMs) ? store.state.metrics.startupMs : '—');
+  const modelLoads = store.state.metrics.modelLoadLatencies || [];
+  setText('#metricModelLoad', modelLoads.length ? modelLoads[modelLoads.length - 1] : '—');
   setText('#metricRetrievals', store.state.metrics.memoryRetrievals);
   setText('#metricSamples', store.state.metrics.cameraSamples);
   const readyCount = 2 + (hasSpeechRecognition ? 1 : 0) + (hasSpeechSynthesis ? 1 : 0) + (hasCamera ? 1 : 0);
@@ -384,7 +408,8 @@ function renderCapabilityTable({ hasSpeechRecognition, hasSpeechSynthesis, hasCa
     ['Speech output', hasSpeechSynthesis ? 'Browser Speech Synthesis detected' : 'No compatible TTS API detected', hasSpeechSynthesis ? 'AVAILABLE' : 'BLOCKED', hasSpeechSynthesis ? 'partial' : 'blocked'],
     ['Camera capture', hasCamera ? 'Permissioned frames; no object model bundled' : 'getUserMedia unavailable', hasCamera ? 'PARTIAL' : 'BLOCKED', hasCamera ? 'partial' : 'blocked'],
     ['Digital human', 'CSS state prototype; no phoneme model', 'PROTOTYPE', 'partial'],
-    ['Cloud LLM / vision', 'Not connected by design in this build', 'NOT CONNECTED', 'blocked']
+    ['Browser WebGPU model', modelOrchestrator.getProviderState('webllm').status === 'active' ? 'Validated browser inference observed' : 'Requires explicit load, WebGPU and validated inference', modelOrchestrator.getProviderState('webllm').status === 'active' ? 'ACTIVE' : 'CATALOGUED', modelOrchestrator.getProviderState('webllm').status === 'active' ? '' : 'partial'],
+    ['Server-managed LLM', modelRegistry.networkAllowed ? 'Same-origin gateway available only after server configuration' : 'Offline policy prevents remote history transfer', modelRegistry.networkAllowed ? 'OPTIONAL' : 'OFFLINE', modelRegistry.networkAllowed ? 'partial' : 'blocked']
   ];
   const element = $('#capabilityTable');
   if (!element) return;
@@ -462,17 +487,6 @@ function render() {
   $('#composerHint').textContent = listening ? 'Listening · speak naturally, then pause' : 'Enter to send · Shift + Enter for a new line';
 }
 
-function storageAvailable() {
-  try {
-    const key = '__aether_test__';
-    localStorage.setItem(key, '1');
-    localStorage.removeItem(key);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function handleRuntimeEvent(type, payload, options) {
   if (type === 'camera.permission_granted') {
     store.update((state) => { state.diagnostics.cameraPermission = 'granted'; }, 'diagnostics.camera.granted');
@@ -518,11 +532,12 @@ function submitText(text, source = 'typed') {
     const localBaseline = engine.respond(value);
     const context = buildContextMessages({
       input: value,
-      conversation: localBaseline.conversation,
+      conversation: store.state.messages,
       memories: localBaseline.memoryMatches?.map((match) => match.memory) || [],
       evidence: localBaseline.analysis?.evidence || []
     });
     const inferenceRequestId = `turn:${requestId}`;
+    const inferenceStartedAt = performance.now();
     activeInferenceRequestId = inferenceRequestId;
     let streamedText = '';
     let generated;
@@ -552,11 +567,16 @@ function submitText(text, source = 'typed') {
       : usesModelText
         ? reviewExternalResponse({ input: value, text: generated.result.text, baseResult: localBaseline, state: store.state })
         : (generated.ok ? generated.result : localBaseline);
+    const inferenceLatency = Math.round(performance.now() - inferenceStartedAt);
+    store.update((state) => {
+      state.metrics.inferenceLatencies.push(inferenceLatency);
+      if (state.metrics.inferenceLatencies.length > 30) state.metrics.inferenceLatencies.shift();
+    }, 'cognition.inference_measured');
     const inferenceStatus = generated.ok ? (generated.fallback ? 'fallback' : 'observed') : (generated.cancelled ? 'cancelled' : 'failed');
-    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', reason: generated.decision?.reason || 'fallback', capability: 'conversation', request_id: generated.requestId, context_id: context.id, context_characters: context.characters, fallback: Boolean(generated.fallback), error: generated.error || null }, { source: 'model-orchestrator', confidence: 1, status: inferenceStatus });
+    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', reason: generated.decision?.reason || 'fallback', capability: 'conversation', request_id: generated.requestId, context_id: context.id, context_characters: context.characters, context_truncated: context.truncated, fallback: Boolean(generated.fallback), error: generated.error || null, duration_ms: inferenceLatency, resources: generated.result?.resources || null }, { source: 'model-orchestrator', confidence: 1, status: inferenceStatus });
     if (result.intent === 'memory.write' && result.memory) {
-      store.addEvent('memory.write_requested', { content: result.memory.content, source: 'explicit user command' }, { source: 'dialogue', confidence: 1, status: 'approval-granted' });
-      store.addMemory(result.memory);
+      const savedMemory = store.addMemory(result.memory);
+      store.addEvent(savedMemory.duplicate ? 'memory.duplicate_detected' : 'memory.write_requested', { memory_id: savedMemory.id, content: savedMemory.content, source: 'explicit user command', duplicate_of: savedMemory.duplicateOf || null }, { source: 'dialogue', confidence: 1, status: savedMemory.duplicate ? 'deduplicated' : 'approval-granted' });
     }
     if (result.intent === 'memory.delete' && result.deleteMemoryId) {
       store.addEvent('memory.write_requested', { operation: 'delete', memory_id: result.deleteMemoryId }, { source: 'dialogue', confidence: 1, status: 'approval-granted' });
@@ -646,10 +666,10 @@ function addMemoryFromForm(event) {
   event.preventDefault();
   const content = $('#memoryContent').value.trim();
   if (!content) return;
-  const memory = store.addMemory({ content, type: $('#memoryType').value, confidence: Number($('#memoryConfidence').value), source: 'user-approved form', context: 'Created in Memory workspace' });
-  store.addEvent('memory.write_requested', { memory_id: memory.id, content: memory.content }, { source: 'memory-form', status: 'approval-granted' });
+  const memory = store.addMemory({ content, type: $('#memoryType').value, confidence: Number($('#memoryConfidence').value), source: 'user-approved form', evidenceClass: 'user-approved-fact', context: 'Created in Memory workspace' });
+  store.addEvent(memory.duplicate ? 'memory.duplicate_detected' : 'memory.write_requested', { memory_id: memory.id, content: memory.content, duplicate_of: memory.duplicateOf || null }, { source: 'memory-form', status: memory.duplicate ? 'deduplicated' : 'approval-granted' });
   event.target.reset();
-  showToast('Memory saved locally with user-approved provenance.');
+  showToast(memory.duplicate ? 'That memory already exists; AETHER kept one authoritative record.' : 'Memory saved locally with user-approved provenance.');
 }
 
 function editMemory(id) {
@@ -761,6 +781,28 @@ function exportData() {
   showToast('JSON backup downloaded.');
 }
 
+function importDataFile(event) {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file) return;
+  if (file.size > 8_000_000) {
+    showToast('Backup is larger than the 8 MB safety limit.', { error: true });
+    return;
+  }
+  const reader = new FileReader();
+  reader.onerror = () => showToast('Could not read the backup file.', { error: true });
+  reader.onload = () => {
+    try {
+      const snapshot = JSON.parse(String(reader.result || ''));
+      store.importSnapshot(snapshot);
+      showToast('Backup imported into the local store.');
+    } catch (error) {
+      showToast(`Import blocked: ${error.message}`, { error: true });
+    }
+  };
+  reader.readAsText(file);
+}
+
 function resetData() {
   openConfirmation({ title: 'Reset the local runtime?', body: 'This permanently clears conversation, memories, events and settings from this browser. Export a backup first if you need one.', confirmLabel: 'Reset everything', onConfirm: () => {
     sensors.stopCamera($('#cameraPreview'));
@@ -770,7 +812,8 @@ function resetData() {
 }
 
 function copyAuditSummary() {
-  const text = `AETHER runtime audit\nState: ${store.state.session.state}\nLocal persistence: ${storageAvailable() ? 'available' : 'memory-only fallback'}\nDialogue: deterministic local adapter implemented\nMemory: ${store.state.memories.length} active records\nMicrophone / ASR: ${sensors.speechSupported ? 'browser API available' : 'not exposed'}\nSpeech output: ${sensors.synthesisSupported ? 'browser API available' : 'not exposed'}\nCamera: ${navigator.mediaDevices?.getUserMedia ? 'permissioned capture available; no object model bundled' : 'unavailable'}\nAvatar: CSS state prototype; viseme sync not verified`;
+  const storage = store.storageHealth();
+  const text = `AETHER runtime audit\nState: ${store.state.session.state}\nPersistent storage: ${storage.stateBackend || storage.backend} · ${storage.stateStatus}\nDialogue: deterministic local adapter implemented\nMemory: ${store.state.memories.length} active records\nMicrophone / ASR: ${sensors.speechSupported ? 'browser API available' : 'not exposed'}\nSpeech output: ${sensors.synthesisSupported ? 'browser API available' : 'not exposed'}\nCamera: ${navigator.mediaDevices?.getUserMedia ? 'permissioned capture available; no object model bundled' : 'unavailable'}\nAvatar: CSS state prototype; viseme sync not verified`;
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => showToast('Audit summary copied.')).catch(() => showToast(text));
   else showToast(text);
 }
@@ -849,9 +892,30 @@ function runResearchReport() {
   showToast(report.status === 'insufficient-evidence' ? 'Report created with insufficient-evidence status.' : 'Evidence report created.');
 }
 
+async function cancelModelLoad(providerId) {
+  const result = await modelOrchestrator.cancelLoad(providerId);
+  if (result.ok) {
+    setText('#modelLoadStatus', 'Model load cancelled. No model was activated.');
+    store.addEvent('cognition.model_load_cancelled', { provider_id: providerId }, { source: 'model-orchestrator', status: 'cancelled' });
+    renderModelSettings();
+  }
+}
+
 async function loadModel(providerId, modelId) {
   const provider = modelRegistry.get(providerId);
   if (!provider) return;
+  const loadStartedAt = performance.now();
+  let loadMeasured = false;
+  const recordLoadLatency = () => {
+    if (loadMeasured) return;
+    loadMeasured = true;
+    const latency = Math.round(performance.now() - loadStartedAt);
+    store.update((state) => {
+      state.metrics.modelLoadLatencies.push(latency);
+      if (state.metrics.modelLoadLatencies.length > 20) state.metrics.modelLoadLatencies.shift();
+    }, 'cognition.model_load_measured');
+    return latency;
+  };
   setText('#modelLoadStatus', `Loading ${modelId}. The browser may download model artifacts; keep this tab open.`);
   try {
     const loaded = await modelOrchestrator.loadProvider(providerId, modelId, {
@@ -861,9 +925,11 @@ async function loadModel(providerId, modelId) {
       }
     });
     if (!loaded.ok) {
-      store.addEvent('cognition.model_load_failed', { provider_id: providerId, model_id: modelId, error: loaded.error }, { source: 'model-orchestrator', status: 'failed' });
-      showToast(`Model load failed: ${loaded.error}. Local rules remain available.`, { error: true });
-      setText('#modelLoadStatus', `Not ready: ${loaded.error}`);
+      const cancelled = loaded.cancelled || loaded.error === 'load cancelled';
+      const loadLatency = recordLoadLatency();
+      store.addEvent(cancelled ? 'cognition.model_load_cancelled' : 'cognition.model_load_failed', { provider_id: providerId, model_id: modelId, error: loaded.error, duration_ms: loadLatency }, { source: 'model-orchestrator', status: cancelled ? 'cancelled' : 'failed' });
+      showToast(cancelled ? 'Model load cancelled. Local rules remain available.' : `Model load failed: ${loaded.error}. Local rules remain available.`, { error: !cancelled });
+      setText('#modelLoadStatus', cancelled ? 'Load cancelled; no model was activated.' : `Not ready: ${loaded.error}`);
       renderModelSettings();
       return;
     }
@@ -874,10 +940,12 @@ async function loadModel(providerId, modelId) {
       state.identity.activeProviderId = providerId;
       state.identity.activeModelId = modelId;
     }, 'model.provider.loaded');
-    store.addEvent('cognition.model_loaded', { provider_id: providerId, model_id: modelId, runtime: loaded.runtime?.status || 'ready' }, { source: 'model-orchestrator', status: 'ready' });
+    const loadLatency = recordLoadLatency();
+    store.addEvent('cognition.model_loaded', { provider_id: providerId, model_id: modelId, runtime: loaded.runtime?.status || 'loaded', duration_ms: loadLatency, resources: loaded.result?.resources || null, probe: loaded.result?.probe || null }, { source: 'model-orchestrator', status: 'loaded' });
     setText('#modelLoadStatus', `${provider.name} loaded. It will be marked active only after the next successful inference request.`);
     showToast(`${provider.name} loaded; send a message to verify inference.`);
   } catch (error) {
+    recordLoadLatency();
     setText('#modelLoadStatus', `Model load failed: ${error.message}`);
     showToast(`Model load failed: ${error.message}`, { error: true });
   }
@@ -964,6 +1032,7 @@ function handleClick(event) {
   if (action === 'new-session') newSession();
   if (action === 'clear-events') clearEvents();
   if (action === 'export-data') exportData();
+  if (action === 'import-data') $('#importDataInput')?.click();
   if (action === 'reset-data') resetData();
   if (action === 'edit-memory') editMemory(actionElement.dataset.id);
   if (action === 'delete-memory') deleteMemory(actionElement.dataset.id);
@@ -976,6 +1045,7 @@ function handleClick(event) {
     const selectedModel = actionElement.closest('.model-provider')?.querySelector('[data-model-picker]')?.value || actionElement.dataset.modelId;
     void loadModel(actionElement.dataset.providerId, selectedModel);
   }
+  if (action === 'cancel-model-load') void cancelModelLoad(actionElement.dataset.providerId);
   if (action === 'save-model-policy') saveModelPolicy();
   if (action === 'approve-task') approveTask(actionElement.dataset.id);
   if (action === 'reject-task') rejectTask(actionElement.dataset.id);
@@ -1010,6 +1080,7 @@ $('#memoryForm').addEventListener('submit', addMemoryFromForm);
 $('#planForm').addEventListener('submit', createPlanFromForm);
 $('#researchForm').addEventListener('submit', ingestResearchSource);
 $('#settingsForm').addEventListener('submit', saveSettings);
+$('#importDataInput').addEventListener('change', importDataFile);
 $('#memoryFilter').addEventListener('change', renderMemory);
 $('#memorySearch').addEventListener('input', renderMemorySearch);
 $('#eventFilter').addEventListener('change', renderTimeline);

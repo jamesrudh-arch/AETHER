@@ -77,7 +77,7 @@ export class LocalDialogueEngine {
       if (!content) return finish({ intent, text: 'Tell me the fact or preference you want me to save. I will label it as user-approved and keep it editable.', confidence: 0.95 });
       return finish({
         intent,
-        memory: { content, type: 'semantic', source: 'user-approved command', confidence: 1, context: `Saved from the conversation: “${value}”` },
+        memory: { content, type: 'semantic', source: 'user-approved command', evidenceClass: 'user-approved-fact', confidence: 1, context: `Saved from the conversation: “${value}”` },
         text: `I saved “${content}” as a user-approved semantic memory. You can edit or delete it from Memory at any time.`,
         confidence: 0.98
       });

@@ -4,17 +4,18 @@ Checked for this delivery on 5 December 2026. The runtime has no compulsory paid
 
 | Component | Role | Source / licence | Model or asset licence | Network / cost | Status and limitation |
 | --- | --- | --- | --- | --- | --- |
-| Browser DOM, Web Storage, MediaDevices, Speech Recognition, Speech Synthesis | UI, persistence and opt-in browser sensors | Platform APIs; browser/vendor terms apply | None bundled | No AETHER service cost; browser may apply its own processing/privacy policy | Used when exposed by the current browser; feature detection and status reporting are implemented |
+| Browser DOM, IndexedDB, Web Storage, MediaDevices, Speech Recognition, Speech Synthesis | UI, durable local persistence and opt-in browser sensors | Platform APIs; browser/vendor terms apply | None bundled | No AETHER service cost; browser may apply its own processing/privacy policy | IndexedDB is the primary snapshot backend; legacy localStorage migration and explicit localStorage/memory fallback are implemented |
 | Node.js built-ins (`node:http`, `node:fs/promises`, `node:test`) | Static server and tests | Node.js distributed under Node.js licence / bundled third-party notices | None | Local only | Used for the developer server and deterministic tests |
+| `fake-indexeddb@6.2.9` | Deterministic Node tests for IndexedDB migration, persistence and corruption recovery | Apache-2.0 | None | Dev-only, local | Does not claim real browser storage behavior; browser/device evidence remains separate |
 | CSS / vanilla ES modules | UI, state wiring, intelligence workspaces and avatar prototype | Project source; no third-party package | No external avatar asset | Local only | Implemented in this repository |
 | `@mlc-ai/web-llm@0.2.89` and its locked dependency tree | Real browser-local WebGPU LLM loading, chat completion streaming and interruption | Apache-2.0 package; dependency licences must be reviewed from package metadata | No weights bundled; each selected model has a separate model licence | Free/open software; model download bandwidth, browser cache, VRAM, thermal and battery costs remain | Installed and adapter-wired; no browser WebGPU model load/inference has been verified in this sandbox; explicit user action required |
 | WebLLM model artifacts | Selected browser-local model weights and runtime assets | Hosted by the model distribution repositories | Model licence must be checked before use | Downloaded on explicit load; network/data cost may apply | Llama 3.2 1B q4f16/q4f32 are catalogued, not bundled, benchmarked or claimed active |
 | Local rules/provider registry | Offline conversation fallback and replaceable model boundary | Project source; no third-party package | No model weights | Local only | Active after validated deterministic requests; not a general language model |
-| Server-managed OpenAI-compatible adapter | Optional connection to a user-controlled inference gateway | Project source; endpoint/model protocol varies | User/server model licence applies | User-hosted infrastructure may be free or paid; no frontend credential path | Adapter and SSE tests exist; not connected to the static shell and accepts no API key |
+| Server-managed OpenAI-compatible adapter | Optional same-origin `/api/inference` gateway to a configured upstream | Project source; endpoint/model protocol varies | User/server model licence applies | User-hosted infrastructure may be free or paid; no frontend credential path | Registered in the shell but network policy is off by default; server validation, timeout, rate-limit and SSE boundary tests exist; server configuration is still required |
 | WebLLM/Transformers.js catalogue entries | Candidate browser-local task providers | Apache-2.0 software repositories; each model licence must be checked | No Transformers.js weights bundled | Free software; model download/storage cost and device limits remain | Transformers.js remains catalogue-only; WebLLM is the only real adapter in this increment |
 | Research source ledger | User-ingested provenance and evidence comparison | Project source; no third-party package | User supplies source excerpts | Local only; no hidden fetch | Active and tested; reliability is heuristic, not verification |
 | Agency tool boundary | Local tool registry, previews, approvals and audit trail | Project source; no third-party package | No external connector assets | Local only; no side-effect connector | Active and tested; approval is not execution |
-| PWA Service Worker / Web Manifest | App-shell caching and install metadata | Web platform APIs | None | Cache is local; HTTPS/browser policy required for production use | Implemented as an enhancement, not a requirement for first launch |
+| PWA Service Worker / Web Manifest | App-shell caching and install metadata | Web platform APIs | None | Cache is local; HTTPS/browser policy required for production use | Implemented, including the persistence module; optional WebLLM package/model artifacts are not guaranteed offline |
 
 ## Free versus paid infrastructure
 
@@ -26,7 +27,7 @@ Checked for this delivery on 5 December 2026. The runtime has no compulsory paid
 ## Not included by design
 
 - No frontend OpenAI, Anthropic, Google, Z.ai, Arena or other hosted language-model API key.
-- No connected remote gateway in the static app.
+- No upstream remote service is bundled or mandatory; the optional same-origin gateway requires explicit server configuration and network policy.
 - No hosted vector database.
 - No downloaded Whisper, sherpa-onnx, Core ML, MLX, llama.cpp, object detection, pose, face recognition or TTS model.
 - No third-party avatar, voice, face, dataset or stock image asset.

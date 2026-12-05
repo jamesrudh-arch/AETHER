@@ -5,7 +5,22 @@ import { createRemoteOpenAIImplementation } from '../src/core/providers/remote.j
 test('remote provider rejects non-HTTPS configuration and has server-managed auth only', () => {
   const provider = createRemoteOpenAIImplementation();
   assert.throws(() => provider.configure({ endpoint: 'http://localhost:8080' }), /HTTPS/);
+  assert.throws(() => provider.configure({ endpoint: '//external.example' }), /HTTPS/);
   assert.deepEqual(provider.health(), { configured: false, modelId: null, auth: 'server-managed', endpoint: null });
+});
+
+test('same-origin server gateway is addressed directly without frontend credentials', async () => {
+  let calledUrl = '';
+  let calledBody = null;
+  const provider = createRemoteOpenAIImplementation({ endpoint: '/api/inference/', fetchImpl: async (url, options) => {
+    calledUrl = url;
+    calledBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ model: 'server-model', choices: [{ message: { content: 'gateway reply' } }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }});
+  const result = await provider.generate({ messages: [{ role: 'user', content: 'hello' }] });
+  assert.equal(calledUrl, '/api/inference');
+  assert.equal('model' in calledBody, false);
+  assert.equal(result.text, 'gateway reply');
 });
 
 test('remote provider uses configured endpoint and supports streaming SSE without frontend credentials', async () => {

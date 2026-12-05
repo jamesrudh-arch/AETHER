@@ -33,7 +33,18 @@
 - Added an explicit bounded context builder that isolates memory/evidence as untrusted content and validates provider output before display.
 - Added provider runtime states, health checks, explicit model loading, streaming callbacks, cancellation and truthful fallback telemetry.
 - Added a real lazy WebLLM/WebGPU adapter using the locked `@mlc-ai/web-llm` package. It is never marked active until a successful inference request.
-- Added a server-managed OpenAI-compatible adapter seam that accepts no frontend API key and parses streaming SSE; it is not connected to the static shell.
+- Added a server-managed OpenAI-compatible adapter seam that accepts no frontend API key and parses streaming SSE.
 - Added explicit Settings model loading UI, model progress/status events and a streaming response preview.
 - Added provider boundary, context budget, output validation, cancellation, fallback and remote credential-boundary tests.
 - Updated CSP, dependency/cost analysis, architecture, build output and capability limitations. Browser WebGPU/model inference and physical iPhone behavior remain unverified.
+
+## 0.3.0 · 2026-12-05 · Phase 3.2 durable local runtime
+
+- Added IndexedDB-first snapshot persistence with schema/version metadata, corruption checksums, serialized writes, legacy localStorage migration and explicit memory-only recovery.
+- Added asynchronous hydration gating plus a pre-hydration mutation merge so a first user action cannot overwrite or be overwritten by a restored snapshot.
+- Added checksummed `aether-backup` JSON export/import, mirror validation, required-collection validation and tamper rejection.
+- Added evidence classes, project IDs, duplicate-memory detection, explicit deduplication events, bounded conversation summaries and untrusted summary framing.
+- Added an operational same-origin `/api/inference` gateway with server-managed credentials, request/context limits, upstream timeout/disconnect cancellation, rate limiting, safe response validation and SSE support.
+- Added WebLLM resource probes, installed catalogue discovery, model-load cancellation and measured startup, hydration, model-load and inference telemetry.
+- Added deterministic tests for IndexedDB migration, unavailable/corrupt storage recovery, persistence races, backup integrity, duplicate memories, summaries, same-origin remote routing, gateway validation, traversal rejection and model-load cancellation.
+- Updated the PWA shell cache, privacy copy, dependency register, architecture, README and Phase 3.2 evidence audit. Browser WebGPU/model inference, real page reload storage, Safari behavior, physical iPhone 13 mini/iPhone 16 behavior and sustained resource/thermal runs remain unverified in this sandbox.

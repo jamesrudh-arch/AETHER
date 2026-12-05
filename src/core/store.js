@@ -1,9 +1,10 @@
 import { createId, monotonicMs, nowIso } from './id.js';
-import { buildCorrection, createMemoryRecord, normalizeMemoryRecord, searchMemories } from './memory.js';
+import { buildCorrection, createMemoryRecord, findDuplicateMemory, normalizeMemoryRecord, searchMemories } from './memory.js';
 import { editPlan, updatePlanStep, validatePlan } from './planner.js';
 import { createResearchSource } from './research.js';
+import { createBackupEnvelope, createPersistence, getDefaultStorage, LEGACY_STORAGE_KEY, validateBackupEnvelope } from './persistence.js';
 
-export const STORAGE_KEY = 'aether-local-runtime-v1';
+export const STORAGE_KEY = LEGACY_STORAGE_KEY;
 export const MAX_EVENTS = 320;
 export const MAX_MESSAGES = 120;
 
@@ -61,21 +62,83 @@ export function createDefaultState() {
     metrics: {
       turns: 0,
       responseLatencies: [],
+      inferenceLatencies: [],
+      modelLoadLatencies: [],
+      startupMs: null,
+      hydrationMs: null,
       memoryRetrievals: 0,
       cameraSamples: 0,
       speechSessions: 0
     },
     diagnostics: {
       lastExportAt: null,
+      lastImportAt: null,
       lastResetAt: null,
       cameraPermission: 'not-requested',
-      microphonePermission: 'not-requested'
+      microphonePermission: 'not-requested',
+      storageBackend: 'pending',
+      storageStatus: 'starting',
+      storageIntegrity: 'not-checked',
+      storageError: null,
+      storageRecovery: null,
+      storageLastSavedAt: null
     }
   };
 }
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
+}
+
+function recordIdentity(record, collection) {
+  if (!record || typeof record !== 'object') return null;
+  if (collection === 'events') return record.event_id || record.id || null;
+  if (collection === 'researchSources' || collection === 'researchReports') return record.id || null;
+  if (collection === 'messages' && record.source === 'local-runtime') return `local-greeting:${record.content}`;
+  return record.id || null;
+}
+
+function mergeHydratedChanges(loaded, baseline, current) {
+  const merged = migrate(loaded);
+  for (const section of ['identity', 'session']) {
+    for (const [key, value] of Object.entries(current[section] || {})) {
+      if (JSON.stringify(value) !== JSON.stringify(baseline[section]?.[key])) merged[section][key] = value;
+    }
+  }
+  const collections = ['messages', 'memories', 'events', 'tasks', 'plans', 'actions'];
+  for (const collection of collections) {
+    const baseRecords = Array.isArray(baseline[collection]) ? baseline[collection] : [];
+    const currentRecords = Array.isArray(current[collection]) ? current[collection] : [];
+    const baseById = new Map(baseRecords.map((record) => [recordIdentity(record, collection), record]).filter(([id]) => id));
+    const currentById = new Map(currentRecords.map((record) => [recordIdentity(record, collection), record]).filter(([id]) => id));
+    const loadedRecords = Array.isArray(merged[collection]) ? merged[collection] : [];
+    const loadedById = new Map(loadedRecords.map((record) => [recordIdentity(record, collection), record]).filter(([id]) => id));
+    for (const [id] of baseById) if (!currentById.has(id)) loadedById.delete(id);
+    for (const [id, record] of currentById) {
+      const before = baseById.get(id);
+      if (!before || JSON.stringify(before) !== JSON.stringify(record)) loadedById.set(id, record);
+    }
+    merged[collection] = [...loadedById.values()];
+  }
+  for (const collection of ['sources', 'reports']) {
+    const baseRecords = Array.isArray(baseline.research?.[collection]) ? baseline.research[collection] : [];
+    const currentRecords = Array.isArray(current.research?.[collection]) ? current.research[collection] : [];
+    const loadedRecords = Array.isArray(merged.research?.[collection]) ? merged.research[collection] : [];
+    const researchCollection = `research${collection[0].toUpperCase()}${collection.slice(1)}`;
+    const baseById = new Map(baseRecords.map((record) => [recordIdentity(record, researchCollection)]).filter(([id]) => id));
+    const currentById = new Map(currentRecords.map((record) => [recordIdentity(record, researchCollection)]).filter(([id]) => id));
+    const loadedById = new Map(loadedRecords.map((record) => [recordIdentity(record, researchCollection)]).filter(([id]) => id));
+    for (const [id] of baseById) if (!currentById.has(id)) loadedById.delete(id);
+    for (const [id, record] of currentById) {
+      const before = baseById.get(id);
+      if (!before || JSON.stringify(before) !== JSON.stringify(record)) loadedById.set(id, record);
+    }
+    merged.research[collection] = [...loadedById.values()];
+  }
+  for (const [key, value] of Object.entries(current.metrics || {})) {
+    if (JSON.stringify(value) !== JSON.stringify(baseline.metrics?.[key])) merged.metrics[key] = value;
+  }
+  return merged;
 }
 
 function migrate(raw) {
@@ -107,32 +170,98 @@ function migrate(raw) {
 }
 
 export class AetherStore {
-  constructor(storage = globalThis.localStorage) {
-    this.storage = storage;
+  constructor(storage, { persistence } = {}) {
+    const explicitStorage = arguments.length > 0 && storage !== undefined;
+    this.persistence = persistence || createPersistence({
+      storage: explicitStorage ? storage : getDefaultStorage(),
+      preferIndexedDB: !explicitStorage
+    });
     this.listeners = new Set();
-    this.state = this.load();
+    this.writeQueue = Promise.resolve();
+    this.storageRecovery = null;
+    this.hydrated = false;
+    this.bootstrapState = this.persistence.loadSync?.() || null;
+    this.state = this.bootstrapState ? migrate(this.bootstrapState) : createDefaultState();
+    this.state.diagnostics.storageBackend = this.persistence.backend || 'unknown';
+    this.state.diagnostics.storageStatus = 'hydrating';
+    this.hydrationBaseline = clone(this.state);
+    this.hydrationMutationCount = 0;
+    this.hydrationComplete = new Promise((resolve) => { this.resolveHydration = resolve; });
+    this.ready = this.hydrate();
   }
 
   load() {
-    try {
-      const raw = this.storage?.getItem(STORAGE_KEY);
-      return raw ? migrate(JSON.parse(raw)) : createDefaultState();
-    } catch {
-      return createDefaultState();
+    const raw = this.persistence.loadSync?.();
+    return raw ? migrate(raw) : createDefaultState();
+  }
+
+  persistenceSnapshot() {
+    const persisted = clone(this.state);
+    if (persisted.identity.saveConversation !== true) {
+      const greeting = persisted.messages.find((message) => message.source === 'local-runtime') || createDefaultState().messages[0];
+      persisted.messages = [greeting];
     }
+    return persisted;
+  }
+
+  async hydrate() {
+    let result;
+    try {
+      result = await this.persistence.load();
+    } catch (error) {
+      result = { state: this.bootstrapState, backend: 'memory-fallback', status: 'fallback', integrity: 'unavailable', degraded: true, error: error?.message || String(error) };
+    }
+    if (result.state) {
+      this.state = this.hydrationMutationCount
+        ? mergeHydratedChanges(result.state, this.hydrationBaseline, this.state)
+        : migrate(result.state);
+    }
+    if (result.degraded && result.error) this.storageRecovery = result.error;
+    this.updateStorageDiagnostics(result);
+    this.hydrated = true;
+    this.resolveHydration?.();
+    if (result.needsMigration || result.degraded || !result.state || this.hydrationMutationCount) await this.persistNow();
+    else await this.flush();
+    this.emitListeners('state.hydrated');
+    return { ...result, state: this.state };
+  }
+
+  updateStorageDiagnostics(result = {}) {
+    this.state.diagnostics.storageBackend = result.backend || this.persistence.backend || 'unknown';
+    this.state.diagnostics.storageStatus = result.status || 'unknown';
+    this.state.diagnostics.storageIntegrity = result.integrity || 'unknown';
+    this.state.diagnostics.storageError = result.error || null;
+    if (result.recovery) this.state.diagnostics.storageRecovery = result.recovery;
+    if (result.savedAt) this.state.diagnostics.storageLastSavedAt = result.savedAt;
+  }
+
+  emitListeners(reason = 'state.updated') {
+    for (const listener of this.listeners) listener(this.state, reason);
+  }
+
+  persistNow() {
+    const snapshot = this.persistenceSnapshot();
+    if (typeof this.persistence.saveSync === 'function') this.updateStorageDiagnostics(this.persistence.saveSync(snapshot));
+    this.writeQueue = this.writeQueue.then(async () => {
+      if (!this.hydrated) await this.hydrationComplete;
+      let result = await this.persistence.save(snapshot);
+      if (this.storageRecovery && result.status === 'saved') result = { ...result, status: 'recovered', recovery: this.storageRecovery };
+      this.updateStorageDiagnostics(result);
+      return result;
+    }).catch((error) => {
+      const result = { backend: 'memory-fallback', status: 'fallback', integrity: 'unavailable', error: error?.message || String(error) };
+      this.updateStorageDiagnostics(result);
+      return result;
+    });
+    return this.writeQueue;
+  }
+
+  async flush() {
+    return this.writeQueue;
   }
 
   save() {
-    try {
-      const persisted = clone(this.state);
-      if (persisted.identity.saveConversation !== true) {
-        const greeting = persisted.messages.find((message) => message.source === 'local-runtime') || createDefaultState().messages[0];
-        persisted.messages = [greeting];
-      }
-      this.storage?.setItem(STORAGE_KEY, JSON.stringify(persisted));
-    } catch {
-      // Storage can be disabled or full; the in-memory runtime remains usable.
-    }
+    return this.persistNow();
   }
 
   subscribe(listener) {
@@ -141,8 +270,9 @@ export class AetherStore {
   }
 
   notify(reason = 'state.updated') {
-    this.save();
-    for (const listener of this.listeners) listener(this.state, reason);
+    if (!this.hydrated) this.hydrationMutationCount += 1;
+    this.persistNow();
+    this.emitListeners(reason);
   }
 
   update(mutator, reason = 'state.updated') {
@@ -190,6 +320,15 @@ export class AetherStore {
   }
 
   addMemory(input = {}) {
+    const duplicate = findDuplicateMemory(this.state.memories, input);
+    if (duplicate) {
+      const existing = duplicate.memory;
+      existing.lastAccessedAt = nowIso();
+      existing.accessCount = (existing.accessCount || 0) + 1;
+      const result = { ...existing, duplicate: true, duplicateOf: existing.id, duplicateScore: duplicate.score };
+      this.notify('memory.duplicate_detected');
+      return result;
+    }
     const memory = createMemoryRecord({ ...input, sessionId: input.sessionId || this.state.session.id });
     this.state.memories.unshift(memory);
     this.notify('memory.created');
@@ -322,8 +461,39 @@ export class AetherStore {
     return report;
   }
 
+  storageHealth() {
+    return {
+      ...(this.persistence.health?.() || { backend: 'unknown', status: 'unknown', available: false }),
+      stateBackend: this.state.diagnostics.storageBackend,
+      stateStatus: this.state.diagnostics.storageStatus,
+      integrity: this.state.diagnostics.storageIntegrity,
+      error: this.state.diagnostics.storageError,
+      stateRecovery: this.state.diagnostics.storageRecovery
+    };
+  }
+
+  importSnapshot(snapshot, { replace = true } = {}) {
+    let envelopeSize;
+    try { envelopeSize = JSON.stringify(snapshot)?.length || 0; } catch { throw new Error('Backup must be JSON-serializable'); }
+    if (envelopeSize > 8_000_000) throw new Error('Backup is larger than the 8 MB safety limit');
+    const validation = validateBackupEnvelope(snapshot);
+    if (!validation.valid) throw new Error(validation.error);
+    const candidate = validation.state;
+    const serialized = JSON.stringify(candidate);
+    if (serialized.length > 8_000_000) throw new Error('Backup is larger than the 8 MB safety limit');
+    if (!Array.isArray(candidate.memories) || !Array.isArray(candidate.events) || !Array.isArray(candidate.messages)) throw new Error('Backup is missing required record collections');
+    const imported = migrate(candidate);
+    if (imported.memories.length !== candidate.memories.length) throw new Error('Backup contains an invalid memory record');
+    this.state = replace ? imported : migrate({ ...this.state, ...imported, memories: [...imported.memories, ...this.state.memories] });
+    this.state.diagnostics.lastImportAt = nowIso();
+    this.notify('state.imported');
+    return this.state;
+  }
+
   exportSnapshot() {
-    return clone({ exportedAt: nowIso(), app: 'AETHER local runtime', ...this.state });
+    const envelope = createBackupEnvelope(this.state);
+    // Keep the prior flat read shape for callers while the nested state/checksum is canonical for import.
+    return { ...envelope, ...clone(this.state) };
   }
 
   reset() {

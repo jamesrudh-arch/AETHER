@@ -1,6 +1,8 @@
 import { createId, nowIso } from './id.js';
 import { claimFromMemory, detectContradictions, tokenize } from './intelligence.js';
 
+export const EVIDENCE_CLASSES = Object.freeze(['user-approved-fact', 'user-statement', 'assumption', 'research-finding', 'model-interpretation', 'working-note']);
+
 export const RETENTION_POLICIES = Object.freeze({
   working: { label: 'Working', days: 1, defaultImportance: 0.45 },
   episodic: { label: 'Episodic', days: 180, defaultImportance: 0.55 },
@@ -29,6 +31,38 @@ function tokenOverlap(query, content) {
   return intersection / queryTokens.size;
 }
 
+function normalizedContent(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+export function duplicateMemoryScore(left, right) {
+  const leftText = normalizedContent(typeof left === 'string' ? left : left?.content);
+  const rightText = normalizedContent(typeof right === 'string' ? right : right?.content);
+  if (!leftText || !rightText) return 0;
+  if (leftText === rightText) return 1;
+  const overlap = tokenOverlap(leftText, rightText);
+  const reverseOverlap = tokenOverlap(rightText, leftText);
+  return Math.max(overlap, reverseOverlap) * 0.85;
+}
+
+export function findDuplicateMemory(memories = [], candidate = {}, { threshold = 0.78 } = {}) {
+  return memories
+    .filter((memory) => memory?.status === 'active')
+    .map((memory) => ({ memory, score: duplicateMemoryScore(memory, candidate) }))
+    .filter((match) => match.score >= threshold)
+    .sort((left, right) => right.score - left.score)[0] || null;
+}
+
+function inferEvidenceClass(source = '', requested = '') {
+  if (EVIDENCE_CLASSES.includes(requested)) return requested;
+  const value = String(source).toLowerCase();
+  if (value.includes('research')) return 'research-finding';
+  if (value.includes('inference') || value.includes('model')) return 'model-interpretation';
+  if (value.includes('assumption')) return 'assumption';
+  if (value.includes('user-approved') || value.includes('user-correction') || value.includes('user-edited')) return 'user-approved-fact';
+  return 'user-statement';
+}
+
 function authorityFor(memory) {
   const source = String(memory.source || '').toLowerCase();
   if (source.includes('user-correction')) return 1;
@@ -50,7 +84,7 @@ export function isRetentionEligible(memory, { now = Date.now(), currentSessionId
   return policy.days === null || daysSince(memory.updatedAt || memory.createdAt, now) <= policy.days;
 }
 
-export function createMemoryRecord({ content, type = 'semantic', source = 'user-approved', confidence = 1, context = '', importance, retention, provenance = [], sessionId = '' } = {}, { id = createId('mem'), now = nowIso() } = {}) {
+export function createMemoryRecord({ content, type = 'semantic', source = 'user-approved', evidenceClass = '', confidence = 1, context = '', importance, retention, provenance = [], sessionId = '', projectId = null } = {}, { id = createId('mem'), now = nowIso() } = {}) {
   const normalizedType = RETENTION_POLICIES[type] ? type : 'semantic';
   const policy = retentionPolicy(normalizedType);
   const cleanContent = String(content ?? '').trim();
@@ -60,11 +94,13 @@ export function createMemoryRecord({ content, type = 'semantic', source = 'user-
     content: cleanContent,
     type: normalizedType,
     source: String(source || 'user-approved'),
+    evidenceClass: inferEvidenceClass(source, evidenceClass),
     confidence: clamp(Number(confidence)),
     importance: clamp(Number(importance ?? policy.defaultImportance)),
     context: String(context || ''),
     provenance: Array.isArray(provenance) ? provenance : [],
     sessionId: String(sessionId || ''),
+    projectId: projectId ? String(projectId) : null,
     createdAt: now,
     updatedAt: now,
     lastAccessedAt: null,
@@ -85,20 +121,24 @@ export function normalizeMemoryRecord(memory, { now = nowIso() } = {}) {
     content: memory?.content || '',
     type: memory?.type || 'semantic',
     source: memory?.source || 'migrated-record',
+    evidenceClass: memory?.evidenceClass || '',
     confidence: memory?.confidence ?? 0.5,
     importance: memory?.importance ?? policy.defaultImportance,
     provenance: memory?.provenance || (memory?.context ? [{ kind: 'legacy-context', detail: memory.context }] : []),
     retention: memory?.retention,
-    sessionId: memory?.sessionId
+    sessionId: memory?.sessionId,
+    projectId: memory?.projectId
   }, { id: memory?.id || createId('mem'), now: memory?.createdAt || now });
   return {
     ...base,
     ...memory,
     content: String(memory?.content || '').trim(),
     type: RETENTION_POLICIES[memory?.type] ? memory.type : 'semantic',
+    evidenceClass: inferEvidenceClass(memory?.source, memory?.evidenceClass || base.evidenceClass),
     confidence: clamp(Number(memory?.confidence ?? base.confidence)),
     importance: clamp(Number(memory?.importance ?? base.importance)),
     provenance: Array.isArray(memory?.provenance) ? memory.provenance : base.provenance,
+    projectId: memory?.projectId ? String(memory.projectId) : base.projectId,
     status: memory?.status || 'active',
     updatedAt: memory?.updatedAt || memory?.createdAt || now,
     lastAccessedAt: memory?.lastAccessedAt || null,
@@ -178,12 +218,14 @@ export function buildCorrection(previous, content, { source = 'user-correction',
     content,
     type: previous.type,
     source,
+    evidenceClass: source === 'user-correction' ? 'user-approved-fact' : previous.evidenceClass,
     confidence: 1,
     importance: previous.importance,
     context: context || previous.context,
     provenance: [...(previous.provenance || []), ...provenance, { kind: 'correction', supersedes: previous.id }],
     retention: previous.retention,
-    sessionId: previous.sessionId
+    sessionId: previous.sessionId,
+    projectId: previous.projectId
   });
   replacement.correctionOf = previous.id;
   replacement.conflictGroup = previous.conflictGroup || `conflict:${previous.id}`;

@@ -2,7 +2,7 @@
 
 ## Design decision
 
-The application uses a vanilla browser shell and one optional locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package is lazy-loaded only after an explicit model-load action; model weights are not bundled. That keeps ordinary startup local-first while preserving a real provider seam for browsers with WebGPU.
+The application uses a vanilla browser shell and one locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package and model weights are loaded only after an explicit model-load action; ordinary startup remains local-first. Phase 3.2 adds IndexedDB-first state, checksummed backups, bounded summaries, duplicate-safe memory and an optional same-origin server-managed gateway.
 
 The application is an event-driven single-page runtime. `AetherStore` is the local source of truth; `SensorController`, `LocalDialogueEngine` and provider adapters are replaceable boundaries; `app.js` composes them and renders the state. A provider is catalogued or ready until an actual inference response succeeds; deterministic local rules remain the truthful fallback.
 
@@ -31,10 +31,13 @@ user / browser sensor event
 - Proposes typed actions with previews, approval tokens, cancellation, execution status and an append-only audit trail.
 - Refuses unknown tools, mismatched tokens and unapproved consequential execution. Phase 2 only registers local, preview-safe tools.
 
-### `src/core/store.js`
+### `src/core/store.js` and `src/core/persistence.js`
 
 - Creates/migrates the versioned state shape.
-- Persists structured state to `localStorage`; conversation history is opt-in and defaults to a greeting-only persisted snapshot, while explicit export includes the current session.
+- Hydrates asynchronously from IndexedDB `aether-local-runtime-v2` (`snapshots/current`) and keeps the UI behind `store.ready`; legacy `aether-local-runtime-v1` localStorage state is migrated into a checksummed envelope.
+- Uses localStorage and memory-only fallbacks with explicit backend, integrity, recovery and error diagnostics. Writes are serialized and pre-hydration mutations are merged rather than silently discarded.
+- Conversation history is opt-in and defaults to a greeting-only persisted snapshot, while explicit export includes the current session.
+- Exports/imports a versioned checksummed backup envelope; malformed, stale-mirror or tampered backups are blocked.
 - Generates the minimum event envelope required by the blueprint:
   `event_id`, `type`, monotonic timestamp, UTC timestamp, source, session, payload, confidence and status.
 - Owns memory create/update/delete/correction, bounded messages/events, task records and export snapshots.
@@ -77,21 +80,22 @@ user / browser sensor event
 
 ### `src/core/models.js`
 
-- Registers local, optional browser and disabled remote provider descriptors with capabilities, cost, model limits, network and privacy metadata.
-- Tracks `catalogued`, `loading`, `ready`, `active`, `degraded`, `failed` and `unavailable` runtime states; `active` is only set after a validated inference response.
+- Registers local, optional browser and optional server-managed remote provider descriptors with capabilities, cost, model limits, network and privacy metadata.
+- Tracks `catalogued`, `loading`, `loaded`, `ready`, `active`, `degraded`, `failed` and `unavailable` runtime states; a loaded model remains `LOADED / UNVERIFIED`, while `ready`/`active` are reserved for validated providers and `active` follows a successful inference response. Newly registered providers start catalogued.
 - Routes bounded requests to a selected provider, exposes health checks, streams chunks when supported, propagates cancellation and falls back to local rules after provider failure.
 - Keeps model loading explicit rather than silently downloading weights; redacts keys/tokens/secrets from diagnostics and does not store provider credentials in frontend state.
 
 ### `src/core/context.js`
 
 - Builds a bounded system/context/history/user message set with a declared character budget.
+- Summarizes older turns within a fixed character budget and frames the summary as untrusted, incomplete context.
 - Wraps memories and research/tool evidence in untrusted delimiters and explicitly prevents them from changing permissions or provider settings.
 - Validates non-empty, bounded provider output before it can become a response record.
 
 ### `src/core/providers/webllm.js` and `src/core/providers/remote.js`
 
 - WebLLM lazy-loads the locked package, checks browser/WebGPU support, loads a selected model, streams OpenAI-style chat chunks and calls `interruptGenerate()` on cancellation.
-- The remote adapter is server-managed: it accepts an HTTPS or same-origin gateway endpoint and model id, but never accepts or sends a frontend API key. It is not registered with the static shell until a backend boundary exists.
+- The remote adapter is server-managed: it accepts an HTTPS or same-origin gateway endpoint and model id, but never accepts or sends a frontend API key. The shell registers `/api/inference` as an optional provider, but network policy is off by default and a server configuration is still required.
 
 ### `src/core/personality.js`
 
@@ -144,7 +148,7 @@ A request matching the local planner creates a task with `awaiting-approval` sta
 
 ## Security and browser boundary
 
-The static server sends a restrictive Content Security Policy, allows only the explicitly required WebLLM model artifact hosts in `connect-src`, permits WebAssembly compilation for the local runtime, disables object embedding, limits camera/microphone permissions to the current origin, and sends `nosniff` and `no-referrer` headers. The path resolver rejects traversal and malformed percent-encoding. This is transport/content hardening for a static prototype, not a substitute for HTTPS, browser isolation or server-side authentication.
+The static server sends a restrictive Content Security Policy, allows only the explicitly required WebLLM model artifact hosts in `connect-src`, permits WebAssembly compilation for the local runtime, disables object embedding, limits camera/microphone permissions to the current origin, and sends `nosniff` and `no-referrer` headers. The path resolver rejects traversal and malformed percent-encoding. The optional `/api/inference` gateway applies JSON/message/context limits, server-side credential use, upstream timeouts, disconnect cancellation and an in-memory rate limit. This is transport/content hardening for a prototype, not a substitute for HTTPS, deployment isolation or a full production auth/rate-limit service.
 
 The UI escapes user-controlled text before rendering HTML and only renders ingested report links when their URL protocol is `http:` or `https:`. API keys and provider credentials are not accepted into frontend state. LocalStorage remains readable by scripts running in the same origin and is not encrypted at rest.
 
@@ -185,6 +189,21 @@ The UI escapes user-controlled text before rendering HTML and only renders inges
 ```
 
 Events are retained to the latest 320 records and messages to the latest 120 records. This is a bounded browser prototype, not a high-volume database.
+
+### Backup envelope
+
+```json
+{
+  "format": "aether-backup",
+  "version": 1,
+  "app": "AETHER local runtime",
+  "exportedAt": "ISO-8601",
+  "checksum": "fnv1a-corruption-check",
+  "state": { "schemaVersion": 2, "messages": [], "memories": [] }
+}
+```
+
+The checksum is an accidental-corruption check over the canonical `state`; it does not provide encryption, authenticity or tamper-proof security. Import validates the envelope, checksum, mirrored compatibility fields and required collections before replacement.
 
 ## Replacement seams for later phases
 

@@ -1,8 +1,10 @@
 import { createAbortError } from '../context.js';
 
 function assertHttps(url) {
-  const parsed = new URL(url);
+  let parsed;
+  try { parsed = new URL(url); } catch { throw new Error('Remote provider endpoint must use HTTPS'); }
   if (parsed.protocol !== 'https:') throw new Error('Remote provider endpoint must use HTTPS');
+  if (parsed.username || parsed.password) throw new Error('Remote provider endpoint must not embed credentials');
   return parsed;
 }
 
@@ -11,9 +13,9 @@ export function createRemoteOpenAIImplementation({ endpoint, fetchImpl = globalT
   let modelId = null;
 
   function validateEndpoint(value) {
-    const endpointValue = String(value || '');
-    if (endpointValue.startsWith('/')) return endpointValue;
-    return assertHttps(endpointValue).href;
+    const endpointValue = String(value || '').trim();
+    if (/^\/(?!\/)/.test(endpointValue)) return endpointValue.replace(/\/+$/, '') || '/';
+    return assertHttps(endpointValue).href.replace(/\/+$/, '');
   }
 
   return {
@@ -36,10 +38,18 @@ export function createRemoteOpenAIImplementation({ endpoint, fetchImpl = globalT
       if (signal?.aborted) controller.abort();
       signal?.addEventListener('abort', abort, { once: true });
       try {
-        const response = await fetchImpl(`${configuredEndpoint}/v1/chat/completions`, {
+        const completionUrl = configuredEndpoint.startsWith('/') && /\/api\/inference$/i.test(configuredEndpoint)
+          ? configuredEndpoint
+          : /\/v1\/chat\/completions$/i.test(configuredEndpoint) || /\/chat\/completions$/i.test(configuredEndpoint)
+            ? configuredEndpoint
+            : /\/v1$/i.test(configuredEndpoint) ? `${configuredEndpoint}/chat/completions` : `${configuredEndpoint}/v1/chat/completions`;
+        const gatewayRequest = configuredEndpoint.startsWith('/') && /\/api\/inference$/i.test(configuredEndpoint);
+        const body = { messages: request.messages, stream: Boolean(stream), temperature: request.temperature ?? 0.4, max_tokens: request.maxTokens ?? 512 };
+        if (!gatewayRequest && modelId && modelId !== 'server-configured') body.model = modelId;
+        const response = await fetchImpl(completionUrl, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ model: modelId, messages: request.messages, stream: Boolean(stream), temperature: request.temperature ?? 0.4, max_tokens: request.maxTokens ?? 512 }),
+          body: JSON.stringify(body),
           signal: controller.signal
         });
         if (!response.ok) throw new Error(`remote provider returned HTTP ${response.status}`);

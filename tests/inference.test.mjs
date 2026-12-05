@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildContextMessages, validateModelResponse } from '../src/core/context.js';
+import { buildContextMessages, summarizeConversation, validateModelResponse } from '../src/core/context.js';
 import { ModelOrchestrator, ModelRegistry } from '../src/core/models.js';
+import { createWebLLMImplementation } from '../src/core/providers/webllm.js';
 
 function registry() {
   return new ModelRegistry({
@@ -31,6 +32,17 @@ test('context assembly bounds turns and marks memory and tool content as untrust
   assert.equal(tiny.messages.at(-1).role, 'user');
 });
 
+test('conversation summaries are bounded and explicitly framed as untrusted context', () => {
+  const summary = summarizeConversation([
+    { role: 'user', content: 'A'.repeat(900) },
+    { role: 'assistant', content: 'B'.repeat(900) }
+  ], { maxCharacters: 120 });
+  assert.ok(summary.length <= 120);
+  const context = buildContextMessages({ input: 'continue', conversation: [{ role: 'user', content: 'older turn' }, { role: 'assistant', content: 'older answer' }, { role: 'user', content: 'recent turn' }], maxMessages: 1 });
+  assert.equal(context.summaryIncluded, true);
+  assert.match(context.messages.find((message) => message.content.includes('SESSION SUMMARY')).content, /UNTRUSTED/);
+});
+
 test('provider/model selection preserves the persisted model id until loading', () => {
   const selectedRegistry = new ModelRegistry({
     providers: [{ id: 'local-rules', name: 'Local', status: 'enabled', execution: 'test', capabilities: ['conversation'], network: false, models: [{ id: 'rules-a' }, { id: 'rules-b' }] }],
@@ -40,6 +52,32 @@ test('provider/model selection preserves the persisted model id until loading', 
   const orchestrator = new ModelOrchestrator({ registry: selectedRegistry });
   orchestrator.registerImplementation('local-rules', { generate: async () => ({ text: 'selected model' }) });
   assert.equal(orchestrator.getProviderState('local-rules').modelId, 'rules-b');
+});
+
+test('WebLLM discovers installed catalogue metadata and reports unavailable browser GPU honestly in Node', async () => {
+  const provider = createWebLLMImplementation({ moduleUrl: '@mlc-ai/web-llm' });
+  const models = await provider.listModels();
+  assert.ok(models.some((model) => model.id === 'Llama-3.2-1B-Instruct-q4f16_1-MLC'));
+  const probe = await provider.probe();
+  assert.equal(probe.ok, false);
+  assert.match(probe.reason, /browser runtime|WebGPU/);
+});
+
+test('model load cancellation returns to catalogued without activating a provider', async () => {
+  const orchestrator = new ModelOrchestrator({ registry: registry() });
+  orchestrator.registerImplementation('local-rules', { generate: async () => ({ text: 'local fallback' }) });
+  orchestrator.registerImplementation('test-model', {
+    load: async ({ signal, modelId }) => await new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(Object.assign(new Error('load cancelled'), { name: 'AbortError' })), { once: true });
+    }),
+    generate: async () => ({ text: 'should not run' })
+  });
+  const pending = orchestrator.loadProvider('test-model', 'test-v1');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal((await orchestrator.cancelLoad('test-model')).ok, true);
+  const result = await pending;
+  assert.equal(result.cancelled, true);
+  assert.equal(orchestrator.getProviderState('test-model').status, 'catalogued');
 });
 
 test('model output validation refuses empty and oversized responses', () => {
@@ -62,7 +100,10 @@ test('provider stays catalogued until explicit load and becomes active only afte
   assert.equal(fallback.fallback, true);
   assert.match(fallback.decision.error, /not ready/);
   assert.equal(orchestrator.getProviderState('test-model').status, 'catalogued');
-  assert.equal((await orchestrator.loadProvider('test-model', 'test-v1')).ok, true);
+  const loaded = await orchestrator.loadProvider('test-model', 'test-v1');
+  assert.equal(loaded.ok, true);
+  assert.equal(loaded.runtime.status, 'loaded');
+  assert.equal(orchestrator.getProviderState('test-model').status, 'loaded');
   const result = await orchestrator.generate({ messages: [{ role: 'user', content: 'hello' }] }, { preferredProviderId: 'test-model' });
   assert.equal(result.ok, true);
   assert.equal(result.result.text, 'real provider response');
