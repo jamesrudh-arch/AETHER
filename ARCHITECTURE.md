@@ -124,7 +124,7 @@ user / browser sensor event
 
 - Coordinates views, forms, navigation, state transitions, confirmation boundaries and rendering.
 - Builds a model-window-bounded provider request from the deterministic baseline, keeps policy intents on the local path, previews streaming output and records provider/context/fallback/privacy evidence.
-- Records bounded resource samples for startup, model load, inference and explicit camera capture; these are observations, not device claims.
+- Records bounded resource samples for startup, model load, inference, explicit camera capture, visibility and viewport/session-age changes; these are observations, not device claims.
 - Renders Intelligence Activity, Task Planner, Research Centre, Agency Queue, Connected Tools and Model Settings without moving policy into the visual shell.
 - Maps event categories to the timeline and renders a capability register with honest statuses.
 - Provides safe text escaping and HTTP(S)-only source links before user content enters HTML.

@@ -84,9 +84,9 @@ Run separately on HTTPS and record the result as **automated**, **simulator** or
 2. Confirm no camera/microphone prompt occurs on first load. Inspect the Diagnostics storage backend and integrity status.
 3. Send ten turns covering a topic reference; enable retention, reload, retrieve, edit, deduplicate, correct, delete and export/import a backup. Tamper a copy and confirm import is blocked.
 4. In Model Settings, inspect WebGPU/catalogue status. Load only with explicit consent; record model-download duration, progress, memory pressure, battery/thermal change, successful inference latency and cancellation behavior.
-5. Enable network policy only with a deliberately configured test gateway. Confirm the browser request is same-origin and contains no API key; confirm server logs/headers do not expose the upstream key.
+5. Enable network policy only with a deliberately configured test gateway. Keep **Share bounded private context remotely** off and confirm the request contains only the current turn/policy context; confirm same-origin routing, no API key and no upstream secret exposure. Only run a second deliberate consent case if the privacy review permits it.
 6. Draft a plan; confirm it remains `awaiting-approval`. Approve/reject and confirm no real-world side effect occurred.
-7. Exercise speech recognition/synthesis, barge-in interruption, camera permission/denial, capture and stop. Record whether processing is browser-local or browser-vendor mediated.
+7. Exercise speech recognition/synthesis, barge-in interruption, camera permission/denial, capture/stop, image staging and the no-analyzer response. Record whether processing is browser-local or browser-vendor mediated; do not call a capture a visual result.
 8. Background and foreground the PWA, then perform an offline reload. Record cache misses, storage behavior and any crash/thermal/battery pressure. Do not claim closed/locked monitoring.
 
 ## Limitations

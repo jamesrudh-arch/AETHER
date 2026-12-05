@@ -51,6 +51,7 @@ let activeInferenceRequestId = null;
 let responseBusy = false;
 let pendingConfirmation = null;
 let toastTimer = 0;
+let resourceSampleTimer = 0;
 recordResourceSample('startup');
 
 function validView(view) {
@@ -107,6 +108,7 @@ function readRuntimeResources() {
     jsHeapUsedBytes: Number.isFinite(memory?.usedJSHeapSize) ? memory.usedJSHeapSize : null,
     jsHeapLimitBytes: Number.isFinite(memory?.jsHeapSizeLimit) ? memory.jsHeapSizeLimit : null,
     visibility: document.visibilityState,
+    sessionAgeMs: Number.isFinite(Date.parse(store.state.session.startedAt)) ? Math.max(0, Date.now() - Date.parse(store.state.session.startedAt)) : null,
     viewport: { width: window.innerWidth, height: window.innerHeight }
   };
 }
@@ -752,7 +754,7 @@ async function captureCamera() {
   const canvas = $('#cameraCanvas');
   const result = sensors.captureCameraSample(video, canvas);
   if (!result.ok) {
-    showToast('Start the camera before capturing a frame.', { error: true });
+    showToast(result.reason === 'camera-frame-not-ready' ? 'Wait for a camera frame before capturing.' : `Frame capture unavailable: ${result.reason}`, { error: true });
     return;
   }
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
@@ -1249,6 +1251,11 @@ window.addEventListener('hashchange', () => {
   if (validView(next)) { currentView = next; renderView(); }
 });
 window.addEventListener('beforeunload', () => sensors.destroy());
+window.addEventListener('visibilitychange', () => recordResourceSample('visibility'));
+window.addEventListener('resize', () => {
+  window.clearTimeout(resourceSampleTimer);
+  resourceSampleTimer = window.setTimeout(() => recordResourceSample('viewport'), 180);
+});
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.register('/sw.js').catch(() => {

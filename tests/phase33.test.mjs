@@ -63,6 +63,8 @@ test('runtime exposes explicit observation, processing and unavailable states', 
   assert.equal(canTransition('IDLE', 'OBSERVING'), true);
   assert.equal(canTransition('OBSERVING', 'PROCESSING'), true);
   assert.equal(canTransition('PROCESSING', 'UNAVAILABLE'), true);
+  assert.equal(canTransition('UNAVAILABLE', 'THINKING'), true);
+  assert.equal(canTransition('ERROR', 'THINKING'), true);
 });
 
 test('voice controls clamp rates and never label browser speech as offline', () => {

@@ -72,7 +72,7 @@ export class SensorController {
       await videoElement.play();
       this.cameraActive = true;
       this.emit('camera.permission_granted', { tracks: this.stream.getVideoTracks().length }, { source: 'camera' });
-      this.emit('camera.frame_available', { width: videoElement.videoWidth, height: videoElement.videoHeight }, { source: 'camera', confidence: 1 });
+      this.emit('camera.preview_started', { width: videoElement.videoWidth || null, height: videoElement.videoHeight || null }, { source: 'camera', confidence: 1 });
       return { ok: true };
     } catch (error) {
       this.stream?.getTracks().forEach((track) => track.stop());
@@ -98,7 +98,9 @@ export class SensorController {
     const height = Math.round(width * (videoElement.videoHeight / videoElement.videoWidth));
     canvasElement.width = width;
     canvasElement.height = height;
-    canvasElement.getContext('2d')?.drawImage(videoElement, 0, 0, width, height);
+    const context = canvasElement.getContext('2d');
+    if (!context) return { ok: false, reason: 'canvas-2d-unavailable' };
+    context.drawImage(videoElement, 0, 0, width, height);
     this.emit('camera.frame_available', { width, height, capturedAt: nowIso(), analysis: 'capture-only; no object model loaded' }, { source: 'camera', confidence: 1 });
     return { ok: true, width, height };
   }

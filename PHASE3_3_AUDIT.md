@@ -73,7 +73,7 @@ The following integration work was added after the baseline audit:
 3. `src/core/voice.js` and `src/core/sensors.js` add rate normalization, voice refresh cleanup, queued speech cancellation, recognition no-match/error status and explicit browser/vendor/offline uncertainty. This remains a browser API integration seam, not offline speech evidence.
 4. `src/core/vision.js` adds bounded image validation, in-memory staging and a real analyzer interface. The UI exposes selected-image/camera-capture staging and an honest `unavailable` path when no analyzer is registered. No visual understanding is claimed.
 5. `src/core/runtime.js` adds `OBSERVING`, `PROCESSING` and `UNAVAILABLE` states. Diagnostics and the capability register distinguish sensor availability, capture-only operation, processing and unsupported analysis.
-6. `src/app.js` adds a separate remote-context consent control, privacy telemetry, model-context metadata, bounded resource samples and explicit vision controls. `state.metrics.resourceSamples` remains observational and bounded.
+6. `src/app.js` adds a separate remote-context consent control, privacy telemetry, model-context metadata, bounded resource samples (including session age, visibility and viewport observations) and explicit vision controls. `state.metrics.resourceSamples` remains observational and bounded.
 7. Documentation in README, ARCHITECTURE and TEST_REPORT now records the privacy consent boundary, evidence categories and remaining NOT TESTED acceptance items.
 
 ## Phase 3.3 automated result
@@ -96,3 +96,13 @@ The implementation changes do not change the baseline limitations. There is stil
 - iPhone 13 mini and iPhone 16 compatibility, battery/thermal behavior and sustained long-session behavior are **NOT TESTED**.
 
 The correct release classification remains: **implementation audited; automated boundaries PASS; critical runtime/provider/browser/device acceptance NOT TESTED**. Do not promote any optional provider, speech path or vision path to `ACTIVE`/understood without direct evidence.
+
+## Phase 3.3 security and permission review
+
+- Camera and microphone remain user-gesture initiated. The server's Permissions-Policy remains `camera=(self), microphone=(self)`; no load-time permission request was introduced.
+- Browser speech is explicitly described as browser/vendor-managed or unverified; no offline recognition/synthesis claim was added. Recognition errors distinguish denied, recoverable and failed states.
+- Image staging accepts only JPEG/PNG/WebP/GIF up to 8 MB, keeps the Blob in the in-memory controller and records metadata/events rather than image bytes in the durable store. No image analyzer is registered.
+- Remote context sharing is a separate persisted opt-in from network policy. Without both, the app builds a current-turn-only request; with both, selected context is capped and reduced before untrusted framing. No frontend credential path was added.
+- Existing CSP, same-origin gateway, server request limits, credential redaction, traversal rejection, output validation and untrusted retrieved-data delimiters remain in force.
+
+This is a code/configuration review only. Deployment penetration testing, browser permission UI, storage quota/private-mode behavior and device security behavior remain **NOT TESTED**.
