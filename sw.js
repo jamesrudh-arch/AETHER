@@ -1,4 +1,4 @@
-const CACHE = 'aether-shell-v2';
+const CACHE = 'aether-shell-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
