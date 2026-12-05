@@ -355,7 +355,8 @@ function renderDiagnostics() {
   const hasSpeechSynthesis = sensors.synthesisSupported;
   const hasCamera = Boolean(navigator.mediaDevices?.getUserMedia);
   const storage = store.storageHealth();
-  const fallbackActive = storage.stateStatus === 'fallback' || storage.backend?.includes('fallback') || storage.stateBackend?.includes('fallback');
+  const fallbackBackends = new Set(['localstorage', 'memory']);
+  const fallbackActive = storage.stateStatus === 'fallback' || storage.backend?.includes('fallback') || storage.stateBackend?.includes('fallback') || fallbackBackends.has(storage.backend) || fallbackBackends.has(storage.stateBackend);
   const recovered = storage.stateStatus === 'recovered' || Boolean(storage.stateRecovery);
   const storageLabel = fallbackActive ? `Fallback active (${storage.stateBackend || storage.backend})` : recovered ? `Recovered (${storage.stateBackend || storage.backend})` : storage.backend === 'indexeddb' || storage.stateBackend?.startsWith('indexeddb') ? `IndexedDB ${storage.stateStatus}` : storage.backend === 'localstorage' ? 'localStorage fallback' : 'memory-only fallback';
   setText('#storageHealth', storage.error ? `${storageLabel}: ${storage.error}` : storageLabel);
