@@ -37,7 +37,15 @@ user / browser sensor event
 - A deterministic, offline dialogue adapter; it is not a language model.
 - Handles explicit memory write/read/delete requests, status, greetings and plan drafting.
 - Uses token overlap for transparent memory retrieval and returns source memory records to the UI.
+- Runs the intelligence analysis/evaluation seam for each response and attaches claims, evidence, conflicts and critique metadata.
 - Never writes an inferred fact. Only an explicit `remember`, form submit or direct control changes memory.
+
+### `src/core/intelligence.js`
+
+- Extracts typed claims from text: facts/assertions, observations, assumptions, interpretations, predictions, questions and unknowns.
+- Links claims to memory evidence, detects structured contradictions and evaluates evidence coverage.
+- Performs a self-critique pass over request coverage, unsupported response claims, contradictions and uncertainty.
+- Returns calibrated workflow confidence and warnings; confidence is not treated as proof.
 
 ### `src/core/sensors.js`
 

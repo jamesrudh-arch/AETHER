@@ -7,6 +7,7 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Responsive desktop/mobile UI designed for Mobile Safari and an iPhone-sized viewport.
 - Event-driven runtime state machine with `IDLE`, `LISTENING`, `THINKING`, `SPEAKING`, `INTERRUPTED` and `ERROR` states.
 - Deterministic local dialogue adapter with explicit intent handling for greetings, status, memory commands and plan drafts. No hosted model or API key is required.
+- Structured intelligence analysis for claims, assumptions, interpretations, unknowns, evidence links, contradictions and self-critique. The analysis is inspectable and does not turn confidence into proof.
 - Structured local memory records with class, provenance, confidence, timestamp, edit, deletion, export and restart persistence.
 - Bounded typed event trail with timestamp, source, confidence and status.
 - Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser. Permission is requested only after the user presses the microphone button.
@@ -47,6 +48,7 @@ src/app.js                 UI orchestration and runtime wiring
 src/core/id.js             IDs, timestamps and display helpers
 src/core/store.js          local persistence and typed record lifecycle
 src/core/engine.js         deterministic local dialogue and retrieval adapter
+src/core/intelligence.js   claims, evidence, contradictions and self-critique
 src/core/sensors.js        opt-in browser microphone, speech and camera APIs
 src/core/runtime.js        validated runtime states and transitions
 scripts/build.mjs          dependency-free production shell check

@@ -7,6 +7,7 @@ const APP_SHELL = [
   '/src/core/id.js',
   '/src/core/store.js',
   '/src/core/engine.js',
+  '/src/core/intelligence.js',
   '/src/core/sensors.js',
   '/src/core/runtime.js',
   '/manifest.webmanifest'
