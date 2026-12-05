@@ -79,7 +79,7 @@ CHANGELOG.md               recoverable delivery notes
 
 The runtime stores state under the `aether-local-runtime-v1` localStorage key. It does not send conversation, memories or captured frames to a server. The static server emits a same-origin Content Security Policy, `nosniff`, `Permissions-Policy` and `no-referrer` headers, but LocalStorage is not encrypted at rest and HTTPS is still required for a production deployment. Browser Speech Recognition and Speech Synthesis are platform APIs and may have browser-specific processing policies; the Diagnostics view reports availability, and the app does not silently treat them as local inference.
 
-Use **Download JSON backup** before resetting. Camera and microphone are off on load. A closed or backgrounded iPhone session cannot be treated as continuous monitoring.
+Conversation retention is off by default: current turns are usable in the live session but are not written to the persisted browser snapshot unless **Retain conversation history** is enabled. An explicit **Download JSON backup** includes the current session by user request. Camera and microphone are off on load. A closed or backgrounded iPhone session cannot be treated as continuous monitoring.
 
 ## Export / backup
 

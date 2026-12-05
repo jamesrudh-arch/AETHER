@@ -25,5 +25,5 @@
 - Added schema-v2 memory lifecycle, inspectable plans, source-provenance research reports and replaceable model/provider orchestration.
 - Added auditable agency tools with risk classes, previews, approval tokens, cancellation and failure audit states.
 - Added responsive Intelligence, Planner, Research, Agency, Connected Tools and Model Settings workspaces while keeping all policy logic in core modules.
-- Added 34 deterministic tests across core intelligence, memory, planner, research, providers, agency and personality.
+- Added 35 deterministic tests across core intelligence, memory, planner, research, providers, agency, personality and privacy retention.
 - Documented the free/open boundary, unverified provider/model status, security limitations and Phase 3 roadmap.

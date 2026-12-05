@@ -37,7 +37,7 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 - `src/app.js`: view orchestration, cancellation token for stale responses, memory controls, sensor controls, avatar binding, PWA registration, intelligence/research/planner/agency workspaces and approval queue.
 - `index.html` / `styles.css`: responsive desktop/mobile UI, conversation, memory, intelligence, planner, research, agency, tools, timeline, diagnostics, settings and policy gate.
 - `manifest.webmanifest` / `sw.js`: PWA metadata and app-shell cache.
-- `tests/core.test.mjs`, `tests/intelligence.test.mjs`, `tests/memory.test.mjs`, `tests/planner.test.mjs`, `tests/research.test.mjs`, `tests/models.test.mjs`, `tests/agency.test.mjs` and `tests/personality.test.mjs`: deterministic tests for the staged core, provider fallback, agency policy, contextual response modes and persistence.
+- `tests/core.test.mjs`, `tests/intelligence.test.mjs`, `tests/memory.test.mjs`, `tests/planner.test.mjs`, `tests/research.test.mjs`, `tests/models.test.mjs`, `tests/agency.test.mjs` and `tests/personality.test.mjs`: deterministic tests for the staged core, provider fallback, agency policy, contextual response modes, privacy retention and persistence.
 
 ### Important boundaries found and preserved
 
@@ -69,7 +69,7 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 | --- | --- | --- |
 | Install from lockfile | PASS | `npm ci` completed successfully with 0 packages added and 0 vulnerabilities reported |
 | Production build | PASS | `npm run build` reported 17 deployable shell files present |
-| Core tests | PASS | `npm test`: 34 tests passed, 0 failed |
+| Core tests | PASS | `npm test`: 35 tests passed, 0 failed |
 | JavaScript syntax | PASS | `npm run check` passed for server, build script, app and all core modules, including personality |
 | Git whitespace check | PASS | `git diff --check` passed before commit |
 | Static server | PASS | `npm run dev` bound to `0.0.0.0:4173` |

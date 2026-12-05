@@ -63,6 +63,19 @@ test('store persists typed event envelopes and supports memory lifecycle', () =>
   assert.equal(typeof snapshot.exportedAt, 'string');
 });
 
+test('conversation retention is opt-in while explicit export still includes the current session', () => {
+  const storage = new MemoryStorage();
+  const store = new AetherStore(storage);
+  store.addMessage('user', 'private turn', { source: 'user' });
+  const restoredWithoutRetention = new AetherStore(storage);
+  assert.equal(restoredWithoutRetention.state.messages.some((message) => message.content === 'private turn'), false);
+  store.update((state) => { state.identity.saveConversation = true; }, 'privacy.conversation_retention_enabled');
+  store.addMessage('user', 'retained turn', { source: 'user' });
+  const restoredWithRetention = new AetherStore(storage);
+  assert.equal(restoredWithRetention.state.messages.some((message) => message.content === 'retained turn'), true);
+  assert.equal(store.exportSnapshot().messages.some((message) => message.content === 'private turn'), true);
+});
+
 test('runtime state machine allows interruption and blocks unknown states', () => {
   assert.equal(canTransition('SPEAKING', 'INTERRUPTED'), true);
   assert.equal(canTransition('INTERRUPTED', 'THINKING'), true);

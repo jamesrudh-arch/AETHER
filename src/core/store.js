@@ -26,6 +26,7 @@ export function createDefaultState() {
       personality: 'calm, precise, curious',
       autoSpeak: false,
       lowResource: false,
+      saveConversation: false,
       voiceName: '',
       activeProviderId: 'local-rules',
       networkAllowed: false,
@@ -122,7 +123,12 @@ export class AetherStore {
 
   save() {
     try {
-      this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      const persisted = clone(this.state);
+      if (persisted.identity.saveConversation !== true) {
+        const greeting = persisted.messages.find((message) => message.source === 'local-runtime') || createDefaultState().messages[0];
+        persisted.messages = [greeting];
+      }
+      this.storage?.setItem(STORAGE_KEY, JSON.stringify(persisted));
     } catch {
       // Storage can be disabled or full; the in-memory runtime remains usable.
     }

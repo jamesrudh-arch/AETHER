@@ -249,7 +249,7 @@ function renderPlanner() {
   }
   list.innerHTML = store.state.plans.map((plan) => {
     const progress = planProgress(plan);
-    return `<article class="plan-record"><div class="plan-record-header"><div><span class="panel-kicker">${safe(plan.status)}</span><h3>${safe(plan.title)}</h3></div><span class="plan-progress">${progress.completed}/${progress.total}</span></div><p>${safe(plan.objective)}</p><div class="plan-step-list">${plan.steps.map((step) => `<div class="plan-step ${safe(step.status)}"><span>${step.status === 'completed' ? '✓' : step.order}</span><div><strong>${safe(step.title)}</strong><small>${safe(step.completionCriteria)}</small></div><button class="icon-button" type="button" data-action="toggle-plan-step" data-plan-id="${safe(plan.id)}" data-step-id="${safe(step.id)}" aria-label="Toggle step">${step.status === 'completed' ? '↶' : '✓'}</button></div>`).join('')}</div><div class="plan-meta"><span>Risks: ${plan.risks.length}</span><span>Dependencies: ${plan.dependencies.length}</span><span>Criteria: ${plan.completionCriteria.length}</span></div></article>`;
+    return `<article class="plan-record"><div class="plan-record-header"><div><span class="panel-kicker">${safe(plan.status)}</span><h3>${safe(plan.title)}</h3></div><div class="plan-header-actions"><span class="plan-progress">${progress.completed}/${progress.total}</span><button class="icon-button" type="button" data-action="edit-plan" data-plan-id="${safe(plan.id)}" aria-label="Edit plan objective">✎</button></div></div><p>${safe(plan.objective)}</p><div class="plan-step-list">${plan.steps.map((step) => `<div class="plan-step ${safe(step.status)}"><span>${step.status === 'completed' ? '✓' : step.order}</span><div><strong>${safe(step.title)}</strong><small>${safe(step.completionCriteria)}</small></div><button class="icon-button" type="button" data-action="toggle-plan-step" data-plan-id="${safe(plan.id)}" data-step-id="${safe(step.id)}" aria-label="Toggle step">${step.status === 'completed' ? '↶' : '✓'}</button></div>`).join('')}</div><div class="plan-meta"><span>Risks: ${plan.risks.length}</span><span>Dependencies: ${plan.dependencies.length}</span><span>Criteria: ${plan.completionCriteria.length}</span></div></article>`;
   }).join('');
 }
 
@@ -395,6 +395,8 @@ function renderSettings() {
   if (autoSpeak && document.activeElement !== autoSpeak) autoSpeak.checked = identity.autoSpeak;
   const lowResource = $('#lowResourceSetting');
   if (lowResource && document.activeElement !== lowResource) lowResource.checked = identity.lowResource;
+  const saveConversation = $('#saveConversationSetting');
+  if (saveConversation && document.activeElement !== saveConversation) saveConversation.checked = identity.saveConversation === true;
   populateVoiceOptions();
   setText('#speakIcon', identity.autoSpeak ? '◉' : '◖');
 }
@@ -729,6 +731,26 @@ function createPlanFromForm(event) {
   showToast('Planning request submitted; the inspectable plan will appear below.');
 }
 
+function editPlanRecord(planId) {
+  const plan = store.state.plans.find((item) => item.id === planId);
+  if (!plan) return;
+  if (plan.status === 'approved' || plan.approval?.status === 'granted') {
+    showToast('Approved plans are locked. Draft a new plan if the objective changed.', { error: true });
+    return;
+  }
+  const objective = window.prompt('Edit the plan objective. The proposal will remain at its approval boundary.', plan.objective);
+  if (objective === null || !objective.trim() || objective.trim() === plan.objective) return;
+  const result = store.updatePlan(planId, { objective: objective.trim(), outcome: objective.trim(), title: objective.trim().slice(0, 72) });
+  if (!result.validation.valid) {
+    showToast(`Plan edit blocked: ${result.validation.errors.join('; ')}`, { error: true });
+    return;
+  }
+  const task = store.state.tasks.find((item) => item.planId === planId);
+  if (task) store.updateTask(task.id, { title: result.plan.title });
+  store.addEvent('cognition.plan_edited', { plan_id: planId, title: result.plan.title }, { source: 'user-controls', status: 'updated' });
+  showToast('Plan objective updated; approval is still required.');
+}
+
 function togglePlanStep(planId, stepId) {
   const plan = store.state.plans.find((item) => item.id === planId);
   const stepItem = plan?.steps.find((item) => item.id === stepId);
@@ -801,6 +823,7 @@ function saveSettings(event) {
     state.identity.personality = $('#identityPersonality').value.trim() || 'calm, precise, curious';
     state.identity.autoSpeak = $('#autoSpeakSetting').checked;
     state.identity.lowResource = $('#lowResourceSetting').checked;
+    state.identity.saveConversation = $('#saveConversationSetting').checked;
     state.identity.voiceName = $('#voiceSetting').value;
     state.identity.activeProviderId = modelRegistry.activeProviderId;
     state.identity.networkAllowed = modelRegistry.networkAllowed;
@@ -855,6 +878,7 @@ function handleClick(event) {
   if (action === 'focus-plan-form') { navigate('planner'); window.setTimeout(() => $('#planObjective').focus(), 50); }
   if (action === 'run-research') runResearchReport();
   if (action === 'toggle-plan-step') togglePlanStep(actionElement.dataset.planId, actionElement.dataset.stepId);
+  if (action === 'edit-plan') editPlanRecord(actionElement.dataset.planId);
   if (action === 'select-model') selectModel(actionElement.dataset.providerId);
   if (action === 'save-model-policy') saveModelPolicy();
   if (action === 'approve-task') approveTask(actionElement.dataset.id);

@@ -32,7 +32,7 @@ user / browser sensor event
 ### `src/core/store.js`
 
 - Creates/migrates the versioned state shape.
-- Persists the whole structured state to `localStorage`.
+- Persists structured state to `localStorage`; conversation history is opt-in and defaults to a greeting-only persisted snapshot, while explicit export includes the current session.
 - Generates the minimum event envelope required by the blueprint:
   `event_id`, `type`, monotonic timestamp, UTC timestamp, source, session, payload, confidence and status.
 - Owns memory create/update/delete/correction, bounded messages/events, task records and export snapshots.
