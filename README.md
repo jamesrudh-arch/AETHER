@@ -51,6 +51,8 @@ src/core/store.js          local persistence and typed record lifecycle
 src/core/memory.js         weighted retrieval, retention and conflict resolution
 src/core/planner.js        inspectable plans, dependencies and recovery
 src/core/research.js       source ingestion, comparison and evidence reports
+src/core/models.js         provider registry and fallback orchestration
+src/core/personality.js    response modes and continuity signals
 src/core/engine.js         deterministic local dialogue and retrieval adapter
 src/core/intelligence.js   claims, evidence, contradictions and self-critique
 src/core/sensors.js        opt-in browser microphone, speech and camera APIs

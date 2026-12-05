@@ -73,6 +73,18 @@ user / browser sensor event
 - Scores source reliability as a heuristic, extracts source claims, compares conflicting evidence and creates reports with citations and limitations.
 - Has no hidden browser fetch and never presents a source as read unless its content was explicitly ingested.
 
+### `src/core/models.js`
+
+- Registers local, optional browser and disabled remote provider descriptors with capabilities, cost, network and privacy metadata.
+- Routes tasks to a selected provider and falls back to the local rules implementation when an optional provider fails.
+- Redacts keys/tokens/secrets from diagnostics; no provider credential is stored in frontend state.
+
+### `src/core/personality.js`
+
+- Keeps recent conversation context and continuity signals separate from the visual UI.
+- Chooses concise, explanatory, clarifying, cautious or supportive response modes from request shape and evaluator warnings.
+- Adds uncertainty language only when the analysis asks for it; it does not rewrite evidence into certainty.
+
 ### `src/core/sensors.js`
 
 - Detects browser Speech Recognition and Speech Synthesis without polyfilling claims.

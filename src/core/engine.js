@@ -1,6 +1,7 @@
 import { analyzeContext, evaluateResponse, tokenize } from './intelligence.js';
 import { searchMemories } from './memory.js';
 import { createPlan } from './planner.js';
+import { buildConversationContext, chooseResponseMode, continuitySignals, shapeResponse } from './personality.js';
 
 const STOP_WORDS = new Set('a an and are as at be but by can could did do for from how i if in is it me my of on or please tell that the their there this to was we what when where which with you your'.split(' '));
 
@@ -45,13 +46,18 @@ export class LocalDialogueEngine {
     const intent = detectIntent(value);
     const memorySearch = searchMemories(state.memories, value, { limit: 4, currentSessionId: state.session.id });
     const memories = memorySearch.records;
-    const contextAnalysis = analyzeContext({ userText: value, memories, context: `session:${state.session.id}` });
+    const conversation = buildConversationContext(state.messages, 8);
+    const conversationEvidence = conversation.filter((message) => message.role === 'user').map((message) => ({ id: `message:${message.id}`, kind: 'conversation', content: message.content, source: message.source || 'conversation', confidence: 0.55, reliability: 0.55 }));
+    const contextAnalysis = analyzeContext({ userText: value, memories, evidence: conversationEvidence, context: `session:${state.session.id}` });
+    const responseMode = chooseResponseMode({ input: value, analysis: contextAnalysis, identity: state.identity });
+    const continuity = continuitySignals(state.messages, state.session.currentTopic);
     const name = state.identity.name || 'AETHER';
     const userName = state.identity.userName || 'there';
     const finish = (result) => {
       const analysis = evaluateResponse({ request: value, response: result.text, analysis: contextAnalysis });
+      const shapedText = shapeResponse(result.text, { mode: responseMode, analysis, identity: state.identity });
       const responseConfidence = clamp((result.confidence ?? 0.5) * 0.7 + analysis.selfCritique.confidence * 0.3);
-      return { ...result, memoryMatches: result.memoryMatches || memorySearch.matches, confidence: responseConfidence, analysis };
+      return { ...result, text: shapedText, responseMode, continuity, memoryMatches: result.memoryMatches || memorySearch.matches, conversation, confidence: responseConfidence, analysis };
     };
 
     if (intent === 'memory.write') {
