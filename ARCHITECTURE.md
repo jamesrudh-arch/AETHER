@@ -2,9 +2,9 @@
 
 ## Design decision
 
-The first delivery uses dependency-free browser JavaScript rather than a framework or hosted inference service. That makes the shell runnable from an iPhone-friendly HTTPS static host, keeps the initial attack surface small, and preserves replaceable interfaces for heavier models later.
+The application uses a vanilla browser shell and one optional locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package is lazy-loaded only after an explicit model-load action; model weights are not bundled. That keeps ordinary startup local-first while preserving a real provider seam for browsers with WebGPU.
 
-The application is an event-driven single-page runtime. `AetherStore` is the local source of truth; `SensorController` and `LocalDialogueEngine` are adapters; `app.js` composes them and renders the state. A future local or remote model can replace `LocalDialogueEngine` without changing memory, event or policy interfaces.
+The application is an event-driven single-page runtime. `AetherStore` is the local source of truth; `SensorController`, `LocalDialogueEngine` and provider adapters are replaceable boundaries; `app.js` composes them and renders the state. A provider is catalogued or ready until an actual inference response succeeds; deterministic local rules remain the truthful fallback.
 
 ## Runtime loop
 
@@ -12,14 +12,16 @@ The application is an event-driven single-page runtime. `AetherStore` is the loc
 user / browser sensor event
   → SensorController or UI normalises it
   → AetherStore.addEvent() appends an event envelope
-  → app state updates attention/session metrics
-  → LocalDialogueEngine retrieves relevant records and proposes output
+  → LocalDialogueEngine builds a deterministic baseline and retrieves bounded local context
+  → ModelOrchestrator selects a loaded provider, validates output and streams/cancels when supported
+  → untrusted memory/evidence remains delimited; policy intents stay on the deterministic path
+  → provider failure or unavailable model returns to local rules without a false active label
   → policy boundary applies explicit local operations only
   → response is stored and emitted as dialogue.assistant_turn
   → optional Speech Synthesis / avatar state follows the actual response
 ```
 
-`submitText()` uses a request sequence as a cancellation token. A newer turn invalidates an older pending response. When browser speech is active, a new user turn calls `SpeechSynthesis.cancel()` and records `dialogue.interruption` before processing the new turn.
+`submitText()` uses a request sequence plus an orchestrator request id as cancellation tokens. A newer turn asks the active provider to cancel and invalidates stale UI output. When browser speech is active, a new user turn calls `SpeechSynthesis.cancel()` and records `dialogue.interruption` before processing the new turn.
 
 ## Modules
 
@@ -75,9 +77,21 @@ user / browser sensor event
 
 ### `src/core/models.js`
 
-- Registers local, optional browser and disabled remote provider descriptors with capabilities, cost, network and privacy metadata.
-- Routes tasks to a selected provider and falls back to the local rules implementation when an optional provider fails.
-- Redacts keys/tokens/secrets from diagnostics; no provider credential is stored in frontend state.
+- Registers local, optional browser and disabled remote provider descriptors with capabilities, cost, model limits, network and privacy metadata.
+- Tracks `catalogued`, `loading`, `ready`, `active`, `degraded`, `failed` and `unavailable` runtime states; `active` is only set after a validated inference response.
+- Routes bounded requests to a selected provider, exposes health checks, streams chunks when supported, propagates cancellation and falls back to local rules after provider failure.
+- Keeps model loading explicit rather than silently downloading weights; redacts keys/tokens/secrets from diagnostics and does not store provider credentials in frontend state.
+
+### `src/core/context.js`
+
+- Builds a bounded system/context/history/user message set with a declared character budget.
+- Wraps memories and research/tool evidence in untrusted delimiters and explicitly prevents them from changing permissions or provider settings.
+- Validates non-empty, bounded provider output before it can become a response record.
+
+### `src/core/providers/webllm.js` and `src/core/providers/remote.js`
+
+- WebLLM lazy-loads the locked package, checks browser/WebGPU support, loads a selected model, streams OpenAI-style chat chunks and calls `interruptGenerate()` on cancellation.
+- The remote adapter is server-managed: it accepts an HTTPS or same-origin gateway endpoint and model id, but never accepts or sends a frontend API key. It is not registered with the static shell until a backend boundary exists.
 
 ### `src/core/personality.js`
 
@@ -102,6 +116,7 @@ user / browser sensor event
 ### `src/app.js`
 
 - Coordinates views, forms, navigation, state transitions, confirmation boundaries and rendering.
+- Builds a bounded provider request from the deterministic baseline, keeps policy intents on the local path, previews streaming output and records provider/context/fallback evidence.
 - Renders Intelligence Activity, Task Planner, Research Centre, Agency Queue, Connected Tools and Model Settings without moving policy into the visual shell.
 - Maps event categories to the timeline and renders a capability register with honest statuses.
 - Provides safe text escaping and HTTP(S)-only source links before user content enters HTML.
@@ -129,7 +144,7 @@ A request matching the local planner creates a task with `awaiting-approval` sta
 
 ## Security and browser boundary
 
-The static server sends a restrictive same-origin Content Security Policy, disables object embedding, limits camera/microphone permissions to the current origin, and sends `nosniff` and `no-referrer` headers. The path resolver rejects traversal and malformed percent-encoding. This is transport/content hardening for a static prototype, not a substitute for HTTPS, browser isolation or server-side authentication.
+The static server sends a restrictive Content Security Policy, allows only the explicitly required WebLLM model artifact hosts in `connect-src`, permits WebAssembly compilation for the local runtime, disables object embedding, limits camera/microphone permissions to the current origin, and sends `nosniff` and `no-referrer` headers. The path resolver rejects traversal and malformed percent-encoding. This is transport/content hardening for a static prototype, not a substitute for HTTPS, browser isolation or server-side authentication.
 
 The UI escapes user-controlled text before rendering HTML and only renders ingested report links when their URL protocol is `http:` or `https:`. API keys and provider credentials are not accepted into frontend state. LocalStorage remains readable by scripts running in the same origin and is not encrypted at rest.
 
@@ -173,9 +188,9 @@ Events are retained to the latest 320 records and messages to the latest 120 rec
 
 ## Replacement seams for later phases
 
-1. Replace `LocalDialogueEngine.respond()` with a streaming model adapter returning the same result shape plus cancellation support.
+1. Extend the provider gateway with tested IndexedDB-backed model/cache metadata, health persistence and device budgets.
 2. Add a real VAD/ASR adapter behind `SensorController` while retaining `transcript.partial` and `transcript.final` events.
 3. Add a Web Worker/WebAssembly vision adapter consuming `camera.frame_available` and emitting typed `vision.*` events.
-4. Move state to IndexedDB/SQLite when record volume or concurrent writes exceed localStorage safety.
+4. Move memory and event state to IndexedDB/SQLite when record volume or concurrent writes exceed localStorage safety.
 5. Add a model-driven viseme stream with measured audio/viseme offsets before claiming avatar sync.
 6. Add authenticated, encrypted sync only as an opt-in feature with a separate privacy review.

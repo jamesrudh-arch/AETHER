@@ -1,12 +1,14 @@
 import { createId, formatRelativeTime, formatTime, nowIso } from './core/id.js';
 import { AetherStore, MEMORY_TYPES, createDefaultState } from './core/store.js';
-import { LocalDialogueEngine } from './core/engine.js';
+import { LocalDialogueEngine, reviewExternalResponse } from './core/engine.js';
 import { SensorController } from './core/sensors.js';
 import { transitionRuntimeState } from './core/runtime.js';
 import { approvePlan, planProgress, requestPlanApproval } from './core/planner.js';
 import { ModelOrchestrator, ModelRegistry, createLocalRulesImplementation } from './core/models.js';
 import { AgencyEngine, createLocalAgencyTools } from './core/agency.js';
+import { buildContextMessages } from './core/context.js';
 import { ResearchEngine } from './core/research.js';
+import { createWebLLMImplementation } from './core/providers/webllm.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -16,9 +18,10 @@ const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 const store = new AetherStore();
 const engine = new LocalDialogueEngine({ getState: () => store.state });
-const modelRegistry = new ModelRegistry({ activeProviderId: store.state.identity.activeProviderId || 'local-rules', networkAllowed: store.state.identity.networkAllowed === true, lowResource: store.state.identity.lowResource });
+const modelRegistry = new ModelRegistry({ activeProviderId: store.state.identity.activeProviderId || 'local-rules', activeModelId: store.state.identity.activeModelId || null, networkAllowed: store.state.identity.networkAllowed === true, lowResource: store.state.identity.lowResource });
 const modelOrchestrator = new ModelOrchestrator({ registry: modelRegistry });
 modelOrchestrator.registerImplementation('local-rules', createLocalRulesImplementation(engine));
+modelOrchestrator.registerImplementation('webllm', createWebLLMImplementation());
 const agency = new AgencyEngine({ tools: [
   ...createLocalAgencyTools({ store }),
   {
@@ -33,8 +36,8 @@ for (const action of store.state.actions) agency.restoreAction(action);
 const researchEngine = new ResearchEngine();
 let currentView = validView(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'conversation';
 let requestSequence = 0;
+let activeInferenceRequestId = null;
 let responseBusy = false;
-let responseStartedAt = 0;
 let pendingConfirmation = null;
 let toastTimer = 0;
 
@@ -303,7 +306,17 @@ function renderModelSettings() {
   const list = $('#modelProviderList');
   if (!list) return;
   const providers = modelRegistry.snapshot();
-  list.innerHTML = providers.map((provider) => `<article class="model-provider ${provider.id === modelRegistry.activeProviderId ? 'is-active' : ''}"><div><strong>${safe(provider.name)}</strong><small>${safe(provider.id)} · ${safe(provider.execution)} · ${safe(provider.cost)}</small><p>${safe(provider.note)}</p></div><span class="model-provider-status">${provider.id === modelRegistry.activeProviderId ? 'ACTIVE' : safe(provider.status)}</span>${provider.status === 'enabled' || provider.status === 'available' ? `<button class="button button-quiet" type="button" data-action="select-model" data-provider-id="${safe(provider.id)}">Use</button>` : ''}</article>`).join('');
+  list.innerHTML = providers.map((provider) => {
+    const runtime = modelOrchestrator.getProviderState(provider.id);
+    const selectedModel = provider.models?.find((model) => model.id === runtime.modelId) || provider.models?.[0];
+    const runtimeLabels = { catalogued: 'CATALOGUED', loading: 'LOADING', ready: 'LOADED / UNVERIFIED', active: 'ACTIVE / VERIFIED', degraded: 'DEGRADED', failed: 'FAILED', unavailable: 'UNAVAILABLE' };
+    const runtimeLabel = runtime.status === 'active' && provider.id === modelRegistry.activeProviderId ? 'ACTIVE / VERIFIED' : (runtimeLabels[runtime.status] || runtime.status.toUpperCase());
+    const modelPicker = provider.models?.length ? `<label class="model-choice">Model<select data-model-picker="${safe(provider.id)}">${provider.models.map((model) => `<option value="${safe(model.id)}"${model.id === selectedModel?.id ? ' selected' : ''}>${safe(model.name || model.id)}</option>`).join('')}</select></label>` : '';
+    const action = provider.id === 'webllm' && selectedModel
+      ? `${modelPicker}<button class="button button-quiet" type="button" data-action="load-model" data-provider-id="${safe(provider.id)}" data-model-id="${safe(selectedModel.id)}">${runtime.status === 'ready' || runtime.status === 'active' ? 'Use loaded model' : 'Load model'}</button>`
+      : provider.id === 'local-rules' ? `${modelPicker}<button class="button button-quiet" type="button" data-action="select-model" data-provider-id="${safe(provider.id)}">Use</button>` : '';
+    return `<article class="model-provider ${provider.id === modelRegistry.activeProviderId && runtime.status === 'active' ? 'is-active' : ''}"><div><strong>${safe(provider.name)}</strong><small>${safe(provider.id)} · ${safe(provider.execution)} · ${safe(provider.cost)} · ${safe(selectedModel?.quantization || 'no model selected')}</small><p>${safe(provider.note)}</p></div><span class="model-provider-status">${safe(runtimeLabel)}</span><div class="model-provider-actions">${action}</div></article>`;
+  }).join('');
   $('#networkModelSetting').checked = modelRegistry.networkAllowed;
 }
 
@@ -483,12 +496,13 @@ function handleSensorState(nextState) {
 function submitText(text, source = 'typed') {
   const value = String(text).trim();
   if (!value) return;
+  if (activeInferenceRequestId) void modelOrchestrator.cancel(activeInferenceRequestId);
   const wasSpeaking = sensors.speaking;
   if (wasSpeaking) sensors.cancelSpeech('user-barge-in');
   requestSequence += 1;
   const requestId = requestSequence;
+  const turnStartedAt = performance.now();
   responseBusy = true;
-  responseStartedAt = performance.now();
   $('#messageInput').value = '';
   resizeComposer();
   store.addMessage('user', value, { source: source === 'voice' ? 'microphone' : 'user' });
@@ -496,12 +510,50 @@ function submitText(text, source = 'typed') {
   if (wasSpeaking) store.addEvent('dialogue.interruption', { reason: 'new user turn while speaking' }, { source: 'microphone' });
   setRuntimeState('THINKING', 'new user turn');
   $('#thinkingIndicator').hidden = false;
+  $('#streamPreview').hidden = true;
+  $('#streamPreview').textContent = '';
   const delay = store.state.identity.lowResource ? 180 : 340;
   window.setTimeout(async () => {
     if (requestId !== requestSequence) return;
-    const generated = await modelOrchestrator.generate(value, { capability: 'conversation' });
-    const result = generated.ok ? generated.result : engine.respond(value);
-    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', reason: generated.decision?.reason || 'fallback', capability: 'conversation' }, { source: 'model-orchestrator', confidence: 1, status: generated.ok ? 'observed' : 'fallback' });
+    const localBaseline = engine.respond(value);
+    const context = buildContextMessages({
+      input: value,
+      conversation: localBaseline.conversation,
+      memories: localBaseline.memoryMatches?.map((match) => match.memory) || [],
+      evidence: localBaseline.analysis?.evidence || []
+    });
+    const inferenceRequestId = `turn:${requestId}`;
+    activeInferenceRequestId = inferenceRequestId;
+    let streamedText = '';
+    let generated;
+    try {
+      generated = await modelOrchestrator.generate({ input: value, messages: context.messages, maxTokens: store.state.identity.lowResource ? 256 : 512 }, {
+        capability: 'conversation',
+        preferredProviderId: modelRegistry.activeProviderId,
+        requestId: inferenceRequestId,
+        stream: true,
+        onChunk: (chunk) => {
+          if (requestId !== requestSequence) return;
+          streamedText += chunk;
+          $('#streamPreview').textContent = streamedText;
+          $('#streamPreview').hidden = false;
+        }
+      });
+    } catch (error) {
+      generated = { ok: false, requestId: inferenceRequestId, error: error?.message || String(error), decision: { providerId: modelRegistry.activeProviderId, reason: 'orchestrator-error' } };
+    }
+    if (activeInferenceRequestId === inferenceRequestId) activeInferenceRequestId = null;
+    if (requestId !== requestSequence) return;
+    const policyIntent = ['memory.write', 'memory.read', 'memory.delete', 'agency.plan', 'system.status'];
+    const policyHandledLocally = policyIntent.includes(localBaseline.intent);
+    const usesModelText = generated.ok && !generated.fallback && generated.decision?.providerId !== 'local-rules' && generated.result?.text && !policyHandledLocally;
+    const result = policyHandledLocally
+      ? localBaseline
+      : usesModelText
+        ? reviewExternalResponse({ input: value, text: generated.result.text, baseResult: localBaseline, state: store.state })
+        : (generated.ok ? generated.result : localBaseline);
+    const inferenceStatus = generated.ok ? (generated.fallback ? 'fallback' : 'observed') : (generated.cancelled ? 'cancelled' : 'failed');
+    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', reason: generated.decision?.reason || 'fallback', capability: 'conversation', request_id: generated.requestId, context_id: context.id, context_characters: context.characters, fallback: Boolean(generated.fallback), error: generated.error || null }, { source: 'model-orchestrator', confidence: 1, status: inferenceStatus });
     if (result.intent === 'memory.write' && result.memory) {
       store.addEvent('memory.write_requested', { content: result.memory.content, source: 'explicit user command' }, { source: 'dialogue', confidence: 1, status: 'approval-granted' });
       store.addMemory(result.memory);
@@ -523,7 +575,7 @@ function submitText(text, source = 'typed') {
       store.update((state) => { state.metrics.memoryRetrievals += 1; }, 'metrics.memory.retrieval');
       store.addEvent('memory.retrieval_completed', { ids: result.memories.map((memory) => memory.id), count: result.memories.length, matches: result.memoryMatches?.map((match) => ({ id: match.memory.id, score: match.score, reasons: match.reasons })) || [] }, { source: 'local-memory', confidence: result.confidence });
     }
-    const latency = performance.now() - responseStartedAt;
+    const latency = performance.now() - turnStartedAt;
     store.update((state) => {
       state.metrics.turns += 1;
       state.metrics.responseLatencies.push(Math.round(latency));
@@ -532,11 +584,12 @@ function submitText(text, source = 'typed') {
       const words = value.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter((word) => word.length > 3 && !['what', 'that', 'this', 'please'].includes(word));
       if (words.length) state.session.currentTopic = words.slice(0, 4).join(' ');
     }, 'cognition.response_ready');
-    store.addMessage('assistant', result.text, { confidence: result.confidence, source: 'local-dialogue-engine', analysis: result.analysis, responseMode: result.responseMode, continuity: result.continuity, citations: result.memoryMatches?.map((match) => match.memory.id) || [] });
-    store.addEvent('dialogue.assistant_turn', { text: result.text, intent: result.intent, latency_ms: Math.round(latency) }, { source: 'local-dialogue-engine', confidence: result.confidence });
+    const messageSource = result.source === 'model-provider' ? `model:${generated.decision?.providerId || 'provider'}` : 'local-dialogue-engine';
+    store.addMessage('assistant', result.text, { confidence: result.confidence, source: messageSource, analysis: result.analysis, responseMode: result.responseMode, continuity: result.continuity, citations: result.memoryMatches?.map((match) => match.memory.id) || [] });
+    store.addEvent('dialogue.assistant_turn', { text: result.text, intent: result.intent, latency_ms: Math.round(latency), provider_id: generated.decision?.providerId || 'local-rules' }, { source: messageSource, confidence: result.confidence });
     responseBusy = false;
-    if (requestId !== requestSequence) return;
     $('#thinkingIndicator').hidden = true;
+    $('#streamPreview').hidden = true;
     if (store.state.identity.autoSpeak) {
       sensors.speak(result.text, store.state.identity.voiceName);
     } else {
@@ -796,13 +849,52 @@ function runResearchReport() {
   showToast(report.status === 'insufficient-evidence' ? 'Report created with insufficient-evidence status.' : 'Evidence report created.');
 }
 
+async function loadModel(providerId, modelId) {
+  const provider = modelRegistry.get(providerId);
+  if (!provider) return;
+  setText('#modelLoadStatus', `Loading ${modelId}. The browser may download model artifacts; keep this tab open.`);
+  try {
+    const loaded = await modelOrchestrator.loadProvider(providerId, modelId, {
+      onProgress: (progress) => {
+        const percent = Number.isFinite(progress.progress) ? ` ${Math.round(progress.progress * 100)}%` : '';
+        setText('#modelLoadStatus', `${safe(provider.name)} · ${safe(progress.phase || 'loading')}${percent}`);
+      }
+    });
+    if (!loaded.ok) {
+      store.addEvent('cognition.model_load_failed', { provider_id: providerId, model_id: modelId, error: loaded.error }, { source: 'model-orchestrator', status: 'failed' });
+      showToast(`Model load failed: ${loaded.error}. Local rules remain available.`, { error: true });
+      setText('#modelLoadStatus', `Not ready: ${loaded.error}`);
+      renderModelSettings();
+      return;
+    }
+    const selected = modelRegistry.setActive(providerId);
+    if (!selected.ok) throw new Error(selected.error);
+    modelRegistry.activeModelId = modelId;
+    store.update((state) => {
+      state.identity.activeProviderId = providerId;
+      state.identity.activeModelId = modelId;
+    }, 'model.provider.loaded');
+    store.addEvent('cognition.model_loaded', { provider_id: providerId, model_id: modelId, runtime: loaded.runtime?.status || 'ready' }, { source: 'model-orchestrator', status: 'ready' });
+    setText('#modelLoadStatus', `${provider.name} loaded. It will be marked active only after the next successful inference request.`);
+    showToast(`${provider.name} loaded; send a message to verify inference.`);
+  } catch (error) {
+    setText('#modelLoadStatus', `Model load failed: ${error.message}`);
+    showToast(`Model load failed: ${error.message}`, { error: true });
+  }
+  renderModelSettings();
+}
+
 function selectModel(providerId) {
   const result = modelRegistry.setActive(providerId);
   if (!result.ok) {
     showToast(`Model not selected: ${result.error}.`, { error: true });
     return;
   }
-  store.update((state) => { state.identity.activeProviderId = providerId; }, 'model.provider.selected');
+  modelRegistry.activeModelId = result.provider.models?.[0]?.id || null;
+  store.update((state) => {
+    state.identity.activeProviderId = providerId;
+    state.identity.activeModelId = modelRegistry.activeModelId;
+  }, 'model.provider.selected');
   store.addEvent('cognition.model_provider_selected', { provider_id: providerId }, { source: 'settings' });
   showToast(`${result.provider.name} selected. Optional providers still require their package and model artifacts.`);
 }
@@ -880,6 +972,10 @@ function handleClick(event) {
   if (action === 'toggle-plan-step') togglePlanStep(actionElement.dataset.planId, actionElement.dataset.stepId);
   if (action === 'edit-plan') editPlanRecord(actionElement.dataset.planId);
   if (action === 'select-model') selectModel(actionElement.dataset.providerId);
+  if (action === 'load-model') {
+    const selectedModel = actionElement.closest('.model-provider')?.querySelector('[data-model-picker]')?.value || actionElement.dataset.modelId;
+    void loadModel(actionElement.dataset.providerId, selectedModel);
+  }
   if (action === 'save-model-policy') saveModelPolicy();
   if (action === 'approve-task') approveTask(actionElement.dataset.id);
   if (action === 'reject-task') rejectTask(actionElement.dataset.id);

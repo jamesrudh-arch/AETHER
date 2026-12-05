@@ -29,6 +29,7 @@ export function createDefaultState() {
       saveConversation: false,
       voiceName: '',
       activeProviderId: 'local-rules',
+      activeModelId: 'rules-v1',
       networkAllowed: false,
       theme: 'dark'
     },

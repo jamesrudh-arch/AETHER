@@ -35,6 +35,18 @@ export function detectIntent(input) {
   return 'conversation.general';
 }
 
+export function reviewExternalResponse({ input = '', text = '', baseResult = {}, state = {} } = {}) {
+  const analysis = evaluateResponse({ request: input, response: text, analysis: baseResult.analysis });
+  const shapedText = shapeResponse(text, { mode: baseResult.responseMode || 'concise', analysis, identity: state.identity || {} });
+  return {
+    ...baseResult,
+    text: shapedText,
+    source: 'model-provider',
+    confidence: clamp((baseResult.confidence ?? 0.5) * 0.4 + analysis.selfCritique.confidence * 0.6),
+    analysis
+  };
+}
+
 export class LocalDialogueEngine {
   constructor({ getState }) {
     this.getState = getState;

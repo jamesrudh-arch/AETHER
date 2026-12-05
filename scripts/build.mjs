@@ -18,7 +18,10 @@ const required = [
   'src/core/planner.js',
   'src/core/research.js',
   'src/core/sensors.js',
-  'src/core/runtime.js'
+  'src/core/runtime.js',
+  'src/core/context.js',
+  'src/core/providers/webllm.js',
+  'src/core/providers/remote.js'
 ];
 
 for (const relativePath of required) {
@@ -31,4 +34,4 @@ if (!html.includes('src/app.js') || !html.includes('manifest.webmanifest')) {
 }
 
 console.log(`AETHER production check passed: ${required.length} deployable shell files present.`);
-console.log('This is a dependency-free static application; deployment serves the repository root directly.');
+console.log('The runtime uses a static shell plus an optional WebLLM package; deployment must install from package-lock.json before serving the repository root.');

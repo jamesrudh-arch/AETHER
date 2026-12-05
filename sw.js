@@ -1,4 +1,4 @@
-const CACHE = 'aether-shell-v3';
+const CACHE = 'aether-shell-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -16,6 +16,9 @@ const APP_SHELL = [
   '/src/core/research.js',
   '/src/core/sensors.js',
   '/src/core/runtime.js',
+  '/src/core/context.js',
+  '/src/core/providers/webllm.js',
+  '/src/core/providers/remote.js',
   '/manifest.webmanifest'
 ];
 
@@ -38,6 +41,6 @@ self.addEventListener('fetch', (event) => {
       const copy = response.clone();
       caches.open(CACHE).then((cache) => cache.put(event.request, copy));
       return response;
-    }).catch(() => caches.match('/index.html')))
+    }).catch(() => event.request.mode === 'navigate' ? caches.match('/index.html') : Response.error()))
   );
 });

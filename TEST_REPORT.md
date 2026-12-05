@@ -1,7 +1,7 @@
 # AETHER audit and test report
 
 Date: 5 December 2026 (UTC)
-Build under audit: `0.2.0` (Phase 2 integration)
+Build under audit: `0.2.1` (Phase 3.1 provider gateway increment)
 Repository: https://github.com/jamesrudh-arch/AETHER
 Working branch: `arena/525782f8-aether`
 
@@ -41,8 +41,9 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 
 ### Important boundaries found and preserved
 
-- There is no hosted LLM, paid API or cloud inference dependency.
-- The local dialogue adapter is not presented as a general language model.
+- The default local rules adapter is not a general language model and no paid API is connected.
+- A real WebLLM adapter is now installed and lazy-loaded only after explicit model loading, but browser WebGPU/model inference has not been executed in this environment and remains unverified.
+- A server-managed remote adapter has no frontend API-key path and is not connected to the static shell.
 - The memory source of truth is structured localStorage in this build; it is not a vector database.
 - Browser ASR/TTS are optional platform APIs and may have browser-specific processing policies.
 - Camera support is permissioned frame capture only. No object, face or pose model is bundled.
@@ -54,13 +55,16 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 
 - Added `package-lock.json` with `lockfileVersion: 3`.
 - Added `.gitignore` for `node_modules`, caches, logs, builds, environment files and coverage.
-- Added `npm run build`, a dependency-free production shell validation that checks all deployable files and module references.
+- Added `npm run build`, a production shell/module validation that checks all deployable files and module references.
 - Added explicit runtime transition validation in `src/core/runtime.js`.
 - Added a visible Diagnostics → Agency queue with Approve and Reject controls for proposed plans.
 - Added the Agency Queue, Connected Tools registry, Intelligence Activity, Task Planner, Research Centre and Model Settings workspaces.
 - Added approval events: `action.approval_requested`, `action.approval_granted`, `action.cancelled` and `action.completed` with an honest no-side-effect outcome.
 - Added replaceable model/provider selection with offline policy and fallback diagnostics.
-- Extended tests for intelligence, memory, planning, research, model fallback, agency policy and personality continuity.
+- Added a bounded context gateway, untrusted memory/evidence delimiters, model output validation, health/load/runtime states, streaming callbacks and cancellation.
+- Added a real lazy WebLLM/WebGPU adapter and explicit Settings model-load control; it remains unverified until browser inference evidence exists.
+- Added a server-managed OpenAI-compatible streaming adapter with no frontend credential path.
+- Extended tests for intelligence, memory, planning, research, model fallback, agency policy, personality continuity, context limits, cancellation, streaming SSE and credential boundaries.
 - Updated README, architecture, changelog, dependency and audit documentation.
 
 ## 4. Automated checks actually executed
@@ -68,15 +72,15 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 | Check | Status | Command / evidence |
 | --- | --- | --- |
 | Install from lockfile | PASS | `npm ci` completed successfully with 0 packages added and 0 vulnerabilities reported |
-| Production build | PASS | `npm run build` reported 17 deployable shell files present |
-| Core tests | PASS | `npm test`: 35 tests passed, 0 failed |
-| JavaScript syntax | PASS | `npm run check` passed for server, build script, app and all core modules, including personality |
+| Production build | PASS | `npm run build` reported 20 deployable shell/module files present |
+| Core tests | PASS | `npm test`: 43 tests passed, 0 failed |
+| JavaScript syntax | PASS | `npm run check` passed for server, build script, app, provider adapters and all core modules |
 | Git whitespace check | PASS | `git diff --check` passed before commit |
 | Static server | PASS | `npm run dev` bound to `0.0.0.0:4173` |
-| Static security headers | PASS | Same-origin CSP, `nosniff`, `Permissions-Policy` and `no-referrer` are emitted; malformed/traversal paths are rejected without a server crash |
+| Static security headers | PASS | CSP (including explicit WebLLM artifact hosts), `nosniff`, `Permissions-Policy` and `no-referrer` are emitted; malformed/traversal paths are rejected without a server crash |
 | HTTP root | PASS | `GET /` returned HTTP 200 |
 | Application module | PASS | `GET /src/app.js` returned HTTP 200 after Phase 2 workspace integration |
-| Core modules | PASS | `GET /src/core/store.js`, `engine.js`, `sensors.js`, `runtime.js`, `agency.js`, `research.js`, `models.js` and `personality.js` returned HTTP 200 |
+| Core modules | PASS | `GET /src/core/store.js`, `engine.js`, `sensors.js`, `runtime.js`, `agency.js`, `research.js`, `models.js`, `context.js`, `providers/webllm.js`, `providers/remote.js` and `personality.js` returned HTTP 200 |
 | PWA assets | PASS | `GET /manifest.webmanifest`, `GET /sw.js` and the new shell assets returned HTTP 200 |
 
 ## 5. Acceptance matrix
@@ -94,6 +98,10 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 | Agency risk gating | PASS | 5 agency tests cover read-only execution, consequential token matching, rejection, failure audit and local store tools. |
 | Research provenance boundary | PASS | Research tests cover safe URL shape, reliability heuristics, conflict reporting, citations and insufficient evidence. |
 | Provider fallback and secret redaction | PASS | Model tests cover offline selection, optional selection, provider failure fallback and redacted config. |
+| Provider runtime states and health | PASS | P3.1 tests keep a provider catalogued until explicit load, expose health, and mark it active only after validated inference. |
+| Bounded context and prompt-injection isolation | PASS | Context tests enforce a character budget and label memory/evidence as untrusted; connector-specific fixtures remain future work. |
+| Streaming and cancellation boundary | PASS | Remote SSE test observes chunks; orchestrator test reaches provider cancellation; browser WebLLM cancellation remains unverified. |
+| WebLLM browser inference | NOT TESTED | The adapter is installed and wired, but no WebGPU-capable browser/model download/inference run was executed in this sandbox. |
 | Interrupt assistant playback | BLOCKED | `speechSynthesis.cancel()` and interruption events are wired, but this environment had no interactive browser audio/microphone to execute a real barge-in. |
 | Natural turn-taking | NOT TESTED | Requires real browser audio timing. |
 | Camera permission only after explicit action | PASS | Camera startup is only called from the Enable camera control; initialization does not request camera permission. |
@@ -121,9 +129,9 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 
 - No interactive browser automation or physical-device test was available in the development sandbox; HTTP/static launch was verified, but browser console and sensor execution remain unverified.
 - The Research Centre only analyzes excerpts explicitly ingested by the user. It does not fetch or verify arbitrary URLs.
-- Optional WebLLM/Transformers.js providers are catalogued but not bundled, loaded or benchmarked; the default local rules adapter is not a general language model.
+- WebLLM software and adapter are bundled through the lockfile, but model weights are not bundled, browser loading/inference is not benchmarked, and the default local rules adapter is not a general language model. Transformers.js remains catalogue-only.
 - Agency tools are local and preview-safe. Approval records policy state but no external connector or real-world side effect is connected.
 - LocalStorage is not encrypted at rest; deletion, export and retention controls are application-level controls.
-- No production bundler is needed; deployment serves the repository root as a static application.
+- No production bundler is needed for the shell; deployment must install the locked npm dependency before serving the repository root if WebLLM loading is offered.
 - Full local ASR, VAD, TTS, vision inference, temporal scene understanding and model-driven avatar lip-sync remain future phases.
 - `main` remains the original README-only base branch; the complete application is on `arena/525782f8-aether` and should be reviewed/merged through a pull request by the repository owner.
