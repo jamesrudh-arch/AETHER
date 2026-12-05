@@ -46,6 +46,7 @@ index.html                 responsive application shell
 styles.css                 visual system and responsive layout
 src/app.js                 UI orchestration and runtime wiring
 src/core/id.js             IDs, timestamps and display helpers
+src/core/agency.js         typed tools, risk classes and audit records
 src/core/store.js          local persistence and typed record lifecycle
 src/core/memory.js         weighted retrieval, retention and conflict resolution
 src/core/planner.js        inspectable plans, dependencies and recovery

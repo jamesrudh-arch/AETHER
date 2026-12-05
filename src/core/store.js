@@ -53,6 +53,7 @@ export function createDefaultState() {
     tasks: [],
     plans: [],
     research: { sources: [], reports: [] },
+    actions: [],
     metrics: {
       turns: 0,
       responseLatencies: [],
@@ -91,7 +92,8 @@ function migrate(raw) {
     research: {
       sources: Array.isArray(raw.research?.sources) ? raw.research.sources : [],
       reports: Array.isArray(raw.research?.reports) ? raw.research.reports : []
-    }
+    },
+    actions: Array.isArray(raw.actions) ? raw.actions : []
   };
   merged.memories = merged.memories.map((memory) => {
     try { return normalizeMemoryRecord(memory); } catch { return null; }
@@ -228,11 +230,12 @@ export class AetherStore {
     return true;
   }
 
-  createTask(title, steps = [], planId = null) {
+  createTask(title, steps = [], planId = null, actionId = null) {
     const task = {
       id: createId('task'),
       title,
       planId,
+      actionId,
       status: 'awaiting-approval',
       createdAt: nowIso(),
       steps: steps.map((label, index) => ({ id: createId('step'), label, index, status: 'pending' }))
@@ -278,6 +281,20 @@ export class AetherStore {
     Object.assign(task, patch);
     this.notify('task.updated');
     return task;
+  }
+
+  updateAction(id, patch) {
+    const action = this.state.actions.find((item) => item.id === id);
+    if (!action) return null;
+    Object.assign(action, patch, { updatedAt: nowIso() });
+    this.notify('action.updated');
+    return action;
+  }
+
+  addAction(action) {
+    this.state.actions.unshift(action);
+    this.notify('action.proposed');
+    return action;
   }
 
   addResearchSource(input) {

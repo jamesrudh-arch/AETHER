@@ -5,6 +5,7 @@ import { SensorController } from './core/sensors.js';
 import { transitionRuntimeState } from './core/runtime.js';
 import { approvePlan, requestPlanApproval } from './core/planner.js';
 import { ModelOrchestrator, ModelRegistry, createLocalRulesImplementation } from './core/models.js';
+import { AgencyEngine, createLocalAgencyTools } from './core/agency.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -16,6 +17,17 @@ const engine = new LocalDialogueEngine({ getState: () => store.state });
 const modelRegistry = new ModelRegistry({ networkAllowed: false, lowResource: store.state.identity.lowResource });
 const modelOrchestrator = new ModelOrchestrator({ registry: modelRegistry });
 modelOrchestrator.registerImplementation('local-rules', createLocalRulesImplementation(engine));
+const agency = new AgencyEngine({ tools: [
+  ...createLocalAgencyTools({ store }),
+  {
+    id: 'plan.execute',
+    name: 'Execute an approved plan',
+    risk: 'consequential',
+    execute: async ({ planId }) => ({ planId, outcome: 'preview-only', externalSideEffect: false }),
+    preview: ({ planId }) => ({ operation: 'plan execution', planId, mode: 'preview-only' })
+  }
+] });
+for (const action of store.state.actions) agency.restoreAction(action);
 let currentView = validView(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'conversation';
 let requestSequence = 0;
 let responseBusy = false;
@@ -249,11 +261,12 @@ function renderTasks() {
   }
   list.innerHTML = store.state.tasks.map((task) => {
     const completedSteps = task.steps.filter((step) => step.status === 'completed').length;
+    const action = task.actionId ? store.state.actions.find((item) => item.id === task.actionId) : null;
     const statusClass = task.status === 'approved' ? 'approved' : task.status === 'rejected' ? 'rejected' : '';
     const buttons = task.status === 'awaiting-approval'
       ? `<div class="task-actions"><button class="button button-quiet" type="button" data-action="reject-task" data-id="${safe(task.id)}">Reject</button><button class="button button-primary" type="button" data-action="approve-task" data-id="${safe(task.id)}">Approve</button></div>`
       : '';
-    return `<article class="task-record"><div class="task-record-main"><strong>${safe(task.title)}</strong><small>${completedSteps}/${task.steps.length} steps · approval only; no external side effect connected</small><span class="task-record-status ${statusClass}">${safe(task.status)}</span></div>${buttons}</article>`;
+    return `<article class="task-record"><div class="task-record-main"><strong>${safe(task.title)}</strong><small>${completedSteps}/${task.steps.length} steps · agency: ${safe(action?.status || 'not-linked')} · no external side effect connected</small><span class="task-record-status ${statusClass}">${safe(task.status)}</span></div>${buttons}</article>`;
   }).join('');
 }
 
@@ -378,9 +391,11 @@ function submitText(text, source = 'typed') {
     }
     if (result.plan) {
       const plan = store.createPlan(requestPlanApproval(result.plan));
-      const task = store.createTask(plan.title, plan.steps.map((step) => step.title), plan.id);
+      const proposal = agency.propose('plan.execute', { planId: plan.id }, { reason: `Execute approved plan: ${plan.title}`, context: { planId: plan.id } });
+      const action = proposal.ok ? store.addAction(proposal.action) : null;
+      const task = store.createTask(plan.title, plan.steps.map((step) => step.title), plan.id, action?.id || null);
       store.addEvent('cognition.plan_created', { plan_id: plan.id, task_id: task.id, title: plan.title, steps: plan.steps.map((step) => ({ id: step.id, title: step.title, dependencies: step.dependencies })) }, { source: 'local-cognition', confidence: result.confidence });
-      store.addEvent('action.approval_requested', { plan_id: plan.id, task_id: task.id, title: task.title }, { source: 'policy', confidence: 1, status: 'awaiting-approval' });
+      store.addEvent('action.approval_requested', { plan_id: plan.id, task_id: task.id, action_id: action?.id || null, title: task.title }, { source: 'policy', confidence: 1, status: 'awaiting-approval' });
     }
     if (result.memories?.length) {
       store.markMemoriesAccessed(result.memories.map((memory) => memory.id));
@@ -487,6 +502,15 @@ function deleteMemory(id) {
 function approveTask(id) {
   const task = store.state.tasks.find((item) => item.id === id);
   if (!task || task.status !== 'awaiting-approval') return;
+  const action = task.actionId ? store.state.actions.find((item) => item.id === task.actionId) : null;
+  if (action) {
+    const approvedAction = agency.approve(action.id, action.approval.token, { by: 'user' });
+    if (!approvedAction.ok) {
+      showToast(`Agency approval failed: ${approvedAction.error}.`, { error: true });
+      return;
+    }
+    store.updateAction(action.id, approvedAction.action);
+  }
   const plan = task.planId ? store.state.plans.find((item) => item.id === task.planId) : null;
   if (plan) {
     const approved = approvePlan(plan, plan.approval.token, { by: 'user' });
@@ -506,6 +530,10 @@ function approveTask(id) {
 function rejectTask(id) {
   const task = store.state.tasks.find((item) => item.id === id);
   if (!task || task.status !== 'awaiting-approval') return;
+  if (task.actionId) {
+    const action = agency.reject(task.actionId);
+    if (action.ok) store.updateAction(task.actionId, action.action);
+  }
   if (task.planId) store.updatePlan(task.planId, { status: 'cancelled', approval: { ...(store.state.plans.find((plan) => plan.id === task.planId)?.approval || {}), status: 'rejected' } });
   store.updateTask(id, { status: 'rejected', rejectedAt: nowIso() });
   store.addEvent('action.cancelled', { task_id: id, plan_id: task.planId, title: task.title }, { source: 'user-controls', status: 'cancelled' });

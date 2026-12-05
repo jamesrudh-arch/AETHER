@@ -23,6 +23,12 @@ user / browser sensor event
 
 ## Modules
 
+### `src/core/agency.js`
+
+- Defines tool risk classes (`read-only`, `reversible`, `consequential`, `irreversible`) and approval-required policy.
+- Proposes typed actions with previews, approval tokens, cancellation, execution status and an append-only audit trail.
+- Refuses unknown tools, mismatched tokens and unapproved consequential execution. Phase 2 only registers local, preview-safe tools.
+
 ### `src/core/store.js`
 
 - Creates/migrates the versioned state shape.
@@ -106,7 +112,7 @@ The state is visible in the top bar, conversation panel, avatar and Diagnostics.
 
 ## Policy and approval boundary
 
-A request matching the local planner creates a task with `awaiting-approval` status and emits both `cognition.plan_created` and `action.approval_requested`. Diagnostics → Agency queue exposes Approve and Reject controls. Approve records `action.approval_granted` and a completed `approval-recorded-only` outcome; it does not call a network, send a message, spend money or execute an external tool. This keeps the boundary testable without pretending that a side effect occurred.
+A request matching the local planner creates a task with `awaiting-approval` status, a planner approval record and an `AgencyEngine` action with a separate approval token. It emits both `cognition.plan_created` and `action.approval_requested`. Diagnostics → Agency queue exposes Approve and Reject controls. Both the agency token and planner token must pass before a plan is marked approved. Phase 2 records the approval but deliberately does not execute an external side effect. This keeps the boundary testable without pretending that a side effect occurred.
 
 ## Data records
 
