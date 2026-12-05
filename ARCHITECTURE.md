@@ -2,9 +2,15 @@
 
 ## Design decision
 
-The application uses a vanilla browser shell and one locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package and model weights are loaded only after an explicit model-load action; ordinary startup remains local-first. Phase 3.3 keeps the durable local runtime and adds model-aware context budgeting, continuity signals, a separate remote-private-context consent boundary, modular browser voice controls and a capture-only image/perception seam.
+The application uses a vanilla browser shell and one locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package and model weights are loaded only after an explicit model-load action; ordinary startup remains local-first. Phase 3.3 keeps the durable local runtime and adds model-aware context budgeting, continuity signals, a separate remote-private-context consent boundary, modular browser voice controls and a capture-only image/perception seam. Phase 3.4 is an evidence audit of these boundaries, not a claim that unavailable browser, provider, analyzer or device paths executed successfully.
 
 The application is an event-driven single-page runtime. `AetherStore` is the local source of truth; `SensorController`, `LocalDialogueEngine` and provider adapters are replaceable boundaries; `app.js` composes them and renders the state. A provider is catalogued or ready until an actual inference response succeeds; deterministic local rules remain the truthful fallback.
+
+## Phase 3.4 evidence boundary
+
+Phase 3.4 treats capability status as an evidence property, not a visual label. The local rules path and the provider/persistence/privacy boundaries are repeatably tested in Node. WebLLM remains an explicit browser/WebGPU load and inference seam; a catalogue entry or mocked stream cannot make it active. The remote path is a same-origin, server-managed gateway; its boundary can be tested locally, but a real upstream response requires separately configured endpoint/model/credential evidence. Browser speech remains browser/vendor-managed when exposed, and its offline behavior is not inferred. Camera capture and image staging are distinct from visual understanding; no analyzer is registered in this tree.
+
+`PHASE3_4_AUDIT.md` records the audited commit, environment inventory, exact command results, direct local-server probes, one status per acceptance capability and the external browser/Safari/device procedure. The audit deliberately leaves real WebLLM, configured remote inference, browser permission/audio/camera behavior, visual analysis, browser IndexedDB lifecycle, service-worker execution and iPhone 13 mini/iPhone 16 behavior unverified when the required environment is absent.
 
 ## Runtime loop
 

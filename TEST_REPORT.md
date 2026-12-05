@@ -127,3 +127,17 @@ Phase 3.3 added and tested the integration seams without upgrading unavailable r
 | Sustained memory/thermal/long-session behavior | NOT TESTED | Node unit tests cannot establish browser resource, battery, thermal, quota or 20-minute behavior. |
 
 The current Phase 3.3 classification is **implementation audited; automated boundaries PASS; critical runtime/provider/browser/device acceptance NOT TESTED**. Phase 3.3 must not be declared complete until the unavailable evidence is collected or explicitly accepted as an unresolved release limitation.
+
+## Phase 3.4 audit addendum
+
+The full current audit is in [PHASE3_4_AUDIT.md](PHASE3_4_AUDIT.md). It supersedes no historical result; it adds a dated acceptance record for the current tree.
+
+- `npm ci`: **PASS**, 12 packages installed, 0 vulnerabilities.
+- `npm audit --omit=dev --audit-level=high`: **PASS**, 0 vulnerabilities.
+- `npm test`: **PASS**, 66 passed, 0 failed.
+- `npm run check`: **PASS**.
+- `npm run build`: **PASS**, 23 deployable shell/module files.
+- `git diff --check`: **PASS**.
+- Direct local Node server probes: **REAL RUNTIME VERIFIED** only for safe unconfigured gateway/static behavior (`/api/inference/health` 200, unconfigured POST 503, traversal probes 403 and security headers present). This is not upstream-provider evidence.
+- No browser executable, WebGPU runtime, configured remote provider, visual analyzer, iOS simulator or physical iPhone was available. Real WebLLM inference, real remote inference, browser voice/camera permissions and behavior, image understanding, browser IndexedDB lifecycle, service-worker execution, PWA/Safari behavior, and iPhone 13 mini/iPhone 16 acceptance remain **NOT TESTED** or **UNAVAILABLE**.
+- No new feature integration or simulated test was added. The existing 66 tests were sufficient to cover the audited regression boundaries; the report provides the external/manual procedure needed to collect missing evidence.

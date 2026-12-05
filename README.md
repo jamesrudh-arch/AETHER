@@ -1,6 +1,6 @@
 # AETHER · Local Runtime
 
-AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blueprint. Phase 3.3 keeps the Phase 1–3.2 shell and adds explicit continuity signals, model-aware context budgets, a separate consent boundary for remote private context, modular browser voice controls, and a capture-only image/perception seam. The UI does not label an unvalidated provider or unsupported sensor capability as active.
+AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blueprint. Phase 3.3 provides explicit continuity signals, model-aware context budgets, a separate consent boundary for remote private context, modular browser voice controls, and a capture-only image/perception seam. Phase 3.4 audits those paths for real-runtime reliability without promoting unavailable browser, provider, analyzer or device evidence. The UI does not label an unvalidated provider or unsupported sensor capability as active.
 
 ## What is actually implemented
 
@@ -102,7 +102,9 @@ DEPENDENCIES.md            dependency/licence/cost register
 TEST_REPORT.md             evidence-based test status
 CHANGELOG.md               recoverable delivery notes
 PHASE3_AUDIT.md            earlier Phase 3 capability audit
-PHASE3_2_AUDIT.md          current Phase 3.2 implementation/evidence audit
+PHASE3_2_AUDIT.md          Phase 3.2 implementation/evidence audit
+PHASE3_3_AUDIT.md          Phase 3.3 continuity/capability audit
+PHASE3_4_AUDIT.md          current real-runtime acceptance/reliability audit
 ```
 
 ## Data and privacy
@@ -121,6 +123,6 @@ Use Settings → Download JSON backup. The generated file is a versioned `aether
 
 ## Current boundary and evidence
 
-Phase 3.3 integration seams are implemented and automatically tested in Node, but browser/device/provider claims remain bounded by available evidence. The repository has no WebGPU-capable browser, browser automation executable, iOS simulator or physical iPhone in this sandbox. Therefore WebLLM download/inference, real IndexedDB page reload, Web Speech recognition/synthesis, camera permission, image analysis, Safari layout, thermal/battery behavior and iPhone 13 mini/iPhone 16 evidence are explicitly **NOT TESTED**, not passed by assumption. The correct status is implementation audited; critical runtime and device acceptance remain unverified.
+Phase 3.4 is an acceptance/reliability audit of the Phase 3.3 integration seams. The repository has no WebGPU-capable browser, browser automation executable, iOS simulator, physical iPhone, configured remote upstream or visual analyzer in this sandbox. The latest audit therefore keeps real WebLLM inference, configured remote inference, browser speech/camera behavior, visual understanding, real IndexedDB lifecycle, PWA/Safari behavior and iPhone 13 mini/iPhone 16 evidence explicitly **NOT TESTED** or **UNAVAILABLE**. Automated Node boundaries pass, and a fresh local Node server was directly probed for safe gateway/static error behavior; those results do not upgrade browser/provider/device acceptance.
 
-See [PHASE3_2_AUDIT.md](PHASE3_2_AUDIT.md) for exact commands, measurements, evidence categories and the manual Safari protocol. See [TEST_REPORT.md](TEST_REPORT.md) for the automated matrix. No simulated capability should be promoted to operational status without direct evidence and a corresponding test or device report.
+See [PHASE3_4_AUDIT.md](PHASE3_4_AUDIT.md) for the exact environment inventory, command results, capability-by-capability status matrix, direct server probes and reproducible browser/device procedure. See [PHASE3_3_AUDIT.md](PHASE3_3_AUDIT.md) and [PHASE3_2_AUDIT.md](PHASE3_2_AUDIT.md) for historical evidence. See [TEST_REPORT.md](TEST_REPORT.md) for the automated matrix. No simulated capability should be promoted to operational status without direct evidence and a corresponding test or device report.
