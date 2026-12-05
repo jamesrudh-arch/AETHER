@@ -374,8 +374,9 @@ function submitText(text, source = 'typed') {
       store.addEvent('action.approval_requested', { task_id: task.id, title: task.title }, { source: 'policy', confidence: 1, status: 'awaiting-approval' });
     }
     if (result.memories?.length) {
+      store.markMemoriesAccessed(result.memories.map((memory) => memory.id));
       store.update((state) => { state.metrics.memoryRetrievals += 1; }, 'metrics.memory.retrieval');
-      store.addEvent('memory.retrieval_completed', { ids: result.memories.map((memory) => memory.id), count: result.memories.length }, { source: 'local-memory', confidence: result.confidence });
+      store.addEvent('memory.retrieval_completed', { ids: result.memories.map((memory) => memory.id), count: result.memories.length, matches: result.memoryMatches?.map((match) => ({ id: match.memory.id, score: match.score, reasons: match.reasons })) || [] }, { source: 'local-memory', confidence: result.confidence });
     }
     const latency = performance.now() - responseStartedAt;
     store.update((state) => {
@@ -458,9 +459,10 @@ function editMemory(id) {
   if (!memory) return;
   const updated = window.prompt('Edit this memory. The record stays local and editable.', memory.content);
   if (updated === null || !updated.trim() || updated.trim() === memory.content) return;
-  store.updateMemory(id, { content: updated.trim(), source: 'user-edited' });
-  store.addEvent('memory.write_requested', { memory_id: id, operation: 'edit' }, { source: 'memory-form', status: 'approval-granted' });
-  showToast('Memory updated; the new value is authoritative.');
+  const correction = store.correctMemory(id, updated.trim(), { source: 'user-correction', context: 'Corrected in Memory workspace' });
+  if (!correction) return;
+  store.addEvent('memory.write_requested', { memory_id: correction.replacement.id, previous_memory_id: id, operation: 'correct' }, { source: 'memory-form', status: 'approval-granted' });
+  showToast('Memory corrected; the previous value remains in history but is no longer active.');
 }
 
 function deleteMemory(id) {

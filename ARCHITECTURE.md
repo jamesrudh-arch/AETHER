@@ -29,8 +29,16 @@ user / browser sensor event
 - Persists the whole structured state to `localStorage`.
 - Generates the minimum event envelope required by the blueprint:
   `event_id`, `type`, monotonic timestamp, UTC timestamp, source, session, payload, confidence and status.
-- Owns memory create/update/delete, bounded messages/events, task records and export snapshots.
+- Owns memory create/update/delete/correction, bounded messages/events, task records and export snapshots.
+- Migrates legacy v1 memory records into the v2 metadata shape without turning malformed records into fatal startup errors.
 - Treats local storage failure as a visible in-memory fallback rather than crashing the app.
+
+### `src/core/memory.js`
+
+- Scores active records by query overlap, exact match, recency, importance, confidence, type and access history.
+- Applies type-aware retention policies and records why each result ranked.
+- Detects structured memory conflicts and returns a ranked candidate plus an explicit `requiresConfirmation` flag.
+- Implements correction by superseding the old record, preserving history and making the replacement the only active value.
 
 ### `src/core/engine.js`
 

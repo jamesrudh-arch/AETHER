@@ -9,6 +9,6 @@
     "start": "node server.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check server.mjs && node --check scripts/build.mjs && node --check src/app.js && node --check src/core/store.js && node --check src/core/engine.js && node --check src/core/intelligence.js && node --check src/core/sensors.js && node --check src/core/runtime.js"
+    "check": "node --check server.mjs && node --check scripts/build.mjs && node --check src/app.js && node --check src/core/store.js && node --check src/core/engine.js && node --check src/core/intelligence.js && node --check src/core/memory.js && node --check src/core/sensors.js && node --check src/core/runtime.js"
   }
 }

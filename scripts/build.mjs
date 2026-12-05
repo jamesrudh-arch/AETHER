@@ -11,6 +11,7 @@ const required = [
   'src/core/store.js',
   'src/core/engine.js',
   'src/core/intelligence.js',
+  'src/core/memory.js',
   'src/core/sensors.js',
   'src/core/runtime.js'
 ];

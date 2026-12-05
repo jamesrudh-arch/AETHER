@@ -1,4 +1,5 @@
 import { createId, monotonicMs, nowIso } from './id.js';
+import { buildCorrection, createMemoryRecord, normalizeMemoryRecord, searchMemories } from './memory.js';
 
 export const STORAGE_KEY = 'aether-local-runtime-v1';
 export const MAX_EVENTS = 320;
@@ -16,7 +17,7 @@ export function createDefaultState() {
   const sessionId = createId('session');
   const createdAt = nowIso();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     identity: {
       name: 'AETHER',
       userName: 'there',
@@ -83,7 +84,10 @@ function migrate(raw) {
     events: Array.isArray(raw.events) ? raw.events : [],
     tasks: Array.isArray(raw.tasks) ? raw.tasks : []
   };
-  merged.schemaVersion = 1;
+  merged.memories = merged.memories.map((memory) => {
+    try { return normalizeMemoryRecord(memory); } catch { return null; }
+  }).filter(Boolean);
+  merged.schemaVersion = 2;
   return merged;
 }
 
@@ -162,20 +166,8 @@ export class AetherStore {
     return message;
   }
 
-  addMemory({ content, type = 'semantic', source = 'user-approved', confidence = 1, context = '' }) {
-    const memory = {
-      id: createId('mem'),
-      content: String(content).trim(),
-      type,
-      source,
-      confidence: Math.max(0, Math.min(1, Number(confidence))),
-      context,
-      createdAt: nowIso(),
-      updatedAt: nowIso(),
-      retention: 'user-controlled',
-      status: 'active',
-      editable: true
-    };
+  addMemory(input = {}) {
+    const memory = createMemoryRecord({ ...input, sessionId: input.sessionId || this.state.session.id });
     this.state.memories.unshift(memory);
     this.notify('memory.created');
     return memory;
@@ -187,6 +179,36 @@ export class AetherStore {
     Object.assign(memory, patch, { updatedAt: nowIso() });
     this.notify('memory.updated');
     return memory;
+  }
+
+  correctMemory(id, content, options = {}) {
+    const previous = this.state.memories.find((item) => item.id === id);
+    if (!previous) return null;
+    const replacement = buildCorrection(previous, content, options);
+    previous.status = 'superseded';
+    previous.supersededAt = nowIso();
+    previous.supersededBy = replacement.id;
+    this.state.memories.unshift(replacement);
+    this.notify('memory.corrected');
+    return { previous, replacement };
+  }
+
+  searchMemories(query, options = {}) {
+    return searchMemories(this.state.memories, query, { ...options, currentSessionId: options.currentSessionId || this.state.session.id });
+  }
+
+  markMemoriesAccessed(ids = []) {
+    const now = nowIso();
+    const idSet = new Set(ids);
+    let changed = 0;
+    for (const memory of this.state.memories) {
+      if (!idSet.has(memory.id) || memory.status !== 'active') continue;
+      memory.lastAccessedAt = now;
+      memory.accessCount = (memory.accessCount || 0) + 1;
+      changed += 1;
+    }
+    if (changed) this.notify('memory.accessed');
+    return changed;
   }
 
   deleteMemory(id) {

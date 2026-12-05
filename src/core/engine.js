@@ -1,4 +1,5 @@
 import { analyzeContext, evaluateResponse, tokenize } from './intelligence.js';
+import { searchMemories } from './memory.js';
 
 const STOP_WORDS = new Set('a an and are as at be but by can could did do for from how i if in is it me my of on or please tell that the their there this to was we what when where which with you your'.split(' '));
 
@@ -16,20 +17,7 @@ function includesAny(value, list) {
 }
 
 export function retrieveMemories(memories, query, limit = 4) {
-  const queryTokens = new Set(tokenize(query));
-  if (!queryTokens.size) return [];
-  return memories
-    .filter((memory) => memory.status === 'active')
-    .map((memory) => {
-      const memoryTokens = tokenize(memory.content);
-      const overlap = memoryTokens.filter((token) => queryTokens.has(token)).length;
-      const exactBoost = String(query).toLowerCase().includes(String(memory.content).toLowerCase()) ? 2 : 0;
-      return { memory, score: overlap + exactBoost };
-    })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score || new Date(b.memory.updatedAt) - new Date(a.memory.updatedAt))
-    .slice(0, limit)
-    .map((item) => item.memory);
+  return searchMemories(memories, query, { limit }).records;
 }
 
 export function detectIntent(input) {
@@ -54,14 +42,15 @@ export class LocalDialogueEngine {
     const state = this.getState();
     const value = String(input).trim();
     const intent = detectIntent(value);
-    const memories = retrieveMemories(state.memories, value);
+    const memorySearch = searchMemories(state.memories, value, { limit: 4, currentSessionId: state.session.id });
+    const memories = memorySearch.records;
     const contextAnalysis = analyzeContext({ userText: value, memories, context: `session:${state.session.id}` });
     const name = state.identity.name || 'AETHER';
     const userName = state.identity.userName || 'there';
     const finish = (result) => {
       const analysis = evaluateResponse({ request: value, response: result.text, analysis: contextAnalysis });
       const responseConfidence = clamp((result.confidence ?? 0.5) * 0.7 + analysis.selfCritique.confidence * 0.3);
-      return { ...result, confidence: responseConfidence, analysis };
+      return { ...result, memoryMatches: result.memoryMatches || memorySearch.matches, confidence: responseConfidence, analysis };
     };
 
     if (intent === 'memory.write') {
@@ -76,9 +65,10 @@ export class LocalDialogueEngine {
     }
 
     if (intent === 'memory.read') {
-      if (!state.memories.length) return finish({ intent, text: 'Your memory store is empty. Say “remember that …” when you want to save something explicitly.', confidence: 0.98 });
-      const lines = state.memories.slice(0, 5).map((memory) => `• ${memory.content} (${memory.type})`);
-      return finish({ intent, text: `I have ${state.memories.length} active ${state.memories.length === 1 ? 'memory' : 'memories'} in the local store:\n${lines.join('\n')}`, memories: state.memories.slice(0, 5), confidence: 0.98 });
+      const activeMemories = state.memories.filter((memory) => memory.status === 'active');
+      if (!activeMemories.length) return finish({ intent, text: 'Your memory store is empty. Say “remember that …” when you want to save something explicitly.', confidence: 0.98 });
+      const lines = activeMemories.slice(0, 5).map((memory) => `• ${memory.content} (${memory.type})`);
+      return finish({ intent, text: `I have ${activeMemories.length} active ${activeMemories.length === 1 ? 'memory' : 'memories'} in the local store:\n${lines.join('\n')}`, memories: activeMemories.slice(0, 5), confidence: 0.98 });
     }
 
     if (intent === 'memory.delete') {
