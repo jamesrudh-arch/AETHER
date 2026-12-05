@@ -61,6 +61,12 @@ user / browser sensor event
 - Validates step references, supports edits and progress tracking, records failure recovery choices and issues approval tokens.
 - Does not execute tools; the agency boundary owns authorization and execution.
 
+### `src/core/research.js`
+
+- Ingests user-provided source metadata and excerpts with URL/date/licence provenance.
+- Scores source reliability as a heuristic, extracts source claims, compares conflicting evidence and creates reports with citations and limitations.
+- Has no hidden browser fetch and never presents a source as read unless its content was explicitly ingested.
+
 ### `src/core/sensors.js`
 
 - Detects browser Speech Recognition and Speech Synthesis without polyfilling claims.

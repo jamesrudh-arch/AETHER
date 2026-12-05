@@ -1,6 +1,7 @@
 import { createId, monotonicMs, nowIso } from './id.js';
 import { buildCorrection, createMemoryRecord, normalizeMemoryRecord, searchMemories } from './memory.js';
 import { editPlan, updatePlanStep, validatePlan } from './planner.js';
+import { createResearchSource } from './research.js';
 
 export const STORAGE_KEY = 'aether-local-runtime-v1';
 export const MAX_EVENTS = 320;
@@ -51,6 +52,7 @@ export function createDefaultState() {
     events: [],
     tasks: [],
     plans: [],
+    research: { sources: [], reports: [] },
     metrics: {
       turns: 0,
       responseLatencies: [],
@@ -85,7 +87,11 @@ function migrate(raw) {
     memories: Array.isArray(raw.memories) ? raw.memories : [],
     events: Array.isArray(raw.events) ? raw.events : [],
     tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
-    plans: Array.isArray(raw.plans) ? raw.plans : []
+    plans: Array.isArray(raw.plans) ? raw.plans : [],
+    research: {
+      sources: Array.isArray(raw.research?.sources) ? raw.research.sources : [],
+      reports: Array.isArray(raw.research?.reports) ? raw.research.reports : []
+    }
   };
   merged.memories = merged.memories.map((memory) => {
     try { return normalizeMemoryRecord(memory); } catch { return null; }
@@ -272,6 +278,19 @@ export class AetherStore {
     Object.assign(task, patch);
     this.notify('task.updated');
     return task;
+  }
+
+  addResearchSource(input) {
+    const source = createResearchSource(input, { now: nowIso() });
+    this.state.research.sources.unshift(source);
+    this.notify('research.source.created');
+    return source;
+  }
+
+  addResearchReport(report) {
+    this.state.research.reports.unshift(report);
+    this.notify('research.report.created');
+    return report;
   }
 
   exportSnapshot() {
