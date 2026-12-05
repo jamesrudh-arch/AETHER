@@ -62,7 +62,8 @@ export class LocalDialogueEngine {
     const conversationEvidence = conversation.filter((message) => message.role === 'user').map((message) => ({ id: `message:${message.id}`, kind: 'conversation', content: message.content, source: message.source || 'conversation', confidence: 0.55, reliability: 0.55 }));
     const contextAnalysis = analyzeContext({ userText: value, memories, evidence: conversationEvidence, context: `session:${state.session.id}` });
     const responseMode = chooseResponseMode({ input: value, analysis: contextAnalysis, identity: state.identity });
-    const continuity = continuitySignals(state.messages, state.session.currentTopic);
+    const priorMessages = state.messages.at(-1)?.role === 'user' && state.messages.at(-1)?.content === value ? state.messages.slice(0, -1) : state.messages;
+    const continuity = continuitySignals(priorMessages, state.session.currentTopic, value);
     const name = state.identity.name || 'AETHER';
     const userName = state.identity.userName || 'there';
     const finish = (result) => {

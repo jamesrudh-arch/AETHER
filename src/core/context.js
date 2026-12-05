@@ -3,6 +3,8 @@ import { createId } from './id.js';
 export const DEFAULT_CONTEXT_BUDGET = 12000;
 export const DEFAULT_CONTEXT_MESSAGES = 16;
 export const DEFAULT_SUMMARY_BUDGET = 1400;
+export const DEFAULT_OUTPUT_TOKENS = 512;
+export const APPROXIMATE_CHARS_PER_TOKEN = 4;
 
 function clean(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -17,6 +19,69 @@ function clip(value, maximum) {
 
 function untrustedBlock(label, value) {
   return `[UNTRUSTED ${label}]\n${clip(value, 2200)}\n[END UNTRUSTED ${label}]`;
+}
+
+export function selectContextMemories(memories = [], { network = false, maxMemories = 8, minimumScore = 0 } = {}) {
+  const records = memories.map((entry) => {
+    if (entry?.memory) return { ...entry.memory, relevanceScore: entry.score };
+    return entry;
+  }).filter((memory) => memory?.content);
+  const filtered = network
+    ? records.filter((memory) => !Number.isFinite(Number(memory.relevanceScore)) || Number(memory.relevanceScore) >= minimumScore)
+    : records;
+  return filtered.slice(0, network ? Math.min(2, maxMemories) : maxMemories).map((memory) => {
+    if (!network) return { ...memory };
+    // Keep only the minimum record shape needed for a network request. Do not
+    // copy retention, access history, session IDs or arbitrary private fields.
+    return { content: memory.content, confidence: memory.confidence };
+  });
+}
+
+export function contextBudgetForModel({ contextWindow = null, maxCharacters = DEFAULT_CONTEXT_BUDGET, outputTokens = DEFAULT_OUTPUT_TOKENS } = {}) {
+  const configured = Number.isFinite(Number(maxCharacters)) ? Math.floor(Number(maxCharacters)) : DEFAULT_CONTEXT_BUDGET;
+  const windowTokens = Number(contextWindow);
+  if (!Number.isFinite(windowTokens) || windowTokens <= 0) return Math.max(1, configured);
+  const inputTokens = Math.max(1, windowTokens - Math.max(0, Number(outputTokens) || 0));
+  return Math.max(1, Math.min(configured, inputTokens * APPROXIMATE_CHARS_PER_TOKEN));
+}
+
+export function buildProviderContext({
+  provider = null,
+  networkAllowed = false,
+  sharePrivateContext = false,
+  input = '',
+  systemPrompt,
+  conversation = [],
+  memories = [],
+  evidence = [],
+  maxCharacters = DEFAULT_CONTEXT_BUDGET,
+  maxMessages = DEFAULT_CONTEXT_MESSAGES,
+  contextWindow = provider?.models?.find((model) => model.id === provider?.activeModelId)?.contextWindow || provider?.contextWindow || null,
+  outputTokens = DEFAULT_OUTPUT_TOKENS
+} = {}) {
+  const networkProvider = provider?.network === true;
+  const privateContextIncluded = !networkProvider || (networkAllowed === true && sharePrivateContext === true);
+  const budget = contextBudgetForModel({ contextWindow, maxCharacters, outputTokens });
+  const selectedMemories = privateContextIncluded ? selectContextMemories(memories, { network: networkProvider, maxMemories: networkProvider ? 2 : 8 }) : [];
+  const selectedEvidence = privateContextIncluded ? evidence.slice(0, networkProvider ? 2 : 8) : [];
+  const selectedConversation = privateContextIncluded ? conversation : [];
+  const context = buildContextMessages({
+    input,
+    systemPrompt,
+    conversation: selectedConversation,
+    memories: selectedMemories,
+    evidence: selectedEvidence,
+    maxCharacters: budget,
+    maxMessages
+  });
+  return {
+    ...context,
+    contextWindow,
+    outputTokens,
+    networkProvider,
+    privateContextIncluded,
+    contextPolicy: privateContextIncluded ? (networkProvider ? 'user-consented-bounded-context' : 'local-context') : 'current-turn-only-no-private-context'
+  };
 }
 
 export function summarizeConversation(messages = [], { maxCharacters = DEFAULT_SUMMARY_BUDGET } = {}) {

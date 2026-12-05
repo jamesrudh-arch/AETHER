@@ -9,7 +9,7 @@
     "start": "node server.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check server.mjs && node --check scripts/build.mjs && node --check sw.js && node --check src/app.js && node --check src/core/store.js && node --check src/core/persistence.js && node --check src/core/agency.js && node --check src/core/context.js && node --check src/core/engine.js && node --check src/core/intelligence.js && node --check src/core/memory.js && node --check src/core/models.js && node --check src/core/personality.js && node --check src/core/planner.js && node --check src/core/providers/remote.js && node --check src/core/providers/webllm.js && node --check src/core/research.js && node --check src/core/sensors.js && node --check src/core/runtime.js"
+    "check": "node --check server.mjs && node --check scripts/build.mjs && node --check sw.js && node --check src/app.js && node --check src/core/store.js && node --check src/core/persistence.js && node --check src/core/agency.js && node --check src/core/context.js && node --check src/core/engine.js && node --check src/core/intelligence.js && node --check src/core/memory.js && node --check src/core/models.js && node --check src/core/personality.js && node --check src/core/planner.js && node --check src/core/providers/remote.js && node --check src/core/providers/webllm.js && node --check src/core/research.js && node --check src/core/sensors.js && node --check src/core/voice.js && node --check src/core/vision.js && node --check src/core/runtime.js"
   },
   "dependencies": {
     "@mlc-ai/web-llm": "^0.2.89"

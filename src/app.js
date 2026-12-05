@@ -6,8 +6,9 @@ import { transitionRuntimeState } from './core/runtime.js';
 import { approvePlan, planProgress, requestPlanApproval } from './core/planner.js';
 import { ModelOrchestrator, ModelRegistry, createLocalRulesImplementation } from './core/models.js';
 import { AgencyEngine, createLocalAgencyTools } from './core/agency.js';
-import { buildContextMessages } from './core/context.js';
+import { buildProviderContext } from './core/context.js';
 import { ResearchEngine } from './core/research.js';
+import { VisionController } from './core/vision.js';
 import { createRemoteOpenAIImplementation } from './core/providers/remote.js';
 import { createWebLLMImplementation } from './core/providers/webllm.js';
 
@@ -50,6 +51,7 @@ let activeInferenceRequestId = null;
 let responseBusy = false;
 let pendingConfirmation = null;
 let toastTimer = 0;
+recordResourceSample('startup');
 
 function validView(view) {
   return ['conversation', 'memory', 'intelligence', 'planner', 'research', 'agency', 'tools', 'timeline', 'diagnostics', 'settings'].includes(view);
@@ -96,6 +98,26 @@ function showToast(message, { error = false } = {}) {
   toast.innerHTML = `<span class="toast-icon">${error ? '!' : '✓'}</span><span>${safe(message)}</span>`;
   region.appendChild(toast);
   toastTimer = window.setTimeout(() => toast.remove(), 4200);
+}
+
+function readRuntimeResources() {
+  const memory = globalThis.performance?.memory;
+  return {
+    deviceMemoryGB: Number.isFinite(globalThis.navigator?.deviceMemory) ? globalThis.navigator.deviceMemory : null,
+    jsHeapUsedBytes: Number.isFinite(memory?.usedJSHeapSize) ? memory.usedJSHeapSize : null,
+    jsHeapLimitBytes: Number.isFinite(memory?.jsHeapSizeLimit) ? memory.jsHeapSizeLimit : null,
+    visibility: document.visibilityState,
+    viewport: { width: window.innerWidth, height: window.innerHeight }
+  };
+}
+
+function recordResourceSample(reason, details = {}) {
+  const sample = { at: nowIso(), reason, ...readRuntimeResources(), ...details };
+  store.update((state) => {
+    state.metrics.resourceSamples.push(sample);
+    if (state.metrics.resourceSamples.length > 40) state.metrics.resourceSamples.shift();
+  }, `metrics.resource:${reason}`);
+  return sample;
 }
 
 function openConfirmation({ title, body, confirmLabel = 'Confirm', danger = true, onConfirm }) {
@@ -150,15 +172,18 @@ function updateAvatar(state = store.state.session.state) {
     LISTENING: 'Listening for a turn',
     THINKING: 'Checking context',
     SPEAKING: 'Speaking',
+    OBSERVING: 'Camera observation active',
+    PROCESSING: 'Processing an explicit sensor input',
     INTERRUPTED: 'Response interrupted',
     REACTING: 'Reacting to context',
     ERROR: 'Runtime needs attention',
+    UNAVAILABLE: 'Capability unavailable',
     DISCONNECTED: 'Sensor disconnected'
   };
   setText('#avatarCaption', captions[state] || 'Runtime active');
   const ready = state === 'IDLE' || state === 'LISTENING';
-  setText('#runtimeStatusLabel', state === 'ERROR' ? 'Runtime needs attention' : state === 'THINKING' ? 'Context in progress' : ready ? 'Runtime ready' : `Runtime ${state.toLowerCase()}`);
-  setText('#runtimeStatusCopy', state === 'THINKING' ? 'The local dialogue adapter is selecting the next response.' : state === 'SPEAKING' ? 'Speech output is active; microphone interruption remains available when supported.' : 'Text dialogue and structured memory are available offline.');
+  setText('#runtimeStatusLabel', state === 'ERROR' ? 'Runtime needs attention' : state === 'THINKING' ? 'Context in progress' : state === 'OBSERVING' ? 'Explicit camera input is active' : state === 'PROCESSING' ? 'Sensor input is being processed' : state === 'UNAVAILABLE' ? 'Capability unavailable' : ready ? 'Runtime ready' : `Runtime ${state.toLowerCase()}`);
+  setText('#runtimeStatusCopy', state === 'THINKING' ? 'The selected provider is assembling a bounded context.' : state === 'SPEAKING' ? 'Speech output is active; microphone interruption remains available when supported.' : state === 'OBSERVING' ? 'Camera frames remain capture-only until a real visual analyzer is installed.' : state === 'PROCESSING' ? 'A user-requested sensor operation is in progress.' : 'Text dialogue and structured memory are available offline.');
 }
 
 function renderMessages() {
@@ -329,6 +354,7 @@ function renderModelSettings() {
     return `<article class="model-provider ${provider.id === modelRegistry.activeProviderId && runtime.status === 'active' ? 'is-active' : ''}"><div><strong>${safe(provider.name)}</strong><small>${safe(provider.id)} · ${safe(provider.execution)} · ${safe(provider.cost)} · ${safe(selectedModel?.quantization || 'no model selected')}</small><p>${safe(provider.note)}</p></div><span class="model-provider-status">${safe(runtimeLabel)}</span><div class="model-provider-actions">${action}</div></article>`;
   }).join('');
   $('#networkModelSetting').checked = modelRegistry.networkAllowed;
+  $('#sharePrivateContextSetting').checked = store.state.identity.sharePrivateContext === true;
 }
 
 function renderMemorySearch() {
@@ -350,10 +376,25 @@ function renderMemorySearch() {
   }).join('');
 }
 
+function renderVisionControls() {
+  const staged = vision.staged;
+  const capabilities = vision.capabilities({ camera: sensors.cameraActive });
+  const analyzeButton = $('#analyzeImageButton');
+  const clearButton = $('#clearImageButton');
+  if (analyzeButton) analyzeButton.disabled = !staged;
+  if (clearButton) clearButton.disabled = !staged;
+  setText('#visionStatus', vision.status.replaceAll('-', ' ').toUpperCase());
+  setText('#visionFootnote', staged
+    ? `${staged.name} staged (${Math.ceil(staged.size / 1024)} KB). ${capabilities.analyzer ? 'A real analyzer is registered but remains unverified until it returns a result.' : 'No visual analyzer is installed; this is not image understanding.'}`
+    : 'No image staged.');
+}
+
 function renderDiagnostics() {
-  const hasSpeechRecognition = sensors.speechSupported;
-  const hasSpeechSynthesis = sensors.synthesisSupported;
-  const hasCamera = Boolean(navigator.mediaDevices?.getUserMedia);
+  const sensorCapabilities = sensors.getCapabilities();
+  const hasSpeechRecognition = sensorCapabilities.speech.recognition.available;
+  const hasSpeechSynthesis = sensorCapabilities.speech.synthesis.available;
+  const hasCamera = sensorCapabilities.camera.available;
+  const visionCapabilities = vision.capabilities({ camera: hasCamera });
   const storage = store.storageHealth();
   const fallbackBackends = new Set(['localstorage', 'memory']);
   const fallbackActive = storage.stateStatus === 'fallback' || storage.backend?.includes('fallback') || storage.stateBackend?.includes('fallback') || fallbackBackends.has(storage.backend) || fallbackBackends.has(storage.stateBackend);
@@ -366,12 +407,15 @@ function renderDiagnostics() {
   const localVerified = localRuntime.status === 'active';
   setText('#dialogueHealth', localVerified ? 'Deterministic local rules · last inference validated' : 'Deterministic local rules · validation pending first inference');
   setHealthBadge('#dialogueHealthBadge', localVerified ? 'ACTIVE' : 'CATALOGUED', localVerified ? 'good' : 'warn');
-  setText('#micHealth', hasSpeechRecognition ? 'Web Speech Recognition is available' : 'Web Speech Recognition is not exposed here');
+  setText('#micHealth', hasSpeechRecognition ? `Browser speech recognition detected · ${store.state.diagnostics.microphonePermission}${sensorCapabilities.recognitionError ? ` · last error: ${sensorCapabilities.recognitionError}` : ''}` : 'Web Speech Recognition is not exposed here');
   setText('#cameraHealth', store.state.diagnostics.cameraPermission === 'granted' ? 'Permission granted for this session' : store.state.diagnostics.cameraPermission === 'denied' ? 'Permission denied; retry from the button' : hasCamera ? 'Permission is not requested on load' : 'getUserMedia is unavailable');
-  setText('#speechHealth', hasSpeechSynthesis ? 'Speech Synthesis is available' : 'Speech Synthesis is not exposed here');
-  setHealthBadge('#micHealthBadge', hasSpeechRecognition ? 'READY' : 'BLOCKED', hasSpeechRecognition ? 'good' : 'blocked');
+  setText('#speechHealth', hasSpeechSynthesis ? `Browser speech synthesis detected · ${sensorCapabilities.speechError ? `last error: ${sensorCapabilities.speechError}` : 'offline processing unverified'}` : 'Speech Synthesis is not exposed here');
+  setHealthBadge('#micHealthBadge', hasSpeechRecognition ? (store.state.diagnostics.microphonePermission === 'granted' ? 'READY' : 'AVAILABLE') : 'BLOCKED', hasSpeechRecognition ? 'good' : 'blocked');
   setHealthBadge('#cameraHealthBadge', sensors.cameraActive ? 'LIVE' : hasCamera ? 'OFF' : 'BLOCKED', sensors.cameraActive || hasCamera ? (sensors.cameraActive ? 'good' : 'warn') : 'blocked');
-  setHealthBadge('#speechHealthBadge', hasSpeechSynthesis ? 'READY' : 'BLOCKED', hasSpeechSynthesis ? 'good' : 'blocked');
+  setHealthBadge('#speechHealthBadge', hasSpeechSynthesis ? 'AVAILABLE' : 'BLOCKED', hasSpeechSynthesis ? 'warn' : 'blocked');
+  setText('#visionHealth', visionCapabilities.analyzer ? 'A real analyzer is registered' : 'Capture/stage only; no visual analyzer is installed');
+  setHealthBadge('#visionHealthBadge', visionCapabilities.analyzer ? 'UNVERIFIED' : 'NO MODEL', visionCapabilities.analyzer ? 'warn' : 'blocked');
+  setText('#visionStatus', store.state.diagnostics.visionStatus.replaceAll('-', ' ').toUpperCase());
   setText('#sensorStatus', sensors.cameraActive ? 'LIVE' : 'OFFLINE');
   $('#sensorStatus')?.classList.toggle('is-on', sensors.cameraActive);
   setText('#metricTurns', store.state.metrics.turns);
@@ -382,6 +426,7 @@ function renderDiagnostics() {
   setText('#metricModelLoad', modelLoads.length ? modelLoads[modelLoads.length - 1] : '—');
   setText('#metricRetrievals', store.state.metrics.memoryRetrievals);
   setText('#metricSamples', store.state.metrics.cameraSamples);
+  setText('#metricResourceSamples', store.state.metrics.resourceSamples?.length || 0);
   const readyCount = 2 + (hasSpeechRecognition ? 1 : 0) + (hasSpeechSynthesis ? 1 : 0) + (hasCamera ? 1 : 0);
   setText('#healthScore', `${readyCount}/5`);
   setText('#stateNodeAttention', store.state.session.currentTopic || 'unassigned');
@@ -389,6 +434,7 @@ function renderDiagnostics() {
   $('#captureButton').disabled = !sensors.cameraActive;
   $('#cameraPreview')?.classList.toggle('is-live', sensors.cameraActive);
   $('#cameraPlaceholder')?.classList.toggle('is-hidden', sensors.cameraActive);
+  renderVisionControls();
   renderCapabilityTable({ hasSpeechRecognition, hasSpeechSynthesis, hasCamera });
 }
 
@@ -405,9 +451,10 @@ function renderCapabilityTable({ hasSpeechRecognition, hasSpeechSynthesis, hasCa
     ['Structured memory', 'Local records, provenance, edit and delete', 'IMPLEMENTED', ''],
     ['Event timeline', 'Bounded timestamped event envelope', 'IMPLEMENTED', ''],
     ['Plans + policy', 'Drafted plans pause before external action', 'PARTIAL', 'partial'],
-    ['Microphone / ASR', hasSpeechRecognition ? 'Browser Web Speech API detected' : 'No compatible ASR API detected', hasSpeechRecognition ? 'AVAILABLE' : 'BLOCKED', hasSpeechRecognition ? 'partial' : 'blocked'],
-    ['Speech output', hasSpeechSynthesis ? 'Browser Speech Synthesis detected' : 'No compatible TTS API detected', hasSpeechSynthesis ? 'AVAILABLE' : 'BLOCKED', hasSpeechSynthesis ? 'partial' : 'blocked'],
+    ['Microphone / ASR', hasSpeechRecognition ? `Browser Web Speech API detected; processing is vendor-managed or unverified` : 'No compatible ASR API detected', hasSpeechRecognition ? 'AVAILABLE / UNVERIFIED' : 'BLOCKED', hasSpeechRecognition ? 'partial' : 'blocked'],
+    ['Speech output', hasSpeechSynthesis ? 'Browser Speech Synthesis detected; offline processing is unverified' : 'No compatible TTS API detected', hasSpeechSynthesis ? 'AVAILABLE / UNVERIFIED' : 'BLOCKED', hasSpeechSynthesis ? 'partial' : 'blocked'],
     ['Camera capture', hasCamera ? 'Permissioned frames; no object model bundled' : 'getUserMedia unavailable', hasCamera ? 'PARTIAL' : 'BLOCKED', hasCamera ? 'partial' : 'blocked'],
+    ['Image understanding', vision.capabilities({ camera: hasCamera }).analyzer ? 'Analyzer registered; real result evidence still required' : 'Capture and staging only; no visual understanding claim', vision.capabilities({ camera: hasCamera }).analyzer ? 'UNVERIFIED' : 'NOT INSTALLED', 'blocked'],
     ['Digital human', 'CSS state prototype; no phoneme model', 'PROTOTYPE', 'partial'],
     ['Browser WebGPU model', modelOrchestrator.getProviderState('webllm').status === 'active' ? 'Validated browser inference observed' : 'Requires explicit load, WebGPU and validated inference', modelOrchestrator.getProviderState('webllm').status === 'active' ? 'ACTIVE' : 'CATALOGUED', modelOrchestrator.getProviderState('webllm').status === 'active' ? '' : 'partial'],
     ['Server-managed LLM', modelRegistry.networkAllowed ? 'Same-origin gateway available only after server configuration' : 'Offline policy prevents remote history transfer', modelRegistry.networkAllowed ? 'OPTIONAL' : 'OFFLINE', modelRegistry.networkAllowed ? 'partial' : 'blocked']
@@ -436,6 +483,9 @@ function renderSettings() {
   if (lowResource && document.activeElement !== lowResource) lowResource.checked = identity.lowResource;
   const saveConversation = $('#saveConversationSetting');
   if (saveConversation && document.activeElement !== saveConversation) saveConversation.checked = identity.saveConversation === true;
+  const speechRate = $('#speechRateSetting');
+  if (speechRate && document.activeElement !== speechRate) speechRate.value = sensors.speechRate;
+  setText('#speechRateValue', `${sensors.speechRate.toFixed(2)}×`);
   populateVoiceOptions();
   setText('#speakIcon', identity.autoSpeak ? '◉' : '◖');
 }
@@ -483,6 +533,12 @@ function render() {
   setText('#sidebarSessionTime', `started ${formatRelativeTime(store.state.session.startedAt)}`);
   setText('#attentionTopic', store.state.session.currentTopic || 'unassigned');
   setText('#attentionGoal', store.state.session.activeGoal || 'No active goal');
+  const selectedProvider = modelRegistry.decide('conversation', { preferredProviderId: modelRegistry.activeProviderId }).provider;
+  const remoteTurn = selectedProvider?.network === true && modelRegistry.networkAllowed === true;
+  const privacyLabel = remoteTurn ? (store.state.identity.sharePrivateContext ? 'REMOTE CONTEXT' : 'REMOTE TURN ONLY') : 'LOCAL DATA';
+  setText('#topbarPrivacyLabel', privacyLabel);
+  setText('#conversationPrivacyChip', `⌁ ${privacyLabel.toLowerCase()}`);
+  $('#topbarPrivacyLock')?.setAttribute('aria-label', remoteTurn ? 'Network provider selected; inspect context policy' : 'Local data only');
   const listening = sensors.recognitionActive;
   $('#micIcon')?.classList.toggle('is-active', listening);
   $('#composerHint').textContent = listening ? 'Listening · speak naturally, then pause' : 'Enter to send · Shift + Enter for a new line';
@@ -492,8 +548,26 @@ function handleRuntimeEvent(type, payload, options) {
   if (type === 'camera.permission_granted') {
     store.update((state) => { state.diagnostics.cameraPermission = 'granted'; }, 'diagnostics.camera.granted');
   }
+  if (type === 'audio.started') {
+    store.update((state) => { state.diagnostics.microphonePermission = 'granted'; state.metrics.speechSessions += 1; }, 'diagnostics.microphone.started');
+  }
   if (type === 'system.resource_warning' && options.status === 'denied' && payload.resource === 'camera') {
     store.update((state) => { state.diagnostics.cameraPermission = 'denied'; }, 'diagnostics.camera.denied');
+  }
+  if (type === 'system.resource_warning' && ['denied', 'blocked', 'failed'].includes(options.status) && payload.resource === 'speech-recognition') {
+    store.update((state) => { state.diagnostics.microphonePermission = options.status === 'denied' ? 'denied' : state.diagnostics.microphonePermission; }, 'diagnostics.microphone.warning');
+  }
+  if (type === 'vision.input_staged') {
+    store.update((state) => { state.diagnostics.visionStatus = 'staged'; }, 'diagnostics.vision.staged');
+  }
+  if (type === 'vision.analysis_unavailable') {
+    store.update((state) => { state.diagnostics.visionStatus = 'unavailable'; }, 'diagnostics.vision.unavailable');
+  }
+  if (type === 'vision.analysis_completed') {
+    store.update((state) => { state.diagnostics.visionStatus = 'observed'; state.diagnostics.lastVisionTask = payload.task || null; }, 'diagnostics.vision.completed');
+  }
+  if (type === 'vision.analysis_failed') {
+    store.update((state) => { state.diagnostics.visionStatus = 'failed'; }, 'diagnostics.vision.failed');
   }
   if (type === 'camera.frame_available') {
     store.update((state) => {
@@ -512,7 +586,7 @@ function submitText(text, source = 'typed') {
   const value = String(text).trim();
   if (!value) return;
   if (activeInferenceRequestId) void modelOrchestrator.cancel(activeInferenceRequestId);
-  const wasSpeaking = sensors.speaking;
+  const wasSpeaking = sensors.speechActive;
   if (wasSpeaking) sensors.cancelSpeech('user-barge-in');
   requestSequence += 1;
   const requestId = requestSequence;
@@ -531,12 +605,25 @@ function submitText(text, source = 'typed') {
   window.setTimeout(async () => {
     if (requestId !== requestSequence) return;
     const localBaseline = engine.respond(value);
-    const context = buildContextMessages({
+    const providerDecision = modelRegistry.decide('conversation', { preferredProviderId: modelRegistry.activeProviderId });
+    const provider = providerDecision.provider || modelRegistry.get('local-rules');
+    const providerRuntime = modelOrchestrator.getProviderState(provider?.id || 'local-rules');
+    const selectedModel = provider?.models?.find((model) => model.id === providerRuntime.modelId) || provider?.models?.[0];
+    const context = buildProviderContext({
+      provider: provider ? { ...provider, activeModelId: providerRuntime.modelId } : null,
+      networkAllowed: modelRegistry.networkAllowed,
+      sharePrivateContext: store.state.identity.sharePrivateContext === true,
       input: value,
       conversation: store.state.messages,
-      memories: localBaseline.memoryMatches?.map((match) => match.memory) || [],
-      evidence: localBaseline.analysis?.evidence || []
+      memories: localBaseline.memoryMatches?.map((match) => ({ ...match.memory, relevanceScore: match.score })) || [],
+      evidence: localBaseline.analysis?.evidence || [],
+      contextWindow: selectedModel?.contextWindow || null,
+      maxCharacters: store.state.identity.lowResource ? 8000 : 12000,
+      outputTokens: store.state.identity.lowResource ? 256 : 512
     });
+    if (context.networkProvider && !context.privateContextIncluded) {
+      store.addEvent('privacy.private_context_excluded', { provider_id: provider.id, reason: 'explicit sharing consent is off', memory_count: localBaseline.memoryMatches?.length || 0, evidence_count: localBaseline.analysis?.evidence?.length || 0 }, { source: 'context-policy', status: 'blocked' });
+    }
     const inferenceRequestId = `turn:${requestId}`;
     const inferenceStartedAt = performance.now();
     activeInferenceRequestId = inferenceRequestId;
@@ -569,12 +656,13 @@ function submitText(text, source = 'typed') {
         ? reviewExternalResponse({ input: value, text: generated.result.text, baseResult: localBaseline, state: store.state })
         : (generated.ok ? generated.result : localBaseline);
     const inferenceLatency = Math.round(performance.now() - inferenceStartedAt);
+    recordResourceSample('inference', { providerId: generated.decision?.providerId || 'local-rules', durationMs: inferenceLatency, contextCharacters: context.characters });
     store.update((state) => {
       state.metrics.inferenceLatencies.push(inferenceLatency);
       if (state.metrics.inferenceLatencies.length > 30) state.metrics.inferenceLatencies.shift();
     }, 'cognition.inference_measured');
     const inferenceStatus = generated.ok ? (generated.fallback ? 'fallback' : 'observed') : (generated.cancelled ? 'cancelled' : 'failed');
-    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', reason: generated.decision?.reason || 'fallback', capability: 'conversation', request_id: generated.requestId, context_id: context.id, context_characters: context.characters, context_truncated: context.truncated, fallback: Boolean(generated.fallback), error: generated.error || null, duration_ms: inferenceLatency, resources: generated.result?.resources || null }, { source: 'model-orchestrator', confidence: 1, status: inferenceStatus });
+    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', reason: generated.decision?.reason || 'fallback', capability: 'conversation', request_id: generated.requestId, context_id: context.id, context_characters: context.characters, context_budget: context.budget, context_window: context.contextWindow, context_truncated: context.truncated, private_context_included: context.privateContextIncluded, context_policy: context.contextPolicy, fallback: Boolean(generated.fallback), error: generated.error || null, duration_ms: inferenceLatency, resources: generated.result?.resources || null }, { source: 'model-orchestrator', confidence: 1, status: inferenceStatus });
     if (result.intent === 'memory.write' && result.memory) {
       const savedMemory = store.addMemory(result.memory);
       store.addEvent(savedMemory.duplicate ? 'memory.duplicate_detected' : 'memory.write_requested', { memory_id: savedMemory.id, content: savedMemory.content, source: 'explicit user command', duplicate_of: savedMemory.duplicateOf || null }, { source: 'dialogue', confidence: 1, status: savedMemory.duplicate ? 'deduplicated' : 'approval-granted' });
@@ -603,7 +691,8 @@ function submitText(text, source = 'typed') {
       if (state.metrics.responseLatencies.length > 30) state.metrics.responseLatencies.shift();
       state.session.lastResponseAt = nowIso();
       const words = value.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter((word) => word.length > 3 && !['what', 'that', 'this', 'please'].includes(word));
-      if (words.length) state.session.currentTopic = words.slice(0, 4).join(' ');
+      const continuity = result.continuity || {};
+      if (words.length && (!continuity.followUp || !state.session.currentTopic || state.session.currentTopic === 'first contact')) state.session.currentTopic = words.slice(0, 4).join(' ');
     }, 'cognition.response_ready');
     const messageSource = result.source === 'model-provider' ? `model:${generated.decision?.providerId || 'provider'}` : 'local-dialogue-engine';
     store.addMessage('assistant', result.text, { confidence: result.confidence, source: messageSource, analysis: result.analysis, responseMode: result.responseMode, continuity: result.continuity, citations: result.memoryMatches?.map((match) => match.memory.id) || [] });
@@ -631,6 +720,7 @@ function toggleListening() {
     sensors.stopListening();
     return;
   }
+  if (sensors.speechActive) sensors.cancelSpeech('microphone-opened');
   if (!sensors.speechSupported) {
     showToast('This browser does not expose Web Speech Recognition. Text input remains available.', { error: true });
     return;
@@ -650,17 +740,67 @@ async function toggleCamera() {
   }
   const result = await sensors.startCamera(video);
   if (result.ok) {
-    setRuntimeState('LISTENING', 'camera enabled');
+    setRuntimeState('OBSERVING', 'camera enabled');
     showToast('Camera enabled for this page. Capture-only mode is active.');
   } else {
     showToast(`Camera unavailable: ${result.reason || 'permission or browser support'}.`, { error: true });
   }
 }
 
-function captureCamera() {
-  const result = sensors.captureCameraSample($('#cameraPreview'), $('#cameraCanvas'));
-  if (result.ok) showToast(`Frame captured at ${result.width} × ${result.height}. No object model was run.`);
-  else showToast('Start the camera before capturing a frame.', { error: true });
+async function captureCamera() {
+  const video = $('#cameraPreview');
+  const canvas = $('#cameraCanvas');
+  const result = sensors.captureCameraSample(video, canvas);
+  if (!result.ok) {
+    showToast('Start the camera before capturing a frame.', { error: true });
+    return;
+  }
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+  if (!blob) {
+    showToast('The browser could not create an image sample.', { error: true });
+    return;
+  }
+  const staged = vision.stage(blob, { source: 'camera-capture' });
+  if (staged.ok) recordResourceSample('camera-capture', { width: result.width, height: result.height });
+  if (staged.ok) showToast(`Frame captured at ${result.width} × ${result.height}. It is staged only; no object model was run.`);
+  else showToast(staged.error, { error: true });
+  render();
+}
+
+function handleImageInput(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const staged = vision.stage(file, { source: 'user-selected-image' });
+  if (staged.ok) showToast(`Image staged: ${file.name}. AETHER will not claim to understand it without a real analyzer.`);
+  else showToast(staged.error, { error: true });
+  event.target.value = '';
+  render();
+}
+
+async function analyzeImage() {
+  if (!vision.staged) {
+    showToast('Stage an image first.', { error: true });
+    return;
+  }
+  setRuntimeState('PROCESSING', 'explicit image analysis requested');
+  const result = await vision.analyze();
+  if (result.ok) {
+    setRuntimeState(sensors.cameraActive ? 'OBSERVING' : 'IDLE', 'image analysis completed');
+    showToast('A visual result was returned and recorded as observed.');
+  } else if (result.status === 'unavailable') {
+    setRuntimeState('UNAVAILABLE', 'no visual analyzer registered');
+    showToast('Image understanding is not installed. The image remains capture-only.', { error: true });
+  } else if (result.status !== 'cancelled') {
+    setRuntimeState('ERROR', 'image analysis failed');
+    showToast(`Image analysis failed: ${result.error}`, { error: true });
+  }
+  render();
+}
+
+function clearStagedImage() {
+  vision.clear();
+  setRuntimeState(sensors.cameraActive ? 'OBSERVING' : 'IDLE', 'staged image cleared');
+  render();
 }
 
 function addMemoryFromForm(event) {
@@ -942,6 +1082,7 @@ async function loadModel(providerId, modelId) {
       state.identity.activeModelId = modelId;
     }, 'model.provider.loaded');
     const loadLatency = recordLoadLatency();
+    recordResourceSample('model-load', { providerId, modelId, providerResources: loaded.result?.resources || null });
     store.addEvent('cognition.model_loaded', { provider_id: providerId, model_id: modelId, runtime: loaded.runtime?.status || 'loaded', duration_ms: loadLatency, resources: loaded.result?.resources || null, probe: loaded.result?.probe || null }, { source: 'model-orchestrator', status: 'loaded' });
     setText('#modelLoadStatus', `${provider.name} loaded. It will be marked active only after the next successful inference request.`);
     showToast(`${provider.name} loaded; send a message to verify inference.`);
@@ -970,10 +1111,11 @@ function selectModel(providerId) {
 
 function saveModelPolicy() {
   const allowNetwork = $('#networkModelSetting').checked;
+  const sharePrivateContext = $('#sharePrivateContextSetting').checked;
   modelRegistry.networkAllowed = allowNetwork;
-  store.update((state) => { state.identity.networkAllowed = allowNetwork; }, 'model.network_policy.updated');
-  store.addEvent('system.model_policy_changed', { network_allowed: allowNetwork, active_provider: modelRegistry.activeProviderId }, { source: 'settings' });
-  showToast(allowNetwork ? 'Network policy saved; no network provider was connected.' : 'Offline-only model policy saved.');
+  store.update((state) => { state.identity.networkAllowed = allowNetwork; state.identity.sharePrivateContext = sharePrivateContext; }, 'model.network_policy.updated');
+  store.addEvent('system.model_policy_changed', { network_allowed: allowNetwork, share_private_context: sharePrivateContext, active_provider: modelRegistry.activeProviderId }, { source: 'settings' });
+  showToast(allowNetwork ? (sharePrivateContext ? 'Network policy saved with bounded context sharing enabled.' : 'Network policy saved; private context remains excluded.') : 'Offline-only model policy saved; private context remains local.');
 }
 
 function saveSettings(event) {
@@ -986,6 +1128,8 @@ function saveSettings(event) {
     state.identity.lowResource = $('#lowResourceSetting').checked;
     state.identity.saveConversation = $('#saveConversationSetting').checked;
     state.identity.voiceName = $('#voiceSetting').value;
+    state.identity.speechRate = sensors.setSpeechRate($('#speechRateSetting').value);
+    state.identity.sharePrivateContext = $('#sharePrivateContextSetting')?.checked === true;
     state.identity.activeProviderId = modelRegistry.activeProviderId;
     state.identity.networkAllowed = modelRegistry.networkAllowed;
   }, 'settings.updated');
@@ -1027,8 +1171,11 @@ function handleClick(event) {
   if (action === 'toggle-sidebar') $('#sidebar').classList.toggle('is-open');
   if (action === 'toggle-listening') toggleListening();
   if (action === 'toggle-speak') toggleAutoSpeak();
-  if (action === 'toggle-camera') toggleCamera();
-  if (action === 'capture-camera') captureCamera();
+  if (action === 'toggle-camera') void toggleCamera();
+  if (action === 'capture-camera') void captureCamera();
+  if (action === 'select-image') $('#imageInput')?.click();
+  if (action === 'analyze-image') void analyzeImage();
+  if (action === 'clear-image') clearStagedImage();
   if (action === 'clear-chat') clearChat();
   if (action === 'new-session') newSession();
   if (action === 'clear-events') clearEvents();
@@ -1063,10 +1210,12 @@ function handleKeydown(event) {
   if (event.key === 'Escape' && !$('#modalBackdrop').hidden) closeConfirmation();
 }
 
+const vision = new VisionController({ onEvent: handleRuntimeEvent });
 const sensors = new SensorController({
   onEvent: handleRuntimeEvent,
   onTranscript: (text) => submitText(text, 'voice'),
-  onStateChange: handleSensorState
+  onStateChange: handleSensorState,
+  speechRate: store.state.identity.speechRate
 });
 
 store.subscribe(() => render());
@@ -1077,11 +1226,16 @@ $('#composerForm').addEventListener('submit', (event) => {
   submitText($('#messageInput').value, 'typed');
 });
 $('#messageInput').addEventListener('input', resizeComposer);
+$('#speechRateSetting').addEventListener('input', (event) => {
+  sensors.setSpeechRate(event.target.value);
+  setText('#speechRateValue', `${sensors.speechRate.toFixed(2)}×`);
+});
 $('#memoryForm').addEventListener('submit', addMemoryFromForm);
 $('#planForm').addEventListener('submit', createPlanFromForm);
 $('#researchForm').addEventListener('submit', ingestResearchSource);
 $('#settingsForm').addEventListener('submit', saveSettings);
 $('#importDataInput').addEventListener('change', importDataFile);
+$('#imageInput').addEventListener('change', handleImageInput);
 $('#memoryFilter').addEventListener('change', renderMemory);
 $('#memorySearch').addEventListener('input', renderMemorySearch);
 $('#eventFilter').addEventListener('change', renderTimeline);

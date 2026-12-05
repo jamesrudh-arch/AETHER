@@ -1,11 +1,11 @@
 # AETHER · Local Runtime
 
-AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blueprint. Phase 3.2 keeps the Phase 1–3.1 shell and adds operational boundaries for durable local state, bounded context, provider validation, model-load cancellation, duplicate-safe memory and an optional server-managed OpenAI-compatible gateway. The UI does not label an unvalidated provider as active.
+AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blueprint. Phase 3.3 keeps the Phase 1–3.2 shell and adds explicit continuity signals, model-aware context budgets, a separate consent boundary for remote private context, modular browser voice controls, and a capture-only image/perception seam. The UI does not label an unvalidated provider or unsupported sensor capability as active.
 
 ## What is actually implemented
 
 - Responsive desktop/mobile UI designed for Mobile Safari and an iPhone-sized viewport.
-- Event-driven runtime state machine with `IDLE`, `LISTENING`, `THINKING`, `SPEAKING`, `INTERRUPTED` and `ERROR` states.
+- Event-driven runtime state machine with `IDLE`, `LISTENING`, `THINKING`, `SPEAKING`, `OBSERVING`, `PROCESSING`, `INTERRUPTED`, `UNAVAILABLE` and `ERROR` states.
 - Deterministic local dialogue adapter with explicit intent handling for greetings, status, memory commands and plan drafts. No hosted model or API key is required for the fallback.
 - A provider gateway with bounded context, bounded conversation summaries, untrusted memory/evidence delimiters, response validation, runtime health states, streaming callbacks, cancellation and deterministic fallback.
 - A real WebLLM/WebGPU adapter behind an explicit Settings → Model Settings → Load control. It lazy-loads the locked `@mlc-ai/web-llm` package, discovers its installed model catalogue, reports WebGPU/resource probes, downloads a selected model only after that action, supports streamed chat and interruption, and is marked active only after validated inference.
@@ -16,8 +16,9 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Weighted relevant-memory retrieval, duplicate detection with one authoritative record, contradiction surfacing, correction, expiration and deletion.
 - Checksummed JSON backup export/import with structural validation; tampered or legacy-unverified imports are blocked rather than silently trusted.
 - Bounded typed event trail with timestamp, source, confidence and status.
-- Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser. Permission is requested only after the user presses the microphone button.
-- Optional camera capture after an explicit button press. Frames can be sampled locally, but no object-detection model is bundled; the UI says so.
+- Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser, with explicit rate/error/cancellation state. Permission is requested only after the user presses the microphone button; browser/vendor processing and offline behavior remain unverified.
+- Optional camera capture and image staging after explicit user actions. Frames are bounded and capture-only; no object-detection, scene-understanding or visual-question-answering model is bundled or claimed.
+- A model-aware context boundary that excludes conversation, memory and retrieved evidence from network requests unless the user separately enables bounded private-context sharing. Retrieved records remain untrusted data.
 - CSS digital-human prototype with state-based gaze/blink/mouth motion. It is explicitly not phoneme/viseme-driven yet.
 - Plan drafting that pauses at an approval boundary instead of executing external actions.
 - Auditable agency tool registry with read-only, reversible, consequential and irreversible risk classes; connected tools remain local and preview-safe in this phase.
@@ -86,6 +87,8 @@ src/core/personality.js    response modes and continuity signals
 src/core/engine.js         deterministic local dialogue and retrieval adapter
 src/core/intelligence.js   claims, evidence, contradictions and self-critique
 src/core/sensors.js        opt-in browser microphone, speech and camera APIs
+src/core/voice.js           speech-rate normalization and honest browser capability labels
+src/core/vision.js          bounded image staging and explicit no-analyzer boundary
 src/core/runtime.js        validated runtime states and transitions
 scripts/build.mjs          production shell/module validation
 server.mjs                 hardened static server and optional inference gateway
@@ -110,7 +113,7 @@ Conversation retention is off by default: current turns are usable in the live s
 
 WebLLM artifacts are fetched only after the explicit model-load action and may be cached by the browser. A provider remains catalogued until prerequisites and a real inference response pass validation; `ACTIVE / VERIFIED` means that validation occurred in the current runtime. The local rules provider remains available if WebGPU, model download, model memory, CSP, network or inference fails.
 
-The optional remote provider is a deliberate privacy boundary: selecting it requires network policy, and only the bounded context sent for that request is transferred to the server gateway. No frontend API key/token/password path exists. The server’s upstream credential is never returned to the browser. Do not enable the provider if private history must remain local.
+The optional remote provider is a deliberate privacy boundary: selecting it requires network policy, and the default request contains only the current user turn plus policy instructions. Conversation history, memories and retrieved evidence are excluded unless **Share bounded private context remotely** is separately enabled; when enabled, only a small selected subset is sent and it remains untrusted data. No frontend API key/token/password path exists. The server’s upstream credential is never returned to the browser. Do not enable either network policy or context sharing if private history must remain local.
 
 ## Export / backup
 
@@ -118,6 +121,6 @@ Use Settings → Download JSON backup. The generated file is a versioned `aether
 
 ## Current boundary and evidence
 
-Phase 3.2 is implemented and automatically tested in Node, but browser/device claims remain bounded by available evidence. The repository has no WebGPU-capable browser, browser automation executable, iOS simulator or physical iPhone in this sandbox. Therefore WebLLM download/inference, real IndexedDB page reload, Web Speech behavior, camera permission, Safari layout, thermal/battery behavior and iPhone 13 mini/iPhone 16 evidence are explicitly **NOT TESTED**, not passed by assumption.
+Phase 3.3 integration seams are implemented and automatically tested in Node, but browser/device/provider claims remain bounded by available evidence. The repository has no WebGPU-capable browser, browser automation executable, iOS simulator or physical iPhone in this sandbox. Therefore WebLLM download/inference, real IndexedDB page reload, Web Speech recognition/synthesis, camera permission, image analysis, Safari layout, thermal/battery behavior and iPhone 13 mini/iPhone 16 evidence are explicitly **NOT TESTED**, not passed by assumption. The correct status is implementation audited; critical runtime and device acceptance remain unverified.
 
 See [PHASE3_2_AUDIT.md](PHASE3_2_AUDIT.md) for exact commands, measurements, evidence categories and the manual Safari protocol. See [TEST_REPORT.md](TEST_REPORT.md) for the automated matrix. No simulated capability should be promoted to operational status without direct evidence and a corresponding test or device report.

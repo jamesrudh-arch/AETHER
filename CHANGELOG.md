@@ -48,3 +48,13 @@
 - Added WebLLM resource probes, installed catalogue discovery, model-load cancellation and measured startup, hydration, model-load and inference telemetry.
 - Added deterministic tests for IndexedDB migration, unavailable/corrupt storage recovery, persistence races, backup integrity, duplicate memories, summaries, same-origin remote routing, gateway validation, traversal rejection and model-load cancellation.
 - Updated the PWA shell cache, privacy copy, dependency register, architecture, README and Phase 3.2 evidence audit. Browser WebGPU/model inference, real page reload storage, Safari behavior, physical iPhone 13 mini/iPhone 16 behavior and sustained resource/thermal runs remain unverified in this sandbox.
+
+## 0.4.0 · 2026-12-05 · Phase 3.3 integration seams
+
+- Added model-window-aware context budgeting and continuity signals for follow-up/topic-shift handling.
+- Added separate opt-in remote private-context sharing; without it, network requests contain only the current turn and policy instructions.
+- Added modular browser voice controls with rate/error/cancellation state and no offline-processing claim.
+- Added bounded image staging plus an explicit no-analyzer vision boundary; camera/image capture cannot be mistaken for visual understanding.
+- Added `OBSERVING`, `PROCESSING` and `UNAVAILABLE` runtime states and bounded browser resource samples.
+- Added 8 Phase 3.3 unit/boundary tests, bringing the automated suite to 66 passing tests.
+- Recorded that WebLLM, remote upstream, browser permission, speech, vision, Safari/PWA and physical-device acceptance remain NOT TESTED in this environment.

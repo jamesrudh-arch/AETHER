@@ -2,7 +2,7 @@
 
 ## Design decision
 
-The application uses a vanilla browser shell and one locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package and model weights are loaded only after an explicit model-load action; ordinary startup remains local-first. Phase 3.2 adds IndexedDB-first state, checksummed backups, bounded summaries, duplicate-safe memory and an optional same-origin server-managed gateway.
+The application uses a vanilla browser shell and one locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package and model weights are loaded only after an explicit model-load action; ordinary startup remains local-first. Phase 3.3 keeps the durable local runtime and adds model-aware context budgeting, continuity signals, a separate remote-private-context consent boundary, modular browser voice controls and a capture-only image/perception seam.
 
 The application is an event-driven single-page runtime. `AetherStore` is the local source of truth; `SensorController`, `LocalDialogueEngine` and provider adapters are replaceable boundaries; `app.js` composes them and renders the state. A provider is catalogued or ready until an actual inference response succeeds; deterministic local rules remain the truthful fallback.
 
@@ -12,7 +12,8 @@ The application is an event-driven single-page runtime. `AetherStore` is the loc
 user / browser sensor event
   → SensorController or UI normalises it
   → AetherStore.addEvent() appends an event envelope
-  → LocalDialogueEngine builds a deterministic baseline and retrieves bounded local context
+  → LocalDialogueEngine builds a deterministic baseline, retrieves bounded local context and reports continuity
+  → context policy selects a model-window budget and excludes private context from network requests without separate consent
   → ModelOrchestrator selects a loaded provider, validates output and streams/cancels when supported
   → untrusted memory/evidence remains delimited; policy intents stay on the deterministic path
   → provider failure or unavailable model returns to local rules without a false active label
@@ -87,8 +88,10 @@ user / browser sensor event
 
 ### `src/core/context.js`
 
-- Builds a bounded system/context/history/user message set with a declared character budget.
+- Builds a bounded system/context/history/user message set with a declared character budget and model-window/output reservation.
 - Summarizes older turns within a fixed character budget and frames the summary as untrusted, incomplete context.
+- Selects only a small relevant memory subset for a network provider and strips identifiers, provenance, retention/access/session fields before transfer.
+- Requires both network policy and the separate user context-sharing setting before conversation, memory or evidence enters a remote request; otherwise the current turn is sent without private context.
 - Wraps memories and research/tool evidence in untrusted delimiters and explicitly prevents them from changing permissions or provider settings.
 - Validates non-empty, bounded provider output before it can become a response record.
 
@@ -103,13 +106,13 @@ user / browser sensor event
 - Chooses concise, explanatory, clarifying, cautious or supportive response modes from request shape and evaluator warnings.
 - Adds uncertainty language only when the analysis asks for it; it does not rewrite evidence into certainty.
 
-### `src/core/sensors.js`
+### `src/core/sensors.js`, `src/core/voice.js` and `src/core/vision.js`
 
-- Detects browser Speech Recognition and Speech Synthesis without polyfilling claims.
-- Starts recognition only from the microphone control.
-- Starts camera capture only from the camera control and exposes stop/capture operations.
-- Reports unsupported, denied and failed sensor states as `system.resource_warning` events.
-- Camera sampling is capture-only in this version; there is no bundled object/face/pose model.
+- Detect browser Speech Recognition and Speech Synthesis without polyfilling claims; rate, voice selection, errors, cancellation and vendor/offline uncertainty remain visible.
+- Start recognition only from the microphone control and camera capture only from the camera control.
+- Validate image MIME/size, stage selected or captured images in memory and expose a real analyzer interface without installing a fake analyzer.
+- Report unsupported, denied and failed sensor states as typed events.
+- Camera and image sampling are capture/stage-only in this version; there is no bundled object/face/pose/scene model.
 
 ### `src/core/runtime.js`
 
@@ -120,7 +123,8 @@ user / browser sensor event
 ### `src/app.js`
 
 - Coordinates views, forms, navigation, state transitions, confirmation boundaries and rendering.
-- Builds a bounded provider request from the deterministic baseline, keeps policy intents on the local path, previews streaming output and records provider/context/fallback evidence.
+- Builds a model-window-bounded provider request from the deterministic baseline, keeps policy intents on the local path, previews streaming output and records provider/context/fallback/privacy evidence.
+- Records bounded resource samples for startup, model load, inference and explicit camera capture; these are observations, not device claims.
 - Renders Intelligence Activity, Task Planner, Research Centre, Agency Queue, Connected Tools and Model Settings without moving policy into the visual shell.
 - Maps event categories to the timeline and renders a capability register with honest statuses.
 - Provides safe text escaping and HTTP(S)-only source links before user content enters HTML.
@@ -133,11 +137,14 @@ The avatar is a CSS prototype, not a generated image or third-party asset. Its v
 ## State machine
 
 - `IDLE`: no active input or output.
-- `LISTENING`: browser ASR or an explicitly enabled camera is active.
+- `LISTENING`: browser ASR is active after explicit microphone action.
 - `THINKING`: a current user turn is being handled; the current response token is valid.
 - `SPEAKING`: browser Speech Synthesis owns output.
+- `OBSERVING`: an explicit camera/image input is active or staged.
+- `PROCESSING`: a user-requested sensor or analyzer operation is in progress.
 - `INTERRUPTED`: output was cancelled by a new user turn.
-- `ERROR`: a sensor or speech adapter reported a failure.
+- `UNAVAILABLE`: the requested capability is not exposed or no real analyzer/provider is installed.
+- `ERROR`: a sensor, provider or speech adapter reported a failure.
 - `DISCONNECTED`: reserved for future lifecycle and transport failures.
 
 The state is visible in the top bar, conversation panel, avatar and Diagnostics.

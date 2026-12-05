@@ -25,15 +25,26 @@ export function chooseResponseMode({ input = '', analysis = {}, identity = {} } 
   return 'concise';
 }
 
-export function continuitySignals(messages = [], currentTopic = '') {
+export function continuitySignals(messages = [], currentTopic = '', input = '') {
   const recent = buildConversationContext(messages, 6);
   const userTurns = recent.filter((message) => message.role === 'user');
   const recentTokens = [...new Set(tokenize(userTurns.map((message) => message.content).join(' ')))].slice(-12);
+  const previousUser = userTurns.at(-1)?.content || '';
+  const inputTokens = new Set(tokenize(input));
+  const previousTokens = new Set(tokenize(previousUser));
+  const sharedTokens = [...inputTokens].filter((token) => previousTokens.has(token));
+  const followUp = Boolean(previousUser && /^(and|also|what about|how about|why|then|that|it|they|those|so)\b/i.test(String(input).trim())) || Boolean(previousUser && sharedTokens.length >= 1 && String(input).trim().length < 90);
+  const topicShift = Boolean(previousUser && !followUp && inputTokens.size >= 2 && sharedTokens.length === 0);
   return {
     currentTopic: currentTopic || recentTokens.slice(0, 4).join(' ') || 'new conversation',
+    previousTopic: [...new Set(tokenize(previousUser))].slice(0, 4).join(' ') || currentTopic || 'the previous turn',
+    previousUserTurn: previousUser || null,
     recentTurnCount: recent.length,
     userTurnCount: userTurns.length,
-    recentKeywords: recentTokens
+    recentKeywords: recentTokens,
+    followUp,
+    topicShift,
+    topicOverlap: previousTokens.size ? sharedTokens.length / previousTokens.size : 0
   };
 }
 

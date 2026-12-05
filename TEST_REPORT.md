@@ -49,6 +49,7 @@ The browser writes these observations into bounded `state.metrics`/event records
 - Recent `modelLoadLatencies`, including failed/cancelled loads.
 - Context character count, truncation and summary inclusion in each model decision event.
 - WebLLM probe resources where exposed: `navigator.deviceMemory`, JS heap metrics, GPU limits, adapter metadata and load progress.
+- Bounded `resourceSamples` for startup, model-load, inference and camera-capture observations when the browser exposes the relevant metrics.
 - Storage backend, status, integrity, last save and recovery error in Diagnostics.
 
 These are session observations, not claims about iPhone performance. No performance numbers should be copied from one browser/device to another without a new run.
@@ -67,7 +68,7 @@ These are session observations, not claims about iPhone performance. No performa
 | Conversation continuity | PARTIAL | Recent turns, topic/reference signals, bounded summaries and relevant retrieval exist. Summary is explicitly untrusted and may be incomplete. |
 | Backup/export/import | OPERATIONAL AT STORE BOUNDARY | Checksummed versioned envelope, mirror/collection validation and tamper rejection tested. Not encrypted. |
 | Remote OpenAI-compatible provider | OPERATIONAL BOUNDARY / NOT CONFIGURED | Same-origin server route, server-managed secret, HTTPS upstream requirement, rate/context limits, timeout, disconnect cancellation and SSE support exist. No remote service was configured or called in this sandbox. |
-| Privacy/credential boundary | PASS AT CODE BOUNDARY | No frontend credential input/path; remote policy is off by default; server does not return its endpoint/key. User must explicitly enable history transfer. |
+| Privacy/credential boundary | PASS AT CODE BOUNDARY | No frontend credential input/path; remote policy and private-context sharing are separate opt-ins; server does not return its endpoint/key. Without the second consent, only the current turn is sent. |
 | Browser/mobile/PWA | STATIC/AUTOMATED ONLY | Static server, CSP, PWA assets and mobile CSS are checked; no browser automation or iOS simulator is available. |
 | Safari iPhone 13 mini | NOT TESTED | No physical device. |
 | Safari iPhone 16 | NOT TESTED | No physical device. |
@@ -95,3 +96,34 @@ Run separately on HTTPS and record the result as **automated**, **simulator** or
 - WebLLM model weights are not bundled. WebLLM may require additional artifact hosts/caches and a device-specific memory budget.
 - The deterministic local adapter is not a general model; the remote gateway is optional and has not made a real external request in this sandbox.
 - Speech, camera, vision understanding, VAD, ASR, TTS, viseme synchronization and background monitoring remain partial or unverified.
+
+## Phase 3.3 integration update
+
+Date: 5 December 2026 (UTC)
+
+Phase 3.3 added and tested the integration seams without upgrading unavailable runtime evidence:
+
+- Context budgets now reserve output capacity against a provider model window, keep the current turn, bound recent turns and mark memory/evidence as untrusted.
+- Network requests default to current-turn-only. Conversation, memories and retrieved evidence require the separate `sharePrivateContext` consent in addition to the network policy; network-bound memory records are reduced to content/confidence and capped at two records.
+- Continuity now reports the prior user turn, topic overlap, follow-up and topic-shift signals. The app keeps the current topic across short follow-ups rather than replacing it on every turn.
+- Browser speech has explicit rate normalization, queued/speaking cancellation, capability/error status and an explicit `offline: unverified` label. This is not evidence that browser speech recognition or synthesis works offline.
+- Vision has a bounded image MIME/size validator, in-memory staging and a real analyzer interface. With no analyzer registered, analysis returns `unavailable`; capture/staging never becomes a visual-understanding claim.
+- Runtime states now distinguish `OBSERVING`, `PROCESSING` and `UNAVAILABLE`; camera/image controls use those states rather than presenting capture as understanding.
+- Resource samples are bounded in local metrics for startup, model load, inference and camera capture. They remain session observations and are not iPhone performance claims.
+
+### Phase 3.3 automated evidence
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Unit/integration/boundary tests | PASS | `npm test`: **66 passed, 0 failed**. Added `tests/phase33.test.mjs` with context/privacy, continuity, runtime, voice, vision and non-browser sensor cases. |
+| JavaScript syntax | PASS | `npm run check` passed, including the new voice and vision modules. |
+| Production shell check | PASS | `npm run build` reported **23 deployable shell/module files**. |
+| Whitespace | PASS | `git diff --check` passed after the Phase 3.3 edits. |
+| Remote privacy boundary | PASS at code/unit boundary | Tests prove that remote context is empty without separate consent and that unrelated memory fields are stripped when consent is enabled. No real remote endpoint was configured. |
+| Real WebLLM/WebGPU inference | NOT TESTED | No browser executable or WebGPU runtime is available. The provider remains unverified until explicit browser load and validated inference. |
+| Real server-managed remote inference | NOT TESTED | No upstream endpoint, model configuration or credential is available. Gateway boundary tests are not real-provider evidence. |
+| Browser speech/camera/image | NOT TESTED | No browser permission prompt, transcript, synthesis playback, camera frame or visual analyzer run was available. |
+| Safari/PWA/iPhone 13 mini/iPhone 16 | NOT TESTED | No Safari runtime, simulator or physical devices are available. |
+| Sustained memory/thermal/long-session behavior | NOT TESTED | Node unit tests cannot establish browser resource, battery, thermal, quota or 20-minute behavior. |
+
+The current Phase 3.3 classification is **implementation audited; automated boundaries PASS; critical runtime/provider/browser/device acceptance NOT TESTED**. Phase 3.3 must not be declared complete until the unavailable evidence is collected or explicitly accepted as an unresolved release limitation.

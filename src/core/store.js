@@ -29,6 +29,8 @@ export function createDefaultState() {
       lowResource: false,
       saveConversation: false,
       voiceName: '',
+      speechRate: 0.98,
+      sharePrivateContext: false,
       activeProviderId: 'local-rules',
       activeModelId: 'rules-v1',
       networkAllowed: false,
@@ -68,7 +70,8 @@ export function createDefaultState() {
       hydrationMs: null,
       memoryRetrievals: 0,
       cameraSamples: 0,
-      speechSessions: 0
+      speechSessions: 0,
+      resourceSamples: []
     },
     diagnostics: {
       lastExportAt: null,
@@ -76,6 +79,8 @@ export function createDefaultState() {
       lastResetAt: null,
       cameraPermission: 'not-requested',
       microphonePermission: 'not-requested',
+      visionStatus: 'capture-only',
+      lastVisionTask: null,
       storageBackend: 'pending',
       storageStatus: 'starting',
       storageIntegrity: 'not-checked',
