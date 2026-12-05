@@ -1,0 +1,13 @@
+{
+  "name": "aether-local-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AETHER — a free-first, local-first multimodal interaction shell.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check server.mjs && node --check src/app.js && node --check src/core/store.js && node --check src/core/engine.js && node --check src/core/sensors.js"
+  }
+}

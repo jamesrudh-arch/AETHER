@@ -1,0 +1,230 @@
+import { createId, monotonicMs, nowIso } from './id.js';
+
+export const STORAGE_KEY = 'aether-local-runtime-v1';
+export const MAX_EVENTS = 320;
+export const MAX_MESSAGES = 120;
+
+export const MEMORY_TYPES = [
+  ['semantic', 'Semantic', 'Stable facts and concepts'],
+  ['episodic', 'Episodic', 'Dated interactions and events'],
+  ['procedural', 'Procedural', 'Approved ways of doing things'],
+  ['environmental', 'Environmental', 'User-approved place or object context'],
+  ['reflective', 'Reflective', 'Errors, outcomes and improvement notes']
+];
+
+export function createDefaultState() {
+  const sessionId = createId('session');
+  const createdAt = nowIso();
+  return {
+    schemaVersion: 1,
+    identity: {
+      name: 'AETHER',
+      userName: 'there',
+      personality: 'calm, precise, curious',
+      autoSpeak: false,
+      lowResource: false,
+      voiceName: '',
+      theme: 'dark'
+    },
+    session: {
+      id: sessionId,
+      startedAt: createdAt,
+      state: 'IDLE',
+      currentTopic: 'first contact',
+      activeGoal: 'Be useful without overstating capability',
+      interrupted: false,
+      lastResponseAt: createdAt
+    },
+    messages: [
+      {
+        id: createId('msg'),
+        role: 'assistant',
+        content: 'I’m online in local mode. I can hold a conversation, keep user-approved memories, expose my event trail, and use browser sensors when you explicitly enable them. What should we explore first?',
+        createdAt,
+        confidence: 0.98,
+        source: 'local-runtime'
+      }
+    ],
+    memories: [],
+    events: [],
+    tasks: [],
+    metrics: {
+      turns: 0,
+      responseLatencies: [],
+      memoryRetrievals: 0,
+      cameraSamples: 0,
+      speechSessions: 0
+    },
+    diagnostics: {
+      lastExportAt: null,
+      lastResetAt: null,
+      cameraPermission: 'not-requested',
+      microphonePermission: 'not-requested'
+    }
+  };
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function migrate(raw) {
+  const base = createDefaultState();
+  if (!raw || typeof raw !== 'object') return base;
+  const merged = {
+    ...base,
+    ...raw,
+    identity: { ...base.identity, ...(raw.identity || {}) },
+    session: { ...base.session, ...(raw.session || {}) },
+    metrics: { ...base.metrics, ...(raw.metrics || {}) },
+    diagnostics: { ...base.diagnostics, ...(raw.diagnostics || {}) },
+    messages: Array.isArray(raw.messages) ? raw.messages : base.messages,
+    memories: Array.isArray(raw.memories) ? raw.memories : [],
+    events: Array.isArray(raw.events) ? raw.events : [],
+    tasks: Array.isArray(raw.tasks) ? raw.tasks : []
+  };
+  merged.schemaVersion = 1;
+  return merged;
+}
+
+export class AetherStore {
+  constructor(storage = globalThis.localStorage) {
+    this.storage = storage;
+    this.listeners = new Set();
+    this.state = this.load();
+  }
+
+  load() {
+    try {
+      const raw = this.storage?.getItem(STORAGE_KEY);
+      return raw ? migrate(JSON.parse(raw)) : createDefaultState();
+    } catch {
+      return createDefaultState();
+    }
+  }
+
+  save() {
+    try {
+      this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    } catch {
+      // Storage can be disabled or full; the in-memory runtime remains usable.
+    }
+  }
+
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  notify(reason = 'state.updated') {
+    this.save();
+    for (const listener of this.listeners) listener(this.state, reason);
+  }
+
+  update(mutator, reason = 'state.updated') {
+    mutator(this.state);
+    this.notify(reason);
+    return this.state;
+  }
+
+  addEvent(type, payload = {}, options = {}) {
+    const event = {
+      event_id: createId('evt'),
+      type,
+      timestamp_monotonic_ms: monotonicMs(),
+      timestamp_utc: nowIso(),
+      source: options.source || 'runtime',
+      session_id: this.state.session.id,
+      payload,
+      confidence: typeof options.confidence === 'number' ? options.confidence : 1,
+      status: options.status || 'observed'
+    };
+    this.state.events.push(event);
+    if (this.state.events.length > MAX_EVENTS) this.state.events.splice(0, this.state.events.length - MAX_EVENTS);
+    this.notify(`event:${type}`);
+    return event;
+  }
+
+  addMessage(role, content, meta = {}) {
+    const message = {
+      id: createId('msg'),
+      role,
+      content: String(content).trim(),
+      createdAt: nowIso(),
+      confidence: meta.confidence ?? (role === 'assistant' ? 0.86 : 1),
+      source: meta.source || (role === 'assistant' ? 'local-dialogue-engine' : 'user'),
+      citations: meta.citations || [],
+      kind: meta.kind || 'conversation'
+    };
+    this.state.messages.push(message);
+    if (this.state.messages.length > MAX_MESSAGES) this.state.messages.splice(0, this.state.messages.length - MAX_MESSAGES);
+    this.notify(`message:${role}`);
+    return message;
+  }
+
+  addMemory({ content, type = 'semantic', source = 'user-approved', confidence = 1, context = '' }) {
+    const memory = {
+      id: createId('mem'),
+      content: String(content).trim(),
+      type,
+      source,
+      confidence: Math.max(0, Math.min(1, Number(confidence))),
+      context,
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+      retention: 'user-controlled',
+      status: 'active',
+      editable: true
+    };
+    this.state.memories.unshift(memory);
+    this.notify('memory.created');
+    return memory;
+  }
+
+  updateMemory(id, patch) {
+    const memory = this.state.memories.find((item) => item.id === id);
+    if (!memory) return null;
+    Object.assign(memory, patch, { updatedAt: nowIso() });
+    this.notify('memory.updated');
+    return memory;
+  }
+
+  deleteMemory(id) {
+    const index = this.state.memories.findIndex((item) => item.id === id);
+    if (index === -1) return false;
+    this.state.memories.splice(index, 1);
+    this.notify('memory.deleted');
+    return true;
+  }
+
+  createTask(title, steps = []) {
+    const task = {
+      id: createId('task'),
+      title,
+      status: 'awaiting-approval',
+      createdAt: nowIso(),
+      steps: steps.map((label, index) => ({ id: createId('step'), label, index, status: 'pending' }))
+    };
+    this.state.tasks.unshift(task);
+    this.notify('task.created');
+    return task;
+  }
+
+  updateTask(id, patch) {
+    const task = this.state.tasks.find((item) => item.id === id);
+    if (!task) return null;
+    Object.assign(task, patch);
+    this.notify('task.updated');
+    return task;
+  }
+
+  exportSnapshot() {
+    return clone({ exportedAt: nowIso(), app: 'AETHER local runtime', ...this.state });
+  }
+
+  reset() {
+    this.state = createDefaultState();
+    this.state.diagnostics.lastResetAt = nowIso();
+    this.notify('state.reset');
+  }
+}

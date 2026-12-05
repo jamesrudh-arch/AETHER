@@ -1,0 +1,618 @@
+import { createId, formatRelativeTime, formatTime, nowIso } from './core/id.js';
+import { AetherStore, MEMORY_TYPES, createDefaultState } from './core/store.js';
+import { LocalDialogueEngine } from './core/engine.js';
+import { SensorController } from './core/sensors.js';
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const safe = (value) => String(value ?? '').replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+const store = new AetherStore();
+const engine = new LocalDialogueEngine({ getState: () => store.state });
+let currentView = validView(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'conversation';
+let requestSequence = 0;
+let responseBusy = false;
+let responseStartedAt = 0;
+let pendingConfirmation = null;
+let toastTimer = 0;
+
+function validView(view) {
+  return ['conversation', 'memory', 'timeline', 'diagnostics', 'settings'].includes(view);
+}
+
+function eventCategory(type) {
+  if (type.startsWith('dialogue') || type.startsWith('transcript') || type.startsWith('cognition') || type.startsWith('avatar')) return 'dialogue';
+  if (type.startsWith('memory')) return 'memory';
+  if (type.startsWith('camera') || type.startsWith('vision')) return 'camera';
+  if (type.startsWith('audio') || type.startsWith('speaker')) return 'audio';
+  if (type.startsWith('action')) return 'action';
+  return 'system';
+}
+
+function eventSymbol(type) {
+  const category = eventCategory(type);
+  return { dialogue: '◌', memory: '◇', camera: '◉', audio: '♩', action: '→', system: '⌁' }[category] || '·';
+}
+
+function summarizePayload(payload) {
+  if (!payload || typeof payload !== 'object') return '';
+  const preferred = ['text', 'reason', 'resource', 'analysis', 'mode', 'characters', 'width', 'height'];
+  const parts = preferred.filter((key) => payload[key] !== undefined && payload[key] !== '').map((key) => `${key}: ${typeof payload[key] === 'object' ? JSON.stringify(payload[key]) : payload[key]}`);
+  if (parts.length) return parts.join(' · ');
+  const raw = JSON.stringify(payload);
+  return raw === '{}' ? 'No additional payload' : raw.length > 170 ? `${raw.slice(0, 167)}…` : raw;
+}
+
+function labelForMemory(type) {
+  return MEMORY_TYPES.find(([key]) => key === type)?.[1] || type;
+}
+
+function setText(selector, text) {
+  const element = $(selector);
+  if (element) element.textContent = text;
+}
+
+function showToast(message, { error = false } = {}) {
+  const region = $('#toastRegion');
+  if (!region) return;
+  window.clearTimeout(toastTimer);
+  const toast = document.createElement('div');
+  toast.className = `toast${error ? ' is-error' : ''}`;
+  toast.innerHTML = `<span class="toast-icon">${error ? '!' : '✓'}</span><span>${safe(message)}</span>`;
+  region.appendChild(toast);
+  toastTimer = window.setTimeout(() => toast.remove(), 4200);
+}
+
+function openConfirmation({ title, body, confirmLabel = 'Confirm', danger = true, onConfirm }) {
+  const backdrop = $('#modalBackdrop');
+  pendingConfirmation = onConfirm;
+  setText('#modalTitle', title);
+  setText('#modalBody', body);
+  const button = $('#modalConfirm');
+  button.textContent = confirmLabel;
+  button.classList.toggle('button-danger', danger);
+  button.classList.toggle('button-primary', !danger);
+  backdrop.hidden = false;
+  window.setTimeout(() => button.focus(), 0);
+}
+
+function closeConfirmation() {
+  $('#modalBackdrop').hidden = true;
+  pendingConfirmation = null;
+}
+
+function setRuntimeState(nextState, reason = 'state transition') {
+  const previous = store.state.session.state;
+  if (previous === nextState) {
+    updateAvatar(nextState);
+    return;
+  }
+  store.update((state) => {
+    state.session.state = nextState;
+    state.session.interrupted = nextState === 'INTERRUPTED';
+  }, `session.state:${nextState}`);
+  store.addEvent('avatar.state_changed', { from: previous, to: nextState, reason }, { source: 'runtime' });
+  updateAvatar(nextState);
+}
+
+function updateAvatar(state = store.state.session.state) {
+  const stage = $('#avatarStage');
+  if (!stage) return;
+  stage.dataset.state = state;
+  setText('#avatarStateBadge', state);
+  setText('#conversationSessionState', state);
+  setText('#topbarState', state);
+  setText('#diagnosticRuntimeState', state);
+  setText('#stateNodeLabel', state);
+  const captions = {
+    IDLE: 'Ready to listen',
+    LISTENING: 'Listening for a turn',
+    THINKING: 'Checking context',
+    SPEAKING: 'Speaking',
+    INTERRUPTED: 'Response interrupted',
+    REACTING: 'Reacting to context',
+    ERROR: 'Runtime needs attention',
+    DISCONNECTED: 'Sensor disconnected'
+  };
+  setText('#avatarCaption', captions[state] || 'Runtime active');
+  const ready = state === 'IDLE' || state === 'LISTENING';
+  setText('#runtimeStatusLabel', state === 'ERROR' ? 'Runtime needs attention' : state === 'THINKING' ? 'Context in progress' : ready ? 'Runtime ready' : `Runtime ${state.toLowerCase()}`);
+  setText('#runtimeStatusCopy', state === 'THINKING' ? 'The local dialogue adapter is selecting the next response.' : state === 'SPEAKING' ? 'Speech output is active; microphone interruption remains available when supported.' : 'Text dialogue and structured memory are available offline.');
+}
+
+function renderMessages() {
+  const list = $('#messageList');
+  if (!list) return;
+  const wasNearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
+  list.innerHTML = store.state.messages.map((message) => {
+    const assistant = message.role === 'assistant';
+    const source = assistant ? (message.source === 'local-dialogue-engine' ? 'LOCAL ADAPTER' : String(message.source || 'AETHER').toUpperCase()) : 'YOU';
+    const initials = assistant ? 'A' : 'YOU';
+    const confidence = typeof message.confidence === 'number' ? ` · ${Math.round(message.confidence * 100)}% confidence` : '';
+    return `<article class="message message--${assistant ? 'assistant' : 'user'}">
+      <div class="message-avatar" aria-hidden="true">${initials}</div>
+      <div class="message-body"><div class="message-meta"><span>${source}</span><span>·</span><time datetime="${safe(message.createdAt)}">${formatTime(message.createdAt)}</time></div><div class="message-bubble">${safe(message.content)}</div><div class="message-source">${assistant ? `observed output${confidence}` : 'user statement'}</div></div>
+    </article>`;
+  }).join('');
+  if (wasNearBottom || store.state.messages.length <= 2) list.scrollTop = list.scrollHeight;
+}
+
+function renderMemory() {
+  const memories = store.state.memories;
+  const filter = $('#memoryFilter')?.value || 'all';
+  const visible = filter === 'all' ? memories : memories.filter((memory) => memory.type === filter);
+  setText('#memoryTotal', memories.length);
+  setText('#memoryApproved', memories.filter((memory) => memory.source.includes('user')).length);
+  setText('#memoryCount', memories.length);
+  const list = $('#memoryList');
+  if (!list) return;
+  if (!visible.length) {
+    list.innerHTML = `<div class="memory-empty"><span>◇</span><div><strong>${memories.length ? 'No records in this class' : 'Nothing saved yet'}</strong><small>${memories.length ? 'Choose another memory class.' : 'Use the form or say “remember that …” in Conversation.'}</small></div></div>`;
+    return;
+  }
+  list.innerHTML = visible.map((memory) => `<article class="memory-record">
+    <div class="memory-type-icon" title="${safe(labelForMemory(memory.type))}">${memory.type === 'episodic' ? '◷' : memory.type === 'procedural' ? '⌘' : memory.type === 'environmental' ? '⌂' : memory.type === 'reflective' ? '↗' : '◇'}</div>
+    <div class="memory-record-body"><p class="memory-record-content">${safe(memory.content)}</p><div class="memory-record-meta"><span class="memory-class">${safe(labelForMemory(memory.type))}</span><span>·</span><span>${formatRelativeTime(memory.updatedAt)}</span><span>·</span><span>${Math.round(memory.confidence * 100)}% confidence</span><span>·</span><span>${safe(memory.source)}</span></div></div>
+    <div class="memory-actions"><button type="button" data-action="edit-memory" data-id="${safe(memory.id)}" aria-label="Edit memory">✎</button><button class="delete" type="button" data-action="delete-memory" data-id="${safe(memory.id)}" aria-label="Delete memory">×</button></div>
+  </article>`).join('');
+}
+
+function renderTimeline() {
+  const events = store.state.events;
+  const filter = $('#eventFilter')?.value || 'all';
+  const visible = filter === 'all' ? events : events.filter((event) => eventCategory(event.type) === filter);
+  setText('#eventCount', events.length);
+  setText('#timelineCountLabel', `${events.length} event${events.length === 1 ? '' : 's'} retained`);
+  const list = $('#timelineList');
+  if (!list) return;
+  if (!visible.length) {
+    list.innerHTML = `<div class="timeline-empty"><div><strong>No events match this view.</strong><br><small>Interact with the runtime to create a timestamped event.</small></div></div>`;
+    return;
+  }
+  list.innerHTML = [...visible].reverse().map((event) => {
+    const status = event.status || 'observed';
+    return `<article class="timeline-event"><time class="event-time" datetime="${safe(event.timestamp_utc)}">${formatTime(event.timestamp_utc)}<br><span>${formatRelativeTime(event.timestamp_utc)}</span></time><span class="event-marker">${eventSymbol(event.type)}</span><div class="event-main"><div class="event-type">${safe(event.type)}</div><p class="event-summary">${safe(summarizePayload(event.payload))}</p></div><span class="event-status ${status}">${safe(status)}</span></article>`;
+  }).join('');
+}
+
+function renderDiagnostics() {
+  const hasSpeechRecognition = sensors.speechSupported;
+  const hasSpeechSynthesis = sensors.synthesisSupported;
+  const hasCamera = Boolean(navigator.mediaDevices?.getUserMedia);
+  setText('#storageHealth', storageAvailable() ? 'localStorage is available' : 'memory-only fallback active');
+  setText('#micHealth', hasSpeechRecognition ? 'Web Speech Recognition is available' : 'Web Speech Recognition is not exposed here');
+  setText('#cameraHealth', store.state.diagnostics.cameraPermission === 'granted' ? 'Permission granted for this session' : store.state.diagnostics.cameraPermission === 'denied' ? 'Permission denied; retry from the button' : hasCamera ? 'Permission is not requested on load' : 'getUserMedia is unavailable');
+  setText('#speechHealth', hasSpeechSynthesis ? 'Speech Synthesis is available' : 'Speech Synthesis is not exposed here');
+  setHealthBadge('#micHealthBadge', hasSpeechRecognition ? 'READY' : 'BLOCKED', hasSpeechRecognition ? 'good' : 'blocked');
+  setHealthBadge('#cameraHealthBadge', sensors.cameraActive ? 'LIVE' : hasCamera ? 'OFF' : 'BLOCKED', sensors.cameraActive || hasCamera ? (sensors.cameraActive ? 'good' : 'warn') : 'blocked');
+  setHealthBadge('#speechHealthBadge', hasSpeechSynthesis ? 'READY' : 'BLOCKED', hasSpeechSynthesis ? 'good' : 'blocked');
+  setText('#sensorStatus', sensors.cameraActive ? 'LIVE' : 'OFFLINE');
+  $('#sensorStatus')?.classList.toggle('is-on', sensors.cameraActive);
+  setText('#metricTurns', store.state.metrics.turns);
+  const latencies = store.state.metrics.responseLatencies;
+  setText('#metricLatency', latencies.length ? Math.round(latencies[latencies.length - 1]) : '—');
+  setText('#metricRetrievals', store.state.metrics.memoryRetrievals);
+  setText('#metricSamples', store.state.metrics.cameraSamples);
+  const readyCount = 2 + (hasSpeechRecognition ? 1 : 0) + (hasSpeechSynthesis ? 1 : 0) + (hasCamera ? 1 : 0);
+  setText('#healthScore', `${readyCount}/5`);
+  setText('#stateNodeAttention', store.state.session.currentTopic || 'unassigned');
+  setText('#cameraButton', sensors.cameraActive ? 'Stop camera' : 'Enable camera');
+  $('#captureButton').disabled = !sensors.cameraActive;
+  $('#cameraPreview')?.classList.toggle('is-live', sensors.cameraActive);
+  $('#cameraPlaceholder')?.classList.toggle('is-hidden', sensors.cameraActive);
+  renderCapabilityTable({ hasSpeechRecognition, hasSpeechSynthesis, hasCamera });
+}
+
+function setHealthBadge(selector, label, className) {
+  const element = $(selector);
+  if (!element) return;
+  element.textContent = label;
+  element.className = `health-status ${className}`;
+}
+
+function renderCapabilityTable({ hasSpeechRecognition, hasSpeechSynthesis, hasCamera }) {
+  const rows = [
+    ['Text conversation', 'Deterministic local dialogue adapter', 'IMPLEMENTED', ''],
+    ['Structured memory', 'Local records, provenance, edit and delete', 'IMPLEMENTED', ''],
+    ['Event timeline', 'Bounded timestamped event envelope', 'IMPLEMENTED', ''],
+    ['Plans + policy', 'Drafted plans pause before external action', 'PARTIAL', 'partial'],
+    ['Microphone / ASR', hasSpeechRecognition ? 'Browser Web Speech API detected' : 'No compatible ASR API detected', hasSpeechRecognition ? 'AVAILABLE' : 'BLOCKED', hasSpeechRecognition ? 'partial' : 'blocked'],
+    ['Speech output', hasSpeechSynthesis ? 'Browser Speech Synthesis detected' : 'No compatible TTS API detected', hasSpeechSynthesis ? 'AVAILABLE' : 'BLOCKED', hasSpeechSynthesis ? 'partial' : 'blocked'],
+    ['Camera capture', hasCamera ? 'Permissioned frames; no object model bundled' : 'getUserMedia unavailable', hasCamera ? 'PARTIAL' : 'BLOCKED', hasCamera ? 'partial' : 'blocked'],
+    ['Digital human', 'CSS state prototype; no phoneme model', 'PROTOTYPE', 'partial'],
+    ['Cloud LLM / vision', 'Not connected by design in this build', 'NOT CONNECTED', 'blocked']
+  ];
+  const element = $('#capabilityTable');
+  if (!element) return;
+  element.innerHTML = `<div class="capability-cell capability-head">System</div><div class="capability-cell capability-head">Evidence</div><div class="capability-cell capability-head">Status</div>${rows.map(([name, evidence, status, cls]) => `<div class="capability-cell">${safe(name)}</div><div class="capability-cell">${safe(evidence)}</div><div class="capability-cell capability-state ${cls}">${safe(status)}</div>`).join('')}`;
+}
+
+function renderSettings() {
+  const identity = store.state.identity;
+  const name = $('#identityName');
+  if (document.activeElement !== name) name.value = identity.name;
+  const userName = $('#identityUserName');
+  if (document.activeElement !== userName) userName.value = identity.userName;
+  const personality = $('#identityPersonality');
+  if (document.activeElement !== personality) personality.value = identity.personality;
+  const autoSpeak = $('#autoSpeakSetting');
+  if (autoSpeak && document.activeElement !== autoSpeak) autoSpeak.checked = identity.autoSpeak;
+  const lowResource = $('#lowResourceSetting');
+  if (lowResource && document.activeElement !== lowResource) lowResource.checked = identity.lowResource;
+  populateVoiceOptions();
+  setText('#speakIcon', identity.autoSpeak ? '◉' : '◖');
+}
+
+function populateVoiceOptions() {
+  const select = $('#voiceSetting');
+  if (!select) return;
+  const current = store.state.identity.voiceName;
+  const options = sensors.voiceOptions || [];
+  const optionMarkup = options.map((voice) => `<option value="${safe(voice.name)}">${safe(voice.name)} · ${safe(voice.lang || 'browser')}</option>`).join('');
+  if (select.dataset.loaded !== String(options.length)) {
+    select.innerHTML = `<option value="">Browser default</option>${optionMarkup}`;
+    select.dataset.loaded = String(options.length);
+  }
+  select.value = current;
+}
+
+function renderView() {
+  $$('[data-view]').forEach((section) => {
+    const active = section.dataset.view === currentView;
+    section.hidden = !active;
+    section.classList.toggle('is-visible', active);
+  });
+  $$('[data-view-link]').forEach((link) => link.classList.toggle('is-active', link.dataset.viewLink === currentView));
+  $('#sidebar')?.classList.remove('is-open');
+  if (currentView === 'conversation') window.setTimeout(() => $('#messageList')?.scrollTo({ top: $('#messageList')?.scrollHeight || 0, behavior: 'smooth' }), 0);
+}
+
+function render() {
+  renderView();
+  renderMessages();
+  renderMemory();
+  renderTimeline();
+  renderDiagnostics();
+  renderSettings();
+  updateAvatar(store.state.session.state);
+  setText('#sidebarSessionId', store.state.session.id.replace('session_', '').slice(0, 18));
+  setText('#sidebarSessionTime', `started ${formatRelativeTime(store.state.session.startedAt)}`);
+  setText('#attentionTopic', store.state.session.currentTopic || 'unassigned');
+  setText('#attentionGoal', store.state.session.activeGoal || 'No active goal');
+  const listening = sensors.recognitionActive;
+  $('#micIcon')?.classList.toggle('is-active', listening);
+  $('#composerHint').textContent = listening ? 'Listening · speak naturally, then pause' : 'Enter to send · Shift + Enter for a new line';
+}
+
+function storageAvailable() {
+  try {
+    const key = '__aether_test__';
+    localStorage.setItem(key, '1');
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function handleRuntimeEvent(type, payload, options) {
+  if (type === 'camera.permission_granted') {
+    store.update((state) => { state.diagnostics.cameraPermission = 'granted'; }, 'diagnostics.camera.granted');
+  }
+  if (type === 'system.resource_warning' && options.status === 'denied' && payload.resource === 'camera') {
+    store.update((state) => { state.diagnostics.cameraPermission = 'denied'; }, 'diagnostics.camera.denied');
+  }
+  if (type === 'camera.frame_available') {
+    store.update((state) => {
+      state.metrics.cameraSamples += 1;
+    }, 'metrics.camera.sample');
+  }
+  store.addEvent(type, payload, options);
+}
+
+function handleSensorState(nextState) {
+  if (nextState === 'IDLE' && responseBusy) return;
+  setRuntimeState(nextState, 'browser sensor state');
+}
+
+function submitText(text, source = 'typed') {
+  const value = String(text).trim();
+  if (!value) return;
+  const wasSpeaking = sensors.speaking;
+  if (wasSpeaking) sensors.cancelSpeech('user-barge-in');
+  requestSequence += 1;
+  const requestId = requestSequence;
+  responseBusy = true;
+  responseStartedAt = performance.now();
+  $('#messageInput').value = '';
+  resizeComposer();
+  store.addMessage('user', value, { source: source === 'voice' ? 'microphone' : 'user' });
+  store.addEvent('dialogue.user_turn', { text: value, source }, { source: source === 'voice' ? 'microphone' : 'user' });
+  if (wasSpeaking) store.addEvent('dialogue.interruption', { reason: 'new user turn while speaking' }, { source: 'microphone' });
+  setRuntimeState('THINKING', 'new user turn');
+  $('#thinkingIndicator').hidden = false;
+  const delay = store.state.identity.lowResource ? 180 : 340;
+  window.setTimeout(async () => {
+    if (requestId !== requestSequence) return;
+    const result = engine.respond(value);
+    if (result.intent === 'memory.write' && result.memory) {
+      store.addEvent('memory.write_requested', { content: result.memory.content, source: 'explicit user command' }, { source: 'dialogue', confidence: 1, status: 'approval-granted' });
+      store.addMemory(result.memory);
+    }
+    if (result.intent === 'memory.delete' && result.deleteMemoryId) {
+      store.addEvent('memory.write_requested', { operation: 'delete', memory_id: result.deleteMemoryId }, { source: 'dialogue', confidence: 1, status: 'approval-granted' });
+      store.deleteMemory(result.deleteMemoryId);
+    }
+    if (result.plan) {
+      const task = store.createTask(result.plan.title, result.plan.steps);
+      store.addEvent('cognition.plan_created', { task_id: task.id, title: result.plan.title, steps: result.plan.steps }, { source: 'local-cognition', confidence: result.confidence });
+    }
+    if (result.memories?.length) {
+      store.update((state) => { state.metrics.memoryRetrievals += 1; }, 'metrics.memory.retrieval');
+      store.addEvent('memory.retrieval_completed', { ids: result.memories.map((memory) => memory.id), count: result.memories.length }, { source: 'local-memory', confidence: result.confidence });
+    }
+    const latency = performance.now() - responseStartedAt;
+    store.update((state) => {
+      state.metrics.turns += 1;
+      state.metrics.responseLatencies.push(Math.round(latency));
+      if (state.metrics.responseLatencies.length > 30) state.metrics.responseLatencies.shift();
+      state.session.lastResponseAt = nowIso();
+      const words = value.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter((word) => word.length > 3 && !['what', 'that', 'this', 'please'].includes(word));
+      if (words.length) state.session.currentTopic = words.slice(0, 4).join(' ');
+    }, 'cognition.response_ready');
+    store.addMessage('assistant', result.text, { confidence: result.confidence, source: 'local-dialogue-engine' });
+    store.addEvent('dialogue.assistant_turn', { text: result.text, intent: result.intent, latency_ms: Math.round(latency) }, { source: 'local-dialogue-engine', confidence: result.confidence });
+    responseBusy = false;
+    if (requestId !== requestSequence) return;
+    $('#thinkingIndicator').hidden = true;
+    if (store.state.identity.autoSpeak) {
+      sensors.speak(result.text, store.state.identity.voiceName);
+    } else {
+      setRuntimeState('IDLE', 'response ready');
+    }
+  }, delay);
+}
+
+function resizeComposer() {
+  const textarea = $('#messageInput');
+  if (!textarea) return;
+  textarea.style.height = 'auto';
+  textarea.style.height = `${Math.min(textarea.scrollHeight, 145)}px`;
+}
+
+function toggleListening() {
+  if (sensors.recognitionActive) {
+    sensors.stopListening();
+    return;
+  }
+  if (!sensors.speechSupported) {
+    showToast('This browser does not expose Web Speech Recognition. Text input remains available.', { error: true });
+    return;
+  }
+  const result = sensors.startListening();
+  if (!result.ok) showToast('The microphone could not start. Check browser permission and try again.', { error: true });
+  else showToast('Microphone active. Speak, then pause to send the turn.');
+}
+
+async function toggleCamera() {
+  const video = $('#cameraPreview');
+  if (sensors.cameraActive) {
+    sensors.stopCamera(video);
+    setRuntimeState('IDLE', 'camera stopped');
+    showToast('Camera stopped.');
+    return;
+  }
+  const result = await sensors.startCamera(video);
+  if (result.ok) {
+    setRuntimeState('LISTENING', 'camera enabled');
+    showToast('Camera enabled for this page. Capture-only mode is active.');
+  } else {
+    showToast(`Camera unavailable: ${result.reason || 'permission or browser support'}.`, { error: true });
+  }
+}
+
+function captureCamera() {
+  const result = sensors.captureCameraSample($('#cameraPreview'), $('#cameraCanvas'));
+  if (result.ok) showToast(`Frame captured at ${result.width} × ${result.height}. No object model was run.`);
+  else showToast('Start the camera before capturing a frame.', { error: true });
+}
+
+function addMemoryFromForm(event) {
+  event.preventDefault();
+  const content = $('#memoryContent').value.trim();
+  if (!content) return;
+  const memory = store.addMemory({ content, type: $('#memoryType').value, confidence: Number($('#memoryConfidence').value), source: 'user-approved form', context: 'Created in Memory workspace' });
+  store.addEvent('memory.write_requested', { memory_id: memory.id, content: memory.content }, { source: 'memory-form', status: 'approval-granted' });
+  event.target.reset();
+  showToast('Memory saved locally with user-approved provenance.');
+}
+
+function editMemory(id) {
+  const memory = store.state.memories.find((item) => item.id === id);
+  if (!memory) return;
+  const updated = window.prompt('Edit this memory. The record stays local and editable.', memory.content);
+  if (updated === null || !updated.trim() || updated.trim() === memory.content) return;
+  store.updateMemory(id, { content: updated.trim(), source: 'user-edited' });
+  store.addEvent('memory.write_requested', { memory_id: id, operation: 'edit' }, { source: 'memory-form', status: 'approval-granted' });
+  showToast('Memory updated; the new value is authoritative.');
+}
+
+function deleteMemory(id) {
+  const memory = store.state.memories.find((item) => item.id === id);
+  if (!memory) return;
+  openConfirmation({ title: 'Delete this memory?', body: `“${memory.content}” will be removed from the active local store and will no longer be retrieved.`, confirmLabel: 'Delete memory', onConfirm: () => {
+    store.deleteMemory(id);
+    store.addEvent('memory.write_requested', { memory_id: id, operation: 'delete' }, { source: 'memory-controls', status: 'approval-granted' });
+    showToast('Memory deleted from the local store.');
+  } });
+}
+
+function clearChat() {
+  openConfirmation({ title: 'Clear this conversation?', body: 'This removes the visible messages from the current browser state. Memories are not deleted.', confirmLabel: 'Clear conversation', onConfirm: () => {
+    const preserved = createDefaultState().messages[0];
+    store.update((state) => {
+      state.messages = [{ ...preserved, content: 'Conversation cleared. I’m ready for a fresh turn; your saved memories remain available.' }];
+      state.session.currentTopic = 'new conversation';
+      state.session.state = 'IDLE';
+    }, 'conversation.cleared');
+    store.addEvent('dialogue.session_cleared', {}, { source: 'user-controls' });
+    showToast('Conversation cleared. Saved memories remain.');
+  } });
+}
+
+function newSession() {
+  openConfirmation({ title: 'Start a new session?', body: 'The current conversation stays in the event trail, while a fresh session starts with the same local memories and settings.', confirmLabel: 'Start session', danger: false, onConfirm: () => {
+    const oldSession = store.state.session.id;
+    const createdAt = nowIso();
+    store.update((state) => {
+      state.session = { id: createId('session'), startedAt: createdAt, state: 'IDLE', currentTopic: 'first contact', activeGoal: 'Be useful without overstating capability', interrupted: false, lastResponseAt: createdAt };
+      state.messages = [{ id: createId('msg'), role: 'assistant', content: 'New session ready. Your saved local memories are still available, and the event trail keeps the previous session reference.', createdAt, confidence: .98, source: 'local-runtime' }];
+    }, 'session.started');
+    store.addEvent('session.started', { previous_session_id: oldSession }, { source: 'user-controls' });
+    showToast('New session started.');
+  } });
+}
+
+function clearEvents() {
+  openConfirmation({ title: 'Clear the event trail?', body: 'This removes retained event envelopes but does not remove memories or messages.', confirmLabel: 'Clear trail', onConfirm: () => {
+    store.update((state) => { state.events = []; }, 'events.cleared');
+    showToast('Event trail cleared.');
+  } });
+}
+
+function exportData() {
+  const snapshot = store.exportSnapshot();
+  const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `aether-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+  store.update((state) => { state.diagnostics.lastExportAt = nowIso(); }, 'data.exported');
+  store.addEvent('system.export_completed', { records: store.state.memories.length, events: store.state.events.length }, { source: 'user-controls' });
+  showToast('JSON backup downloaded.');
+}
+
+function resetData() {
+  openConfirmation({ title: 'Reset the local runtime?', body: 'This permanently clears conversation, memories, events and settings from this browser. Export a backup first if you need one.', confirmLabel: 'Reset everything', onConfirm: () => {
+    sensors.stopCamera($('#cameraPreview'));
+    store.reset();
+    showToast('Local runtime reset.');
+  } });
+}
+
+function copyAuditSummary() {
+  const text = `AETHER runtime audit\nState: ${store.state.session.state}\nLocal persistence: ${storageAvailable() ? 'available' : 'memory-only fallback'}\nDialogue: deterministic local adapter implemented\nMemory: ${store.state.memories.length} active records\nMicrophone / ASR: ${sensors.speechSupported ? 'browser API available' : 'not exposed'}\nSpeech output: ${sensors.synthesisSupported ? 'browser API available' : 'not exposed'}\nCamera: ${navigator.mediaDevices?.getUserMedia ? 'permissioned capture available; no object model bundled' : 'unavailable'}\nAvatar: CSS state prototype; viseme sync not verified`;
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => showToast('Audit summary copied.')).catch(() => showToast(text));
+  else showToast(text);
+}
+
+function saveSettings(event) {
+  event.preventDefault();
+  store.update((state) => {
+    state.identity.name = $('#identityName').value.trim() || 'AETHER';
+    state.identity.userName = $('#identityUserName').value.trim() || 'there';
+    state.identity.personality = $('#identityPersonality').value.trim() || 'calm, precise, curious';
+    state.identity.autoSpeak = $('#autoSpeakSetting').checked;
+    state.identity.lowResource = $('#lowResourceSetting').checked;
+    state.identity.voiceName = $('#voiceSetting').value;
+  }, 'settings.updated');
+  setText('#settingsSaveStatus', 'Saved locally just now.');
+  showToast('Settings saved locally.');
+  window.setTimeout(() => setText('#settingsSaveStatus', ''), 3200);
+}
+
+function toggleAutoSpeak() {
+  store.update((state) => { state.identity.autoSpeak = !state.identity.autoSpeak; }, 'settings.auto_speak_toggled');
+  showToast(store.state.identity.autoSpeak ? 'Automatic speech enabled.' : 'Automatic speech disabled.');
+}
+
+function navigate(view) {
+  if (!validView(view)) return;
+  currentView = view;
+  if (location.hash !== `#${view}`) history.replaceState(null, '', `#${view}`);
+  renderView();
+}
+
+function handleClick(event) {
+  const viewLink = event.target.closest('[data-view-link]');
+  if (viewLink) {
+    event.preventDefault();
+    navigate(viewLink.dataset.viewLink);
+    return;
+  }
+  const prompt = event.target.closest('[data-prompt]');
+  if (prompt) {
+    navigate('conversation');
+    $('#messageInput').value = prompt.dataset.prompt;
+    resizeComposer();
+    $('#messageInput').focus();
+    return;
+  }
+  const actionElement = event.target.closest('[data-action]');
+  if (!actionElement) return;
+  const action = actionElement.dataset.action;
+  if (action === 'toggle-sidebar') $('#sidebar').classList.toggle('is-open');
+  if (action === 'toggle-listening') toggleListening();
+  if (action === 'toggle-speak') toggleAutoSpeak();
+  if (action === 'toggle-camera') toggleCamera();
+  if (action === 'capture-camera') captureCamera();
+  if (action === 'clear-chat') clearChat();
+  if (action === 'new-session') newSession();
+  if (action === 'clear-events') clearEvents();
+  if (action === 'export-data') exportData();
+  if (action === 'reset-data') resetData();
+  if (action === 'edit-memory') editMemory(actionElement.dataset.id);
+  if (action === 'delete-memory') deleteMemory(actionElement.dataset.id);
+  if (action === 'focus-memory-form') { navigate('memory'); window.setTimeout(() => $('#memoryContent').focus(), 50); }
+  if (action === 'close-modal') closeConfirmation();
+  if (action === 'copy-report') copyAuditSummary();
+}
+
+function handleKeydown(event) {
+  if (event.target.id === 'messageInput' && event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    $('#composerForm').requestSubmit();
+  }
+  if (event.key === 'Escape' && !$('#modalBackdrop').hidden) closeConfirmation();
+}
+
+const sensors = new SensorController({
+  onEvent: handleRuntimeEvent,
+  onTranscript: (text) => submitText(text, 'voice'),
+  onStateChange: handleSensorState
+});
+
+store.subscribe(() => render());
+document.addEventListener('click', handleClick);
+document.addEventListener('keydown', handleKeydown);
+$('#composerForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitText($('#messageInput').value, 'typed');
+});
+$('#messageInput').addEventListener('input', resizeComposer);
+$('#memoryForm').addEventListener('submit', addMemoryFromForm);
+$('#settingsForm').addEventListener('submit', saveSettings);
+$('#memoryFilter').addEventListener('change', renderMemory);
+$('#eventFilter').addEventListener('change', renderTimeline);
+$('#modalConfirm').addEventListener('click', () => {
+  const action = pendingConfirmation;
+  closeConfirmation();
+  action?.();
+});
+window.addEventListener('hashchange', () => {
+  const next = location.hash.replace('#', '');
+  if (validView(next)) { currentView = next; renderView(); }
+});
+window.addEventListener('beforeunload', () => sensors.destroy());
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {
+    // Offline cache is an enhancement; the application remains usable without it.
+  });
+}
+
+render();
+resizeComposer();

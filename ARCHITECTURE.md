@@ -1,0 +1,118 @@
+# AETHER architecture
+
+## Design decision
+
+The first delivery uses dependency-free browser JavaScript rather than a framework or hosted inference service. That makes the shell runnable from an iPhone-friendly HTTPS static host, keeps the initial attack surface small, and preserves replaceable interfaces for heavier models later.
+
+The application is an event-driven single-page runtime. `AetherStore` is the local source of truth; `SensorController` and `LocalDialogueEngine` are adapters; `app.js` composes them and renders the state. A future local or remote model can replace `LocalDialogueEngine` without changing memory, event or policy interfaces.
+
+## Runtime loop
+
+```text
+user / browser sensor event
+  → SensorController or UI normalises it
+  → AetherStore.addEvent() appends an event envelope
+  → app state updates attention/session metrics
+  → LocalDialogueEngine retrieves relevant records and proposes output
+  → policy boundary applies explicit local operations only
+  → response is stored and emitted as dialogue.assistant_turn
+  → optional Speech Synthesis / avatar state follows the actual response
+```
+
+`submitText()` uses a request sequence as a cancellation token. A newer turn invalidates an older pending response. When browser speech is active, a new user turn calls `SpeechSynthesis.cancel()` and records `dialogue.interruption` before processing the new turn.
+
+## Modules
+
+### `src/core/store.js`
+
+- Creates/migrates the versioned state shape.
+- Persists the whole structured state to `localStorage`.
+- Generates the minimum event envelope required by the blueprint:
+  `event_id`, `type`, monotonic timestamp, UTC timestamp, source, session, payload, confidence and status.
+- Owns memory create/update/delete, bounded messages/events, task records and export snapshots.
+- Treats local storage failure as a visible in-memory fallback rather than crashing the app.
+
+### `src/core/engine.js`
+
+- A deterministic, offline dialogue adapter; it is not a language model.
+- Handles explicit memory write/read/delete requests, status, greetings and plan drafting.
+- Uses token overlap for transparent memory retrieval and returns source memory records to the UI.
+- Never writes an inferred fact. Only an explicit `remember`, form submit or direct control changes memory.
+
+### `src/core/sensors.js`
+
+- Detects browser Speech Recognition and Speech Synthesis without polyfilling claims.
+- Starts recognition only from the microphone control.
+- Starts camera capture only from the camera control and exposes stop/capture operations.
+- Reports unsupported, denied and failed sensor states as `system.resource_warning` events.
+- Camera sampling is capture-only in this version; there is no bundled object/face/pose model.
+
+### `src/app.js`
+
+- Coordinates views, forms, navigation, state transitions, confirmation boundaries and rendering.
+- Maps event categories to the timeline and renders a capability register with honest statuses.
+- Provides safe text escaping before user content enters HTML.
+- Implements user controls for export, reset, memory correction/deletion and session reset.
+
+### Interface / Avatar
+
+The avatar is a CSS prototype, not a generated image or third-party asset. Its visual state is bound to the runtime state and includes idle/listening/thinking/speaking/interrupted/error/disconnected styling. Speech output animates the mouth while the browser utterance is active; no phoneme timestamps are available, so it is labelled as not viseme-synchronised.
+
+## State machine
+
+- `IDLE`: no active input or output.
+- `LISTENING`: browser ASR or an explicitly enabled camera is active.
+- `THINKING`: a current user turn is being handled; the current response token is valid.
+- `SPEAKING`: browser Speech Synthesis owns output.
+- `INTERRUPTED`: output was cancelled by a new user turn.
+- `ERROR`: a sensor or speech adapter reported a failure.
+- `DISCONNECTED`: reserved for future lifecycle and transport failures.
+
+The state is visible in the top bar, conversation panel, avatar and Diagnostics.
+
+## Data records
+
+### Memory
+
+```json
+{
+  "id": "mem_…",
+  "content": "user-approved text",
+  "type": "semantic | episodic | procedural | environmental | reflective",
+  "source": "user-approved form",
+  "confidence": 1,
+  "context": "session context",
+  "createdAt": "ISO-8601",
+  "updatedAt": "ISO-8601",
+  "retention": "user-controlled",
+  "status": "active",
+  "editable": true
+}
+```
+
+### Event
+
+```json
+{
+  "event_id": "evt_…",
+  "type": "dialogue.user_turn",
+  "timestamp_monotonic_ms": 123,
+  "timestamp_utc": "ISO-8601",
+  "source": "user",
+  "session_id": "session_…",
+  "payload": { "text": "…" },
+  "confidence": 1,
+  "status": "observed"
+}
+```
+
+Events are retained to the latest 320 records and messages to the latest 120 records. This is a bounded browser prototype, not a high-volume database.
+
+## Replacement seams for later phases
+
+1. Replace `LocalDialogueEngine.respond()` with a streaming model adapter returning the same result shape plus cancellation support.
+2. Add a real VAD/ASR adapter behind `SensorController` while retaining `transcript.partial` and `transcript.final` events.
+3. Add a Web Worker/WebAssembly vision adapter consuming `camera.frame_available` and emitting typed `vision.*` events.
+4. Move state to IndexedDB/SQLite when record volume or concurrent writes exceed localStorage safety.
+5. Add a model-driven viseme stream with measured audio/viseme offsets before claiming avatar sync.
+6. Add authenticated, encrypted sync only as an opt-in feature with a separate privacy review.
