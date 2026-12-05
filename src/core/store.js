@@ -27,6 +27,8 @@ export function createDefaultState() {
       autoSpeak: false,
       lowResource: false,
       voiceName: '',
+      activeProviderId: 'local-rules',
+      networkAllowed: false,
       theme: 'dark'
     },
     session: {
@@ -169,6 +171,9 @@ export class AetherStore {
       confidence: meta.confidence ?? (role === 'assistant' ? 0.86 : 1),
       source: meta.source || (role === 'assistant' ? 'local-dialogue-engine' : 'user'),
       citations: meta.citations || [],
+      analysis: meta.analysis || null,
+      responseMode: meta.responseMode || null,
+      continuity: meta.continuity || null,
       kind: meta.kind || 'conversation'
     };
     this.state.messages.push(message);

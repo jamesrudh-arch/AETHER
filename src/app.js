@@ -3,18 +3,20 @@ import { AetherStore, MEMORY_TYPES, createDefaultState } from './core/store.js';
 import { LocalDialogueEngine } from './core/engine.js';
 import { SensorController } from './core/sensors.js';
 import { transitionRuntimeState } from './core/runtime.js';
-import { approvePlan, requestPlanApproval } from './core/planner.js';
+import { approvePlan, planProgress, requestPlanApproval } from './core/planner.js';
 import { ModelOrchestrator, ModelRegistry, createLocalRulesImplementation } from './core/models.js';
 import { AgencyEngine, createLocalAgencyTools } from './core/agency.js';
+import { ResearchEngine } from './core/research.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const safe = (value) => String(value ?? '').replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+const safeHttpUrl = (value) => { try { const url = new URL(String(value || '')); return ['http:', 'https:'].includes(url.protocol) ? safe(url.href) : '#'; } catch { return '#'; } };
 const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 const store = new AetherStore();
 const engine = new LocalDialogueEngine({ getState: () => store.state });
-const modelRegistry = new ModelRegistry({ networkAllowed: false, lowResource: store.state.identity.lowResource });
+const modelRegistry = new ModelRegistry({ activeProviderId: store.state.identity.activeProviderId || 'local-rules', networkAllowed: store.state.identity.networkAllowed === true, lowResource: store.state.identity.lowResource });
 const modelOrchestrator = new ModelOrchestrator({ registry: modelRegistry });
 modelOrchestrator.registerImplementation('local-rules', createLocalRulesImplementation(engine));
 const agency = new AgencyEngine({ tools: [
@@ -28,6 +30,7 @@ const agency = new AgencyEngine({ tools: [
   }
 ] });
 for (const action of store.state.actions) agency.restoreAction(action);
+const researchEngine = new ResearchEngine();
 let currentView = validView(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'conversation';
 let requestSequence = 0;
 let responseBusy = false;
@@ -36,7 +39,7 @@ let pendingConfirmation = null;
 let toastTimer = 0;
 
 function validView(view) {
-  return ['conversation', 'memory', 'timeline', 'diagnostics', 'settings'].includes(view);
+  return ['conversation', 'memory', 'intelligence', 'planner', 'research', 'agency', 'tools', 'timeline', 'diagnostics', 'settings'].includes(view);
 }
 
 function eventCategory(type) {
@@ -163,6 +166,7 @@ function renderMessages() {
 }
 
 function renderMemory() {
+  if ($('#memorySearch')?.value.trim()) return renderMemorySearch();
   const memories = store.state.memories;
   const filter = $('#memoryFilter')?.value || 'all';
   const visible = filter === 'all' ? memories : memories.filter((memory) => memory.type === filter);
@@ -197,6 +201,128 @@ function renderTimeline() {
   list.innerHTML = [...visible].reverse().map((event) => {
     const status = event.status || 'observed';
     return `<article class="timeline-event"><time class="event-time" datetime="${safe(event.timestamp_utc)}">${formatTime(event.timestamp_utc)}<br><span>${formatRelativeTime(event.timestamp_utc)}</span></time><span class="event-marker">${eventSymbol(event.type)}</span><div class="event-main"><div class="event-type">${safe(event.type)}</div><p class="event-summary">${safe(summarizePayload(event.payload))}</p></div><span class="event-status ${status}">${safe(status)}</span></article>`;
+  }).join('');
+}
+
+function latestAnalysisMessage() {
+  return [...store.state.messages].reverse().find((message) => message.role === 'assistant' && message.analysis) || null;
+}
+
+function renderIntelligence() {
+  const message = latestAnalysisMessage();
+  const analysis = message?.analysis;
+  if (!analysis) {
+    setText('#analysisState', 'WAITING FOR A TURN');
+    setText('#intelligenceConfidence', '—');
+    setText('#intelligenceMode', '—');
+    setText('#intelligenceConflictCount', 0);
+    $('#analysisClaimList').innerHTML = '<div class="analysis-empty">No analyzed response yet. Send a message to populate the evidence workspace.</div>';
+    $('#analysisEvidenceList').innerHTML = '<div class="analysis-empty">Memory and conversation evidence will be listed here.</div>';
+    $('#critiqueList').innerHTML = '<div class="analysis-empty">Self-evaluation appears after response generation.</div>';
+    $('#contextList').innerHTML = '<div class="analysis-empty">No recent context recorded.</div>';
+    return;
+  }
+  const critique = analysis.selfCritique;
+  setText('#analysisState', critique?.verdict?.replaceAll('-', ' ').toUpperCase() || 'ANALYZED');
+  setText('#intelligenceConfidence', `${Math.round((analysis.confidence || 0) * 100)}%`);
+  setText('#intelligenceMode', message.responseMode || 'concise');
+  setText('#intelligenceConflictCount', analysis.contradictions?.length || 0);
+  $('#analysisClaimList').innerHTML = analysis.claims?.length ? analysis.claims.map((claim) => `<div class="analysis-item"><span class="analysis-type">${safe(claim.type)}</span><div><strong>${safe(claim.text)}</strong><small>${safe(claim.evidenceStatus)} · ${Math.round((claim.confidence || 0) * 100)}% prior confidence</small></div></div>`).join('') : '<div class="analysis-empty">No discrete claims extracted.</div>';
+  $('#analysisEvidenceList').innerHTML = analysis.evidence?.length ? analysis.evidence.map((evidence) => `<div class="analysis-item"><span class="analysis-type evidence">${safe(evidence.kind)}</span><div><strong>${safe(evidence.id)}</strong><small>${safe(evidence.source)} · ${Math.round((evidence.confidence || 0) * 100)}% confidence · ${Math.round((evidence.reliability || 0) * 100)}% reliability</small></div></div>`).join('') : '<div class="analysis-empty">No matching evidence was retrieved.</div>';
+  $('#critiqueStatus').textContent = critique?.verdict?.replaceAll('-', ' ') || 'pending';
+  $('#critiqueList').innerHTML = critique?.checks?.map((check) => `<div class="critique-item"><span class="critique-check ${safe(check.status)}">${check.status === 'pass' ? '✓' : check.status === 'fail' ? '!' : '?'}</span><div><strong>${safe(check.id.replaceAll('-', ' '))}</strong><small>${safe(check.detail)}</small></div></div>`).join('') || '<div class="analysis-empty">No checks recorded.</div>';
+  const warnings = [...(analysis.uncertainty || []), ...(critique?.warnings || [])];
+  $('#uncertaintyBox').innerHTML = warnings.length ? `<span>!</span><p>${warnings.map((warning) => safe(warning)).join('<br>')}</p>` : '<span>✓</span><p>No unresolved uncertainty was recorded for this response.</p>';
+  const context = message.conversation || analysis.conversation || [];
+  setText('#contextTurnCount', `${context.length} turns`);
+  $('#contextList').innerHTML = context.length ? context.map((turn) => `<div class="context-item"><span class="context-role">${safe(turn.role)}</span><p>${safe(turn.content)}</p></div>`).join('') : '<div class="analysis-empty">No recent context recorded.</div>';
+}
+
+function renderPlanner() {
+  setText('#planCount', store.state.plans.length);
+  setText('#planListCount', `${store.state.plans.length} plan${store.state.plans.length === 1 ? '' : 's'}`);
+  const list = $('#planList');
+  if (!list) return;
+  if (!store.state.plans.length) {
+    list.innerHTML = '<div class="plan-empty">No plans yet. Add an objective and AETHER will create a proposal without executing it.</div>';
+    return;
+  }
+  list.innerHTML = store.state.plans.map((plan) => {
+    const progress = planProgress(plan);
+    return `<article class="plan-record"><div class="plan-record-header"><div><span class="panel-kicker">${safe(plan.status)}</span><h3>${safe(plan.title)}</h3></div><span class="plan-progress">${progress.completed}/${progress.total}</span></div><p>${safe(plan.objective)}</p><div class="plan-step-list">${plan.steps.map((step) => `<div class="plan-step ${safe(step.status)}"><span>${step.status === 'completed' ? '✓' : step.order}</span><div><strong>${safe(step.title)}</strong><small>${safe(step.completionCriteria)}</small></div><button class="icon-button" type="button" data-action="toggle-plan-step" data-plan-id="${safe(plan.id)}" data-step-id="${safe(step.id)}" aria-label="Toggle step">${step.status === 'completed' ? '↶' : '✓'}</button></div>`).join('')}</div><div class="plan-meta"><span>Risks: ${plan.risks.length}</span><span>Dependencies: ${plan.dependencies.length}</span><span>Criteria: ${plan.completionCriteria.length}</span></div></article>`;
+  }).join('');
+}
+
+function renderResearch() {
+  const sources = store.state.research.sources;
+  setText('#sourceCount', sources.length);
+  setText('#sourceListCount', `${sources.length} source${sources.length === 1 ? '' : 's'}`);
+  const sourceList = $('#sourceList');
+  if (sourceList) sourceList.innerHTML = sources.length ? sources.map((source) => `<article class="source-record"><div class="source-record-top"><span class="source-type">${safe(source.sourceType)}</span><span>${safe(source.url || 'no URL')}</span></div><strong>${safe(source.title)}</strong><p>${safe(source.excerpt || source.notes)}</p><small>${safe(source.fetchStatus)} · ${safe(source.publishedAt || 'date unknown')} · ${safe(source.id)}</small></article>`).join('') : '<div class="source-empty">No sources ingested. Add an excerpt you actually reviewed to start a traceable report.</div>';
+  const report = store.state.research.reports[0];
+  const reportElement = $('#researchReport');
+  if (!reportElement) return;
+  if (!report) {
+    reportElement.innerHTML = '<div class="report-empty">No report yet. Add at least one source and run a comparison. Fewer than two relevant claims will remain marked as insufficient evidence.</div>';
+    return;
+  }
+  reportElement.innerHTML = `<div class="report-header"><div><span class="panel-kicker">${safe(report.status)}</span><h3>${safe(report.question)}</h3></div><span class="report-source-count">${report.sourceIds.length} sources</span></div><div class="report-findings">${report.findings.length ? report.findings.map((finding) => `<div class="report-finding"><span>↗</span><div><strong>${safe(finding.statement)}</strong><small>${safe(finding.sourceTitle)} · ${Math.round((finding.reliability || 0) * 100)}% heuristic reliability · <a href="${safeHttpUrl(finding.sourceUrl)}" target="_blank" rel="noreferrer">source</a></small></div></div>`).join('') : '<div class="report-empty">No relevant findings were extracted.</div>'}</div>${report.conflicts?.length ? `<div class="report-conflicts"><strong>Conflicts requiring review</strong>${report.conflicts.map((conflict) => `<p>${safe(conflict.explanation)} — ${safe(conflict.sourceTitles.join(' vs '))}</p>`).join('')}</div>` : ''}<div class="report-warnings">${report.warnings.map((warning) => `<span>!</span><p>${safe(warning)}</p>`).join('')}</div>`;
+}
+
+function renderAgency() {
+  const actions = store.state.actions;
+  const pending = actions.filter((action) => ['awaiting-approval', 'proposed'].includes(action.status)).length + store.state.tasks.filter((task) => task.status === 'awaiting-approval').length;
+  setText('#actionCount', actions.length);
+  setText('#agencyPendingCount', `${pending} pending`);
+  setText('#actionListCount', `${actions.length} action${actions.length === 1 ? '' : 's'}`);
+  setText('#agencyTaskCount', `${store.state.tasks.length} plan${store.state.tasks.length === 1 ? '' : 's'}`);
+  const actionList = $('#agencyActionList');
+  if (actionList) actionList.innerHTML = actions.length ? actions.map((action) => `<article class="agency-action-record"><div><span class="action-risk ${safe(action.risk)}">${safe(action.risk)}</span><strong>${safe(action.toolName)}</strong><small>${safe(action.status)} · ${action.audit?.length || 0} audit events · ${safe(action.reason || 'no reason supplied')}</small></div><span class="action-status ${safe(action.status)}">${safe(action.status)}</span></article>`).join('') : '<div class="action-empty">No proposed actions. Plans and tool calls will appear here before they can execute.</div>';
+  const taskList = $('#agencyTaskList');
+  if (taskList) taskList.innerHTML = renderTaskRecords();
+}
+
+function renderTaskRecords() {
+  if (!store.state.tasks.length) return '<div class="task-empty">No proposed plans.</div>';
+  return store.state.tasks.map((task) => {
+    const action = task.actionId ? store.state.actions.find((item) => item.id === task.actionId) : null;
+    const statusClass = task.status === 'approved' ? 'approved' : task.status === 'rejected' ? 'rejected' : '';
+    const buttons = task.status === 'awaiting-approval' ? `<div class="task-actions"><button class="button button-quiet" type="button" data-action="reject-task" data-id="${safe(task.id)}">Reject</button><button class="button button-primary" type="button" data-action="approve-task" data-id="${safe(task.id)}">Approve</button></div>` : '';
+    return `<article class="task-record"><div class="task-record-main"><strong>${safe(task.title)}</strong><small>agency: ${safe(action?.status || 'not-linked')} · no external side effect connected</small><span class="task-record-status ${statusClass}">${safe(task.status)}</span></div>${buttons}</article>`;
+  }).join('');
+}
+
+function renderTools() {
+  const list = $('#toolRegistryList');
+  if (!list) return;
+  const tools = [...agency.tools.values()];
+  list.innerHTML = tools.map((tool) => `<article class="tool-record"><div class="tool-record-icon">⌘</div><div><strong>${safe(tool.name)}</strong><small>${safe(tool.id)} · ${safe(tool.risk)} · ${tool.execute ? 'executor registered' : 'no executor'}</small><p>${safe(tool.preview ? 'Preview available before execution.' : 'No preview declared.')}</p></div><span class="tool-status">LOCAL</span></article>`).join('');
+}
+
+function renderModelSettings() {
+  const list = $('#modelProviderList');
+  if (!list) return;
+  const providers = modelRegistry.snapshot();
+  list.innerHTML = providers.map((provider) => `<article class="model-provider ${provider.id === modelRegistry.activeProviderId ? 'is-active' : ''}"><div><strong>${safe(provider.name)}</strong><small>${safe(provider.id)} · ${safe(provider.execution)} · ${safe(provider.cost)}</small><p>${safe(provider.note)}</p></div><span class="model-provider-status">${provider.id === modelRegistry.activeProviderId ? 'ACTIVE' : safe(provider.status)}</span>${provider.status === 'enabled' || provider.status === 'available' ? `<button class="button button-quiet" type="button" data-action="select-model" data-provider-id="${safe(provider.id)}">Use</button>` : ''}</article>`).join('');
+  $('#networkModelSetting').checked = modelRegistry.networkAllowed;
+}
+
+function renderMemorySearch() {
+  const search = $('#memorySearch');
+  if (!search) return;
+  const query = search.value.trim();
+  const filter = $('#memoryFilter')?.value || 'all';
+  const list = $('#memoryList');
+  if (!query) return renderMemory();
+  const result = store.searchMemories(query, { limit: 20 });
+  const visible = result.matches.map((match) => match.memory).filter((memory) => filter === 'all' || memory.type === filter);
+  if (!visible.length) {
+    list.innerHTML = '<div class="memory-empty"><span>⌕</span><div><strong>No relevant memories</strong><small>Search is weighted by overlap, recency, importance, confidence and access history.</small></div></div>';
+    return;
+  }
+  list.innerHTML = visible.map((memory) => {
+    const match = result.matches.find((item) => item.memory.id === memory.id);
+    return `<article class="memory-record"><div class="memory-type-icon">◇</div><div class="memory-record-body"><p class="memory-record-content">${safe(memory.content)}</p><div class="memory-record-meta"><span class="memory-class">${safe(labelForMemory(memory.type))}</span><span>·</span><span>${Math.round((match?.score || 0) * 100)} relevance</span><span>·</span><span>${safe(match?.reasons?.join(', ') || 'matched')}</span></div></div><div class="memory-actions"><button type="button" data-action="edit-memory" data-id="${safe(memory.id)}">✎</button><button class="delete" type="button" data-action="delete-memory" data-id="${safe(memory.id)}">×</button></div></article>`;
   }).join('');
 }
 
@@ -254,20 +380,7 @@ function renderCapabilityTable({ hasSpeechRecognition, hasSpeechSynthesis, hasCa
 
 function renderTasks() {
   const list = $('#taskList');
-  if (!list) return;
-  if (!store.state.tasks.length) {
-    list.innerHTML = '<div class="task-empty">No proposed plans. Ask AETHER to plan a task and it will appear here before any approval boundary.</div>';
-    return;
-  }
-  list.innerHTML = store.state.tasks.map((task) => {
-    const completedSteps = task.steps.filter((step) => step.status === 'completed').length;
-    const action = task.actionId ? store.state.actions.find((item) => item.id === task.actionId) : null;
-    const statusClass = task.status === 'approved' ? 'approved' : task.status === 'rejected' ? 'rejected' : '';
-    const buttons = task.status === 'awaiting-approval'
-      ? `<div class="task-actions"><button class="button button-quiet" type="button" data-action="reject-task" data-id="${safe(task.id)}">Reject</button><button class="button button-primary" type="button" data-action="approve-task" data-id="${safe(task.id)}">Approve</button></div>`
-      : '';
-    return `<article class="task-record"><div class="task-record-main"><strong>${safe(task.title)}</strong><small>${completedSteps}/${task.steps.length} steps · agency: ${safe(action?.status || 'not-linked')} · no external side effect connected</small><span class="task-record-status ${statusClass}">${safe(task.status)}</span></div>${buttons}</article>`;
-  }).join('');
+  if (list) list.innerHTML = renderTaskRecords();
 }
 
 function renderSettings() {
@@ -314,10 +427,16 @@ function render() {
   renderView();
   renderMessages();
   renderMemory();
+  renderIntelligence();
+  renderPlanner();
+  renderResearch();
+  renderAgency();
+  renderTools();
   renderTimeline();
   renderDiagnostics();
   renderTasks();
   renderSettings();
+  renderModelSettings();
   updateAvatar(store.state.session.state);
   setText('#sidebarSessionId', store.state.session.id.replace('session_', '').slice(0, 18));
   setText('#sidebarSessionTime', `started ${formatRelativeTime(store.state.session.startedAt)}`);
@@ -411,7 +530,7 @@ function submitText(text, source = 'typed') {
       const words = value.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter((word) => word.length > 3 && !['what', 'that', 'this', 'please'].includes(word));
       if (words.length) state.session.currentTopic = words.slice(0, 4).join(' ');
     }, 'cognition.response_ready');
-    store.addMessage('assistant', result.text, { confidence: result.confidence, source: 'local-dialogue-engine' });
+    store.addMessage('assistant', result.text, { confidence: result.confidence, source: 'local-dialogue-engine', analysis: result.analysis, responseMode: result.responseMode, continuity: result.continuity, citations: result.memoryMatches?.map((match) => match.memory.id) || [] });
     store.addEvent('dialogue.assistant_turn', { text: result.text, intent: result.intent, latency_ms: Math.round(latency) }, { source: 'local-dialogue-engine', confidence: result.confidence });
     responseBusy = false;
     if (requestId !== requestSequence) return;
@@ -502,6 +621,12 @@ function deleteMemory(id) {
 function approveTask(id) {
   const task = store.state.tasks.find((item) => item.id === id);
   if (!task || task.status !== 'awaiting-approval') return;
+  const plan = task.planId ? store.state.plans.find((item) => item.id === task.planId) : null;
+  const approvedPlan = plan ? approvePlan(plan, plan.approval.token, { by: 'user' }) : { ok: true, plan: null };
+  if (!approvedPlan.ok) {
+    showToast('Approval token mismatch; the plan remains blocked.', { error: true });
+    return;
+  }
   const action = task.actionId ? store.state.actions.find((item) => item.id === task.actionId) : null;
   if (action) {
     const approvedAction = agency.approve(action.id, action.approval.token, { by: 'user' });
@@ -511,14 +636,8 @@ function approveTask(id) {
     }
     store.updateAction(action.id, approvedAction.action);
   }
-  const plan = task.planId ? store.state.plans.find((item) => item.id === task.planId) : null;
   if (plan) {
-    const approved = approvePlan(plan, plan.approval.token, { by: 'user' });
-    if (!approved.ok) {
-      showToast('Approval token mismatch; the plan remains blocked.', { error: true });
-      return;
-    }
-    store.updatePlan(plan.id, { status: approved.plan.status, approval: approved.plan.approval });
+    store.updatePlan(plan.id, { status: approvedPlan.plan.status, approval: approvedPlan.plan.approval });
   }
   store.updateTask(id, { status: 'approved', approvedAt: nowIso() });
   store.addEvent('action.approval_granted', { task_id: id, plan_id: task.planId, title: task.title }, { source: 'user-controls', status: 'approved' });
@@ -601,6 +720,79 @@ function copyAuditSummary() {
   else showToast(text);
 }
 
+function createPlanFromForm(event) {
+  event.preventDefault();
+  const objective = $('#planObjective').value.trim();
+  if (!objective) return;
+  submitText(`plan ${objective}`, 'planner');
+  event.target.reset();
+  showToast('Planning request submitted; the inspectable plan will appear below.');
+}
+
+function togglePlanStep(planId, stepId) {
+  const plan = store.state.plans.find((item) => item.id === planId);
+  const stepItem = plan?.steps.find((item) => item.id === stepId);
+  if (!plan || !stepItem) return;
+  const nextStatus = stepItem.status === 'completed' ? 'pending' : 'completed';
+  const result = store.updatePlanStep(planId, stepId, { status: nextStatus, result: nextStatus === 'completed' ? 'Marked complete by user' : null, completedAt: nextStatus === 'completed' ? nowIso() : null });
+  if (!result.validation.valid) {
+    showToast(`Plan update blocked: ${result.validation.errors.join('; ')}`, { error: true });
+    return;
+  }
+  store.addEvent('cognition.plan_step_updated', { plan_id: planId, step_id: stepId, status: nextStatus }, { source: 'user-controls' });
+}
+
+function ingestResearchSource(event) {
+  event.preventDefault();
+  try {
+    const source = store.addResearchSource({
+      title: $('#researchTitle').value,
+      url: $('#researchUrl').value,
+      excerpt: $('#researchExcerpt').value,
+      sourceType: $('#researchSourceType').value,
+      publishedAt: $('#researchPublished').value || null
+    });
+    store.addEvent('research.source_ingested', { source_id: source.id, title: source.title, url: source.url || null }, { source: 'research-centre', status: 'user-ingested' });
+    $('#researchTitle').value = '';
+    $('#researchUrl').value = '';
+    $('#researchExcerpt').value = '';
+    showToast('Source ingested with explicit provenance.');
+  } catch (error) {
+    showToast(error.message, { error: true });
+  }
+}
+
+function runResearchReport() {
+  const question = $('#researchQuestion').value.trim() || 'What do the ingested sources support?';
+  if (!store.state.research.sources.length) {
+    showToast('Add at least one source before running a comparison.', { error: true });
+    return;
+  }
+  const report = researchEngine.report(question, store.state.research.sources);
+  store.addResearchReport(report);
+  store.addEvent('research.report_created', { report_id: report.id, question, status: report.status, sources: report.sourceIds.length, conflicts: report.conflicts.length }, { source: 'research-centre', confidence: report.status === 'draft' ? 0.7 : 0.35 });
+  showToast(report.status === 'insufficient-evidence' ? 'Report created with insufficient-evidence status.' : 'Evidence report created.');
+}
+
+function selectModel(providerId) {
+  const result = modelRegistry.setActive(providerId);
+  if (!result.ok) {
+    showToast(`Model not selected: ${result.error}.`, { error: true });
+    return;
+  }
+  store.update((state) => { state.identity.activeProviderId = providerId; }, 'model.provider.selected');
+  store.addEvent('cognition.model_provider_selected', { provider_id: providerId }, { source: 'settings' });
+  showToast(`${result.provider.name} selected. Optional providers still require their package and model artifacts.`);
+}
+
+function saveModelPolicy() {
+  const allowNetwork = $('#networkModelSetting').checked;
+  modelRegistry.networkAllowed = allowNetwork;
+  store.update((state) => { state.identity.networkAllowed = allowNetwork; }, 'model.network_policy.updated');
+  store.addEvent('system.model_policy_changed', { network_allowed: allowNetwork, active_provider: modelRegistry.activeProviderId }, { source: 'settings' });
+  showToast(allowNetwork ? 'Network policy saved; no network provider was connected.' : 'Offline-only model policy saved.');
+}
+
 function saveSettings(event) {
   event.preventDefault();
   store.update((state) => {
@@ -610,6 +802,8 @@ function saveSettings(event) {
     state.identity.autoSpeak = $('#autoSpeakSetting').checked;
     state.identity.lowResource = $('#lowResourceSetting').checked;
     state.identity.voiceName = $('#voiceSetting').value;
+    state.identity.activeProviderId = modelRegistry.activeProviderId;
+    state.identity.networkAllowed = modelRegistry.networkAllowed;
   }, 'settings.updated');
   setText('#settingsSaveStatus', 'Saved locally just now.');
   showToast('Settings saved locally.');
@@ -658,6 +852,11 @@ function handleClick(event) {
   if (action === 'reset-data') resetData();
   if (action === 'edit-memory') editMemory(actionElement.dataset.id);
   if (action === 'delete-memory') deleteMemory(actionElement.dataset.id);
+  if (action === 'focus-plan-form') { navigate('planner'); window.setTimeout(() => $('#planObjective').focus(), 50); }
+  if (action === 'run-research') runResearchReport();
+  if (action === 'toggle-plan-step') togglePlanStep(actionElement.dataset.planId, actionElement.dataset.stepId);
+  if (action === 'select-model') selectModel(actionElement.dataset.providerId);
+  if (action === 'save-model-policy') saveModelPolicy();
   if (action === 'approve-task') approveTask(actionElement.dataset.id);
   if (action === 'reject-task') rejectTask(actionElement.dataset.id);
   if (action === 'focus-memory-form') { navigate('memory'); window.setTimeout(() => $('#memoryContent').focus(), 50); }
@@ -688,8 +887,11 @@ $('#composerForm').addEventListener('submit', (event) => {
 });
 $('#messageInput').addEventListener('input', resizeComposer);
 $('#memoryForm').addEventListener('submit', addMemoryFromForm);
+$('#planForm').addEventListener('submit', createPlanFromForm);
+$('#researchForm').addEventListener('submit', ingestResearchSource);
 $('#settingsForm').addEventListener('submit', saveSettings);
 $('#memoryFilter').addEventListener('change', renderMemory);
+$('#memorySearch').addEventListener('input', renderMemorySearch);
 $('#eventFilter').addEventListener('change', renderTimeline);
 $('#modalConfirm').addEventListener('click', () => {
   const action = pendingConfirmation;

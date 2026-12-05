@@ -1,7 +1,7 @@
 # AETHER audit and test report
 
 Date: 5 December 2026 (UTC)
-Build under audit: `0.1.0`
+Build under audit: `0.2.0` (Phase 2 integration)
 Repository: https://github.com/jamesrudh-arch/AETHER
 Working branch: `arena/525782f8-aether`
 
@@ -34,10 +34,10 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 - `src/core/engine.js`: deterministic offline dialogue adapter, explicit memory commands, transparent token-overlap retrieval and plan drafting.
 - `src/core/sensors.js`: feature-detected browser Speech Recognition, Speech Synthesis and explicit camera capture; unsupported/denied paths emit resource warnings.
 - `src/core/runtime.js`: validated runtime states and allowed transitions added during this audit; invalid transitions are blocked and recorded.
-- `src/app.js`: view orchestration, cancellation token for stale responses, memory controls, sensor controls, avatar binding, PWA registration and approval queue.
-- `index.html` / `styles.css`: responsive desktop/mobile UI, conversation, memory, timeline, diagnostics, settings and policy gate.
+- `src/app.js`: view orchestration, cancellation token for stale responses, memory controls, sensor controls, avatar binding, PWA registration, intelligence/research/planner/agency workspaces and approval queue.
+- `index.html` / `styles.css`: responsive desktop/mobile UI, conversation, memory, intelligence, planner, research, agency, tools, timeline, diagnostics, settings and policy gate.
 - `manifest.webmanifest` / `sw.js`: PWA metadata and app-shell cache.
-- `tests/core.test.mjs`: deterministic tests for intent detection, retrieval, persistence, export, runtime transitions and approval status.
+- `tests/core.test.mjs`, `tests/intelligence.test.mjs`, `tests/memory.test.mjs`, `tests/planner.test.mjs`, `tests/research.test.mjs`, `tests/models.test.mjs`, `tests/agency.test.mjs` and `tests/personality.test.mjs`: deterministic tests for the staged core, provider fallback, agency policy, contextual response modes and persistence.
 
 ### Important boundaries found and preserved
 
@@ -57,8 +57,10 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 - Added `npm run build`, a dependency-free production shell validation that checks all deployable files and module references.
 - Added explicit runtime transition validation in `src/core/runtime.js`.
 - Added a visible Diagnostics → Agency queue with Approve and Reject controls for proposed plans.
+- Added the Agency Queue, Connected Tools registry, Intelligence Activity, Task Planner, Research Centre and Model Settings workspaces.
 - Added approval events: `action.approval_requested`, `action.approval_granted`, `action.cancelled` and `action.completed` with an honest no-side-effect outcome.
-- Extended tests for export, runtime transitions and approval status.
+- Added replaceable model/provider selection with offline policy and fallback diagnostics.
+- Extended tests for intelligence, memory, planning, research, model fallback, agency policy and personality continuity.
 - Updated README, architecture, changelog, dependency and audit documentation.
 
 ## 4. Automated checks actually executed
@@ -66,15 +68,15 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 | Check | Status | Command / evidence |
 | --- | --- | --- |
 | Install from lockfile | PASS | `npm ci` completed successfully with 0 packages added and 0 vulnerabilities reported |
-| Production build | PASS | `npm run build` reported 10 deployable shell files present |
-| Core tests | PASS | `npm test`: 6 tests passed, 0 failed |
-| JavaScript syntax | PASS | `npm run check` passed for server, build script, app and all core modules |
+| Production build | PASS | `npm run build` reported 17 deployable shell files present |
+| Core tests | PASS | `npm test`: 34 tests passed, 0 failed |
+| JavaScript syntax | PASS | `npm run check` passed for server, build script, app and all core modules, including personality |
 | Git whitespace check | PASS | `git diff --check` passed before commit |
 | Static server | PASS | `npm run dev` bound to `0.0.0.0:4173` |
 | HTTP root | PASS | `GET /` returned HTTP 200 |
-| Application module | PASS | `GET /src/app.js` returned HTTP 200 |
-| Core modules | PASS | `GET /src/core/store.js`, `engine.js`, `sensors.js` and `runtime.js` returned HTTP 200 |
-| PWA assets | PASS | `GET /manifest.webmanifest` and `GET /sw.js` returned HTTP 200 |
+| Application module | PASS | `GET /src/app.js` returned HTTP 200 after Phase 2 workspace integration |
+| Core modules | PASS | `GET /src/core/store.js`, `engine.js`, `sensors.js`, `runtime.js`, `agency.js`, `research.js`, `models.js` and `personality.js` returned HTTP 200 |
+| PWA assets | PASS | `GET /manifest.webmanifest`, `GET /sw.js` and the new shell assets returned HTTP 200 |
 
 ## 5. Acceptance matrix
 
@@ -88,6 +90,9 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 | Memory JSON export | PASS | `exportSnapshot()` test passes and Settings export path creates a JSON download. |
 | Runtime state transition validation | PASS | `runtime.js` tests allow speech interruption/recovery and reject unknown states. |
 | Plan approval boundary | PASS | Task test starts at `awaiting-approval`; UI approval/rejection emits policy events and never calls an external tool. |
+| Agency risk gating | PASS | 5 agency tests cover read-only execution, consequential token matching, rejection, failure audit and local store tools. |
+| Research provenance boundary | PASS | Research tests cover safe URL shape, reliability heuristics, conflict reporting, citations and insufficient evidence. |
+| Provider fallback and secret redaction | PASS | Model tests cover offline selection, optional selection, provider failure fallback and redacted config. |
 | Interrupt assistant playback | BLOCKED | `speechSynthesis.cancel()` and interruption events are wired, but this environment had no interactive browser audio/microphone to execute a real barge-in. |
 | Natural turn-taking | NOT TESTED | Requires real browser audio timing. |
 | Camera permission only after explicit action | PASS | Camera startup is only called from the Enable camera control; initialization does not request camera permission. |
@@ -113,7 +118,11 @@ The existing implementation was preserved. It was not replaced with a mock or a 
 
 ## 7. Remaining limitations
 
-- No interactive browser or physical-device test was available in the development sandbox.
+- No interactive browser automation or physical-device test was available in the development sandbox; HTTP/static launch was verified, but browser console and sensor execution remain unverified.
+- The Research Centre only analyzes excerpts explicitly ingested by the user. It does not fetch or verify arbitrary URLs.
+- Optional WebLLM/Transformers.js providers are catalogued but not bundled, loaded or benchmarked; the default local rules adapter is not a general language model.
+- Agency tools are local and preview-safe. Approval records policy state but no external connector or real-world side effect is connected.
+- LocalStorage is not encrypted at rest; deletion, export and retention controls are application-level controls.
 - No production bundler is needed; deployment serves the repository root as a static application.
 - Full local ASR, VAD, TTS, vision inference, temporal scene understanding and model-driven avatar lip-sync remain future phases.
 - `main` remains the original README-only base branch; the complete application is on `arena/525782f8-aether` and should be reviewed/merged through a pull request by the repository owner.

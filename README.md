@@ -14,10 +14,15 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Optional camera capture after an explicit button press. Frames can be sampled locally, but no object-detection model is bundled; the UI says so.
 - CSS digital-human prototype with state-based gaze/blink/mouth motion. It is explicitly not phoneme/viseme-driven yet.
 - Plan drafting that pauses at an approval boundary instead of executing external actions.
+- Auditable agency tool registry with read-only, reversible, consequential and irreversible risk classes; Phase 2 only connects local preview-safe tools.
+- Evidence-limited Research Centre for explicit source ingestion, reliability heuristics, conflict comparison and insufficient-evidence reports.
+- Replaceable model/provider registry with an offline-safe local provider, optional WebLLM/Transformers.js descriptors and redacted diagnostics; no model weights are bundled.
+- Intelligence Activity workspace exposing claims, evidence, contradictions, response mode, continuity and self-evaluation.
+- Task Planner, Research Centre, Agency Queue, Connected Tools and Model Settings are integrated into the same responsive shell.
 - PWA manifest and service worker for app-shell caching where browser policy allows it.
 - JSON export and destructive reset controls.
 
-The Diagnostics view is the source of truth for implemented, partial, blocked and not-connected capabilities.
+The Diagnostics view and the new Intelligence/Agency/Research workspaces are the source of truth for implemented, partial, blocked and not-connected capabilities.
 
 ## Run locally
 
@@ -80,6 +85,16 @@ Use **Download JSON backup** before resetting. Camera and microphone are off on 
 
 Use Settings → Download JSON backup. The generated file contains the current messages, memories, events, tasks, settings and diagnostics. Keep it outside the repository if it contains private information.
 
-## Current boundary
+## Current boundary and Phase 3 roadmap
 
-This is a runnable Phase 1–3 core with opt-in browser sensor adapters and an honest avatar prototype. It is not yet a hosted LLM, production ASR/VAD stack, object/pose model, full-duplex echo-cancelled voice agent, phoneme-synchronised human avatar or native iOS application. See [TEST_REPORT.md](TEST_REPORT.md) and [DEPENDENCIES.md](DEPENDENCIES.md) before treating any capability as verified.
+This is a runnable Phase 2 intelligence core with opt-in browser sensor adapters and an honest avatar prototype. The default provider remains deterministic local rules; optional browser-model entries are replaceable metadata until their packages, weights and device performance are verified. Research is user-ingested only, and agency approval records policy decisions without executing external side effects.
+
+It is not yet a hosted LLM, production ASR/VAD stack, object/pose model, full-duplex echo-cancelled voice agent, phoneme-synchronised human avatar or native iOS application. See [TEST_REPORT.md](TEST_REPORT.md) and [DEPENDENCIES.md](DEPENDENCIES.md) before treating any capability as verified.
+
+Phase 3 priorities:
+
+1. Add an opt-in Web Worker model adapter with explicit model licences, download progress, cancellation and memory/thermal budgets.
+2. Add local/offline ASR, VAD and TTS adapters behind the existing sensor/provider seams, then test them on target iPhone hardware.
+3. Add a reviewed connector backend for selected tools; keep credentials server-side and preserve previews, approval tokens, cancellation and audit records.
+4. Move high-volume state from localStorage to an encrypted/consent-driven persistence design only after a privacy review.
+5. Add browser automation and physical-device regression gates for offline reload, permission denial, backgrounding, resource use and accessibility.

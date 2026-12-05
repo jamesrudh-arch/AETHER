@@ -102,9 +102,10 @@ user / browser sensor event
 ### `src/app.js`
 
 - Coordinates views, forms, navigation, state transitions, confirmation boundaries and rendering.
+- Renders Intelligence Activity, Task Planner, Research Centre, Agency Queue, Connected Tools and Model Settings without moving policy into the visual shell.
 - Maps event categories to the timeline and renders a capability register with honest statuses.
-- Provides safe text escaping before user content enters HTML.
-- Implements user controls for export, reset, memory correction/deletion and session reset.
+- Provides safe text escaping and HTTP(S)-only source links before user content enters HTML.
+- Implements user controls for export, reset, memory correction/deletion, research ingestion/reporting, plan progress and session reset.
 
 ### Interface / Avatar
 
