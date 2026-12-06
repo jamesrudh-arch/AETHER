@@ -73,20 +73,20 @@ jobs:
       - name: Inspect browser and GPU device surface
         shell: bash
         run: |
-          set -euxo pipefail
+          set -uo pipefail
           mkdir -p artifacts
-          echo "Browser: ${{ steps.browser.outputs.path }}" | tee artifacts/host-gpu.txt
-          uname -a | tee -a artifacts/host-gpu.txt
+          echo "Browser: ${{ steps.browser.outputs.path }}" | tee artifacts/host-gpu.txt || true
+          uname -a | tee -a artifacts/host-gpu.txt || true
           if [ "$RUNNER_OS" = "macOS" ]; then
-            sw_vers | tee -a artifacts/host-gpu.txt
-            system_profiler SPHardwareDataType SPDisplaysDataType | tee -a artifacts/host-gpu.txt
-            sysctl -n hw.memsize hw.ncpu | tee -a artifacts/host-gpu.txt
+            sw_vers | tee -a artifacts/host-gpu.txt || true
+            system_profiler SPHardwareDataType SPDisplaysDataType | tee -a artifacts/host-gpu.txt || true
+            sysctl -n hw.memsize hw.ncpu | tee -a artifacts/host-gpu.txt || true
           else
             ls -la /dev/dri | tee -a artifacts/host-gpu.txt || true
             lspci -nnk | tee -a artifacts/host-gpu.txt || true
             vulkaninfo --summary 2>&1 | tee -a artifacts/host-gpu.txt || true
           fi
-          ${{ steps.browser.outputs.path }} --version | tee -a artifacts/host-gpu.txt
+          ${{ steps.browser.outputs.path }} --version | tee -a artifacts/host-gpu.txt || true
 
       - name: Start AETHER
         shell: bash
@@ -112,7 +112,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f artifacts/real-webllm-evidence.json
+          if [ ! -f artifacts/real-webllm-evidence.json ]; then
+            node --input-type=module -e "import { readFileSync, writeFileSync } from 'node:fs'; writeFileSync('artifacts/real-webllm-evidence.json', JSON.stringify({ schemaVersion: 1, targetModel: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', status: 'failed', failure: { name: 'workflow-prerequisite', message: 'The browser/GPU prerequisite step failed before the acceptance harness could start.' }, hostGpuEvidence: readFileSync('artifacts/host-gpu.txt', 'utf8') }, null, 2))"
+          fi
           mkdir -p "docs/real-webllm-evidence/${GITHUB_RUN_ID}"
           cp artifacts/real-webllm-evidence.json "docs/real-webllm-evidence/${GITHUB_RUN_ID}/evidence.json"
           if test -f artifacts/real-webllm-final.png; then
