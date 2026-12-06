@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildContextMessages, summarizeConversation, validateModelResponse } from '../src/core/context.js';
-import { ModelOrchestrator, ModelRegistry } from '../src/core/models.js';
+import { isGenuineProviderResult, ModelOrchestrator, ModelRegistry } from '../src/core/models.js';
 import { createWebLLMImplementation } from '../src/core/providers/webllm.js';
 
 function registry() {
@@ -41,6 +41,14 @@ test('conversation summaries are bounded and explicitly framed as untrusted cont
   const context = buildContextMessages({ input: 'continue', conversation: [{ role: 'user', content: 'older turn' }, { role: 'assistant', content: 'older answer' }, { role: 'user', content: 'recent turn' }], maxMessages: 1 });
   assert.equal(context.summaryIncluded, true);
   assert.match(context.messages.find((message) => message.content.includes('SESSION SUMMARY')).content, /UNTRUSTED/);
+});
+
+test('genuine provider provenance is always a boolean and requires real text', () => {
+  const genuine = isGenuineProviderResult({ ok: true, genuine: true, fallback: false, result: { text: 'verified' } });
+  assert.equal(genuine, true);
+  assert.equal(typeof genuine, 'boolean');
+  assert.equal(isGenuineProviderResult({ ok: true, genuine: true, fallback: false, result: { text: '' } }), false);
+  assert.equal(isGenuineProviderResult({ ok: true, genuine: true, fallback: true, result: { text: 'substitute' } }), false);
 });
 
 test('provider/model selection preserves the persisted model id until loading', () => {

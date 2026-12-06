@@ -93,6 +93,10 @@ function runtimeProvenance(providerId, modelId, result = {}, { genuine = false, 
   };
 }
 
+export function isGenuineProviderResult(generated) {
+  return Boolean(generated?.ok === true && generated.genuine === true && generated.fallback !== true && typeof generated.result?.text === 'string' && generated.result.text.trim());
+}
+
 export function validateProvider(provider) {
   const errors = [];
   if (!provider?.id) errors.push('provider id is required');

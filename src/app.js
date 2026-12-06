@@ -5,7 +5,7 @@ import { MODEL_DECISION_INSTRUCTION, MODEL_DECISION_RESPONSE_FORMAT, parseModelD
 import { SensorController } from './core/sensors.js';
 import { transitionRuntimeState } from './core/runtime.js';
 import { approvePlan, planProgress, requestPlanApproval } from './core/planner.js';
-import { ModelOrchestrator, ModelRegistry, createLocalRulesImplementation } from './core/models.js';
+import { isGenuineProviderResult, ModelOrchestrator, ModelRegistry, createLocalRulesImplementation } from './core/models.js';
 import { AgencyEngine, createLocalAgencyTools } from './core/agency.js';
 import { buildProviderContext } from './core/context.js';
 import { ResearchEngine } from './core/research.js';
@@ -745,7 +745,7 @@ function submitText(text, source = 'typed') {
     const policyIntent = ['memory.write', 'memory.read', 'memory.delete', 'system.status'];
     const policyHandledLocally = policyIntent.includes(localBaseline.intent);
     const providerFailureNoFallback = !generated.ok && modelRegistry.fallbackAllowed === false;
-    const genuineProviderOutput = generated.ok && !generated.fallback && generated.genuine === true && generated.result?.text;
+    const genuineProviderOutput = isGenuineProviderResult(generated);
     const structuredDecisionFailure = structuredDecisionRequested && genuineProviderOutput && !extractedDecision?.valid;
     const usesStructuredModelDecision = structuredDecisionRequested && genuineProviderOutput && extractedDecision?.valid === true;
     const usesModelText = genuineProviderOutput && !structuredDecisionRequested && generated.decision?.providerId !== 'local-rules' && !policyHandledLocally;
@@ -1145,7 +1145,7 @@ async function appendTaskResultResponse({ task, plan, taskResult, signal } = {})
     generated = { ok: false, requestId, error: error?.message || String(error), decision: { providerId } };
   }
   const durationMs = Math.max(0, Date.now() - Date.parse(startedAt));
-  const genuine = generated.ok && generated.genuine === true && !generated.fallback && generated.result?.text;
+  const genuine = isGenuineProviderResult(generated);
   const text = genuine
     ? reviewExternalResponse({ input: task.goal, text: generated.result.text, baseResult: { intent: 'agency.task_result', confidence: 0.85, responseMode: 'explanatory' }, state: store.state }).text
     : generated.fallback
