@@ -5,17 +5,17 @@ Canon: [`AETHER_MASTER_CANON.html`](../AETHER_MASTER_CANON.html)
 Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) — 408 canon-derived requirements
 Branch: `arena/525782f8-aether`
 Base: `900e1bb`
-Latest verified implementation commit: `fac1b48` (Phase 3.5 engineering closure and Phase 4 readiness)
-Latest genuine acceptance evidence commit: `0d26749`
+Latest verified implementation commit: `23b5845` (durable restart-recovery harness repair)
+Latest genuine acceptance evidence commit: `e03589f` (`Record real WebLLM acceptance evidence 47707574234`)
 Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` — 408 rows; 50 `VERIFIED`, 222 `PARTIALLY VERIFIED`, 34 `BLOCKED BY EXTERNAL REQUIREMENT`, 102 `NOT TESTED`, 0 `FAILED`.
 External handoff: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`.
 External register: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`.
 Phase 4 handoff: `docs/PHASE4_READINESS.md`.
-PR: #1 open against `main`
+PR: #1 open/`UNSTABLE` against `main`
 
 ## Current state
 
-The repository has advanced the independent implementation work and now has direct evidence from four controlled genuine WebLLM browser runs, including the latest rerun. The exact candidate `Llama-3.2-1B-Instruct-q4f16_1-MLC` loaded and generated on authorized macOS 15 arm64 hosts; the local-first architecture, approval boundary and fallback honesty remain intact. Phase 3.5 is still open because desktop evidence does not cover every named browser/device/voice/vision requirement.
+Phase 3.5 engineering implementation is **COMPLETE**: repository-solvable work and the durable restart-recovery harness repair are committed, local gates pass, and the repaired genuine desktop workflow passed. Full external acceptance is **PARTIALLY VERIFIED**, not complete: the successful desktop route does not establish physical iPhone/Safari, real microphone/camera, visual understanding, private/quota, browser-process termination, sustained battery/thermal or configured remote-inference acceptance. The exact candidate `Llama-3.2-1B-Instruct-q4f16_1-MLC` loaded and generated on an authorized macOS 15 arm64 host; the local-first architecture, approval boundary and fallback honesty remain intact.
 
 - Canon requirement inventory: **IMPLEMENTED**
 - Bounded local task execution and recovery: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
@@ -25,12 +25,13 @@ The repository has advanced the independent implementation work and now has dire
 - Agency permission, schema, approval, duplicate, timeout, cancellation and recovery boundaries: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
 - Local static/gateway smoke behavior: **REAL RUNTIME VERIFIED**
 - WebLLM catalogue and prerequisite probe: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
-- Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104`, `47668336301` and `47669683747`
-- Latest GitHub Actions recheck: PR run `47694880113` completed successfully for `56df228`; push run `47694875517` reached real WebGPU/model/inference/continuity execution but failed at the restart-recovery harness race. Failure evidence is preserved under `docs/real-webllm-evidence/47694875517/`; the harness now waits for durable `task.started` before reload and requires a new push rerun.
+- Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104`, `47668336301`, `47669683747` and repaired rerun `47707574234`
+- Latest GitHub Actions result: push run `47707574234` **PASS** and committed evidence at `e03589f`; the matching PR run `47707578302` **PASS**. The latest PR-triggered run `47708548336` is `action_required`, so PR #1 remains open/`UNSTABLE` even though the genuine push and browser jobs passed.
+- Restart recovery: **REAL RUNTIME VERIFIED** in `47707574234` after the harness waited for durable `task.started`, checked persisted `running`/`verifying` state, reloaded, and observed `task.recovery_required`.
 - Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised desktop single-tab and two-tab paths
-- Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301` and `47669683747`
-- Eight-turn bounded continuity: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301` and `47669683747`
-- Multi-tab contention/session isolation/durable-memory merge: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301` and `47669683747`
+- Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301`, `47669683747` and `47707574234`
+- Eight-turn bounded continuity: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301`, `47669683747` and `47707574234`
+- Multi-tab contention/session isolation/durable-memory merge: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301`, `47669683747` and `47707574234`
 - Quota/private-mode, browser-killed write, voice/mobile acceptance: **BLOCKED BY EXTERNAL REQUIREMENT** or **NOT TESTED**, depending on the row-level minimum proof
 - Genuine visual understanding: **BLOCKED BY EXTERNAL REQUIREMENT** — no authorized analyzer is installed or configured
 - Reviewed Phase 3.5 matrix: **50 VERIFIED / 222 PARTIALLY VERIFIED / 34 BLOCKED BY EXTERNAL REQUIREMENT / 102 NOT TESTED / 0 FAILED** across 408 rows; every row carries a manual-review basis
@@ -39,7 +40,9 @@ The repository has advanced the independent implementation work and now has dire
 
 Phase 3.5 engineering implementation is complete after the browser restart-recovery harness repair; full external acceptance remains open. The current implementation pass closes repository-solvable boundary gaps without converting unavailable external evidence into a pass. IndexedDB now retains a checksummed current and previous snapshot, recovers and repairs a corrupt current record, classifies quota/permission/transaction/connection failures, and exposes storage usage/quota/persisted-state telemetry. WebLLM reports Cache Storage accounting where exposed and explicitly reports when catalogue artifact digests are absent. Agency proposals carry stable idempotency keys. Browser sensors expose microphone mute, speech volume, front/rear camera switching, page-visibility/pagehide cleanup and explicit lifecycle events. The PWA manifest/shell has explicit scope/start URL/iOS metadata, and the avatar has a low-resource mode while documenting that browser speech exposes no visemes.
 
-The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), the actionable register is [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md), the Phase 4 handoff is [`PHASE4_READINESS.md`](PHASE4_READINESS.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for this pass is 110 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit. Physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
+The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), the actionable register is [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md), the Phase 4 handoff is [`PHASE4_READINESS.md`](PHASE4_READINESS.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for this pass is 110 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit. The repaired genuine desktop route is now confirmed by push run `47707574234`; physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
+
+The exact next implementation task is the independent Phase 4 local-only sync ADR and conflict-state-machine fixture set: define versioned schemas, consent/key/conflict/deletion/export semantics and deterministic local contract tests before adding any server, connector, credential, trading or payment path. The external register remains active while that work proceeds.
 
 ## Earlier implementation milestone (retained for provenance)
 
@@ -78,7 +81,7 @@ The WebLLM lifecycle tests inject a fake engine-shaped adapter. They validate ad
 
 ## Latest genuine acceptance evidence
 
-Workflow rerun `47669683747` passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled; the earlier genuine runs `47668336301`, `47667391104` and `47662375223` remain preserved. The latest raw evidence is [`docs/real-webllm-evidence/47669683747/evidence.json`](real-webllm-evidence/47669683747/evidence.json), with the preceding evidence at [`docs/real-webllm-evidence/47668336301/evidence.json`](real-webllm-evidence/47668336301/evidence.json).
+Workflow rerun `47707574234` passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled after the durable restart-recovery harness repair; the earlier genuine runs `47669683747`, `47668336301`, `47667391104` and `47662375223` remain preserved. The latest raw evidence is [`docs/real-webllm-evidence/47707574234/evidence.json`](real-webllm-evidence/47707574234/evidence.json), with the final screenshot beside it.
 
 - The browser reported a secure context, a non-fallback WebGPU adapter, a created device and `shader-f16`.
 - The exact target model loaded from the real WebLLM artifact/cache path and produced streamed, structured genuine inference with `provider_id: webllm`, `execution_mode: browser-webgpu`, `fallback: false` and `genuine: true`.
@@ -90,11 +93,11 @@ Workflow rerun `47669683747` passed on an authorized GitHub macOS 15 arm64 host 
 
 ## Remaining external acceptance
 
-The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, iOS simulator or physical iPhone, so the local Node probe remains `browser runtime is unavailable`. The following remain open: quota/private mode, browser-killed IndexedDB write recovery, interactive browser speech, Mobile Safari on iPhone 13 mini and iPhone 16, sustained thermal/battery/resource acceptance and genuine visual analysis. The long-turn and multi-tab desktop gates are now verified for the exercised route. Phase 3.5 remains **PARTIALLY VERIFIED**, not complete.
+The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, iOS simulator or physical iPhone, so the local Node probe remains `browser runtime is unavailable`. The following external acceptance items remain open: quota/private mode, browser-killed IndexedDB write recovery, interactive browser speech, Mobile Safari on iPhone 13 mini and iPhone 16, sustained thermal/battery/resource acceptance, genuine visual analysis and configured remote inference. The long-turn, multi-tab and repaired restart-recovery desktop gates are verified for the exercised route. **Phase 3.5 engineering is complete; full external acceptance remains PARTIALLY VERIFIED.**
 
 ## Next operation
 
-Run the remaining gates in [`PHASE3_5_AUDIT.md`](../PHASE3_5_AUDIT.md) on the appropriate browser/device environments and preserve evidence separately. Do not promote an untested voice, visual or physical-device capability based on the passed desktop WebLLM runs. The machine-readable resume state is [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json).
+Keep the remaining external gates in [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md) actionable and preserve evidence separately; do not promote an untested voice, visual or physical-device capability based on the passed desktop WebLLM runs. In parallel, begin the Phase 4 local-only sync ADR and conflict-state-machine fixtures defined in [`PHASE4_READINESS.md`](PHASE4_READINESS.md). The machine-readable resume state is [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json).
 
 No credentials or private infrastructure details are stored here.
 

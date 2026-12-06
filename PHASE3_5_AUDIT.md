@@ -3,9 +3,9 @@
 Date: 6 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
 Starting/audited commit: `0d4bee909958c784e9756e03e8bd0b5420ccb3cb` (`0d4bee9`)
-Latest implementation commit: `7827749` (`Refresh Phase 3.5 finalization metadata`)
-Latest raw-evidence commit: `0d26749` (`Record real WebLLM acceptance evidence 47669683747`)
-Pull request: #1 (open)
+Latest implementation commit: `23b5845` (`Stabilize browser restart recovery acceptance`)
+Latest raw-evidence commit: `e03589f` (`Record real WebLLM acceptance evidence 47707574234`)
+Pull request: #1 (open, `UNSTABLE`)
 
 ## Outcome
 
@@ -13,9 +13,11 @@ The initial 5 December sandbox audit correctly found that the local Debian sandb
 
 Run `47662375223` executed the real `Llama-3.2-1B-Instruct-q4f16_1-MLC` path in a browser with a non-fallback WebGPU adapter and `shader-f16`. It loaded the model from the real artifact/cache path, produced genuine streamed structured planning, enforced rejection and approval, executed and verified the bounded local task, exercised active/streaming cancellation, recovered a persisted task after browser reload, unloaded/reloaded the model and produced post-lifecycle genuine inference. Raw evidence is preserved at [`docs/real-webllm-evidence/47662375223/evidence.json`](docs/real-webllm-evidence/47662375223/evidence.json), with the final screenshot beside it.
 
-The continuation at implementation commit `44552db` then ran workflow `47667391104` and reruns `47668336301` and `47669683747` on the same genuine macOS 15 arm64 route. It induced a real offline WebLLM module/artifact failure, recorded `download`/`module-discovery` provenance, restored connectivity and retried successfully; ran eight consecutive genuine turns; verified two-tab model contention, concurrent memory writes and distinct tab session correlation; and preserved raw evidence at [`docs/real-webllm-evidence/47669683747/evidence.json`](docs/real-webllm-evidence/47669683747/evidence.json), with the earlier runs also retained. The latest rerun still does not prove WebGPU failure recovery, private-mode/quota, physical voice, Mobile Safari/iPhone, thermal/battery discharge or genuine visual understanding.
+The continuation at implementation commit `44552db` then ran workflow `47667391104` and reruns `47668336301` and `47669683747` on the same genuine macOS 15 arm64 route. It induced a real offline WebLLM module/artifact failure, recorded `download`/`module-discovery` provenance, restored connectivity and retried successfully; ran eight consecutive genuine turns; verified two-tab model contention, concurrent memory writes and distinct tab session correlation; and preserved raw evidence at [`docs/real-webllm-evidence/47669683747/evidence.json`](docs/real-webllm-evidence/47669683747/evidence.json), with the earlier runs also retained.
 
-No mock, deterministic fallback, package catalogue entry or procedure is counted as genuine inference. The selected WebLLM provider is supported by direct real-runtime evidence for the exercised desktop route, but Phase 3.5 is **not complete**: hardware- and analyzer-dependent rows remain open or externally blocked. No new voice service, paid provider or speculative feature was added.
+The repaired harness was then exercised by push run `47707574234` on an authorized macOS 15 arm64 host. It passed the genuine WebGPU/model/inference/continuity route, persisted the failure/retry evidence, waited for durable `task.started`, verified persisted `running`/`verifying` state before reload, observed `task.recovery_required`, and committed the redacted evidence at [`docs/real-webllm-evidence/47707574234/evidence.json`](docs/real-webllm-evidence/47707574234/evidence.json). The matching pull-request browser run `47707578302` passed; later PR run `47708548336` is `action_required`, so PR #1 remains open/`UNSTABLE`.
+
+No mock, deterministic fallback, package catalogue entry or procedure is counted as genuine inference. Phase 3.5 **engineering implementation is complete**: repository-solvable work and the harness race are closed. Full external acceptance remains **PARTIALLY VERIFIED** because private-mode/quota, browser-killed write recovery, physical voice, Mobile Safari/iPhone, thermal/battery discharge, genuine visual understanding and configured remote inference remain open or externally blocked. No new voice service, paid provider or speculative feature was added.
 
 The requested status vocabulary is used exactly in the capability matrix:
 
@@ -224,9 +226,9 @@ Run this procedure on a controlled HTTPS deployment or a local `localhost` origi
 | First genuine intelligence session | REAL RUNTIME VERIFIED | Genuine structured planning, approval-bound execution and task-result inference passed without fallback. |
 | Real continuity/persistence/voice/mobile acceptance | PARTIALLY VERIFIED | Eight-turn continuity and two-tab durable-memory/session-isolation evidence passed on the controlled desktop route; interactive voice, Safari/iPhone, quota/private-mode and sustained resource acceptance remain open. |
 | Genuine visual understanding | UNAVAILABLE | No analyzer is installed or registered. |
-| Phase 3.5 delivery readiness | PARTIALLY VERIFIED | The central real WebLLM route is verified, but named browser/device/voice/vision acceptance remains incomplete. |
+| Phase 3.5 engineering delivery readiness | VERIFIED | Repository-solvable implementation, local gates and the repaired desktop restart-recovery route are complete. |
 
-The correct release statement is: **selected model integration, genuine browser WebLLM planning/execution, controlled failure/retry, eight-turn continuity and the exercised two-tab persistence/session-isolation route are REAL RUNTIME VERIFIED by runs `47662375223`, `47667391104`, `47668336301` and `47669683747`; automated boundaries pass; quota/private-mode, browser-killed-write, voice, visual, physical-device and sustained resource acceptance remain open or unavailable.**
+The correct release statement is: **Phase 3.5 engineering is complete; selected model integration, genuine browser WebLLM planning/execution, controlled failure/retry, eight-turn continuity, the exercised two-tab persistence/session-isolation route and repaired restart recovery are REAL RUNTIME VERIFIED by runs `47662375223`, `47667391104`, `47668336301`, `47669683747` and `47707574234`; automated boundaries pass; full external acceptance remains PARTIALLY VERIFIED because quota/private-mode, browser-killed-write, voice, visual, physical-device, configured-remote and sustained-resource acceptance remain open or unavailable.**
 
 ## Implementation follow-up — `e347d62` — 5 December 2026 (UTC)
 
@@ -257,7 +259,7 @@ The WebLLM lifecycle tests use an injected engine-shaped fake. They prove adapte
 
 ### Acceptance remains open
 
-The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, configured remote provider, iOS simulator or physical iPhone; the controlled runs executed on an authorized external macOS arm64 runner. Runs `47662375223`, `47667391104`, `47668336301` and `47669683747` now provide genuine desktop WebLLM lifecycle, controlled failure/retry, eight-turn continuity, two-tab contention/isolation and durable-memory evidence. Quota/private mode, actual browser-killed write recovery, interactive voice, visual analysis, Mobile Safari/iPhone and sustained thermal/battery acceptance remain **NOT TESTED**, **PARTIALLY VERIFIED** or **UNAVAILABLE**. Phase 3.5 remains incomplete and must not be marked complete.
+The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, configured remote provider, iOS simulator or physical iPhone; the controlled runs executed on an authorized external macOS arm64 runner. Runs `47662375223`, `47667391104`, `47668336301`, `47669683747` and repaired run `47707574234` provide genuine desktop WebLLM lifecycle, controlled failure/retry, eight-turn continuity, two-tab contention/isolation, durable-memory and restart-recovery evidence. Quota/private mode, actual browser-killed write recovery, interactive voice, visual analysis, Mobile Safari/iPhone, configured remote inference and sustained thermal/battery acceptance remain **NOT TESTED**, **PARTIALLY VERIFIED** or **UNAVAILABLE**. Phase 3.5 engineering is complete; full external acceptance remains partial.
 
 
 ## Controlled acceptance addendum — run `47662375223` (CI runner evidence)
@@ -301,3 +303,16 @@ A further rerun on the authorized GitHub macOS 15 arm64 route passed after the e
 - The two-tab boundary remained **PASS**: contention was classified as `coordination`/`contention`, both tab memories were present in the final IndexedDB snapshot, and the two runtime session IDs were distinct.
 - The browser reported zero page errors. Battery snapshots were available and showed `charging: true`; no controlled discharge period or standardized thermal API was available. The single failed request was the deliberate controlled-failure module request.
 - This refresh does not change the remaining open gates: private-mode/quota, browser-killed write recovery, interactive voice, Mobile Safari/iPhone, sustained thermal/battery behavior and genuine visual understanding.
+
+## Controlled acceptance evidence refresh — repaired run `47707574234`
+
+The repaired workflow passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled. Raw evidence is committed at [`docs/real-webllm-evidence/47707574234/evidence.json`](docs/real-webllm-evidence/47707574234/evidence.json), with the final screenshot beside it. The matching pull-request browser run `47707578302` also passed; later PR run `47708548336` is `action_required`, so PR #1 remains open/`UNSTABLE`.
+
+- Real browser/model route: **PASS** — secure context, non-fallback WebGPU adapter/device, `shader-f16`, exact `Llama-3.2-1B-Instruct-q4f16_1-MLC`, streamed structured genuine inference, `fallback: false`, `genuine: true`.
+- Controlled failure/retry: **PASS** — the deliberate offline module/artifact condition retained retryable provenance and the restored route loaded the model without mislabeling fallback.
+- Continuity and agency: **PASS** — eight genuine turns, bounded context, two-tab contention/session isolation and durable memory merge, approval/rejection, bounded local execution and genuine task-result response.
+- Restart recovery: **PASS** — after approval the harness waited for durable `task.started`, verified persisted `running`/`verifying`, reloaded, and observed `task.recovery_required`; model load after reload, unload/reload and post-lifecycle inference also passed.
+- Resource boundary: **PARTIALLY VERIFIED** — device memory, JS heap, storage, adapter limits and battery snapshots were captured; the host was charging, no standardized thermal API was exposed and no controlled battery discharge was performed.
+- Evidence quality: **PASS** — zero page errors; the failed network request was the deliberate controlled-failure module request.
+
+This run closes the repository-solvable desktop harness race and confirms the exercised genuine desktop route. It does not close physical iPhone/Safari, real microphone/camera, visual understanding, private/quota, browser-killed-write, configured remote inference or sustained battery/thermal acceptance. Phase 3.5 engineering is complete; full external acceptance remains partial.

@@ -25,8 +25,8 @@ const EVIDENCE = {
   runbook: { path: 'docs/PHASE3_5_ACCEPTANCE_RUNBOOK.md', class: 'procedure', role: 'reproducible external procedure or explicit limitation' },
   status: { path: 'docs/AETHER_EXECUTION_STATUS.md', class: 'ledger', role: 'human-readable execution ledger' },
   state: { path: 'docs/AETHER_EXECUTION_STATE.json', class: 'ledger', role: 'machine-readable execution ledger' },
-  webllm: { path: 'docs/real-webllm-evidence/47669683747/evidence.json', class: 'genuine-browser', role: 'latest genuine desktop WebLLM evidence' },
-  webllmScreenshot: { path: 'docs/real-webllm-evidence/47669683747/final.png', class: 'genuine-browser', role: 'latest genuine desktop screenshot' },
+  webllm: { path: 'docs/real-webllm-evidence/47707574234/evidence.json', class: 'genuine-browser', role: 'latest genuine desktop WebLLM evidence' },
+  webllmScreenshot: { path: 'docs/real-webllm-evidence/47707574234/final.png', class: 'genuine-browser', role: 'latest genuine desktop screenshot' },
   environment: { path: 'PHASE3_5_AUDIT.md', class: 'environment-inventory', role: 'environment findings and external acceptance boundary' },
   source: { path: 'src/', class: 'implementation', role: 'implementation source' }
 };
@@ -165,7 +165,7 @@ function reviewFor(item, classification) {
     return {
       basis: 'genuine-desktop-evidence',
       reviewer: 'Arena Agent Mode',
-      limitation: 'Direct evidence is limited to the authorized Chromium/WebGPU desktop route preserved under docs/real-webllm-evidence/47669683747; it is not iPhone, Mobile Safari, voice, camera or vision evidence.'
+      limitation: 'Direct evidence is limited to the authorized Chromium/WebGPU desktop route preserved under docs/real-webllm-evidence/47707574234; it is not iPhone, Mobile Safari, voice, camera or vision evidence.'
     };
   }
   if (externalOnly) {

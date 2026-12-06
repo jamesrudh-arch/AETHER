@@ -16,7 +16,7 @@ This package is the reproducible handoff for the Phase 3.5 acceptance work that 
 
 A procedure, a feature-detection result, a fake speech object, an injected engine, a deterministic local response, a software-only adapter or a desktop emulation is not a passing physical-device or genuine multimodal result. A missing external prerequisite is recorded as `BLOCKED BY EXTERNAL REQUIREMENT` or `NOT TESTED`, never silently converted into success.
 
-The current release decision remains **PARTIALLY VERIFIED**. Do not start Phase 4 until the original completion standard is either satisfied with direct evidence or the product owner explicitly accepts a release limitation; the canon's definition of done still requires real voice, camera/vision, avatar synchronization and both named iPhone targets.
+The current full-external-acceptance decision remains **PARTIALLY VERIFIED**. Phase 3.5 engineering is complete, but the canon's definition of done still requires real voice, camera/vision, avatar synchronization and both named iPhone targets. Do not claim full acceptance or production readiness from the desktop run. Independent Phase 4 repository work may proceed after this handoff without waiting for hardware, provided it does not weaken or relabel the open external rows.
 
 ## Reproduce the repository gates
 
@@ -71,7 +71,7 @@ Do not commit secrets, API keys, private recordings, raw user conversations, unr
 7. Unload, reload and run a post-lifecycle inference. Record resource cleanup and model state transitions.
 8. Run eight consecutive genuine turns and two cooperating tabs. Record distinct runtime session IDs, model contention, merged durable memories and zero unexpected page errors.
 
-The latest qualifying desktop evidence is under `docs/real-webllm-evidence/47669683747/`. It verifies the exercised desktop route only.
+The latest qualifying desktop evidence is under `docs/real-webllm-evidence/47707574234/` from repaired push run `47707574234` (committed at `e03589f`). It verifies the exercised desktop route only; the matching PR run `47707578302` passed, while the later PR-triggered run `47708548336` is `action_required` and PR #1 remains open/`UNSTABLE`.
 
 ## Gate B — storage, private mode, quota and browser termination
 
@@ -203,4 +203,4 @@ Use one JSON object per environment with at least:
 
 ## Current external blockers
 
-At this finalization operation the repository has no authorized physical iPhone, iOS simulator, private-mode/quota test profile, browser-killed transaction run, physical microphone/camera session, configured remote vision/analyzer provider or controlled battery/thermal test rig. The evidence package therefore records those rows explicitly instead of manufacturing completion. The correct closure decision is **Phase 3.5 remains PARTIALLY VERIFIED**.
+At this finalization operation the repository has no authorized physical iPhone, iOS simulator, private-mode/quota test profile, browser-killed transaction run, physical microphone/camera session, configured remote vision/analyzer provider or controlled battery/thermal test rig. The evidence package therefore records those rows explicitly instead of manufacturing completion. The correct distinction is **Phase 3.5 engineering is complete; full external acceptance remains PARTIALLY VERIFIED**.

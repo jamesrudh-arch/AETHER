@@ -8,14 +8,14 @@ Execution ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
 
 ## Decision
 
-**Phase 3.5 engineering implementation is complete after the restart-recovery harness repair is committed and its local gates pass. Full external acceptance is not complete.**
+**Phase 3.5 engineering implementation is complete.** The restart-recovery harness repair is committed, local gates pass, and repaired push run `47707574234` plus matching PR browser run `47707578302` passed. **Full external acceptance is not complete**; PR #1 remains open/`UNSTABLE` because later PR run `47708548336` is `action_required` and the device/provider gates remain external.
 
 This distinction is intentional:
 
 - Repository-solvable persistence, provider, agency, lifecycle, telemetry, privacy, fallback, cache-accounting and evidence-package work is implemented and covered by automated tests or preserved genuine desktop evidence.
 - Physical iPhone/Safari, real microphone/camera, visual analysis, private/quota, browser-process termination, sustained battery/thermal and configured-remote-provider evidence remains external acceptance work.
 - Those external obligations remain in the separate register and must not be reclassified as passed by simulation or by adding more deterministic doubles.
-- Phase 4 may proceed on independent repository work once this handoff commit is green; it must not weaken or silently replace the open Phase 3.5 evidence requirements.
+- Phase 4 may proceed on independent repository work now that this handoff and the repaired desktop rerun are green; it must not weaken or silently replace the open Phase 3.5 evidence requirements.
 
 ## Source-of-truth interpretation
 
@@ -49,7 +49,7 @@ Phase 4 engineering can begin when all of the following are true:
 - The 408-row matrix and external register are synchronized, with no failed result hidden as a pass.
 - The product remains local-first: remote inference, sync and connectors are opt-in and consent-bound.
 - The sync design has a threat model, key lifecycle, revocation story, conflict policy, migration plan and deletion/export semantics before implementation.
-- Phase 3.5 external evidence is either supplied for affected rows or explicitly accepted/deferred by the product owner. External device access is not required to begin independent sync design and contract tests, but it is required for mobile/voice/vision claims.
+- Phase 3.5 external evidence remains visible in the register; it need not be supplied before independent sync design and contract tests begin. Affected external evidence is required before making mobile/voice/vision, private/quota/termination, sustained-resource or configured-provider claims.
 
 ## Dependencies and non-dependencies
 
@@ -79,7 +79,7 @@ Phase 4 engineering can begin when all of the following are true:
 
 ## Exact next implementation task
 
-After the repaired genuine WebLLM workflow produces a new push result, create the Phase 4 sync ADR and contract-test fixture set. Start with the local-only schema and conflict state machine; do not implement a server, connector, trading adapter or credential path in the first task. Keep the existing Phase 3.5 external register active and update only the rows directly affected by new evidence.
+Create the Phase 4 sync ADR and contract-test fixture set next. Start with the local-only schema and conflict state machine; do not implement a server, connector, trading adapter or credential path in the first task. Keep the existing Phase 3.5 external register active and update only the rows directly affected by new evidence. The repaired desktop rerun is already preserved at `docs/real-webllm-evidence/47707574234/`; it is confirmation of the desktop gate, not a reason to reopen Phase 3.5 engineering.
 
 ## Carry-forward acceptance obligations
 

@@ -13,10 +13,10 @@ Every completed item must preserve the exact commit, device/OS/browser, origin, 
 
 ## Current external status
 
-- The preserved genuine desktop WebLLM runs remain valid for the exercised Chromium/WebGPU route.
-- Run `47694880113` on the pull-request event for implementation commit `56df228` completed successfully; GitHub uploaded artifact `aether-real-webllm-evidence-47694880113`.
-- Push run `47694875517` on the same implementation commit produced a real WebGPU/model/inference run but failed the harness at restart recovery because it reloaded before the durable `task.started` state was observed. Its redacted evidence is preserved at [`real-webllm-evidence/47694875517/evidence.json`](real-webllm-evidence/47694875517/evidence.json). This is recorded as a harness timing defect, not as a model failure.
-- The harness has been repaired to wait for and verify durable `task.started` state before reload. A new push run must complete before this gate is considered reproducibly green.
+- The repaired genuine desktop WebLLM route passed on push run `47707574234` and its redacted evidence is committed at [`real-webllm-evidence/47707574234/evidence.json`](real-webllm-evidence/47707574234/evidence.json) in evidence commit `e03589f`.
+- The matching pull-request browser run `47707578302` passed. A later PR-triggered run `47708548336` is `action_required`; PR #1 is still open/`UNSTABLE`, so the PR status is not claimed as accepted even though the genuine push/browser jobs passed.
+- The repaired harness waited for durable `task.started`, verified the persisted task state, reloaded, and observed `task.recovery_required`; this closes the repository-solvable harness race without closing external device/provider gates.
+- The earlier failed push run `47694875517` remains preserved as defect evidence under [`real-webllm-evidence/47694875517/evidence.json`](real-webllm-evidence/47694875517/evidence.json), and is not reclassified as a model failure.
 - No physical iPhone, Mobile Safari, real microphone/camera permission session, visual analyzer, private/quota profile, browser-kill write run, controlled battery/thermal run or configured remote provider is available in this repository environment.
 
 ## Register
