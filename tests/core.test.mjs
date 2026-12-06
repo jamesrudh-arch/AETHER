@@ -15,6 +15,8 @@ test('intent detection keeps explicit memory commands distinct', () => {
   assert.equal(detectIntent('remember that I prefer short updates'), 'memory.write');
   assert.equal(detectIntent('what do you remember about me?'), 'memory.read');
   assert.equal(detectIntent('plan a morning review'), 'agency.plan');
+  assert.equal(detectIntent('Plan a local checklist. Do not delete anything outside this browser.'), 'agency.plan');
+  assert.equal(detectIntent('forget that preference'), 'memory.delete');
   assert.equal(detectIntent('hello there'), 'social.greeting');
 });
 

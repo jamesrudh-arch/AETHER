@@ -27,7 +27,9 @@ export function detectIntent(input) {
   const lower = value.toLowerCase();
   if (/^(remember|save|store)\b/i.test(value) || lower.includes('remember that')) return 'memory.write';
   if (includesAny(lower, ['what do you remember', 'show my memories', 'list memories', 'what have you saved'])) return 'memory.read';
-  if (/\b(forget|delete|remove)\b/.test(lower) && includesAny(lower, ['memory', 'that', 'it', 'fact'])) return 'memory.delete';
+  const explicitMemoryDeletion = /\b(?:memory|memories|fact|preference|note|record)\b/.test(lower)
+    || /^(?:forget|delete|remove)\s+(?:that|this|it)\b/.test(lower);
+  if (/\b(forget|delete|remove)\b/.test(lower) && explicitMemoryDeletion) return 'memory.delete';
   if (/\b(plan|help me do|steps for|break down)\b/.test(lower)) return 'agency.plan';
   if (includesAny(lower, ['status', 'what can you do', 'capabilities', 'diagnostic'])) return 'system.status';
   if (/^(hello|hi|hey)\b/i.test(value) || includesAny(lower, ['good morning', 'good evening'])) return 'social.greeting';
