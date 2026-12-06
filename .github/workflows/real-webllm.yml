@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - '**'
+    paths-ignore:
+      - 'docs/real-webllm-evidence/**'
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - 'docs/real-webllm-evidence/**'
   workflow_dispatch:
     inputs:
       use_swiftshader:
@@ -16,7 +20,7 @@ on:
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   real-webllm:
@@ -88,6 +92,23 @@ jobs:
         env:
           AETHER_BROWSER_EXECUTABLE: ${{ steps.browser.outputs.path }}
         run: node scripts/real-webllm-e2e.mjs
+
+      - name: Persist raw acceptance evidence in the branch
+        if: always() && github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f artifacts/real-webllm-evidence.json
+          mkdir -p "docs/real-webllm-evidence/${GITHUB_RUN_ID}"
+          cp artifacts/real-webllm-evidence.json "docs/real-webllm-evidence/${GITHUB_RUN_ID}/evidence.json"
+          if test -f artifacts/real-webllm-final.png; then
+            cp artifacts/real-webllm-final.png "docs/real-webllm-evidence/${GITHUB_RUN_ID}/final.png"
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "docs/real-webllm-evidence/${GITHUB_RUN_ID}"
+          git commit -m "Record real WebLLM acceptance evidence ${GITHUB_RUN_ID}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload raw browser/model evidence
         if: always()
