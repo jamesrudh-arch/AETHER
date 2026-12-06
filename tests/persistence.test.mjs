@@ -103,6 +103,32 @@ test('a write made before asynchronous hydration is merged with the persisted sn
   assert.deepEqual(new Set(second.state.memories.map((memory) => memory.content)), new Set(['Persisted before second hydration', 'Written before hydration completed']));
 });
 
+test('concurrent IndexedDB writers merge durable records while preserving runtime sessions', async () => {
+  const name = `concurrent-tabs-${Date.now()}`;
+  const first = new AetherStore(undefined, { persistence: persistence(name) });
+  const second = new AetherStore(undefined, { persistence: persistence(name) });
+  await Promise.all([first.ready, second.ready]);
+  const firstSession = first.state.session.id;
+  const secondSession = second.state.session.id;
+  assert.notEqual(firstSession, secondSession);
+
+  first.addMemory({ content: 'first concurrent durable memory', source: 'user-approved form' });
+  second.addMemory({ content: 'second concurrent durable memory', source: 'user-approved form' });
+  await Promise.all([first.flush(), second.flush()]);
+
+  const restored = new AetherStore(undefined, { persistence: persistence(name) });
+  await restored.ready;
+  assert.deepEqual(
+    new Set(restored.state.memories.map((memory) => memory.content)),
+    new Set(['first concurrent durable memory', 'second concurrent durable memory'])
+  );
+  assert.equal(first.state.session.id, firstSession);
+  assert.equal(second.state.session.id, secondSession);
+  first.destroy();
+  second.destroy();
+  restored.destroy();
+});
+
 test('conversation retention and approved memory survive a new store instance', async () => {
   const name = `restart-${Date.now()}`;
   const first = new AetherStore(undefined, { persistence: persistence(name) });

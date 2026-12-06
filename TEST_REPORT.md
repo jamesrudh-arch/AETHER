@@ -16,15 +16,15 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Clean install from lockfile | PASS | `npm ci` added 12 packages and reported 0 vulnerabilities. The lockfile includes WebLLM and the dev-only IndexedDB shim. |
-| Unit/integration/boundary tests | PASS | `npm test`: 58 passed, 0 failed on the latest run. |
+| Unit/integration/boundary tests | PASS | `npm test`: 106 passed, 0 failed on the latest run. |
 | JavaScript syntax | PASS | Final `npm run check` passed for server, build script, service worker, app, persistence, provider adapters and all core modules. |
-| Production shell check | PASS | Final `npm run build` reported 21 deployable shell/module files present, including `src/core/persistence.js`. |
+| Production shell check | PASS | Final `npm run build` reported 27 deployable shell/module files present, including `src/core/persistence.js`. |
 | Whitespace | PASS | Final `git diff --check` passed. |
 | Static HTTP server | PASS | Node server tests start the server, exercise the API health/validation path and confirm security headers/traversal rejection. |
 | Server-managed gateway | PASS | Tests confirm safe health output, invalid request rejection, explicit 503 when unconfigured, bounded OpenAI-compatible response boundary and no frontend credential header. |
 | Remote SSE boundary | PASS | The remote adapter test parses two SSE deltas and confirms the frontend request contains no authorization header. |
 | WebLLM catalogue discovery | PASS | Node test imports the installed package catalogue and finds the selected Llama 3.2 1B model id. |
-| WebLLM browser/WebGPU probe | REAL RUNTIME VERIFIED for controlled route | The local Node probe remains unavailable, but run `47662375223` observed a non-fallback browser adapter/device and `shader-f16`. |
+| WebLLM browser/WebGPU probe | REAL RUNTIME VERIFIED for controlled route | The local Node probe remains unavailable, but runs `47662375223` and `47667391104` observed a non-fallback browser adapter/device and `shader-f16`. |
 | IndexedDB migration | PASS | `fake-indexeddb` test migrates a legacy localStorage state, writes a checksummed IndexedDB snapshot and reloads it with verified integrity. |
 | IndexedDB restart continuity | PASS | A second store instance reads retained messages and approved memory from the same fake IndexedDB database. |
 | Async hydration/write race | PASS | A mutation made before the second store finishes hydration is merged with the persisted state and survives the next write. |
@@ -36,7 +36,7 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 | Contradiction/correction/expiration | PASS | Existing intelligence and memory tests surface conflicts, supersede corrections and exclude expired records. |
 | Bounded context and summary | PASS | Tests enforce a character budget, bounded summary and untrusted summary/memory/evidence delimiters. |
 | Provider lifecycle | PASS | Providers start catalogued; load can be cancelled; a loaded model remains `LOADED / UNVERIFIED`; `active` follows validated inference; failure returns deterministic local fallback. |
-| Contextual streaming/cancellation | REAL RUNTIME VERIFIED for controlled route | Run `47662375223` captured streamed genuine inference, pre-inference cancellation, active-task cancellation and streaming provider interruption; boundary tests remain separate. |
+| Contextual streaming/cancellation | REAL RUNTIME VERIFIED for controlled route | Runs `47662375223` and `47667391104` captured streamed genuine inference, pre-inference cancellation, active-task cancellation and streaming provider interruption; boundary tests remain separate. |
 | PWA shell reference | PASS static | Build checks required files and the service worker precaches `src/core/persistence.js`; service-worker execution was not run in a browser. |
 
 ## Measured runtime fields
@@ -59,13 +59,13 @@ These are session observations, not claims about iPhone performance. No performa
 | Capability | Current status | Boundary/evidence |
 | --- | --- | --- |
 | Local text conversation | OPERATIONAL | Deterministic rules adapter, existing tests and UI path. It is not a general language model. |
-| Real WebGPU/model discovery | REAL RUNTIME VERIFIED for controlled route | Run `47662375223` loaded the exact model from the real artifact/cache path on macOS 15 arm64; the local sandbox remains unable to run WebGPU. |
-| Model load progress/cancellation | REAL RUNTIME VERIFIED for controlled route | Explicit load/progress and real inference cancellation passed in run `47662375223`; controlled load-failure recovery remains open. |
+| Real WebGPU/model discovery | REAL RUNTIME VERIFIED for controlled route | Runs `47662375223` and `47667391104` loaded the exact model from the real artifact/cache path on macOS 15 arm64; the local sandbox remains unable to run WebGPU. |
+| Model load progress/cancellation | REAL RUNTIME VERIFIED for controlled route | Explicit load/progress and real inference cancellation passed; run `47667391104` also proved controlled module-discovery/download failure provenance and successful retry. |
 | Validated provider activation | OPERATIONAL | Runtime remains catalogued/loaded/degraded until validated inference; only successful validated output sets active. |
 | Deterministic fallback | OPERATIONAL | Provider-not-ready, load failure and inference failure tests return local rules without changing the selected provider label. |
-| IndexedDB persistence | PARTIALLY VERIFIED | Real browser reload recovered the persisted approved task/event checkpoint in run `47662375223`; multi-tab, private-mode and quota cases remain open. |
+| IndexedDB persistence | REAL RUNTIME VERIFIED for exercised desktop route | Browser reload and a two-tab concurrent-write run persisted durable state in IndexedDB; private-mode/quota and browser-killed-write cases remain open. |
 | Long-term/working memory | PARTIAL | Typed records, retention, provenance, evidence class, project ID, ranking, correction, expiry, deletion and deduplication exist. No embeddings/vector store or automatic semantic consolidation is claimed. |
-| Conversation continuity | PARTIALLY VERIFIED | Genuine repeated inference and lifecycle recovery passed, while the long fixed transcript, overflow and model-grounded topic/follow-up acceptance remain open. |
+| Conversation continuity | REAL RUNTIME VERIFIED for exercised desktop route | Run `47667391104` completed eight genuine turns with bounded context evidence; a full externally reviewed follow-up/topic-shift transcript and retained conversation across reload remain open. |
 | Backup/export/import | OPERATIONAL AT STORE BOUNDARY | Checksummed versioned envelope, mirror/collection validation and tamper rejection tested. Not encrypted. |
 | Remote OpenAI-compatible provider | OPERATIONAL BOUNDARY / NOT CONFIGURED | Same-origin server route, server-managed secret, HTTPS upstream requirement, rate/context limits, timeout, disconnect cancellation and SSE support exist. No remote service was configured or called in this sandbox. |
 | Privacy/credential boundary | PASS AT CODE BOUNDARY | No frontend credential input/path; remote policy and private-context sharing are separate opt-ins; server does not return its endpoint/key. Without the second consent, only the current turn is sent. |
@@ -190,7 +190,7 @@ At the `e347d62` checkpoint the environment still had no browser executable, Web
 
 The genuine acceptance workflow passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled. Raw browser/model evidence is preserved at [`docs/real-webllm-evidence/47662375223/evidence.json`](docs/real-webllm-evidence/47662375223/evidence.json).
 
-- `npm test`: **PASS**, 97 passed, 0 failed; `npm run check`, `npm run build` and `git diff --check`: **PASS**.
+- `npm test`: **PASS**, 106 passed, 0 failed; `npm run check`, `npm run build`, `npm run requirements` and `git diff --check`: **PASS**.
 - WebGPU prerequisite: **REAL RUNTIME VERIFIED** — secure context, non-fallback adapter, device creation and `shader-f16`.
 - Exact model load/inference: **REAL RUNTIME VERIFIED** — `Llama-3.2-1B-Instruct-q4f16_1-MLC`, `webllm`, `browser-webgpu`, streamed output, structured decision valid, `fallback: false`, `genuine: true`.
 - Agency path: unapproved rejection, explicit approval, bounded three-step local execution, all verification checks, and a genuine task-result response with boolean `genuine: true`.
@@ -198,3 +198,16 @@ The genuine acceptance workflow passed on an authorized GitHub macOS 15 arm64 ho
 - Evidence quality: zero page errors and zero failed network requests; browser resource/storage/adapter telemetry was captured. No physical-device, interactive voice, visual-analyzer, long-continuity, multi-tab/quota or controlled load-failure recovery claim is made.
 
 This addendum upgrades only the exercised desktop WebLLM route. Phase 3.5 remains incomplete because the remaining acceptance scope is still open or unavailable.
+
+## Phase 3.5 controlled acceptance addendum — run `47667391104`
+
+The follow-up genuine acceptance workflow passed on an authorized GitHub macOS 15 arm64 host. Raw evidence is preserved at [`docs/real-webllm-evidence/47667391104/evidence.json`](docs/real-webllm-evidence/47667391104/evidence.json).
+
+- Controlled failure/retry: **PASS** — blocking the WebLLM module request recorded retryable `failure_phase: module-discovery` and `failure_category: download`; the provider was not activated, and the restored route loaded the exact model on retry.
+- Long continuity: **PASS** — eight consecutive turns were genuine, with bounded context evidence and `maxContextCharacters: 2710`.
+- Multi-tab/concurrent writes: **PASS** — two tabs recorded model contention with `failure_phase: coordination`/`failure_category: contention`, persisted both tab memories to IndexedDB, and reported distinct runtime session IDs. The workflow now fails closed if this boundary regresses.
+- Resource boundary: **PARTIALLY VERIFIED** — browser resource samples were captured, but battery/thermal APIs and sustained physical-device behavior were unavailable.
+- Page errors: **PASS** — zero page errors. The single failed request was the deliberately blocked controlled-failure module request and is expected evidence.
+- Latest local regression suite: **PASS** — 106 tests, including concurrent IndexedDB writers merging both durable records while preserving each runtime session.
+
+The run does not close private-mode/quota, browser-killed write recovery, interactive voice, Mobile Safari/iPhone, sustained thermal/battery discharge or genuine visual understanding. Phase 3.5 remains incomplete.

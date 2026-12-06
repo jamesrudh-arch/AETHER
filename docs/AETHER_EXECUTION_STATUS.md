@@ -5,12 +5,13 @@ Canon: [`AETHER_MASTER_CANON.html`](../AETHER_MASTER_CANON.html)
 Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) — 408 canon-derived requirements
 Branch: `arena/525782f8-aether`
 Base: `900e1bb`
-Latest verified implementation/acceptance commit: `b4f36dd`
+Latest verified implementation commit: `44552db`
+Latest genuine acceptance evidence commit: `7eaabec`
 PR: #1 open against `main`
 
 ## Current state
 
-The repository has advanced the independent implementation work and now has direct evidence from controlled genuine WebLLM browser execution. The exact candidate `Llama-3.2-1B-Instruct-q4f16_1-MLC` loaded and generated on an authorized macOS 15 arm64 host; the local-first architecture, approval boundary and fallback honesty remain intact. Phase 3.5 is still open because the run did not cover every named browser/device/voice/vision requirement.
+The repository has advanced the independent implementation work and now has direct evidence from two controlled genuine WebLLM browser runs. The exact candidate `Llama-3.2-1B-Instruct-q4f16_1-MLC` loaded and generated on authorized macOS 15 arm64 hosts; the local-first architecture, approval boundary and fallback honesty remain intact. Phase 3.5 is still open because desktop evidence does not cover every named browser/device/voice/vision requirement.
 
 - Canon requirement inventory: **IMPLEMENTED**
 - Bounded local task execution and recovery: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
@@ -20,10 +21,12 @@ The repository has advanced the independent implementation work and now has dire
 - Agency permission, schema, approval, duplicate, timeout, cancellation and recovery boundaries: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
 - Local static/gateway smoke behavior: **REAL RUNTIME VERIFIED**
 - WebLLM catalogue and prerequisite probe: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
-- Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in run `47662375223`
-- Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised single-tab path
-- Long continuity, multi-tab/quota and controlled load-failure recovery: **NOT TESTED**
-- Voice/mobile acceptance: **NOT TESTED**
+- Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223` and `47667391104`
+- Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised desktop single-tab and two-tab paths
+- Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in run `47667391104`
+- Eight-turn bounded continuity: **REAL RUNTIME VERIFIED** in run `47667391104`
+- Multi-tab contention/session isolation/durable-memory merge: **REAL RUNTIME VERIFIED** in run `47667391104`
+- Quota/private-mode, browser-killed write, voice/mobile acceptance: **NOT TESTED**
 - Genuine visual understanding: **UNAVAILABLE**
 
 ## What changed in this milestone
@@ -35,6 +38,19 @@ The repository has advanced the independent implementation work and now has dire
 - `src/core/agency.js` enforces declared permissions before tool invocation, preserves structured unsuccessful tool results, prevents duplicate active action execution and forwards the bounded permission set to tools.
 - The approved local task path still performs preparation/verification only. It does not connect arbitrary external side effects; user approval remains required before it runs.
 - The service worker cache version and app shell include the cognition module; the static server serves WebAssembly and binary artifact MIME types.
+
+## Verification performed at `44552db`
+
+- `npm test` — **106 passed, 0 failed**.
+- `npm run check` — **PASS**.
+- `npm run build` — **PASS**, 27 deployable shell/module files; 408 canon requirements synchronized.
+- `npm audit --omit=dev --audit-level=high` — **PASS**, 0 vulnerabilities.
+- `npm run requirements` — **PASS**, 408 requirements synchronized.
+- `git diff --check` — **PASS**.
+- Persistence regression repair: concurrent durable writes now merge against the latest IndexedDB snapshot while preserving each runtime tab session; corrupt-envelope recovery overwrites the invalid snapshot instead of remaining on fallback.
+- The acceptance workflow now fails closed when its multi-tab isolation boundary reports `FAIL`.
+
+The following older checkpoint is retained for historical provenance:
 
 ## Verification performed at `e347d62`
 
@@ -50,21 +66,23 @@ The WebLLM lifecycle tests inject a fake engine-shaped adapter. They validate ad
 
 ## Latest genuine acceptance evidence
 
-Workflow run `47662375223` passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled. The raw evidence is [`docs/real-webllm-evidence/47662375223/evidence.json`](real-webllm-evidence/47662375223/evidence.json).
+Workflow run `47667391104` passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled; the earlier genuine baseline `47662375223` remains preserved. The latest raw evidence is [`docs/real-webllm-evidence/47667391104/evidence.json`](real-webllm-evidence/47667391104/evidence.json), with the baseline at [`docs/real-webllm-evidence/47662375223/evidence.json`](real-webllm-evidence/47662375223/evidence.json).
 
 - The browser reported a secure context, a non-fallback WebGPU adapter, a created device and `shader-f16`.
 - The exact target model loaded from the real WebLLM artifact/cache path and produced streamed, structured genuine inference with `provider_id: webllm`, `execution_mode: browser-webgpu`, `fallback: false` and `genuine: true`.
 - Unapproved rejection, explicit approval, bounded local execution, verification and genuine task-result reporting passed. The task-result `genuine` field is a boolean.
 - Pre-inference, active-task and streaming cancellation passed. Browser reload recovery, model load after reload, unload/reload and post-lifecycle genuine inference passed.
-- The evidence recorded zero page errors and zero failed network requests. Device-memory, JS-heap, storage and adapter-limit telemetry was captured; GPU VRAM, thermal and battery measurements were not.
+- The latest evidence recorded zero page errors; its one failed network request is the deliberately blocked controlled-failure module request. Device-memory, JS-heap, storage and adapter-limit telemetry was captured; GPU VRAM, thermal and battery measurements were not.
+- Controlled failure/retry passed with retryable `module-discovery`/`download` provenance and no provider activation before retry. Eight genuine turns passed with bounded context evidence (`maxContextCharacters: 2710`).
+- Two-tab contention/session isolation passed: both tab memories were present in the final IndexedDB snapshot, the contention event was classified as `coordination`/`contention`, and the two runtime session IDs were distinct.
 
 ## Remaining external acceptance
 
-The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, iOS simulator or physical iPhone, so the local Node probe remains `browser runtime is unavailable`. The following remain open: controlled model-load-failure recovery, long context/continuity transcript, multiple-tab/concurrent writes, quota/private mode, interactive browser speech, Mobile Safari on iPhone 13 mini and iPhone 16, sustained thermal/battery/resource acceptance and genuine visual analysis. Phase 3.5 remains **PARTIALLY VERIFIED**, not complete.
+The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, iOS simulator or physical iPhone, so the local Node probe remains `browser runtime is unavailable`. The following remain open: quota/private mode, browser-killed IndexedDB write recovery, interactive browser speech, Mobile Safari on iPhone 13 mini and iPhone 16, sustained thermal/battery/resource acceptance and genuine visual analysis. The long-turn and multi-tab desktop gates are now verified for the exercised route. Phase 3.5 remains **PARTIALLY VERIFIED**, not complete.
 
 ## Next operation
 
-Run the remaining gates in [`PHASE3_5_AUDIT.md`](../PHASE3_5_AUDIT.md) on the appropriate browser/device environments and preserve evidence separately. Do not promote an untested voice, visual or physical-device capability based on the passed desktop WebLLM run. The machine-readable resume state is [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json).
+Run the remaining gates in [`PHASE3_5_AUDIT.md`](../PHASE3_5_AUDIT.md) on the appropriate browser/device environments and preserve evidence separately. Do not promote an untested voice, visual or physical-device capability based on the passed desktop WebLLM runs. The machine-readable resume state is [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json).
 
 No credentials or private infrastructure details are stored here.
 

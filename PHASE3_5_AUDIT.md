@@ -3,6 +3,8 @@
 Date: 5 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
 Starting/audited commit: `0d4bee909958c784e9756e03e8bd0b5420ccb3cb` (`0d4bee9`)
+Latest implementation commit: `44552db` (`Repair concurrent durable snapshot writes`)
+Latest raw-evidence commit: `7eaabec` (`Record real WebLLM acceptance evidence 47667391104`)
 Pull request: #1 (open)
 
 ## Outcome
@@ -11,7 +13,9 @@ The initial 5 December sandbox audit correctly found that the local Debian sandb
 
 Run `47662375223` executed the real `Llama-3.2-1B-Instruct-q4f16_1-MLC` path in a browser with a non-fallback WebGPU adapter and `shader-f16`. It loaded the model from the real artifact/cache path, produced genuine streamed structured planning, enforced rejection and approval, executed and verified the bounded local task, exercised active/streaming cancellation, recovered a persisted task after browser reload, unloaded/reloaded the model and produced post-lifecycle genuine inference. Raw evidence is preserved at [`docs/real-webllm-evidence/47662375223/evidence.json`](docs/real-webllm-evidence/47662375223/evidence.json), with the final screenshot beside it.
 
-No mock, deterministic fallback, package catalogue entry or procedure is counted as genuine inference. The selected WebLLM provider is now supported by direct real-runtime evidence for this route, but Phase 3.5 is **not complete**: physical iPhone/Safari, interactive voice, sustained resource/thermal, multi-tab/quota and genuine visual-understanding acceptance remain open or unavailable. No new voice service, paid provider or speculative feature was added.
+The continuation at implementation commit `44552db` then ran workflow `47667391104` on the same genuine macOS 15 arm64 route. It induced a real offline WebLLM module/artifact failure, recorded `download`/`module-discovery` provenance, restored connectivity and retried successfully; ran eight consecutive genuine turns; verified two-tab model contention, concurrent memory writes and distinct tab session correlation; and preserved raw evidence at [`docs/real-webllm-evidence/47667391104/evidence.json`](docs/real-webllm-evidence/47667391104/evidence.json). The run still does not prove WebGPU failure recovery, private-mode/quota, physical voice, Mobile Safari/iPhone, thermal/battery discharge or genuine visual understanding.
+
+No mock, deterministic fallback, package catalogue entry or procedure is counted as genuine inference. The selected WebLLM provider is supported by direct real-runtime evidence for the exercised desktop route, but Phase 3.5 is **not complete**: hardware- and analyzer-dependent rows remain open or externally blocked. No new voice service, paid provider or speculative feature was added.
 
 The requested status vocabulary is used exactly in the capability matrix:
 
@@ -46,7 +50,7 @@ remote AETHER config   no endpoint, model or API key configured
 | Option | What exists | Phase 3.5 decision |
 | --- | --- | --- |
 | AETHER local rules | Deterministic offline adapter with tests and UI integration | Keep as truthful fallback; it is not a general model and does not count as genuine intelligence. |
-| WebLLM/WebGPU | Locked `@mlc-ai/web-llm@0.2.89`, lazy module import, catalogue, WebGPU probe, explicit load, stream and cancellation seam | Selected path is REAL RUNTIME VERIFIED by controlled run `47662375223`; the local sandbox itself still has no browser/WebGPU runtime. |
+| WebLLM/WebGPU | Locked `@mlc-ai/web-llm@0.2.89`, lazy module import, catalogue, WebGPU probe, explicit load, stream and cancellation seam | Selected path is REAL RUNTIME VERIFIED by controlled runs `47662375223` and `47667391104`; the local sandbox itself still has no browser/WebGPU runtime. |
 | Transformers.js/ONNX | Descriptor only; package/model artifacts are not installed or integrated | Do not add a second runtime during this audit. |
 | Server-managed remote | Same-origin gateway and OpenAI-compatible adapter with server-only credentials | Keep optional; no endpoint/model/key was configured, so no upstream test is possible. |
 | Native iOS/Core ML | No Mac/Xcode, simulator or device available | Do not introduce a native path speculatively. |
@@ -107,7 +111,7 @@ That remains an honest local prerequisite failure. A separate controlled browser
 | Actual prompt processing and generated response | REAL RUNTIME VERIFIED | Genuine `webllm` / `browser-webgpu` decisions were observed with `fallback: false` and `genuine: true`. |
 | Actual streaming output | REAL RUNTIME VERIFIED | The primary structured decision and later genuine inference reported streamed output. |
 | Actual cancellation during load/inference | REAL RUNTIME VERIFIED | Pre-inference, active local-task and streaming inference cancellation were captured; the provider remained usable afterward. |
-| Initialization failure and recovery after a real failure | NOT TESTED | The run covered browser reload, model unload/reload and task recovery, but did not induce a controlled model-initialization failure. |
+| Initialization failure and recovery after a real failure | REAL RUNTIME VERIFIED | Run `47667391104` blocked the WebLLM module request, captured `module-discovery`/`download` retryable provenance without activating the provider, restored the route and completed a genuine retry. |
 | Model resource consumption | PARTIALLY VERIFIED | Browser device-memory, JS-heap, storage and adapter-limit telemetry was captured; GPU VRAM, thermal and battery measurements were not available. |
 | Deterministic local fallback | AUTOMATED TESTED | Existing orchestrator and core tests pass, but fallback text is not model inference. |
 | First genuinely operational intelligence session | REAL RUNTIME VERIFIED | The run produced a genuine structured approval-bound plan and genuine task-result response. |
@@ -126,10 +130,10 @@ The controlled run now proves the selected model can operate through the core br
 | Follow-up and topic-shift signals | AUTOMATED TESTED | Existing personality/Phase 3.3 tests cover prior-turn, overlap, follow-up and topic-shift signals. |
 | Memory retrieval and evidence classes | AUTOMATED TESTED | Existing memory/intelligence tests cover relevance, typed claims, evidence, uncertainty and untrusted framing. |
 | Conflicting memory, correction, expiry and deduplication | AUTOMATED TESTED | Existing memory tests cover all four lifecycle cases. |
-| Long real conversation and actual model context overflow | NOT TESTED | The controlled run was bounded and did not establish a long-session or token-overflow result. |
-| Model-grounded follow-up/reference/topic-change answers | NOT TESTED | The run proves repeated genuine inference, not the full fixed continuity transcript. |
-| Reload recovery of a real model conversation | PARTIALLY VERIFIED | Browser reload recovered a persisted approved task checkpoint and the model was loaded again; a retained multi-turn model conversation was not tested. |
-| End-to-end intelligence continuity | PARTIALLY VERIFIED | Genuine model lifecycle and task-result grounding passed, while long-form conversation continuity remains open. |
+| Long real conversation and actual model context overflow | REAL RUNTIME VERIFIED | Run `47667391104` completed eight consecutive genuine turns with bounded context evidence (`maxContextCharacters: 2710`); this is long-turn continuity evidence, not proof of a model-window overflow. |
+| Model-grounded follow-up/reference/topic-change answers | PARTIALLY VERIFIED | The eight-turn genuine sequence passed, but it is not a complete externally reviewed transcript for every follow-up/reference/topic-shift criterion. |
+| Reload recovery of a real model conversation | PARTIALLY VERIFIED | Browser reload recovered a persisted approved task checkpoint and the model was loaded again; retained multi-turn conversation persistence was not tested as a separate gate. |
+| End-to-end intelligence continuity | REAL RUNTIME VERIFIED | Eight genuine non-fallback turns passed with bounded-context and provenance evidence; broader conversational quality review remains open. |
 
 The controlled run must inspect the actual request/context and record the provider decision, model id, context window, truncation flag, private-context policy and fallback flag. A response that is produced by local rules after a WebLLM failure must remain labelled as fallback.
 
@@ -140,10 +144,10 @@ The controlled run must inspect the actual request/context and record the provid
 | IndexedDB schema, checksums, migration and serialized write boundary | AUTOMATED TESTED | `fake-indexeddb` tests cover migration, checksum corruption, pre-hydration merge and fallback. |
 | Backup export/import structure and checksum rejection | AUTOMATED TESTED | Existing persistence tests cover required collections, mirror/checksum validation and tamper rejection. |
 | Browser IndexedDB write/read/reload persistence | REAL RUNTIME VERIFIED | The controlled browser reloaded the persisted task/event state, emitted `task.recovery_required`, reloaded the model and continued to post-lifecycle inference. |
-| Multiple-tab/concurrent writes | NOT TESTED | No browser multi-tab harness was included in the controlled run. |
+| Multiple-tab/concurrent writes | REAL RUNTIME VERIFIED | Run `47667391104` opened two genuine browser tabs, recorded model contention, persisted both tab memories in IndexedDB and reported distinct runtime session IDs. |
 | Quota/private mode behavior | NOT TESTED | No browser profile/private-mode environment was included. |
-| Interrupted-write recovery | PARTIALLY VERIFIED | Runtime reload recovery for an approved active task passed; interrupted IndexedDB write injection was not performed. |
-| Real persistence across a genuine model session | PARTIALLY VERIFIED | Durable task/event state crossed reload around a genuine model session; retained multi-turn conversation persistence remains open. |
+| Interrupted-write recovery | PARTIALLY VERIFIED | Automated interrupted-artifact and runtime reload recovery passed; an actual browser-killed IndexedDB transaction was not injected. |
+| Real persistence across a genuine model session | REAL RUNTIME VERIFIED | Run `47667391104` persisted two tab memories during the genuine model route and the final IndexedDB snapshot contained both; retained multi-turn conversation persistence across reload remains open. |
 
 Fake IndexedDB results remain separate from browser evidence and cannot be upgraded to real persistence acceptance.
 
@@ -218,11 +222,11 @@ Run this procedure on a controlled HTTPS deployment or a local `localhost` origi
 | Existing WebLLM integration and selected candidate | IMPLEMENTED | Existing adapter and selected model metadata are present and documented. |
 | WebLLM catalogue/prerequisite investigation | REAL RUNTIME VERIFIED | Automated catalogue inspection plus controlled run `47662375223` proved the selected browser/WebGPU prerequisite and model load. |
 | First genuine intelligence session | REAL RUNTIME VERIFIED | Genuine structured planning, approval-bound execution and task-result inference passed without fallback. |
-| Real continuity/persistence/voice/mobile acceptance | PARTIALLY VERIFIED | Browser task/reload/model lifecycle evidence passed; long continuity, interactive voice, Safari/iPhone and sustained resource acceptance remain open. |
+| Real continuity/persistence/voice/mobile acceptance | PARTIALLY VERIFIED | Eight-turn continuity and two-tab durable-memory/session-isolation evidence passed on the controlled desktop route; interactive voice, Safari/iPhone, quota/private-mode and sustained resource acceptance remain open. |
 | Genuine visual understanding | UNAVAILABLE | No analyzer is installed or registered. |
 | Phase 3.5 delivery readiness | PARTIALLY VERIFIED | The central real WebLLM route is verified, but named browser/device/voice/vision acceptance remains incomplete. |
 
-The correct release statement is: **selected model integration and genuine browser WebLLM planning/execution are REAL RUNTIME VERIFIED by run `47662375223`; automated boundaries pass; long continuity, voice, visual, physical-device and sustained resource acceptance remain open or unavailable.**
+The correct release statement is: **selected model integration, genuine browser WebLLM planning/execution, controlled failure/retry, eight-turn continuity and the exercised two-tab persistence/session-isolation route are REAL RUNTIME VERIFIED by runs `47662375223` and `47667391104`; automated boundaries pass; quota/private-mode, browser-killed-write, voice, visual, physical-device and sustained resource acceptance remain open or unavailable.**
 
 ## Implementation follow-up — `e347d62` — 5 December 2026 (UTC)
 
@@ -253,7 +257,7 @@ The WebLLM lifecycle tests use an injected engine-shaped fake. They prove adapte
 
 ### Acceptance remains open
 
-The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, configured remote provider, iOS simulator or physical iPhone; the controlled run executed on an authorized external macOS arm64 runner. The selected model route is now genuinely verified by run `47662375223`, but controlled initialization-failure recovery, long model continuity, multi-tab/quota behavior, interactive voice, visual analysis, Mobile Safari/iPhone and sustained thermal/battery acceptance remain **NOT TESTED** or **UNAVAILABLE**. Phase 3.5 remains incomplete and must not be marked complete.
+The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, configured remote provider, iOS simulator or physical iPhone; the controlled runs executed on an authorized external macOS arm64 runner. Runs `47662375223` and `47667391104` now provide genuine desktop WebLLM lifecycle, controlled failure/retry, eight-turn continuity, two-tab contention/isolation and durable-memory evidence. Quota/private mode, actual browser-killed write recovery, interactive voice, visual analysis, Mobile Safari/iPhone and sustained thermal/battery acceptance remain **NOT TESTED**, **PARTIALLY VERIFIED** or **UNAVAILABLE**. Phase 3.5 remains incomplete and must not be marked complete.
 
 
 ## Controlled acceptance addendum — run `47662375223` (CI runner evidence)
@@ -266,4 +270,14 @@ The workflow [`/.github/workflows/real-webllm.yml`](.github/workflows/real-webll
 - Pre-inference cancellation, active local-task cancellation and streaming response cancellation all produced durable cancellation events. A browser reload recovered an approved active task as `task.recovery_required`; the model was then loaded, unloaded, reloaded and used for post-lifecycle genuine inference.
 - No page errors or failed network requests were recorded in the acceptance evidence. The run is direct browser/model evidence, not an injected fake-engine test.
 
-This addendum upgrades only the capabilities directly exercised by the run. It does not close the remaining voice, visual, mobile, long-session, multi-tab, quota, controlled-load-failure or physical-device requirements.
+This addendum upgrades only the capabilities directly exercised by the run. It does not close the remaining voice, visual, mobile, quota, browser-killed-write or physical-device requirements.
+
+## Controlled acceptance addendum — run `47667391104` (CI runner evidence)
+
+The follow-up workflow passed on an authorized GitHub macOS 15 arm64 host. The raw record is stored under [`docs/real-webllm-evidence/47667391104/`](docs/real-webllm-evidence/47667391104/). The workflow now fails closed if the multi-tab boundary returns `FAIL`.
+
+- The browser again reported a secure non-fallback WebGPU adapter with `shader-f16`; the final state used the IndexedDB backend, with no page errors. The one failed network request was the deliberately blocked controlled-failure module request and is expected evidence, not an unexplained runtime failure.
+- Controlled failure/retry passed: the blocked WebLLM module request produced a retryable `failure_phase: module-discovery`, `failure_category: download` event, did not activate the provider, and the restored route loaded `Llama-3.2-1B-Instruct-q4f16_1-MLC` on retry.
+- Eight consecutive genuine turns passed with bounded context evidence (`count: 8`, `genuine: true`, `maxContextCharacters: 2710`).
+- The two-tab boundary passed: both tabs persisted distinct memories, the final IndexedDB snapshot reported `persistedBackend: indexeddb`, a model contention event identified `failure_phase: coordination` and `failure_category: contention`, and `stateIsolation.distinct` was true for the two runtime session IDs.
+- The run reports sustained resource telemetry as `PARTIALLY VERIFIED`; battery and thermal APIs were unavailable. It does not establish physical voice/camera interaction, Mobile Safari/iPhone behavior, private-mode/quota behavior, browser-killed write recovery or genuine visual understanding.
