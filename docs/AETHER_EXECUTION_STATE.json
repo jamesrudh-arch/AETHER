@@ -15,7 +15,6 @@
     "state": "OPEN",
     "base": "main",
     "head": "arena/525782f8-aether",
-    "head_commit": "a85d49f",
     "merge_state": "CLEAN",
     "latest_recorded_pr_workflow": 47708548336,
     "status_check_rollup": "empty"
