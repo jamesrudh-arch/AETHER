@@ -6,6 +6,7 @@ export const EVIDENCE_CLASSES = Object.freeze(['user-approved-fact', 'user-state
 export const RETENTION_POLICIES = Object.freeze({
   working: { label: 'Working', days: 1, defaultImportance: 0.45 },
   episodic: { label: 'Episodic', days: 180, defaultImportance: 0.55 },
+  project: { label: 'Project', days: null, defaultImportance: 0.72 },
   semantic: { label: 'Semantic', days: null, defaultImportance: 0.7 },
   procedural: { label: 'Procedural', days: null, defaultImportance: 0.75 },
   environmental: { label: 'Environmental', days: 90, defaultImportance: 0.5 },
@@ -45,9 +46,11 @@ export function duplicateMemoryScore(left, right) {
   return Math.max(overlap, reverseOverlap) * 0.85;
 }
 
-export function findDuplicateMemory(memories = [], candidate = {}, { threshold = 0.78 } = {}) {
+export function findDuplicateMemory(memories = [], candidate = {}, { threshold = 0.78, projectId = null } = {}) {
+  const candidateScope = projectId || null;
   return memories
     .filter((memory) => memory?.status === 'active')
+    .filter((memory) => (memory.projectId || null) === candidateScope)
     .map((memory) => ({ memory, score: duplicateMemoryScore(memory, candidate) }))
     .filter((match) => match.score >= threshold)
     .sort((left, right) => right.score - left.score)[0] || null;
@@ -77,9 +80,10 @@ export function retentionPolicy(type = 'semantic') {
   return RETENTION_POLICIES[type] || RETENTION_POLICIES.semantic;
 }
 
-export function isRetentionEligible(memory, { now = Date.now(), currentSessionId = '' } = {}) {
+export function isRetentionEligible(memory, { now = Date.now(), currentSessionId = '', projectId = '' } = {}) {
   if (!memory || memory.status !== 'active') return false;
   if (memory.retention === 'session' && currentSessionId && memory.sessionId && memory.sessionId !== currentSessionId) return false;
+  if (projectId && memory.projectId && memory.projectId !== projectId) return false;
   const policy = retentionPolicy(memory.type);
   return policy.days === null || daysSince(memory.updatedAt || memory.createdAt, now) <= policy.days;
 }
@@ -150,8 +154,8 @@ export function normalizeMemoryRecord(memory, { now = nowIso() } = {}) {
   };
 }
 
-export function scoreMemory(memory, query, { now = Date.now(), currentSessionId = '', type, context = '' } = {}) {
-  if (!isRetentionEligible(memory, { now, currentSessionId })) return { score: 0, eligible: false, reasons: ['inactive-or-expired'] };
+export function scoreMemory(memory, query, { now = Date.now(), currentSessionId = '', projectId = '', type, context = '' } = {}) {
+  if (!isRetentionEligible(memory, { now, currentSessionId, projectId })) return { score: 0, eligible: false, reasons: ['inactive-expired-or-out-of-scope'] };
   const lexical = tokenOverlap(query, memory.content);
   const exact = String(query || '').toLowerCase().includes(String(memory.content || '').toLowerCase()) ? 1 : 0;
   const ageDays = daysSince(memory.updatedAt || memory.createdAt, now);

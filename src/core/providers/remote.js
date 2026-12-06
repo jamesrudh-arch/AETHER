@@ -8,9 +8,12 @@ function assertHttps(url) {
   return parsed;
 }
 
-export function createRemoteOpenAIImplementation({ endpoint, fetchImpl = globalThis.fetch } = {}) {
+export const DEFAULT_REMOTE_TIMEOUT_MS = 30_000;
+
+export function createRemoteOpenAIImplementation({ endpoint, fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_REMOTE_TIMEOUT_MS } = {}) {
   let configuredEndpoint = endpoint ? validateEndpoint(endpoint).replace(/\/$/, '') : '';
   let modelId = null;
+  const requestTimeoutMs = Number.isFinite(Number(timeoutMs)) ? Math.min(120_000, Math.max(1_000, Math.floor(Number(timeoutMs)))) : DEFAULT_REMOTE_TIMEOUT_MS;
 
   function validateEndpoint(value) {
     const endpointValue = String(value || '').trim();
@@ -34,6 +37,16 @@ export function createRemoteOpenAIImplementation({ endpoint, fetchImpl = globalT
       validateEndpoint(configuredEndpoint);
       if (typeof fetchImpl !== 'function') throw new Error('fetch is unavailable');
       const controller = new AbortController();
+      let timedOut = false;
+      let timeoutReject;
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutReject = reject;
+      });
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+        timeoutReject(Object.assign(new Error(`remote provider timed out after ${requestTimeoutMs}ms`), { name: 'TimeoutError' }));
+      }, requestTimeoutMs);
       const abort = () => controller.abort();
       if (signal?.aborted) controller.abort();
       signal?.addEventListener('abort', abort, { once: true });
@@ -46,12 +59,13 @@ export function createRemoteOpenAIImplementation({ endpoint, fetchImpl = globalT
         const gatewayRequest = configuredEndpoint.startsWith('/') && /\/api\/inference$/i.test(configuredEndpoint);
         const body = { messages: request.messages, stream: Boolean(stream), temperature: request.temperature ?? 0.4, max_tokens: request.maxTokens ?? 512 };
         if (!gatewayRequest && modelId && modelId !== 'server-configured') body.model = modelId;
-        const response = await fetchImpl(completionUrl, {
+        const fetchPromise = fetchImpl(completionUrl, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify(body),
           signal: controller.signal
         });
+        const response = await Promise.race([fetchPromise, timeoutPromise]);
         if (!response.ok) throw new Error(`remote provider returned HTTP ${response.status}`);
         if (!stream) {
           const json = await response.json();
@@ -80,9 +94,11 @@ export function createRemoteOpenAIImplementation({ endpoint, fetchImpl = globalT
         }
         return { text, provider: 'remote-openai-compatible', modelId, streamed: true };
       } catch (error) {
+        if (timedOut) throw Object.assign(new Error(`remote provider timed out after ${requestTimeoutMs}ms`), { name: 'TimeoutError' });
         if (signal?.aborted || error?.name === 'AbortError') throw createAbortError();
         throw error;
       } finally {
+        clearTimeout(timer);
         signal?.removeEventListener('abort', abort);
       }
     }

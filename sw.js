@@ -1,4 +1,4 @@
-const CACHE = 'aether-shell-v6';
+const CACHE = 'aether-shell-v7';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -19,6 +19,7 @@ const APP_SHELL = [
   '/src/core/voice.js',
   '/src/core/vision.js',
   '/src/core/runtime.js',
+  '/src/core/tasks.js',
   '/src/core/context.js',
   '/src/core/providers/webllm.js',
   '/src/core/providers/remote.js',

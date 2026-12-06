@@ -58,3 +58,15 @@
 - Added `OBSERVING`, `PROCESSING` and `UNAVAILABLE` runtime states and bounded browser resource samples.
 - Added 8 Phase 3.3 unit/boundary tests, bringing the automated suite to 66 passing tests.
 - Recorded that WebLLM, remote upstream, browser permission, speech, vision, Safari/PWA and physical-device acceptance remain NOT TESTED in this environment.
+
+## 0.5.0 · 2026-12-05 · Canon execution and bounded task runtime
+
+- Added the 408-item machine-readable canon requirement inventory, synchronized to the SHA-256 of `AETHER_MASTER_CANON.html` and enforced by the production build check.
+- Added a bounded local task runner with ordered dependencies, structured step outputs, checkpoints, cancellation, recoverable failures and explicit no-external-side-effect verification.
+- Integrated approved plan execution through the existing agency approval boundary; structured unsuccessful tool results are now failed actions, never completed actions, and approved failures can be reopened for recovery.
+- Added a visible Stop response control that cancels active provider inference and discards stale output rather than appending a local fallback response after cancellation.
+- Extended event envelopes with event name, component, environment, correlation/request/task identifiers and duration fields.
+- Added working and project-scoped memory classes with project-aware retrieval isolation.
+- Added bounded remote-provider timeout handling and regression coverage.
+- Added explicit fallback disablement, durable task goal/constraint/approval/output fields, tool-call status, and safe restart reconciliation for interrupted local runs.
+- Updated the service-worker shell, architecture, README and execution evidence. Real browser/WebGPU/model/device acceptance remains NOT TESTED because the required external environment is still unavailable.

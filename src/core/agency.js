@@ -105,6 +105,25 @@ export class AgencyEngine {
     return { ok: true, action: next };
   }
 
+  reopen(actionId, { reason = 'recoverable retry', by = 'system' } = {}) {
+    const action = this.getAction(actionId);
+    if (!action) return { ok: false, error: 'unknown action' };
+    if (!action.requiresApproval || action.approval?.status !== 'granted') return { ok: false, error: 'action has no reusable approval' };
+    if (!['failed', 'cancelled'].includes(action.status)) return { ok: false, error: `action is ${action.status}` };
+    const next = transition(action, 'approved', { reason, by, recovery: true });
+    this.actions.set(actionId, next);
+    return { ok: true, action: next };
+  }
+
+  reconcileStarted(actionId, reason = 'runtime restarted while action was active') {
+    const action = this.getAction(actionId);
+    if (!action) return { ok: false, error: 'unknown action' };
+    if (action.status !== 'started') return { ok: false, error: `action is ${action.status}` };
+    const next = transition({ ...action, error: clean(reason) }, 'failed', { reason: clean(reason), recovery: true });
+    this.actions.set(actionId, next);
+    return { ok: true, action: next };
+  }
+
   reject(actionId, reason = 'rejected by user') {
     const action = this.getAction(actionId);
     if (!action) return { ok: false, error: 'unknown action' };
@@ -137,7 +156,15 @@ export class AgencyEngine {
       if (signal?.aborted) {
         const cancelled = transition({ ...started, result }, 'cancelled', { reason: 'abort signal' });
         this.actions.set(actionId, cancelled);
-        return { ok: false, error: 'cancelled', action: cancelled };
+        return { ok: false, error: 'cancelled', result, cancelled: true, action: cancelled };
+      }
+      if (result && typeof result === 'object' && result.ok === false) {
+        const failure = clean(result.error || 'tool reported an unsuccessful result');
+        const cancelled = result.cancelled === true;
+        const nextStatus = cancelled ? 'cancelled' : 'failed';
+        const next = transition({ ...started, result, error: failure }, nextStatus, { error: failure, reason: cancelled ? 'tool reported cancellation' : undefined });
+        this.actions.set(actionId, next);
+        return { ok: false, error: failure, result, cancelled, action: next };
       }
       const completed = transition({ ...started, result }, 'completed');
       this.actions.set(actionId, completed);
@@ -145,7 +172,7 @@ export class AgencyEngine {
     } catch (error) {
       const failed = transition({ ...started, error: clean(error.message || error) }, 'failed', { error: clean(error.message || error) });
       this.actions.set(actionId, failed);
-      return { ok: false, error: failed.error, action: failed };
+      return { ok: false, error: failed.error, result: error?.result || null, cancelled: error?.name === 'AbortError', action: failed };
     }
   }
 

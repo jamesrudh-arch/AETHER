@@ -56,7 +56,7 @@ export class LocalDialogueEngine {
     const state = this.getState();
     const value = String(input).trim();
     const intent = detectIntent(value);
-    const memorySearch = searchMemories(state.memories, value, { limit: 4, currentSessionId: state.session.id });
+    const memorySearch = searchMemories(state.memories, value, { limit: 4, currentSessionId: state.session.id, projectId: state.identity.projectId || '' });
     const memories = memorySearch.records;
     const conversation = buildConversationContext(state.messages, 8);
     const conversationEvidence = conversation.filter((message) => message.role === 'user').map((message) => ({ id: `message:${message.id}`, kind: 'conversation', content: message.content, source: message.source || 'conversation', confidence: 0.55, reliability: 0.55 }));

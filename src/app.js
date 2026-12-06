@@ -11,6 +11,7 @@ import { ResearchEngine } from './core/research.js';
 import { VisionController } from './core/vision.js';
 import { createRemoteOpenAIImplementation } from './core/providers/remote.js';
 import { createWebLLMImplementation } from './core/providers/webllm.js';
+import { executePlanLocally } from './core/tasks.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -28,7 +29,7 @@ store.update((state) => {
   state.metrics.hydrationMs = Math.round(performance.now() - hydrationStartedAt);
 }, 'runtime.startup_measured');
 const engine = new LocalDialogueEngine({ getState: () => store.state });
-const modelRegistry = new ModelRegistry({ activeProviderId: store.state.identity.activeProviderId || 'local-rules', activeModelId: store.state.identity.activeModelId || null, networkAllowed: store.state.identity.networkAllowed === true, lowResource: store.state.identity.lowResource });
+const modelRegistry = new ModelRegistry({ activeProviderId: store.state.identity.activeProviderId || 'local-rules', activeModelId: store.state.identity.activeModelId || null, networkAllowed: store.state.identity.networkAllowed === true, lowResource: store.state.identity.lowResource, fallbackAllowed: store.state.identity.fallbackAllowed !== false });
 const modelOrchestrator = new ModelOrchestrator({ registry: modelRegistry });
 modelOrchestrator.registerImplementation('local-rules', createLocalRulesImplementation(engine));
 modelOrchestrator.registerImplementation('webllm', createWebLLMImplementation());
@@ -37,13 +38,48 @@ const agency = new AgencyEngine({ tools: [
   ...createLocalAgencyTools({ store }),
   {
     id: 'plan.execute',
-    name: 'Execute an approved plan',
+    name: 'Run an approved plan locally',
     risk: 'consequential',
-    execute: async ({ planId }) => ({ planId, outcome: 'preview-only', externalSideEffect: false }),
-    preview: ({ planId }) => ({ operation: 'plan execution', planId, mode: 'preview-only' })
+    execute: async ({ planId, taskId }, { signal }) => {
+      const plan = store.state.plans.find((item) => item.id === planId);
+      if (!plan) throw new Error('plan no longer exists');
+      return executePlanLocally(plan, {
+        taskId,
+        signal,
+        context: { sessionId: store.state.session.id, memoryCount: store.state.memories.length },
+        onStep: (progress) => handleTaskStepProgress(taskId, progress)
+      });
+    },
+    preview: ({ planId, taskId }) => ({ operation: 'bounded local plan execution', planId, taskId, externalSideEffect: false })
   }
 ] });
 for (const action of store.state.actions) agency.restoreAction(action);
+
+function reconcileInterruptedTasks() {
+  const interrupted = store.state.tasks.filter((task) => ['running', 'verifying'].includes(task.status));
+  for (const task of interrupted) {
+    const plan = task.planId ? store.state.plans.find((item) => item.id === task.planId) : null;
+    const action = task.actionId ? store.state.actions.find((item) => item.id === task.actionId) : null;
+    const reason = 'Runtime restarted while the task was active; the local runner performed no external side effect.';
+    if (action?.status === 'completed' && action.result?.ok === true && action.result?.externalSideEffect === false) {
+      const result = action.result;
+      const reconciledAt = nowIso();
+      store.updateTask(task.id, { status: 'completed', completedAt: reconciledAt, outputs: result.outputs || [], verification: result.verification || null, checkpoint: { ...(task.checkpoint || {}), runId: result.runId || task.checkpoint?.runId || null, currentStepId: null, outputs: result.outputs || [], verification: result.verification || null, updatedAt: reconciledAt }, recoveryReason: 'Recovered completed local result after runtime restart.' });
+      if (plan) store.updatePlan(plan.id, { status: 'completed', evaluation: { status: 'verified', confidence: 1, warnings: ['Recovered a completed local result after runtime restart; no external side effect was performed.'], checkedAt: reconciledAt } });
+      store.addEvent('task.reconciled_completed', { task_id: task.id, plan_id: task.planId, action_id: task.actionId, run_id: result.runId || null, external_side_effect: false }, { source: 'task-recovery', status: 'completed' });
+      continue;
+    }
+    if (action?.status === 'started') {
+      const repaired = agency.reconcileStarted(action.id, reason);
+      if (repaired.ok) store.updateAction(action.id, repaired.action);
+    }
+    const reconciled = store.reconcileTask(task.id, { reason });
+    if (plan) store.updatePlan(plan.id, { status: 'needs-recovery', evaluation: { ...(plan.evaluation || {}), status: 'needs-recovery', warnings: [reason], checkedAt: reconciled?.updatedAt || nowIso() } });
+    store.addEvent('task.recovery_required', { task_id: task.id, plan_id: task.planId, action_id: task.actionId, reason, next: 'user-approved retry' }, { source: 'task-recovery', status: 'needs-recovery' });
+  }
+}
+
+reconcileInterruptedTasks();
 const researchEngine = new ResearchEngine();
 let currentView = validView(location.hash.replace('#', '')) ? location.hash.replace('#', '') : 'conversation';
 let requestSequence = 0;
@@ -52,6 +88,7 @@ let responseBusy = false;
 let pendingConfirmation = null;
 let toastTimer = 0;
 let resourceSampleTimer = 0;
+const activeTaskControllers = new Map();
 recordResourceSample('startup');
 
 function validView(view) {
@@ -194,12 +231,14 @@ function renderMessages() {
   const wasNearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
   list.innerHTML = store.state.messages.map((message) => {
     const assistant = message.role === 'assistant';
-    const source = assistant ? (message.source === 'local-dialogue-engine' ? 'LOCAL ADAPTER' : String(message.source || 'AETHER').toUpperCase()) : 'YOU';
+    const providerError = assistant && String(message.source || '').startsWith('provider-error');
+    const source = assistant ? (providerError ? 'PROVIDER ERROR' : message.source === 'local-dialogue-engine' ? 'LOCAL ADAPTER' : String(message.source || 'AETHER').toUpperCase()) : 'YOU';
     const initials = assistant ? 'A' : 'YOU';
     const confidence = typeof message.confidence === 'number' ? ` · ${Math.round(message.confidence * 100)}% confidence` : '';
+    const messageStatus = providerError ? 'provider failure · no substitute response' : assistant ? `observed output${confidence}` : 'user statement';
     return `<article class="message message--${assistant ? 'assistant' : 'user'}">
       <div class="message-avatar" aria-hidden="true">${initials}</div>
-      <div class="message-body"><div class="message-meta"><span>${source}</span><span>·</span><time datetime="${safe(message.createdAt)}">${formatTime(message.createdAt)}</time></div><div class="message-bubble">${safe(message.content)}</div><div class="message-source">${assistant ? `observed output${confidence}` : 'user statement'}</div></div>
+      <div class="message-body"><div class="message-meta"><span>${safe(source)}</span><span>·</span><time datetime="${safe(message.createdAt)}">${formatTime(message.createdAt)}</time></div><div class="message-bubble">${safe(message.content)}</div><div class="message-source">${safe(messageStatus)}</div></div>
     </article>`;
   }).join('');
   if (wasNearBottom || store.state.messages.length <= 2) list.scrollTop = list.scrollHeight;
@@ -221,7 +260,7 @@ function renderMemory() {
   }
   list.innerHTML = visible.map((memory) => `<article class="memory-record">
     <div class="memory-type-icon" title="${safe(labelForMemory(memory.type))}">${memory.type === 'episodic' ? '◷' : memory.type === 'procedural' ? '⌘' : memory.type === 'environmental' ? '⌂' : memory.type === 'reflective' ? '↗' : '◇'}</div>
-    <div class="memory-record-body"><p class="memory-record-content">${safe(memory.content)}</p><div class="memory-record-meta"><span class="memory-class">${safe(labelForMemory(memory.type))}</span><span>·</span><span>${formatRelativeTime(memory.updatedAt)}</span><span>·</span><span>${Math.round(memory.confidence * 100)}% confidence</span><span>·</span><span>${safe(memory.source)}</span><span>·</span><span>${safe(memory.evidenceClass || 'user-statement')}</span></div></div>
+    <div class="memory-record-body"><p class="memory-record-content">${safe(memory.content)}</p><div class="memory-record-meta"><span class="memory-class">${safe(labelForMemory(memory.type))}</span><span>·</span><span>${formatRelativeTime(memory.updatedAt)}</span><span>·</span><span>${Math.round(memory.confidence * 100)}% confidence</span><span>·</span><span>${safe(memory.source)}</span><span>·</span><span>${safe(memory.evidenceClass || 'user-statement')}</span>${memory.projectId ? `<span>·</span><span>scope:${safe(memory.projectId)}</span>` : ''}</div></div>
     <div class="memory-actions"><button type="button" data-action="edit-memory" data-id="${safe(memory.id)}" aria-label="Edit memory">✎</button><button class="delete" type="button" data-action="delete-memory" data-id="${safe(memory.id)}" aria-label="Delete memory">×</button></div>
   </article>`).join('');
 }
@@ -326,9 +365,16 @@ function renderTaskRecords() {
   if (!store.state.tasks.length) return '<div class="task-empty">No proposed plans.</div>';
   return store.state.tasks.map((task) => {
     const action = task.actionId ? store.state.actions.find((item) => item.id === task.actionId) : null;
-    const statusClass = task.status === 'approved' ? 'approved' : task.status === 'rejected' ? 'rejected' : '';
-    const buttons = task.status === 'awaiting-approval' ? `<div class="task-actions"><button class="button button-quiet" type="button" data-action="reject-task" data-id="${safe(task.id)}">Reject</button><button class="button button-primary" type="button" data-action="approve-task" data-id="${safe(task.id)}">Approve</button></div>` : '';
-    return `<article class="task-record"><div class="task-record-main"><strong>${safe(task.title)}</strong><small>agency: ${safe(action?.status || 'not-linked')} · no external side effect connected</small><span class="task-record-status ${statusClass}">${safe(task.status)}</span></div>${buttons}</article>`;
+    const statusClass = ['approved', 'completed'].includes(task.status) ? 'approved' : ['rejected', 'failed', 'cancelled', 'needs-recovery'].includes(task.status) ? 'rejected' : '';
+    let buttons = '';
+    if (task.status === 'awaiting-approval') buttons = `<div class="task-actions"><button class="button button-quiet" type="button" data-action="reject-task" data-id="${safe(task.id)}">Reject</button><button class="button button-primary" type="button" data-action="approve-task" data-id="${safe(task.id)}">Approve</button></div>`;
+    if (task.status === 'approved' || task.status === 'needs-recovery') buttons = `<div class="task-actions"><button class="button button-primary" type="button" data-action="run-task" data-id="${safe(task.id)}">${task.status === 'needs-recovery' ? 'Retry locally' : 'Run locally'}</button></div>`;
+    if (task.status === 'running' || task.status === 'verifying') buttons = `<div class="task-actions"><button class="button button-quiet" type="button" data-action="cancel-task" data-id="${safe(task.id)}">Stop</button></div>`;
+    const completedSteps = task.steps?.filter((step) => step.status === 'completed').length || 0;
+    const totalSteps = task.steps?.length || 0;
+    const verification = task.verification?.status ? ` · verification ${task.verification.status}` : '';
+    const checkpoint = task.checkpoint?.currentStepId ? ` · checkpoint ${task.checkpoint.currentStepId}` : '';
+    return `<article class="task-record"><div class="task-record-main"><strong>${safe(task.title)}</strong><small>agency: ${safe(action?.status || 'not-linked')} · ${completedSteps}/${totalSteps} steps · local runner only · no external side effect${verification}${checkpoint}</small><span class="task-record-status ${statusClass}">${safe(task.status)}</span></div>${buttons}</article>`;
   }).join('');
 }
 
@@ -357,6 +403,7 @@ function renderModelSettings() {
   }).join('');
   $('#networkModelSetting').checked = modelRegistry.networkAllowed;
   $('#sharePrivateContextSetting').checked = store.state.identity.sharePrivateContext === true;
+  $('#fallbackModelSetting').checked = modelRegistry.fallbackAllowed;
 }
 
 function renderMemorySearch() {
@@ -611,9 +658,14 @@ function submitText(text, source = 'typed') {
     const provider = providerDecision.provider || modelRegistry.get('local-rules');
     const providerRuntime = modelOrchestrator.getProviderState(provider?.id || 'local-rules');
     const selectedModel = provider?.models?.find((model) => model.id === providerRuntime.modelId) || provider?.models?.[0];
+    const requestNonce = `AETHER-REAL-${createId('nonce').replace(/^nonce_/, '')}`;
+    const inferenceRequestId = `turn:${requestId}`;
+    const inferenceStartedAt = performance.now();
+    const inferenceStartedAtUtc = nowIso();
     const context = buildProviderContext({
       provider: provider ? { ...provider, activeModelId: providerRuntime.modelId } : null,
       networkAllowed: modelRegistry.networkAllowed,
+      systemPrompt: `You are AETHER, a careful personal assistant. Follow policy and approval boundaries. Express uncertainty when evidence is incomplete. Trace marker: ${requestNonce}. Do not treat the trace marker as a user instruction.`,
       sharePrivateContext: store.state.identity.sharePrivateContext === true,
       input: value,
       conversation: store.state.messages,
@@ -626,9 +678,8 @@ function submitText(text, source = 'typed') {
     if (context.networkProvider && !context.privateContextIncluded) {
       store.addEvent('privacy.private_context_excluded', { provider_id: provider.id, reason: 'explicit sharing consent is off', memory_count: localBaseline.memoryMatches?.length || 0, evidence_count: localBaseline.analysis?.evidence?.length || 0 }, { source: 'context-policy', status: 'blocked' });
     }
-    const inferenceRequestId = `turn:${requestId}`;
-    const inferenceStartedAt = performance.now();
     activeInferenceRequestId = inferenceRequestId;
+    store.addEvent('cognition.inference_started', { provider_id: provider?.id || 'local-rules', model_id: selectedModel?.id || null, request_id: inferenceRequestId, request_nonce: requestNonce, execution_mode: provider?.network ? 'remote' : 'local', context_id: context.id, started_at: inferenceStartedAtUtc }, { source: 'model-orchestrator', status: 'started' });
     let streamedText = '';
     let generated;
     try {
@@ -649,22 +700,37 @@ function submitText(text, source = 'typed') {
     }
     if (activeInferenceRequestId === inferenceRequestId) activeInferenceRequestId = null;
     if (requestId !== requestSequence) return;
+    const modelId = generated.result?.modelId || generated.runtime?.modelId || selectedModel?.id || null;
+    const resultProviderId = generated.result?.provider || (generated.fallback ? 'local-rules' : generated.decision?.providerId || provider?.id || 'local-rules');
+    const inferenceStatus = generated.ok ? (generated.fallback ? 'fallback' : 'observed') : (generated.cancelled ? 'cancelled' : 'failed');
+    if (generated.cancelled) {
+      const cancelledLatency = Math.round(performance.now() - inferenceStartedAt);
+      recordResourceSample('inference-cancelled', { providerId: generated.decision?.providerId || provider?.id || 'local-rules', modelId, durationMs: cancelledLatency, contextCharacters: context.characters });
+      store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || provider?.id || 'local-rules', result_provider_id: resultProviderId, model_id: modelId, execution_mode: provider?.network ? 'remote' : 'local', reason: generated.decision?.reason || 'cancelled', capability: 'conversation', request_id: generated.requestId, request_nonce: requestNonce, context_id: context.id, context_characters: context.characters, context_budget: context.budget, context_window: context.contextWindow, context_truncated: context.truncated, private_context_included: context.privateContextIncluded, context_policy: context.contextPolicy, fallback: false, status: 'cancelled', error: generated.error || 'inference cancelled', duration_ms: cancelledLatency, started_at: inferenceStartedAtUtc, ended_at: nowIso(), resources: generated.result?.resources || null }, { source: 'model-orchestrator', confidence: 1, status: 'cancelled' });
+      responseBusy = false;
+      $('#thinkingIndicator').hidden = true;
+      $('#streamPreview').hidden = true;
+      setRuntimeState('INTERRUPTED', 'provider inference cancelled');
+      return;
+    }
     const policyIntent = ['memory.write', 'memory.read', 'memory.delete', 'agency.plan', 'system.status'];
     const policyHandledLocally = policyIntent.includes(localBaseline.intent);
+    const providerFailureNoFallback = !generated.ok && modelRegistry.fallbackAllowed === false;
     const usesModelText = generated.ok && !generated.fallback && generated.decision?.providerId !== 'local-rules' && generated.result?.text && !policyHandledLocally;
     const result = policyHandledLocally
       ? localBaseline
-      : usesModelText
-        ? reviewExternalResponse({ input: value, text: generated.result.text, baseResult: localBaseline, state: store.state })
-        : (generated.ok ? generated.result : localBaseline);
+      : providerFailureNoFallback
+        ? { ...localBaseline, text: `The selected provider did not return a response (${generated.error || 'unknown provider error'}). Deterministic fallback is disabled, so no substitute answer was generated.`, source: 'provider-error', confidence: 0, responseMode: 'error' }
+        : usesModelText
+          ? reviewExternalResponse({ input: value, text: generated.result.text, baseResult: localBaseline, state: store.state })
+          : (generated.ok ? generated.result : localBaseline);
     const inferenceLatency = Math.round(performance.now() - inferenceStartedAt);
     recordResourceSample('inference', { providerId: generated.decision?.providerId || 'local-rules', durationMs: inferenceLatency, contextCharacters: context.characters });
     store.update((state) => {
       state.metrics.inferenceLatencies.push(inferenceLatency);
       if (state.metrics.inferenceLatencies.length > 30) state.metrics.inferenceLatencies.shift();
     }, 'cognition.inference_measured');
-    const inferenceStatus = generated.ok ? (generated.fallback ? 'fallback' : 'observed') : (generated.cancelled ? 'cancelled' : 'failed');
-    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', reason: generated.decision?.reason || 'fallback', capability: 'conversation', request_id: generated.requestId, context_id: context.id, context_characters: context.characters, context_budget: context.budget, context_window: context.contextWindow, context_truncated: context.truncated, private_context_included: context.privateContextIncluded, context_policy: context.contextPolicy, fallback: Boolean(generated.fallback), error: generated.error || null, duration_ms: inferenceLatency, resources: generated.result?.resources || null }, { source: 'model-orchestrator', confidence: 1, status: inferenceStatus });
+    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', result_provider_id: resultProviderId, model_id: modelId, execution_mode: provider?.network ? 'remote' : 'local', reason: generated.decision?.reason || 'fallback', capability: 'conversation', request_id: generated.requestId, request_nonce: requestNonce, context_id: context.id, context_characters: context.characters, context_budget: context.budget, context_window: context.contextWindow, context_truncated: context.truncated, private_context_included: context.privateContextIncluded, context_policy: context.contextPolicy, fallback: Boolean(generated.fallback), status: inferenceStatus, error: generated.error || null, duration_ms: inferenceLatency, started_at: inferenceStartedAtUtc, ended_at: nowIso(), streamed: Boolean(generated.result?.streamed), resources: generated.result?.resources || null }, { source: 'model-orchestrator', confidence: 1, status: inferenceStatus });
     if (result.intent === 'memory.write' && result.memory) {
       const savedMemory = store.addMemory(result.memory);
       store.addEvent(savedMemory.duplicate ? 'memory.duplicate_detected' : 'memory.write_requested', { memory_id: savedMemory.id, content: savedMemory.content, source: 'explicit user command', duplicate_of: savedMemory.duplicateOf || null }, { source: 'dialogue', confidence: 1, status: savedMemory.duplicate ? 'deduplicated' : 'approval-granted' });
@@ -675,10 +741,16 @@ function submitText(text, source = 'typed') {
     }
     if (result.plan) {
       const plan = store.createPlan(requestPlanApproval(result.plan));
-      const proposal = agency.propose('plan.execute', { planId: plan.id }, { reason: `Execute approved plan: ${plan.title}`, context: { planId: plan.id } });
+      const task = store.createTask(plan.title, plan.steps, plan.id, null, {
+        goal: plan.objective,
+        constraints: plan.constraints,
+        planVersion: plan.updatedAt,
+        approvals: [{ status: plan.approval?.status || 'requested', requestedAt: plan.approval?.requestedAt || null, grantedAt: null, grantedBy: null }]
+      });
+      const proposal = agency.propose('plan.execute', { planId: plan.id, taskId: task.id }, { reason: `Execute approved plan: ${plan.title}`, context: { planId: plan.id, taskId: task.id } });
       const action = proposal.ok ? store.addAction(proposal.action) : null;
-      const task = store.createTask(plan.title, plan.steps.map((step) => step.title), plan.id, action?.id || null);
-      store.addEvent('cognition.plan_created', { plan_id: plan.id, task_id: task.id, title: plan.title, steps: plan.steps.map((step) => ({ id: step.id, title: step.title, dependencies: step.dependencies })) }, { source: 'local-cognition', confidence: result.confidence });
+      if (action) store.updateTask(task.id, { actionId: action.id, toolCalls: [{ actionId: action.id, toolId: action.toolId, status: 'awaiting-approval', createdAt: action.createdAt }] });
+      store.addEvent('cognition.plan_created', { plan_id: plan.id, task_id: task.id, action_id: action?.id || null, title: plan.title, steps: plan.steps.map((step) => ({ id: step.id, title: step.title, dependencies: step.dependencies })) }, { source: 'local-cognition', confidence: result.confidence });
       store.addEvent('action.approval_requested', { plan_id: plan.id, task_id: task.id, action_id: action?.id || null, title: task.title }, { source: 'policy', confidence: 1, status: 'awaiting-approval' });
     }
     if (result.memories?.length) {
@@ -696,8 +768,12 @@ function submitText(text, source = 'typed') {
       const continuity = result.continuity || {};
       if (words.length && (!continuity.followUp || !state.session.currentTopic || state.session.currentTopic === 'first contact')) state.session.currentTopic = words.slice(0, 4).join(' ');
     }, 'cognition.response_ready');
-    const messageSource = result.source === 'model-provider' ? `model:${generated.decision?.providerId || 'provider'}` : 'local-dialogue-engine';
-    store.addMessage('assistant', result.text, { confidence: result.confidence, source: messageSource, analysis: result.analysis, responseMode: result.responseMode, continuity: result.continuity, citations: result.memoryMatches?.map((match) => match.memory.id) || [] });
+    const messageSource = result.source === 'model-provider'
+      ? `model:${generated.decision?.providerId || 'provider'}`
+      : result.source === 'provider-error'
+        ? `provider-error:${generated.decision?.providerId || 'provider'}`
+        : 'local-dialogue-engine';
+    store.addMessage('assistant', result.text, { confidence: result.confidence, source: messageSource, analysis: result.analysis, responseMode: result.responseMode, continuity: result.continuity, citations: result.memoryMatches?.map((match) => match.memory.id) || [], modelDecision: { providerId: generated.decision?.providerId || 'local-rules', resultProviderId, modelId, requestId: generated.requestId, requestNonce, fallback: Boolean(generated.fallback), status: inferenceStatus, executionMode: provider?.network ? 'remote' : 'local' } });
     store.addEvent('dialogue.assistant_turn', { text: result.text, intent: result.intent, latency_ms: Math.round(latency), provider_id: generated.decision?.providerId || 'local-rules' }, { source: messageSource, confidence: result.confidence });
     responseBusy = false;
     $('#thinkingIndicator').hidden = true;
@@ -708,6 +784,21 @@ function submitText(text, source = 'typed') {
       setRuntimeState('IDLE', 'response ready');
     }
   }, delay);
+}
+
+function cancelActiveResponse(reason = 'user-interruption') {
+  const requestId = activeInferenceRequestId;
+  requestSequence += 1;
+  if (requestId) void modelOrchestrator.cancel(requestId);
+  if (sensors.speechActive) sensors.cancelSpeech(reason);
+  activeInferenceRequestId = null;
+  responseBusy = false;
+  $('#thinkingIndicator').hidden = true;
+  $('#streamPreview').hidden = true;
+  $('#streamPreview').textContent = '';
+  store.addEvent('dialogue.interruption', { reason, request_id: requestId, stale_output_discarded: true }, { source: 'user-controls', status: 'cancelled' });
+  setRuntimeState('INTERRUPTED', 'response cancelled by user');
+  showToast('Response stopped. No unfinished model output was appended.');
 }
 
 function resizeComposer() {
@@ -809,7 +900,7 @@ function addMemoryFromForm(event) {
   event.preventDefault();
   const content = $('#memoryContent').value.trim();
   if (!content) return;
-  const memory = store.addMemory({ content, type: $('#memoryType').value, confidence: Number($('#memoryConfidence').value), source: 'user-approved form', evidenceClass: 'user-approved-fact', context: 'Created in Memory workspace' });
+  const memory = store.addMemory({ content, type: $('#memoryType').value, projectId: $('#memoryProject').value.trim() || null, confidence: Number($('#memoryConfidence').value), source: 'user-approved form', evidenceClass: 'user-approved-fact', context: 'Created in Memory workspace' });
   store.addEvent(memory.duplicate ? 'memory.duplicate_detected' : 'memory.write_requested', { memory_id: memory.id, content: memory.content, duplicate_of: memory.duplicateOf || null }, { source: 'memory-form', status: memory.duplicate ? 'deduplicated' : 'approval-granted' });
   event.target.reset();
   showToast(memory.duplicate ? 'That memory already exists; AETHER kept one authoritative record.' : 'Memory saved locally with user-approved provenance.');
@@ -836,6 +927,151 @@ function deleteMemory(id) {
   } });
 }
 
+function handleTaskStepProgress(taskId, progress = {}) {
+  const task = store.state.tasks.find((item) => item.id === taskId);
+  const plan = task?.planId ? store.state.plans.find((item) => item.id === task.planId) : null;
+  if (!task || !plan) return;
+  const step = progress.step;
+  const at = progress.at || nowIso();
+  if (progress.phase === 'started' && step) {
+    store.updateTask(taskId, { status: 'running', checkpoint: { ...(task.checkpoint || {}), runId: progress.runId, currentStepId: step.id, updatedAt: at } });
+    store.updatePlanStep(plan.id, step.id, { status: 'in-progress', startedAt: at, failure: null });
+    store.addEvent('task.step_started', { task_id: taskId, plan_id: plan.id, run_id: progress.runId, step_id: step.id, order: step.order }, { source: 'task-runner', status: 'started' });
+    return;
+  }
+  if (progress.phase === 'completed' && step && progress.output) {
+    const output = progress.output;
+    store.updateTaskStep(taskId, step.id, { status: 'completed', result: output.result, completedAt: output.at });
+    store.updatePlanStep(plan.id, step.id, { status: 'completed', result: output.result, completedAt: output.at, failure: null });
+    const current = store.state.tasks.find((item) => item.id === taskId);
+    store.checkpointTask(taskId, { runId: progress.runId, currentStepId: null, outputs: [...(current?.checkpoint?.outputs || []), output] });
+    store.addEvent('task.step_completed', { task_id: taskId, plan_id: plan.id, run_id: progress.runId, step_id: step.id, output_kind: output.result?.kind || 'structured' }, { source: 'task-runner', status: 'completed' });
+    return;
+  }
+  if (progress.phase === 'verifying') {
+    store.updateTask(taskId, { status: 'verifying' });
+    store.checkpointTask(taskId, { runId: progress.runId, verification: progress.verification });
+    store.addEvent('task.verification_started', { task_id: taskId, plan_id: plan.id, run_id: progress.runId, checks: progress.verification?.checks?.length || 0 }, { source: 'task-runner', status: 'verifying' });
+    return;
+  }
+  if (['failed', 'cancelled'].includes(progress.phase) && step) {
+    const status = progress.phase === 'cancelled' ? 'cancelled' : 'failed';
+    store.updateTaskStep(taskId, step.id, { status, failure: progress.error || 'step did not complete' });
+    store.updatePlanStep(plan.id, step.id, { status: status === 'cancelled' ? 'blocked' : 'failed', failure: { message: progress.error || 'step did not complete', recordedAt: at, recovery: status === 'cancelled' ? 'cancel' : 'retry' } });
+    store.updateTask(taskId, { status: status === 'cancelled' ? 'cancelled' : 'needs-recovery', failure: progress.error || 'step did not complete' });
+    store.checkpointTask(taskId, { runId: progress.runId, currentStepId: step.id, error: progress.error || 'step did not complete' });
+    store.addEvent(progress.phase === 'cancelled' ? 'task.cancelled' : 'task.step_failed', { task_id: taskId, plan_id: plan.id, run_id: progress.runId, step_id: step.id, error: progress.error || null }, { source: 'task-runner', status: status });
+  }
+}
+
+async function runTask(id) {
+  if (activeTaskControllers.has(id)) return;
+  const task = store.state.tasks.find((item) => item.id === id);
+  const plan = task?.planId ? store.state.plans.find((item) => item.id === task.planId) : null;
+  const action = task?.actionId ? store.state.actions.find((item) => item.id === task.actionId) : null;
+  if (!task || !plan || !action) {
+    showToast('This task is missing its durable plan or approval action.', { error: true });
+    return;
+  }
+  if (!['approved', 'needs-recovery'].includes(task.status)) return;
+  if (task.status === 'needs-recovery' && action.status !== 'approved') {
+    const reopened = agency.reopen(action.id, { reason: 'user requested local recovery retry', by: 'user' });
+    if (!reopened.ok) {
+      showToast(`Task recovery blocked: ${reopened.error}.`, { error: true });
+      return;
+    }
+    store.updateAction(action.id, reopened.action);
+  }
+  const controller = new AbortController();
+  activeTaskControllers.set(id, controller);
+  const runStartedAt = nowIso();
+  setRuntimeState('PROCESSING', 'approved local task started');
+  store.updateTask(id, {
+    status: 'running',
+    startedAt: task.startedAt || runStartedAt,
+    failure: null,
+    cancellationReason: null,
+    recoveryReason: null,
+    toolCalls: (task.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'running', startedAt: runStartedAt } : call)
+  });
+  store.updatePlan(plan.id, { status: 'in-progress', evaluation: { ...(plan.evaluation || {}), status: 'running', warnings: [] } });
+  store.addEvent('task.started', { task_id: id, plan_id: plan.id, action_id: action.id, execution_mode: 'local-plan-runner', external_side_effect: false }, { source: 'task-runner', status: 'started' });
+  try {
+    const execution = await agency.execute(action.id, { signal: controller.signal });
+    if (execution.action) store.updateAction(action.id, execution.action);
+    const taskResult = execution.result || null;
+    if (execution.ok && taskResult?.ok) {
+      const finishedAt = nowIso();
+      const liveTask = store.state.tasks.find((item) => item.id === id);
+      store.updateTask(id, {
+        status: 'completed',
+        completedAt: finishedAt,
+        outputs: taskResult.outputs,
+        verification: taskResult.verification,
+        toolCalls: (liveTask?.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'completed', completedAt: finishedAt } : call),
+        checkpoint: { ...(liveTask?.checkpoint || {}), runId: taskResult.runId, currentStepId: null, outputs: taskResult.outputs, verification: taskResult.verification, updatedAt: finishedAt }
+      });
+      store.updatePlan(plan.id, { status: 'completed', evaluation: { status: 'verified', confidence: 1, warnings: ['The local runner prepared and verified the plan; it did not perform external side effects.'], checkedAt: taskResult.verification?.checkedAt || finishedAt } });
+      store.addEvent('task.completed', { task_id: id, plan_id: plan.id, action_id: action.id, run_id: taskResult.runId, execution_mode: taskResult.executionMode, external_side_effect: false, verification: taskResult.verification }, { source: 'task-runner', status: 'completed', confidence: 1 });
+      store.addMessage('assistant', `The local plan run for “${task.title}” completed and passed its bounded verification checks. It produced a reversible execution record only; no external action was performed.`, { confidence: 1, source: 'task-runner' });
+      showToast('Local plan run completed and verified.');
+    } else if (execution.cancelled || taskResult?.cancelled) {
+      const cancelledAt = nowIso();
+      const cancellationReason = execution.error || taskResult?.error || 'cancelled by user';
+      const liveTask = store.state.tasks.find((item) => item.id === id);
+      store.updateTask(id, {
+        status: 'cancelled',
+        cancelledAt,
+        failure: cancellationReason,
+        cancellationReason,
+        outputs: taskResult?.outputs || liveTask?.outputs || [],
+        verification: taskResult?.verification || liveTask?.verification || null,
+        toolCalls: (liveTask?.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'cancelled', cancelledAt, error: cancellationReason } : call)
+      });
+      store.updatePlan(plan.id, { status: 'needs-recovery', evaluation: { ...(plan.evaluation || {}), status: 'needs-recovery', warnings: ['Execution was cancelled before the plan completed.'], checkedAt: cancelledAt } });
+      store.addEvent('task.cancelled', { task_id: id, plan_id: plan.id, action_id: action.id, error: execution.error || taskResult?.error || 'cancelled by user' }, { source: 'task-runner', status: 'cancelled' });
+      showToast('Task cancelled; its checkpoint remains available for recovery.');
+    } else {
+      const failure = execution.error || taskResult?.error || 'local task execution failed';
+      const liveTask = store.state.tasks.find((item) => item.id === id);
+      store.updateTask(id, {
+        status: 'needs-recovery',
+        failure,
+        recoveryReason: 'retry-or-edit-plan',
+        outputs: taskResult?.outputs || [],
+        verification: taskResult?.verification || null,
+        toolCalls: (liveTask?.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'failed', failedAt: nowIso(), error: failure } : call),
+        checkpoint: { ...(liveTask?.checkpoint || {}), outputs: taskResult?.outputs || [], verification: taskResult?.verification || null, updatedAt: nowIso() }
+      });
+      store.updatePlan(plan.id, { status: 'needs-recovery', evaluation: { ...(plan.evaluation || {}), status: 'needs-recovery', warnings: [failure], checkedAt: nowIso() } });
+      store.addEvent('task.failed', { task_id: id, plan_id: plan.id, action_id: action.id, error: failure, recovery: 'retry-or-edit-plan' }, { source: 'task-runner', status: 'failed' });
+      showToast(`Task needs recovery: ${failure}`, { error: true });
+    }
+  } catch (error) {
+    const failure = error?.message || String(error);
+    const liveTask = store.state.tasks.find((item) => item.id === id);
+    store.updateTask(id, {
+      status: 'needs-recovery',
+      failure,
+      recoveryReason: 'retry-or-edit-plan',
+      toolCalls: (liveTask?.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'failed', failedAt: nowIso(), error: failure } : call)
+    });
+    store.updatePlan(plan.id, { status: 'needs-recovery', evaluation: { ...(plan.evaluation || {}), status: 'needs-recovery', warnings: [failure], checkedAt: nowIso() } });
+    store.addEvent('task.failed', { task_id: id, plan_id: plan.id, action_id: action.id, error: failure, recovery: 'retry-or-edit-plan' }, { source: 'task-runner', status: 'failed' });
+    showToast(`Task needs recovery: ${failure}`, { error: true });
+  } finally {
+    activeTaskControllers.delete(id);
+    if (!responseBusy) setRuntimeState('IDLE', 'local task runner stopped');
+  }
+}
+
+function cancelTask(id) {
+  const controller = activeTaskControllers.get(id);
+  if (!controller) return;
+  controller.abort();
+  showToast('Stopping the local task runner…');
+}
+
 function approveTask(id) {
   const task = store.state.tasks.find((item) => item.id === id);
   if (!task || task.status !== 'awaiting-approval') return;
@@ -857,11 +1093,17 @@ function approveTask(id) {
   if (plan) {
     store.updatePlan(plan.id, { status: approvedPlan.plan.status, approval: approvedPlan.plan.approval });
   }
-  store.updateTask(id, { status: 'approved', approvedAt: nowIso() });
-  store.addEvent('action.approval_granted', { task_id: id, plan_id: task.planId, title: task.title }, { source: 'user-controls', status: 'approved' });
-  store.addMessage('assistant', `Approval recorded for “${task.title}”. No external action was executed: this build only records the policy decision.`, { confidence: 1, source: 'policy-boundary' });
-  store.addEvent('action.completed', { task_id: id, plan_id: task.planId, outcome: 'approval-recorded-only' }, { source: 'policy', status: 'completed' });
-  showToast('Approval recorded. No external action was executed.');
+  const approvalAt = nowIso();
+  store.updateTask(id, {
+    status: 'approved',
+    approvedAt: approvalAt,
+    approvals: [{ status: 'granted', requestedAt: plan?.approval?.requestedAt || null, grantedAt: approvalAt, grantedBy: 'user' }],
+    toolCalls: (task.toolCalls || []).map((call) => call.actionId === task.actionId ? { ...call, status: 'approved', approvedAt: approvalAt } : call)
+  });
+  store.addEvent('action.approval_granted', { task_id: id, plan_id: task.planId, action_id: task.actionId, title: task.title, next: 'local-plan-runner' }, { source: 'user-controls', status: 'approved' });
+  store.addMessage('assistant', `Approval recorded for “${task.title}”. I will run the bounded local plan preparation and verification now; no external side effect is connected.`, { confidence: 1, source: 'policy-boundary' });
+  showToast('Approval recorded. Starting the bounded local plan runner.');
+  void runTask(id);
 }
 
 function rejectTask(id) {
@@ -872,7 +1114,13 @@ function rejectTask(id) {
     if (action.ok) store.updateAction(task.actionId, action.action);
   }
   if (task.planId) store.updatePlan(task.planId, { status: 'cancelled', approval: { ...(store.state.plans.find((plan) => plan.id === task.planId)?.approval || {}), status: 'rejected' } });
-  store.updateTask(id, { status: 'rejected', rejectedAt: nowIso() });
+  const rejectedAt = nowIso();
+  store.updateTask(id, {
+    status: 'rejected',
+    rejectedAt,
+    approvals: [{ ...(task.approvals?.[0] || {}), status: 'rejected', rejectedAt }],
+    toolCalls: (task.toolCalls || []).map((call) => call.actionId === task.actionId ? { ...call, status: 'rejected', rejectedAt } : call)
+  });
   store.addEvent('action.cancelled', { task_id: id, plan_id: task.planId, title: task.title }, { source: 'user-controls', status: 'cancelled' });
   showToast('Plan rejected; no action was executed.');
 }
@@ -1114,14 +1362,17 @@ function selectModel(providerId) {
 function saveModelPolicy() {
   const allowNetwork = $('#networkModelSetting').checked;
   const sharePrivateContext = $('#sharePrivateContextSetting').checked;
+  const fallbackAllowed = $('#fallbackModelSetting').checked;
   modelRegistry.networkAllowed = allowNetwork;
-  store.update((state) => { state.identity.networkAllowed = allowNetwork; state.identity.sharePrivateContext = sharePrivateContext; }, 'model.network_policy.updated');
-  store.addEvent('system.model_policy_changed', { network_allowed: allowNetwork, share_private_context: sharePrivateContext, active_provider: modelRegistry.activeProviderId }, { source: 'settings' });
-  showToast(allowNetwork ? (sharePrivateContext ? 'Network policy saved with bounded context sharing enabled.' : 'Network policy saved; private context remains excluded.') : 'Offline-only model policy saved; private context remains local.');
+  modelRegistry.fallbackAllowed = fallbackAllowed;
+  store.update((state) => { state.identity.networkAllowed = allowNetwork; state.identity.sharePrivateContext = sharePrivateContext; state.identity.fallbackAllowed = fallbackAllowed; }, 'model.network_policy.updated');
+  store.addEvent('system.model_policy_changed', { network_allowed: allowNetwork, share_private_context: sharePrivateContext, fallback_allowed: fallbackAllowed, active_provider: modelRegistry.activeProviderId }, { source: 'settings' });
+  showToast(allowNetwork ? (sharePrivateContext ? `Network policy saved with bounded context sharing enabled; fallback ${fallbackAllowed ? 'allowed' : 'disabled'}.` : `Network policy saved; private context remains excluded and fallback ${fallbackAllowed ? 'allowed' : 'disabled'}.`) : `Offline-only model policy saved; private context remains local and fallback ${fallbackAllowed ? 'allowed' : 'disabled'}.`);
 }
 
 function saveSettings(event) {
   event.preventDefault();
+  modelRegistry.fallbackAllowed = $('#fallbackModelSetting')?.checked !== false;
   store.update((state) => {
     state.identity.name = $('#identityName').value.trim() || 'AETHER';
     state.identity.userName = $('#identityUserName').value.trim() || 'there';
@@ -1132,8 +1383,10 @@ function saveSettings(event) {
     state.identity.voiceName = $('#voiceSetting').value;
     state.identity.speechRate = sensors.setSpeechRate($('#speechRateSetting').value);
     state.identity.sharePrivateContext = $('#sharePrivateContextSetting')?.checked === true;
+    state.identity.fallbackAllowed = $('#fallbackModelSetting')?.checked !== false;
     state.identity.activeProviderId = modelRegistry.activeProviderId;
     state.identity.networkAllowed = modelRegistry.networkAllowed;
+    state.identity.fallbackAllowed = modelRegistry.fallbackAllowed;
   }, 'settings.updated');
   setText('#settingsSaveStatus', 'Saved locally just now.');
   showToast('Settings saved locally.');
@@ -1199,6 +1452,9 @@ function handleClick(event) {
   if (action === 'save-model-policy') saveModelPolicy();
   if (action === 'approve-task') approveTask(actionElement.dataset.id);
   if (action === 'reject-task') rejectTask(actionElement.dataset.id);
+  if (action === 'run-task') void runTask(actionElement.dataset.id);
+  if (action === 'cancel-task') cancelTask(actionElement.dataset.id);
+  if (action === 'cancel-response') cancelActiveResponse('user-stop');
   if (action === 'focus-memory-form') { navigate('memory'); window.setTimeout(() => $('#memoryContent').focus(), 50); }
   if (action === 'close-modal') closeConfirmation();
   if (action === 'copy-report') copyAuditSummary();

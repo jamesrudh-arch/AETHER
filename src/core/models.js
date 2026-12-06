@@ -92,12 +92,13 @@ export function validateProvider(provider) {
 }
 
 export class ModelRegistry {
-  constructor({ providers = providerCatalog(), activeProviderId = 'local-rules', activeModelId = null, networkAllowed = false, lowResource = false } = {}) {
+  constructor({ providers = providerCatalog(), activeProviderId = 'local-rules', activeModelId = null, networkAllowed = false, lowResource = false, fallbackAllowed = true } = {}) {
     this.providers = new Map();
     this.activeProviderId = activeProviderId;
     this.activeModelId = activeModelId;
     this.networkAllowed = networkAllowed;
     this.lowResource = lowResource;
+    this.fallbackAllowed = fallbackAllowed !== false;
     for (const provider of providers) this.register(provider);
   }
 
@@ -138,6 +139,7 @@ export class ModelRegistry {
       reason: provider ? (preferred?.id === provider.id ? 'preferred-provider' : 'safe-fallback') : 'no-provider',
       networkAllowed: allowNetwork,
       lowResource: this.lowResource,
+      fallbackAllowed: this.fallbackAllowed,
       createdAt: nowIso()
     };
   }
@@ -259,6 +261,7 @@ export class ModelOrchestrator {
 
   async fallback(request, decision, capability, requestId, error, signal) {
     if (signal?.aborted) return { ok: false, requestId, decision, error: 'inference cancelled', cancelled: true };
+    if (this.registry.fallbackAllowed === false) return { ok: false, requestId, decision: { ...decision, fallback: false, fallbackBlocked: true }, error: error?.message || String(error), fallback: false };
     const fallback = this.registry.decide(capability, { preferredProviderId: 'local-rules', allowNetwork: false });
     const fallbackImplementation = this.providers.get(fallback.providerId);
     if (!fallbackImplementation || fallback.providerId === decision.providerId) return { ok: false, requestId, decision: { ...decision, error: error?.message || String(error) }, error: error?.message || String(error) };

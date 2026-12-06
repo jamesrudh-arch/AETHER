@@ -9,8 +9,10 @@ export const MAX_EVENTS = 320;
 export const MAX_MESSAGES = 120;
 
 export const MEMORY_TYPES = [
-  ['semantic', 'Semantic', 'Stable facts and concepts'],
+  ['working', 'Working', 'Current turn and temporary bounded context'],
   ['episodic', 'Episodic', 'Dated interactions and events'],
+  ['semantic', 'Semantic', 'Stable facts and concepts'],
+  ['project', 'Project', 'Scoped decisions, constraints and milestones'],
   ['procedural', 'Procedural', 'Approved ways of doing things'],
   ['environmental', 'Environmental', 'User-approved place or object context'],
   ['reflective', 'Reflective', 'Errors, outcomes and improvement notes']
@@ -25,6 +27,7 @@ export function createDefaultState() {
       name: 'AETHER',
       userName: 'there',
       personality: 'calm, precise, curious',
+      projectId: 'aether',
       autoSpeak: false,
       lowResource: false,
       saveConversation: false,
@@ -34,6 +37,7 @@ export function createDefaultState() {
       activeProviderId: 'local-rules',
       activeModelId: 'rules-v1',
       networkAllowed: false,
+      fallbackAllowed: true,
       theme: 'dark'
     },
     session: {
@@ -167,6 +171,46 @@ function migrate(raw) {
     },
     actions: Array.isArray(raw.actions) ? raw.actions : []
   };
+  merged.tasks = merged.tasks.map((task) => ({
+    ...task,
+    executionMode: task.executionMode || 'local-plan-runner',
+    externalSideEffect: task.externalSideEffect === true,
+    createdAt: task.createdAt || base.session.startedAt,
+    startedAt: task.startedAt || null,
+    completedAt: task.completedAt || null,
+    cancelledAt: task.cancelledAt || null,
+    failure: task.failure || null,
+    checkpoint: {
+      runId: task.checkpoint?.runId || null,
+      currentStepId: task.checkpoint?.currentStepId || null,
+      outputs: Array.isArray(task.checkpoint?.outputs) ? task.checkpoint.outputs : [],
+      verification: task.checkpoint?.verification || null,
+      updatedAt: task.checkpoint?.updatedAt || task.createdAt || base.session.startedAt
+    },
+    goal: task.goal || task.title || '',
+    constraints: Array.isArray(task.constraints) ? task.constraints : [],
+    planVersion: task.planVersion || null,
+    toolCalls: Array.isArray(task.toolCalls) ? task.toolCalls : [],
+    approvals: Array.isArray(task.approvals) ? task.approvals : [],
+    outputs: Array.isArray(task.outputs) ? task.outputs : [],
+    verification: task.verification || null,
+    cancellationReason: task.cancellationReason || null,
+    recoveryReason: task.recoveryReason || null,
+    updatedAt: task.updatedAt || task.createdAt || base.session.startedAt,
+    steps: Array.isArray(task.steps) ? task.steps.map((step, index) => ({
+      ...step,
+      id: step.id || createId('step'),
+      index: Number.isInteger(step.index) ? step.index : index,
+      order: Number.isInteger(step.order) ? step.order : index + 1,
+      title: step.title || step.label || `Step ${index + 1}`,
+      label: step.label || step.title || `Step ${index + 1}`,
+      dependencies: Array.isArray(step.dependencies) ? step.dependencies : [],
+      completionCriteria: step.completionCriteria || null,
+      status: step.status || 'pending',
+      result: step.result || null,
+      failure: step.failure || null
+    })) : []
+  }));
   merged.memories = merged.memories.map((memory) => {
     try { return normalizeMemoryRecord(memory); } catch { return null; }
   }).filter(Boolean);
@@ -287,13 +331,24 @@ export class AetherStore {
   }
 
   addEvent(type, payload = {}, options = {}) {
+    const source = options.source || 'runtime';
+    const requestId = options.requestId || payload?.request_id || payload?.requestId || null;
+    const taskId = options.taskId || payload?.task_id || payload?.taskId || null;
+    const correlationId = options.correlationId || payload?.correlation_id || requestId || taskId || this.state.session.id;
     const event = {
       event_id: createId('evt'),
+      event_name: type,
       type,
       timestamp_monotonic_ms: monotonicMs(),
       timestamp_utc: nowIso(),
-      source: options.source || 'runtime',
+      source,
+      component: options.component || source,
+      environment: options.environment || (typeof window === 'undefined' ? 'node' : 'browser'),
       session_id: this.state.session.id,
+      correlation_id: correlationId,
+      request_id: requestId,
+      task_id: taskId,
+      duration_ms: Number.isFinite(options.durationMs) ? options.durationMs : (Number.isFinite(payload?.duration_ms) ? payload.duration_ms : null),
       payload,
       confidence: typeof options.confidence === 'number' ? options.confidence : 1,
       status: options.status || 'observed'
@@ -316,6 +371,7 @@ export class AetherStore {
       analysis: meta.analysis || null,
       responseMode: meta.responseMode || null,
       continuity: meta.continuity || null,
+      modelDecision: meta.modelDecision || null,
       kind: meta.kind || 'conversation'
     };
     this.state.messages.push(message);
@@ -325,7 +381,8 @@ export class AetherStore {
   }
 
   addMemory(input = {}) {
-    const duplicate = findDuplicateMemory(this.state.memories, input);
+    const projectId = input.projectId || (input.type === 'project' ? this.state.identity.projectId : null);
+    const duplicate = findDuplicateMemory(this.state.memories, input, { projectId });
     if (duplicate) {
       const existing = duplicate.memory;
       existing.lastAccessedAt = nowIso();
@@ -334,7 +391,11 @@ export class AetherStore {
       this.notify('memory.duplicate_detected');
       return result;
     }
-    const memory = createMemoryRecord({ ...input, sessionId: input.sessionId || this.state.session.id });
+    const memory = createMemoryRecord({
+      ...input,
+      sessionId: input.sessionId || this.state.session.id,
+      projectId
+    });
     this.state.memories.unshift(memory);
     this.notify('memory.created');
     return memory;
@@ -361,7 +422,7 @@ export class AetherStore {
   }
 
   searchMemories(query, options = {}) {
-    return searchMemories(this.state.memories, query, { ...options, currentSessionId: options.currentSessionId || this.state.session.id });
+    return searchMemories(this.state.memories, query, { ...options, currentSessionId: options.currentSessionId || this.state.session.id, projectId: options.projectId || this.state.identity.projectId || '' });
   }
 
   markMemoriesAccessed(ids = []) {
@@ -386,19 +447,73 @@ export class AetherStore {
     return true;
   }
 
-  createTask(title, steps = [], planId = null, actionId = null) {
+  createTask(title, steps = [], planId = null, actionId = null, metadata = {}) {
+    const createdAt = nowIso();
     const task = {
       id: createId('task'),
       title,
+      goal: String(metadata.goal || title || '').trim(),
+      constraints: Array.isArray(metadata.constraints) ? [...metadata.constraints] : [],
+      planVersion: metadata.planVersion || null,
       planId,
       actionId,
       status: 'awaiting-approval',
-      createdAt: nowIso(),
-      steps: steps.map((label, index) => ({ id: createId('step'), label, index, status: 'pending' }))
+      executionMode: 'local-plan-runner',
+      externalSideEffect: false,
+      createdAt,
+      updatedAt: createdAt,
+      startedAt: null,
+      completedAt: null,
+      cancelledAt: null,
+      failure: null,
+      cancellationReason: null,
+      recoveryReason: null,
+      toolCalls: Array.isArray(metadata.toolCalls) ? [...metadata.toolCalls] : [],
+      approvals: Array.isArray(metadata.approvals) ? [...metadata.approvals] : [],
+      outputs: [],
+      verification: null,
+      checkpoint: { runId: null, currentStepId: null, outputs: [], verification: null, updatedAt: createdAt },
+      steps: steps.map((item, index) => {
+        const step = item && typeof item === 'object' ? item : {};
+        const titleValue = step.label || step.title || (typeof item === 'string' ? item : `Step ${index + 1}`);
+        return {
+          ...step,
+          id: step.id || createId('step'),
+          title: titleValue,
+          label: titleValue,
+          order: Number.isInteger(step.order) ? step.order : index + 1,
+          index,
+          dependencies: Array.isArray(step.dependencies) ? [...step.dependencies] : [],
+          completionCriteria: step.completionCriteria || null,
+          status: 'pending',
+          result: null,
+          failure: null
+        };
+      })
     };
     this.state.tasks.unshift(task);
     this.notify('task.created');
     return task;
+  }
+
+  checkpointTask(id, patch = {}) {
+    const task = this.state.tasks.find((item) => item.id === id);
+    if (!task) return null;
+    const updatedAt = nowIso();
+    task.checkpoint = { ...(task.checkpoint || {}), ...patch, updatedAt };
+    task.updatedAt = updatedAt;
+    this.notify('task.checkpointed');
+    return task;
+  }
+
+  updateTaskStep(id, stepId, patch = {}) {
+    const task = this.state.tasks.find((item) => item.id === id);
+    const step = task?.steps?.find((item) => item.id === stepId);
+    if (!step) return null;
+    Object.assign(step, patch);
+    task.updatedAt = nowIso();
+    this.notify('task.step.updated');
+    return step;
   }
 
   createPlan(plan) {
@@ -434,8 +549,24 @@ export class AetherStore {
   updateTask(id, patch) {
     const task = this.state.tasks.find((item) => item.id === id);
     if (!task) return null;
-    Object.assign(task, patch);
+    Object.assign(task, patch, { updatedAt: nowIso() });
     this.notify('task.updated');
+    return task;
+  }
+
+  reconcileTask(id, { reason = 'runtime restarted while task was active', status = 'needs-recovery' } = {}) {
+    const task = this.state.tasks.find((item) => item.id === id);
+    if (!task) return null;
+    if (!['running', 'verifying'].includes(task.status)) return task;
+    const at = nowIso();
+    Object.assign(task, {
+      status,
+      failure: reason,
+      recoveryReason: reason,
+      updatedAt: at,
+      checkpoint: { ...(task.checkpoint || {}), currentStepId: task.checkpoint?.currentStepId || null, updatedAt: at }
+    });
+    this.notify('task.recovery_required');
     return task;
   }
 

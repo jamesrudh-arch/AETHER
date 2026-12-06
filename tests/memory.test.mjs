@@ -70,6 +70,17 @@ test('duplicate memory writes return one authoritative record with a deduplicati
   assert.equal(store.state.memories.length, 1);
 });
 
+test('project-scoped memories do not leak across project searches', () => {
+  const store = new AetherStore(new MemoryStorage());
+  const a = store.addMemory({ content: 'AETHER uses a local-first provider', type: 'project', projectId: 'aether', source: 'user-approved form' });
+  store.addMemory({ content: 'Other project uses a different provider', type: 'project', projectId: 'other', source: 'user-approved form' });
+  const sameTextOtherScope = store.addMemory({ content: 'AETHER uses a local-first provider', type: 'project', projectId: 'other', source: 'user-approved form' });
+  assert.equal(a.projectId, 'aether');
+  assert.equal(sameTextOtherScope.duplicate, undefined);
+  const result = store.searchMemories('provider');
+  assert.deepEqual(result.records.map((memory) => memory.projectId), ['aether']);
+});
+
 test('expired retention records are not returned', () => {
   const result = searchMemories([
     record('old-episode', 'My old project decision', { type: 'episodic', updatedAt: '2025-01-01T00:00:00.000Z' }),

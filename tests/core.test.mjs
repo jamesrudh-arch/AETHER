@@ -48,6 +48,9 @@ test('store persists typed event envelopes and supports memory lifecycle', () =>
   assert.equal(event.type, 'dialogue.user_turn');
   assert.equal(event.source, 'test');
   assert.equal(event.session_id, store.state.session.id);
+  assert.equal(event.event_name, 'dialogue.user_turn');
+  assert.equal(event.correlation_id, store.state.session.id);
+  assert.equal(event.environment, 'node');
   assert.equal(event.confidence, .9);
   const memory = store.addMemory({ content: 'Test fact', source: 'user-approved form' });
   assert.equal(store.state.memories.length, 1);
@@ -87,9 +90,26 @@ test('runtime state machine allows interruption and blocks unknown states', () =
 
 test('agency plans are held at an approval boundary', () => {
   const store = new AetherStore(new MemoryStorage());
-  const task = store.createTask('Plan a local review', ['Clarify outcome', 'Review result']);
+  const task = store.createTask('Plan a local review', ['Clarify outcome', 'Review result'], 'plan_1', null, { goal: 'prepare a local review', constraints: ['no network'], planVersion: 'v1', approvals: [{ status: 'requested' }] });
   assert.equal(task.status, 'awaiting-approval');
   assert.equal(task.steps.length, 2);
+  assert.equal(task.goal, 'prepare a local review');
+  assert.deepEqual(task.constraints, ['no network']);
+  assert.equal(task.planVersion, 'v1');
+  assert.equal(task.approvals[0].status, 'requested');
   store.updateTask(task.id, { status: 'approved' });
   assert.equal(store.state.tasks[0].status, 'approved');
+});
+
+test('active task checkpoints reconcile safely after a runtime restart', () => {
+  const store = new AetherStore(new MemoryStorage());
+  const task = store.createTask('Resume a local review', [{ id: 'step_1', title: 'Inspect inputs', dependencies: [] }]);
+  store.updateTask(task.id, { status: 'running' });
+  store.checkpointTask(task.id, { runId: 'run_1', currentStepId: 'step_1' });
+  const reconciled = store.reconcileTask(task.id, { reason: 'runtime restarted during local preparation' });
+  assert.equal(reconciled.status, 'needs-recovery');
+  assert.equal(reconciled.failure, 'runtime restarted during local preparation');
+  assert.equal(reconciled.recoveryReason, 'runtime restarted during local preparation');
+  assert.equal(reconciled.checkpoint.runId, 'run_1');
+  assert.equal(reconciled.checkpoint.currentStepId, 'step_1');
 });

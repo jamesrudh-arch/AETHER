@@ -23,6 +23,13 @@ test('same-origin server gateway is addressed directly without frontend credenti
   assert.equal(result.text, 'gateway reply');
 });
 
+test('remote provider times out an unresponsive request without hiding the failure', async () => {
+  const provider = createRemoteOpenAIImplementation({ endpoint: '/api/inference', timeoutMs: 1000, fetchImpl: () => new Promise(() => {}) });
+  const started = Date.now();
+  await assert.rejects(() => provider.generate({ messages: [{ role: 'user', content: 'wait' }] }), /timed out after 1000ms/);
+  assert.ok(Date.now() - started >= 900);
+});
+
 test('remote provider uses configured endpoint and supports streaming SSE without frontend credentials', async () => {
   const calls = [];
   const encoder = new TextEncoder();

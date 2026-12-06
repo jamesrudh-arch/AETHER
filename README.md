@@ -20,8 +20,8 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Optional camera capture and image staging after explicit user actions. Frames are bounded and capture-only; no object-detection, scene-understanding or visual-question-answering model is bundled or claimed.
 - A model-aware context boundary that excludes conversation, memory and retrieved evidence from network requests unless the user separately enables bounded private-context sharing. Retrieved records remain untrusted data.
 - CSS digital-human prototype with state-based gaze/blink/mouth motion. It is explicitly not phoneme/viseme-driven yet.
-- Plan drafting that pauses at an approval boundary instead of executing external actions.
-- Auditable agency tool registry with read-only, reversible, consequential and irreversible risk classes; connected tools remain local and preview-safe in this phase.
+- Plan drafting that pauses at an approval boundary, then runs a bounded local preparation/verification task after approval without crossing an external side-effect boundary. Task checkpoints, step outputs, cancellation and recovery status are persisted.
+- Auditable agency tool registry with read-only, reversible, consequential and irreversible risk classes; connected tools remain local and preview-safe in this phase. A visible Stop response control cancels active inference and discards stale output instead of appending a fallback response.
 - Evidence-limited Research Centre for explicit source ingestion, reliability heuristics, conflict comparison and insufficient-evidence reports.
 - PWA manifest and service worker for app-shell caching, including the persistence module. Optional model weights are not bundled.
 - Diagnostics measurements for startup/hydration, response, model load, inference, storage backend/integrity and session behavior.
@@ -34,6 +34,7 @@ Requirements: Node.js 18+. `npm ci` installs the locked WebLLM runtime and test-
 
 ```bash
 npm ci
+npm run requirements
 npm run build
 npm test
 npm run check
@@ -60,7 +61,7 @@ AETHER_REMOTE_RATE_LIMIT=20 \
 npm run dev
 ```
 
-The browser uses the same-origin `/api/inference` route after **Allow network providers** and **Use server gateway** are explicitly selected. `/api/inference/health` reports only safe configuration booleans and the configured model; it never returns the endpoint or credential. If the gateway is unconfigured, the request returns an explicit error and the orchestrator uses deterministic local rules.
+The browser uses the same-origin `/api/inference` route after **Allow network providers** and **Use server gateway** are explicitly selected. `/api/inference/health` reports only safe configuration booleans and the configured model; it never returns the endpoint or credential. If the gateway is unconfigured, the request returns an explicit error and the orchestrator uses deterministic local rules only when **Allow deterministic fallback** remains enabled; disabling it preserves the provider error.
 
 ### Optional WebLLM provider
 
@@ -96,7 +97,9 @@ src/core/sensors.js        opt-in browser microphone, speech and camera APIs
 src/core/voice.js           speech-rate normalization and honest browser capability labels
 src/core/vision.js          bounded image staging and explicit no-analyzer boundary
 src/core/runtime.js        validated runtime states and transitions
-scripts/build.mjs          production shell/module validation
+src/core/tasks.js          bounded local task execution, checkpoints and verification
+scripts/build.mjs          production shell/module and canon-inventory validation
+scripts/generate-requirements.mjs extracts the 408-item canon requirement inventory
 server.mjs                 hardened static server and optional inference gateway
 package.json               scripts and locked runtime dependency metadata
 package-lock.json          reproducible npm lockfile
@@ -113,6 +116,7 @@ PHASE3_3_AUDIT.md          Phase 3.3 continuity/capability audit
 PHASE3_4_AUDIT.md          Phase 3.4 real-runtime acceptance/reliability audit
 PHASE3_5_AUDIT.md          current controlled browser/genuine inference audit
 AETHER_MASTER_CANON.html    master product and autonomous execution specification
+docs/AETHER_REQUIREMENTS.json machine-readable inventory synchronized to the canon
 docs/AETHER_EXECUTION_STATE.json machine-readable execution checkpoint
 docs/AETHER_EXECUTION_STATUS.md human-readable execution checkpoint
 ```

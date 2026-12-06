@@ -110,6 +110,23 @@ test('provider stays catalogued until explicit load and becomes active only afte
   assert.equal(orchestrator.getProviderState('test-model').status, 'active');
 });
 
+test('fallback can be disabled without changing the selected provider identity', async () => {
+  const selected = registry();
+  selected.fallbackAllowed = false;
+  const orchestrator = new ModelOrchestrator({ registry: selected });
+  orchestrator.registerImplementation('local-rules', { generate: async () => ({ text: 'must not run' }) });
+  orchestrator.registerImplementation('test-model', {
+    load: async ({ modelId }) => ({ modelId }),
+    generate: async () => { throw new Error('GPU lost'); }
+  });
+  await orchestrator.loadProvider('test-model', 'test-v1');
+  const result = await orchestrator.generate({ messages: [{ role: 'user', content: 'hello' }] }, { preferredProviderId: 'test-model' });
+  assert.equal(result.ok, false);
+  assert.equal(result.fallback, false);
+  assert.equal(result.decision.fallbackBlocked, true);
+  assert.equal(orchestrator.getProviderState('test-model').status, 'degraded');
+});
+
 test('provider failure falls back without presenting fallback as the selected provider', async () => {
   const orchestrator = new ModelOrchestrator({ registry: registry() });
   orchestrator.registerImplementation('local-rules', { generate: async () => ({ text: 'local fallback' }) });

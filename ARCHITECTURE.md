@@ -2,7 +2,7 @@
 
 ## Master Canon alignment
 
-`AETHER_MASTER_CANON.html` defines the product, security, reliability, execution and evidence contract for this repository. This architecture preserves the existing working boundaries and records runtime truth separately from intended capability. `docs/AETHER_EXECUTION_STATE.json` and `docs/AETHER_EXECUTION_STATUS.md` checkpoint the current milestone, evidence, blockers and next operation without storing credentials.
+`AETHER_MASTER_CANON.html` defines the product, security, reliability, execution and evidence contract for this repository. This architecture preserves the existing working boundaries and records runtime truth separately from intended capability. `docs/AETHER_REQUIREMENTS.json` is generated from the canon and contains the current requirement-level source, status, test coverage, evidence and next operation fields. `docs/AETHER_EXECUTION_STATE.json` and `docs/AETHER_EXECUTION_STATUS.md` checkpoint the current milestone, evidence, blockers and next operation without storing credentials.
 
 ## Design decision
 
@@ -34,6 +34,7 @@ user / browser sensor event
   → untrusted memory/evidence remains delimited; policy intents stay on the deterministic path
   → provider failure or unavailable model returns to local rules without a false active label
   → policy boundary applies explicit local operations only
+  → approved plans enter the bounded local task runner, which checkpoints each step and verifies no external side effect occurred
   → response is stored and emitted as dialogue.assistant_turn
   → optional Speech Synthesis / avatar state follows the actual response
 ```
@@ -46,7 +47,7 @@ user / browser sensor event
 
 - Defines tool risk classes (`read-only`, `reversible`, `consequential`, `irreversible`) and approval-required policy.
 - Proposes typed actions with previews, approval tokens, cancellation, execution status and an append-only audit trail.
-- Refuses unknown tools, mismatched tokens and unapproved consequential execution. Phase 2 only registers local, preview-safe tools.
+- Refuses unknown tools, mismatched tokens and unapproved consequential execution. The current plan tool is explicitly approved before invoking the bounded local runner; it cannot perform external side effects. Structured `{ ok: false }` tool results are failed actions, never completed actions.
 
 ### `src/core/store.js` and `src/core/persistence.js`
 
@@ -89,6 +90,12 @@ user / browser sensor event
 - Validates step references, supports edits and progress tracking, records failure recovery choices and issues approval tokens.
 - Does not execute tools; the agency boundary owns authorization and execution.
 
+### `src/core/tasks.js`
+
+- Executes the safe local portion of an approved plan through an ordered, dependency-aware task lifecycle.
+- Produces structured step outputs, durable run/checkpoint metadata, cancellation and recoverable failure results.
+- Verifies schema, step coverage, dependency order and `externalSideEffect: false`; it never represents local preparation as completion of an arbitrary external objective.
+
 ### `src/core/research.js`
 
 - Ingests user-provided source metadata and excerpts with URL/date/licence provenance.
@@ -99,7 +106,7 @@ user / browser sensor event
 
 - Registers local, optional browser and optional server-managed remote provider descriptors with capabilities, cost, model limits, network and privacy metadata.
 - Tracks `catalogued`, `loading`, `loaded`, `ready`, `active`, `degraded`, `failed` and `unavailable` runtime states; a loaded model remains `LOADED / UNVERIFIED`, while `ready`/`active` are reserved for validated providers and `active` follows a successful inference response. Newly registered providers start catalogued.
-- Routes bounded requests to a selected provider, exposes health checks, streams chunks when supported, propagates cancellation and falls back to local rules after provider failure.
+- Routes bounded requests to a selected provider, exposes health checks, streams chunks when supported, propagates cancellation and falls back to local rules after provider failure only when the persisted `fallbackAllowed` policy permits it; otherwise the original provider error remains visible.
 - Keeps model loading explicit rather than silently downloading weights; redacts keys/tokens/secrets from diagnostics and does not store provider credentials in frontend state.
 
 ### `src/core/context.js`
@@ -167,7 +174,7 @@ The state is visible in the top bar, conversation panel, avatar and Diagnostics.
 
 ## Policy and approval boundary
 
-A request matching the local planner creates a task with `awaiting-approval` status, a planner approval record and an `AgencyEngine` action with a separate approval token. It emits both `cognition.plan_created` and `action.approval_requested`. Diagnostics → Agency queue exposes Approve and Reject controls. Both the agency token and planner token must pass before a plan is marked approved. Phase 2 records the approval but deliberately does not execute an external side effect. This keeps the boundary testable without pretending that a side effect occurred.
+A request matching the local planner creates a task with `awaiting-approval` status, a planner approval record and an `AgencyEngine` action with a separate approval token. It emits both `cognition.plan_created` and `action.approval_requested`. Diagnostics → Agency queue exposes Approve, Reject and (after approval) Run locally / Stop controls. Both the agency token and planner token must pass before a plan is marked approved. The approved action executes only `src/core/tasks.js`, which checkpoints bounded local preparation and verification and explicitly records `externalSideEffect: false`; no external side effect is claimed or attempted. Failed/cancelled runs remain recoverable rather than being presented as completed.
 
 ## Security and browser boundary
 

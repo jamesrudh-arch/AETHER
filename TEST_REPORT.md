@@ -154,3 +154,18 @@ The full current report is in [PHASE3_5_AUDIT.md](PHASE3_5_AUDIT.md). It records
 - Actual model download, initialization, prompt, generated response, streaming, cancellation, recovery and resource measurement: **NOT TESTED**. `CreateMLCEngine()` was not reached.
 - Real multi-turn model continuity, real browser IndexedDB lifecycle, voice permissions/playback, visual analysis, PWA/Safari and iPhone 13 mini/iPhone 16: **NOT TESTED** or **UNAVAILABLE**.
 - The deterministic local adapter and existing provider/persistence/privacy boundaries remain automated evidence only; no mock is counted as genuine inference.
+
+## Canon execution milestone addendum
+
+The repository now executes the next independent workstream without overstating external capability:
+
+- `npm run requirements`: **PASS**, 408 canon requirements extracted into `docs/AETHER_REQUIREMENTS.json`; the SHA-256 source hash is checked by `npm run build`.
+- `npm test`: **PASS**, 77 passed, 0 failed. New coverage includes bounded local task execution/cancellation/recovery, structured failed agency results, approval reopening, project-memory isolation and remote-provider timeout.
+- `npm run check`: **PASS**, including `src/core/tasks.js`.
+- `npm run build`: **PASS**, 24 deployable shell/module files and synchronized canon inventory.
+- `npm audit --omit=dev --audit-level=high`: **PASS**, 0 vulnerabilities.
+- `git diff --check`: **PASS**.
+- Local server smoke test: **REAL RUNTIME VERIFIED** for the static shell, `/src/core/tasks.js`, canon inventory delivery, CSP/Permissions-Policy/security headers, unconfigured gateway health/503 behavior and traversal denial. This does not establish model or browser acceptance.
+- The approved plan path now runs a real bounded local preparation/verification workflow and records checkpoints; durable task records retain goal, constraints, plan version, approvals, tool-call status, outputs, verification and restart-recovery reasons; it does not claim to complete arbitrary external work.
+
+External Chromium/WebGPU/model artifact, physical-device, voice-permission, camera, genuine visual analyzer and real browser IndexedDB evidence remain **NOT TESTED** or **UNAVAILABLE**.
