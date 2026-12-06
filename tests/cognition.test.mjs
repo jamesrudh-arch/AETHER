@@ -22,6 +22,9 @@ const validEnvelope = JSON.stringify({
 test('structured model decision extraction produces an approval-bound plan', () => {
   const result = parseModelDecision(validEnvelope, { objective: 'Prepare a weekly review locally', provenance: { providerId: 'webllm', modelId: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', requestId: 'req-real', genuine: true } });
   assert.equal(MODEL_DECISION_RESPONSE_FORMAT.type, 'json_object');
+  const schema = JSON.parse(MODEL_DECISION_RESPONSE_FORMAT.schema);
+  assert.deepEqual(schema.properties.decision.required, ['type', 'requiresApproval', 'objective', 'steps']);
+  assert.equal(schema.properties.decision.properties.steps.minItems, 1);
   assert.equal(result.valid, true);
   assert.equal(result.intent, 'agency.plan');
   assert.equal(result.decision.requiresApproval, true);

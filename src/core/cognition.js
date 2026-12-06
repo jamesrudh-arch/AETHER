@@ -5,19 +5,21 @@ export const MODEL_DECISION_SCHEMA = JSON.stringify({
   required: ['assistantText', 'intent', 'decision'],
   properties: {
     assistantText: { type: 'string' },
-    intent: { type: 'string' },
+    intent: { type: 'string', enum: ['agency.plan'] },
     decision: {
       type: 'object',
-      required: ['type', 'requiresApproval'],
+      required: ['type', 'requiresApproval', 'objective', 'steps'],
       properties: {
-        type: { type: 'string' },
-        requiresApproval: { type: 'boolean' },
-        objective: { type: 'string' },
+        type: { type: 'string', enum: ['agency.plan'] },
+        requiresApproval: { type: 'boolean', const: true },
+        objective: { type: 'string', minLength: 1 },
         outcome: { type: 'string' },
         constraints: { type: 'array', items: { type: 'string' } },
         completionCriteria: { type: 'array', items: { type: 'string' } },
         steps: {
           type: 'array',
+          minItems: 1,
+          maxItems: 32,
           items: {
             type: 'object',
             required: ['title'],
