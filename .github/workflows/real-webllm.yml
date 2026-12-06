@@ -1,12 +1,18 @@
 name: Real WebLLM acceptance
 
 on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       use_swiftshader:
         description: 'Allow a genuine SwiftShader WebGPU adapter when no hardware adapter is exposed'
         required: false
-        default: true
+        default: false
         type: boolean
 
 permissions:
