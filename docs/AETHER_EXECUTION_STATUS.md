@@ -5,7 +5,7 @@ Canon: [`AETHER_MASTER_CANON.html`](../AETHER_MASTER_CANON.html)
 Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) — 408 canon-derived requirements
 Branch: `arena/525782f8-aether`
 Base: `900e1bb`
-Latest verified implementation commit: `9567e2e` before this milestone commit
+Latest verified implementation commit: `178ae1b`
 PR: #1 open against `main`
 
 ## Current state
