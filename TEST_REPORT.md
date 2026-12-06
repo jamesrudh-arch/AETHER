@@ -160,12 +160,12 @@ The full current report is in [PHASE3_5_AUDIT.md](PHASE3_5_AUDIT.md). It records
 The repository now executes the next independent workstream without overstating external capability:
 
 - `npm run requirements`: **PASS**, 408 canon requirements extracted into `docs/AETHER_REQUIREMENTS.json`; the SHA-256 source hash is checked by `npm run build`.
-- `npm test`: **PASS**, 77 passed, 0 failed. New coverage includes bounded local task execution/cancellation/recovery, structured failed agency results, approval reopening, project-memory isolation and remote-provider timeout.
+- `npm test`: **PASS**, 82 passed, 0 failed. New coverage includes bounded local task execution/cancellation/recovery, structured failed agency results, approval reopening, declared tool contracts/timeouts, project-memory isolation and remote-provider timeout.
 - `npm run check`: **PASS**, including `src/core/tasks.js`.
 - `npm run build`: **PASS**, 24 deployable shell/module files and synchronized canon inventory.
 - `npm audit --omit=dev --audit-level=high`: **PASS**, 0 vulnerabilities.
 - `git diff --check`: **PASS**.
 - Local server smoke test: **REAL RUNTIME VERIFIED** for the static shell, `/src/core/tasks.js`, canon inventory delivery, CSP/Permissions-Policy/security headers, unconfigured gateway health/503 behavior and traversal denial. This does not establish model or browser acceptance.
-- The approved plan path now runs a real bounded local preparation/verification workflow and records checkpoints; durable task records retain goal, constraints, plan version, approvals, tool-call status, outputs, verification and restart-recovery reasons; it does not claim to complete arbitrary external work.
+- The approved plan path now runs a real bounded local preparation/verification workflow and records checkpoints; durable task records retain goal, constraints, plan version, approvals, tool-call status, outputs, verification and restart-recovery reasons; tool contracts, timeout categories and the 32-step/30-second runner budget are explicit; it does not claim to complete arbitrary external work.
 
 External Chromium/WebGPU/model artifact, physical-device, voice-permission, camera, genuine visual analyzer and real browser IndexedDB evidence remain **NOT TESTED** or **UNAVAILABLE**.

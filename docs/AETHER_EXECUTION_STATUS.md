@@ -33,11 +33,12 @@ The repository has advanced the independent implementation work instead of stopp
 - The remote adapter has an independent timeout race in addition to AbortSignal propagation.
 - Model policy now persists an explicit **Allow deterministic fallback** choice; when disabled, provider failures remain errors rather than silently changing provider identity.
 - Durable task records now retain goal, constraints, plan version, tool-call/approval status, outputs, verification and cancellation/recovery reasons; active tasks are reconciled to recovery after a runtime restart rather than left orphaned.
+- Agency tools now expose declared schemas, permissions, side effects, timeout, retry and verification contracts; timeouts and side-effect violations remain explicit failures. The local runner enforces a 32-step/30-second safety budget.
 
 ## Verification performed
 
 - `npm run requirements` — passed; 408 requirements, canon hash synchronized.
-- `npm test` — **77 passed, 0 failed**.
+- `npm test` — **82 passed, 0 failed**.
 - `npm run check` — passed.
 - `npm run build` — passed; 24 deployable shell/module files and synchronized inventory.
 - `npm audit --omit=dev --audit-level=high` — passed; 0 vulnerabilities.

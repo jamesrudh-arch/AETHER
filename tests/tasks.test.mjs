@@ -57,6 +57,25 @@ test('local task runner records a recoverable failure and never hides it', async
   assert.equal(result.ok, false);
   assert.equal(result.status, 'needs-recovery');
   assert.match(result.error, /input inspection failed/);
+  assert.equal(result.failureCategory, 'internal');
   assert.equal(result.outputs.length, 1);
   assert.equal(result.nextStepId !== null, true);
+});
+
+test('local task runner rejects side effects and enforces its step budget', async () => {
+  const sideEffect = await executePlanLocally(plan(), {
+    yieldBetweenSteps: false,
+    stepExecutor: async () => ({ externalSideEffect: true })
+  });
+  assert.equal(sideEffect.ok, false);
+  assert.equal(sideEffect.status, 'needs-recovery');
+  assert.equal(sideEffect.failureCategory, 'security');
+  assert.equal(sideEffect.outputs.length, 0);
+
+  const basePlan = plan();
+  const oversizedPlan = { ...basePlan, steps: [...basePlan.steps, ...basePlan.steps, ...basePlan.steps, ...basePlan.steps, ...basePlan.steps, ...basePlan.steps, ...basePlan.steps, ...basePlan.steps, ...basePlan.steps] };
+  const bounded = await executePlanLocally(oversizedPlan);
+  assert.equal(bounded.ok, false);
+  assert.equal(bounded.failureCategory, 'resource');
+  assert.match(bounded.error, /step safety budget/);
 });

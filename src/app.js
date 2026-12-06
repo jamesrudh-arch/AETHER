@@ -39,6 +39,15 @@ const agency = new AgencyEngine({ tools: [
   {
     id: 'plan.execute',
     name: 'Run an approved plan locally',
+    purpose: 'Prepare and verify a user-approved plan inside the local runtime without external side effects.',
+    inputSchema: { type: 'object', required: ['planId', 'taskId'], properties: { planId: { type: 'string' }, taskId: { type: 'string' } } },
+    outputSchema: { type: 'object', required: ['ok', 'verification', 'externalSideEffect'] },
+    requiredPermissions: ['user.approved-plan'],
+    sideEffects: ['local-checkpoint-only'],
+    externalSideEffect: false,
+    timeoutMs: 30_000,
+    retryPolicy: { maxAttempts: 1, retryableErrors: [] },
+    verification: 'all declared steps produce outputs and externalSideEffect remains false',
     risk: 'consequential',
     execute: async ({ planId, taskId }, { signal }) => {
       const plan = store.state.plans.find((item) => item.id === planId);
@@ -356,7 +365,7 @@ function renderAgency() {
   setText('#actionListCount', `${actions.length} action${actions.length === 1 ? '' : 's'}`);
   setText('#agencyTaskCount', `${store.state.tasks.length} plan${store.state.tasks.length === 1 ? '' : 's'}`);
   const actionList = $('#agencyActionList');
-  if (actionList) actionList.innerHTML = actions.length ? actions.map((action) => `<article class="agency-action-record"><div><span class="action-risk ${safe(action.risk)}">${safe(action.risk)}</span><strong>${safe(action.toolName)}</strong><small>${safe(action.status)} · ${action.audit?.length || 0} audit events · ${safe(action.reason || 'no reason supplied')}</small></div><span class="action-status ${safe(action.status)}">${safe(action.status)}</span></article>`).join('') : '<div class="action-empty">No proposed actions. Plans and tool calls will appear here before they can execute.</div>';
+  if (actionList) actionList.innerHTML = actions.length ? actions.map((action) => `<article class="agency-action-record"><div><span class="action-risk ${safe(action.risk)}">${safe(action.risk)}</span><strong>${safe(action.toolName)}</strong><small>${safe(action.status)} · ${action.audit?.length || 0} audit events · timeout ${safe(action.toolContract?.timeoutMs || 'n/a')}ms · ${safe(action.reason || 'no reason supplied')}</small><small>permissions: ${safe((action.toolContract?.requiredPermissions || []).join(', ') || 'none')} · side effects: ${safe((action.toolContract?.sideEffects || []).join(', ') || 'unspecified')}</small></div><span class="action-status ${safe(action.status)}">${safe(action.status)}</span></article>`).join('') : '<div class="action-empty">No proposed actions. Plans and tool calls will appear here before they can execute.</div>';
   const taskList = $('#agencyTaskList');
   if (taskList) taskList.innerHTML = renderTaskRecords();
 }
@@ -382,7 +391,7 @@ function renderTools() {
   const list = $('#toolRegistryList');
   if (!list) return;
   const tools = [...agency.tools.values()];
-  list.innerHTML = tools.map((tool) => `<article class="tool-record"><div class="tool-record-icon">⌘</div><div><strong>${safe(tool.name)}</strong><small>${safe(tool.id)} · ${safe(tool.risk)} · ${tool.execute ? 'executor registered' : 'no executor'}</small><p>${safe(tool.preview ? 'Preview available before execution.' : 'No preview declared.')}</p></div><span class="tool-status">LOCAL</span></article>`).join('');
+  list.innerHTML = tools.map((tool) => `<article class="tool-record"><div class="tool-record-icon">⌘</div><div><strong>${safe(tool.name)}</strong><small>${safe(tool.id)} · ${safe(tool.risk)} · ${tool.execute ? 'executor registered' : 'no executor'} · timeout ${safe(tool.timeoutMs || 0)}ms</small><p>${safe(tool.purpose || 'No purpose declared.')} ${safe(tool.preview ? 'Preview available before execution.' : 'No preview declared.')}</p><p>permissions: ${safe((tool.requiredPermissions || []).join(', ') || 'none')} · side effects: ${safe((tool.sideEffects || []).join(', ') || 'unspecified')}</p></div><span class="tool-status">LOCAL</span></article>`).join('');
 }
 
 function renderModelSettings() {
@@ -958,7 +967,7 @@ function handleTaskStepProgress(taskId, progress = {}) {
     const status = progress.phase === 'cancelled' ? 'cancelled' : 'failed';
     store.updateTaskStep(taskId, step.id, { status, failure: progress.error || 'step did not complete' });
     store.updatePlanStep(plan.id, step.id, { status: status === 'cancelled' ? 'blocked' : 'failed', failure: { message: progress.error || 'step did not complete', recordedAt: at, recovery: status === 'cancelled' ? 'cancel' : 'retry' } });
-    store.updateTask(taskId, { status: status === 'cancelled' ? 'cancelled' : 'needs-recovery', failure: progress.error || 'step did not complete' });
+    store.updateTask(taskId, { status: status === 'cancelled' ? 'cancelled' : 'needs-recovery', failure: progress.error || 'step did not complete', failureCategory: progress.failureCategory || (status === 'cancelled' ? 'user-cancellation' : 'task') });
     store.checkpointTask(taskId, { runId: progress.runId, currentStepId: step.id, error: progress.error || 'step did not complete' });
     store.addEvent(progress.phase === 'cancelled' ? 'task.cancelled' : 'task.step_failed', { task_id: taskId, plan_id: plan.id, run_id: progress.runId, step_id: step.id, error: progress.error || null }, { source: 'task-runner', status: status });
   }
@@ -990,6 +999,7 @@ async function runTask(id) {
     status: 'running',
     startedAt: task.startedAt || runStartedAt,
     failure: null,
+    failureCategory: null,
     cancellationReason: null,
     recoveryReason: null,
     toolCalls: (task.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'running', startedAt: runStartedAt } : call)
@@ -1023,6 +1033,7 @@ async function runTask(id) {
         status: 'cancelled',
         cancelledAt,
         failure: cancellationReason,
+        failureCategory: 'user-cancellation',
         cancellationReason,
         outputs: taskResult?.outputs || liveTask?.outputs || [],
         verification: taskResult?.verification || liveTask?.verification || null,
@@ -1037,6 +1048,7 @@ async function runTask(id) {
       store.updateTask(id, {
         status: 'needs-recovery',
         failure,
+        failureCategory: taskResult?.failureCategory || 'task',
         recoveryReason: 'retry-or-edit-plan',
         outputs: taskResult?.outputs || [],
         verification: taskResult?.verification || null,
@@ -1053,6 +1065,7 @@ async function runTask(id) {
     store.updateTask(id, {
       status: 'needs-recovery',
       failure,
+      failureCategory: error?.category || 'internal',
       recoveryReason: 'retry-or-edit-plan',
       toolCalls: (liveTask?.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'failed', failedAt: nowIso(), error: failure } : call)
     });

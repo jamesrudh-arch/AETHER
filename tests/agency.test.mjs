@@ -13,6 +13,38 @@ test('agency classifies read-only and consequential actions', () => {
   assert.equal(actionRequiresApproval('irreversible'), true);
 });
 
+test('tool contracts are recorded and external side effects force approval', () => {
+  const agency = new AgencyEngine({ tools: [{ ...tool('contract.test', 'read-only'), purpose: 'Test a declared contract', requiredPermissions: ['test.read'], sideEffects: ['external-state'], timeoutMs: 2_000, verification: 'test result' }] });
+  const proposal = agency.propose('contract.test');
+  assert.equal(proposal.action.status, 'awaiting-approval');
+  assert.equal(proposal.action.requiresApproval, true);
+  assert.equal(proposal.action.toolContract.timeoutMs, 2_000);
+  assert.deepEqual(proposal.action.toolContract.requiredPermissions, ['test.read']);
+  assert.equal(proposal.action.externalSideEffect, true);
+});
+
+test('agency validates declared input schemas before invoking a tool', async () => {
+  let invoked = false;
+  const agency = new AgencyEngine({ tools: [{ ...tool('schema.test', 'read-only', async () => { invoked = true; return { ok: true }; }), inputSchema: { type: 'object', required: ['query'], properties: { query: { type: 'string' } } }, outputSchema: { type: 'object' } }] });
+  const proposal = agency.propose('schema.test');
+  const result = await agency.execute(proposal.action.id);
+  assert.equal(result.ok, false);
+  assert.equal(result.action.status, 'failed');
+  assert.equal(result.action.failureCategory, 'validation');
+  assert.equal(invoked, false);
+});
+
+test('agency times out a tool and keeps the timeout failure visible', async () => {
+  const agency = new AgencyEngine({ tools: [{ ...tool('timeout.test', 'read-only', async () => new Promise(() => {})), timeoutMs: 1_000 }] });
+  const proposal = agency.propose('timeout.test');
+  const result = await agency.execute(proposal.action.id);
+  assert.equal(result.ok, false);
+  assert.equal(result.timeout, true);
+  assert.equal(result.action.status, 'failed');
+  assert.equal(result.action.failureCategory, 'timeout');
+  assert.match(result.error, /timed out/);
+});
+
 test('agency executes a read-only tool and keeps an audit trail', async () => {
   const agency = new AgencyEngine({ tools: [tool('read.test', 'read-only')] });
   const proposal = agency.propose('read.test', { query: 'hello' });
@@ -31,6 +63,18 @@ test('agency blocks consequential execution until exact approval token is suppli
   assert.equal(agency.approve(proposal.action.id, 'wrong').ok, false);
   assert.equal(agency.approve(proposal.action.id, proposal.action.approval.token).ok, true);
   assert.equal((await agency.execute(proposal.action.id)).ok, true);
+});
+
+test('agency records cancellation before a tool starts', async () => {
+  const agency = new AgencyEngine({ tools: [tool('pre-cancel.test', 'read-only')] });
+  const proposal = agency.propose('pre-cancel.test');
+  const controller = new AbortController();
+  controller.abort();
+  const result = await agency.execute(proposal.action.id, { signal: controller.signal });
+  assert.equal(result.ok, false);
+  assert.equal(result.cancelled, true);
+  assert.equal(result.action.status, 'cancelled');
+  assert.equal(agency.getAction(proposal.action.id).status, 'cancelled');
 });
 
 test('a structured unsuccessful tool result becomes a failed action', async () => {

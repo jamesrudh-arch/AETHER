@@ -194,6 +194,7 @@ function migrate(raw) {
     approvals: Array.isArray(task.approvals) ? task.approvals : [],
     outputs: Array.isArray(task.outputs) ? task.outputs : [],
     verification: task.verification || null,
+    failureCategory: task.failureCategory || null,
     cancellationReason: task.cancellationReason || null,
     recoveryReason: task.recoveryReason || null,
     updatedAt: task.updatedAt || task.createdAt || base.session.startedAt,
@@ -466,6 +467,7 @@ export class AetherStore {
       completedAt: null,
       cancelledAt: null,
       failure: null,
+      failureCategory: null,
       cancellationReason: null,
       recoveryReason: null,
       toolCalls: Array.isArray(metadata.toolCalls) ? [...metadata.toolCalls] : [],
@@ -562,6 +564,7 @@ export class AetherStore {
     Object.assign(task, {
       status,
       failure: reason,
+      failureCategory: 'runtime-restart',
       recoveryReason: reason,
       updatedAt: at,
       checkpoint: { ...(task.checkpoint || {}), currentStepId: task.checkpoint?.currentStepId || null, updatedAt: at }

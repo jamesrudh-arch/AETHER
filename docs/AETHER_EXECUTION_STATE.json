@@ -30,7 +30,8 @@
     "Added working and project-scoped memory classes and project-aware retrieval isolation.",
     "Added bounded remote-provider timeout handling.",
     "Added persisted fallback policy control so provider errors can remain visible instead of silently switching.",
-    "Added durable task metadata, tool-call status and safe restart reconciliation for active local runs."
+    "Added durable task metadata, tool-call status and safe restart reconciliation for active local runs.",
+    "Added declared agency tool contracts, bounded tool timeouts and a 32-step/30-second local-runner safety budget."
   ],
   "dependency_graph": {
     "canon-and-inventory": { "depends_on": [], "status": "IMPLEMENTED" },
@@ -43,7 +44,7 @@
   "automated_evidence": {
     "npm_ci": "PASS",
     "npm_audit": "PASS: 0 vulnerabilities",
-    "npm_test": "PASS: 77 passed, 0 failed",
+    "npm_test": "PASS: 82 passed, 0 failed",
     "npm_run_check": "PASS",
     "npm_run_build": "PASS: 24 deployable shell/module files; 408 canon requirements synchronized",
     "npm_run_requirements": "PASS: 408 requirements",

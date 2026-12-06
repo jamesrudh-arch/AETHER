@@ -69,4 +69,5 @@
 - Added working and project-scoped memory classes with project-aware retrieval isolation.
 - Added bounded remote-provider timeout handling and regression coverage.
 - Added explicit fallback disablement, durable task goal/constraint/approval/output fields, tool-call status, and safe restart reconciliation for interrupted local runs.
+- Added declared agency tool contracts, bounded tool timeouts, explicit timeout/security/user-cancellation categories and a 32-step/30-second local-runner budget.
 - Updated the service-worker shell, architecture, README and execution evidence. Real browser/WebGPU/model/device acceptance remains NOT TESTED because the required external environment is still unavailable.

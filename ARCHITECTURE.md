@@ -48,6 +48,7 @@ user / browser sensor event
 - Defines tool risk classes (`read-only`, `reversible`, `consequential`, `irreversible`) and approval-required policy.
 - Proposes typed actions with previews, approval tokens, cancellation, execution status and an append-only audit trail.
 - Refuses unknown tools, mismatched tokens and unapproved consequential execution. The current plan tool is explicitly approved before invoking the bounded local runner; it cannot perform external side effects. Structured `{ ok: false }` tool results are failed actions, never completed actions.
+- Records a tool contract on each action: purpose, input/output schema, required permissions, declared side effects, timeout, retry policy and verification method. A bounded timeout or cancellation becomes an explicit terminal action state rather than an orphaned promise.
 
 ### `src/core/store.js` and `src/core/persistence.js`
 
@@ -94,7 +95,7 @@ user / browser sensor event
 
 - Executes the safe local portion of an approved plan through an ordered, dependency-aware task lifecycle.
 - Produces structured step outputs, durable run/checkpoint metadata, cancellation and recoverable failure results.
-- Verifies schema, step coverage, dependency order and `externalSideEffect: false`; it never represents local preparation as completion of an arbitrary external objective.
+- Verifies schema, step coverage, dependency order and `externalSideEffect: false`; it enforces a 32-step/30-second safety budget and never represents local preparation as completion of an arbitrary external objective.
 
 ### `src/core/research.js`
 
