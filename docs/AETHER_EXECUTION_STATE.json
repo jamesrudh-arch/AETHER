@@ -9,17 +9,17 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "e347d628b793dff2974a0c4a4d27dcb93cf104db",
+  "latest_verified_commit": "b4f36dd",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
     "base": "main",
     "head": "arena/525782f8-aether"
   },
-  "working_tree": "CLEAN_AFTER_MILESTONE",
-  "execution_status": "BLOCKED_ON_EXTERNAL_ACCEPTANCE",
+  "working_tree": "CLEAN_AFTER_GENUINE_WEBLLM_ACCEPTANCE",
+  "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "real-provider-and-device-acceptance",
-  "current_task": "Use an authorized Chromium-family browser with genuine WebGPU/GPU access and permitted model-artifact egress; execute PHASE3_5_AUDIT.md gates in order and preserve raw evidence.",
+  "current_task": "Complete the remaining Phase 3.5 browser/device gates: controlled model-load-failure recovery, long continuity, multi-tab/quota, interactive voice, Mobile Safari/iPhone, sustained resource/thermal and visual-analyzer acceptance.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -34,7 +34,10 @@
     "Added declared agency tool contracts, bounded tool timeouts and a 32-step/30-second local-runner safety budget.",
     "Added exact-target WebLLM browser/WebGPU integration with model/artifact/cache provenance, streaming, structured output, cancellation, duplicate protection and unload cleanup.",
     "Added structured model-decision validation with approval-bound planner handoff, unsafe-instruction rejection and dependency-cycle checks.",
-    "Added explicit agency permission enforcement and expanded automated coverage for duplicate execution, failure ordering, model unload and genuine/fallback provenance."
+    "Added explicit agency permission enforcement and expanded automated coverage for duplicate execution, failure ordering, model unload and genuine/fallback provenance.",
+    "Forwarded deterministic temperature, top_p and seed controls through ModelOrchestrator to the selected provider.",
+    "Kept structured agency planning independent of prior model prose so historical output cannot consume the structured JSON budget.",
+    "Normalized genuine provider/task-result provenance to strict booleans and covered it with regression tests."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -57,13 +60,13 @@
       "depends_on": [
         "local-runtime-and-persistence"
       ],
-      "status": "NOT TESTED"
+      "status": "REAL RUNTIME VERIFIED"
     },
     "browser-continuity-and-real-indexeddb": {
       "depends_on": [
         "real-webgpu-model-runtime"
       ],
-      "status": "NOT TESTED"
+      "status": "PARTIALLY VERIFIED"
     },
     "voice-vision-mobile-acceptance": {
       "depends_on": [
@@ -75,12 +78,12 @@
   "automated_evidence": {
     "npm_ci": "PASS: dependency tree previously installed from package-lock.json",
     "npm_audit": "PASS: 0 vulnerabilities",
-    "npm_test": "PASS: 94 passed, 0 failed",
+    "npm_test": "PASS: 97 passed, 0 failed",
     "npm_run_check": "PASS",
     "npm_run_build": "PASS: 25 deployable shell/module files; 408 canon requirements synchronized",
     "npm_run_requirements": "PASS: 408 requirements",
     "git_diff_check": "PASS",
-    "meaning": "Automated evidence only; it does not establish browser, WebGPU, model or physical-device acceptance."
+    "meaning": "Automated evidence is supplemented by the direct controlled browser evidence below; it does not establish untested physical-device, voice or visual capabilities."
   },
   "runtime_evidence": [
     {
@@ -113,7 +116,27 @@
         "engine-shaped load/progress/stream/structured-format lifecycle",
         "load/inference cancellation and unload cleanup are covered by injected adapter tests"
       ],
-      "limitation": "Injected engine tests are not genuine browser/model evidence."
+      "limitation": "Injected engine tests are not genuine browser/model evidence; direct genuine evidence is recorded separately under run 47662375223."
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47662375223",
+      "evidence_path": "docs/real-webllm-evidence/47662375223/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "exact target model loaded through the real WebLLM artifact/cache path",
+        "genuine streamed structured planning and post-lifecycle inference used webllm/browser-webgpu with fallback false",
+        "unapproved rejection, explicit approval, bounded local execution, verification and genuine boolean task-result provenance passed",
+        "pre-inference, active-task and streaming cancellation passed",
+        "browser reload emitted task.recovery_required; model load after reload, unload/reload and recovery inference passed",
+        "zero page errors and zero failed network requests were recorded"
+      ],
+      "limitations": [
+        "no controlled model-load-failure recovery was induced",
+        "no long continuity, multi-tab, quota/private-mode, interactive voice, physical iPhone or visual analyzer acceptance"
+      ]
     }
   ],
   "environment_findings": {
@@ -141,14 +164,15 @@
     }
   ],
   "known_defects": [
-    "No genuine WebLLM model download, initialization, response, streaming, cancellation or recovery evidence exists in this environment.",
-    "No physical-device or Mobile Safari/PWA lifecycle evidence exists.",
+    "A genuine WebLLM route passed in run 47662375223; controlled model-load-failure recovery, long continuity and broader browser lifecycle cases remain open.",
+    "No physical-device, Mobile Safari, interactive voice or sustained thermal/battery evidence exists.",
     "No visual analyzer is installed; vision remains capture-only and UNAVAILABLE for understanding.",
     "Browser Speech Recognition/Synthesis behavior remains browser/vendor-managed and NOT TESTED.",
     "The avatar remains a CSS state prototype without rigged viseme synchronization.",
     "No remote upstream endpoint, model or credential is configured.",
     "The selected model licence and artifact integrity still require review during real model acceptance.",
-    "The WebLLM lifecycle unit tests use an injected fake engine and cannot be promoted to genuine inference evidence."
+    "The WebLLM lifecycle unit tests use an injected fake engine and cannot replace the direct run 47662375223 evidence.",
+    "No genuine visual analyzer is installed; vision remains capture-only and UNAVAILABLE for understanding."
   ],
   "external_requirements": [
     "Authorized Chromium-family browser with genuine WebGPU adapter/device and DevTools/network export.",
@@ -160,8 +184,33 @@
     "PHASE3_4_AUDIT.md",
     "TEST_REPORT.md",
     "docs/AETHER_REQUIREMENTS.json",
-    "docs/AETHER_EXECUTION_STATUS.md"
+    "docs/AETHER_EXECUTION_STATUS.md",
+    "docs/real-webllm-evidence/47662375223/evidence.json"
   ],
   "secrets_present": false,
-  "next_operation": "Use an authorized external Chromium/WebGPU environment, run the existing Phase 3.5 controlled procedure without mocks, preserve raw evidence, and update only the affected requirement rows and this checkpoint."
+  "next_operation": "Run the remaining Phase 3.5 gates in the appropriate browser/device environments and update only the affected requirement rows; do not mark Phase 3.5 complete from the desktop WebLLM run alone.",
+  "genuine_acceptance": {
+    "run_id": "47662375223",
+    "status": "REAL RUNTIME VERIFIED",
+    "provider_id": "webllm",
+    "model_id": "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+    "execution_mode": "browser-webgpu",
+    "fallback": false,
+    "genuine": true,
+    "streamed": true,
+    "structured_decision_valid": true,
+    "task_result_genuine": true,
+    "task_result_fallback": false,
+    "evidence_path": "docs/real-webllm-evidence/47662375223/evidence.json",
+    "remaining_scope": [
+      "controlled load-failure recovery",
+      "long continuity",
+      "multi-tab/concurrent writes",
+      "quota/private mode",
+      "interactive voice",
+      "Mobile Safari/iPhone",
+      "sustained resource/thermal/battery",
+      "visual analyzer"
+    ]
+  }
 }
