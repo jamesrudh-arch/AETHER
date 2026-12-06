@@ -9,6 +9,8 @@ Latest verified implementation commit: `7827749` (Phase 3.5 finalization)
 Latest genuine acceptance evidence commit: `0d26749`
 Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` — 408 rows; 50 `VERIFIED`, 222 `PARTIALLY VERIFIED`, 34 `BLOCKED BY EXTERNAL REQUIREMENT`, 102 `NOT TESTED`, 0 `FAILED`.
 External handoff: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`.
+External register: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`.
+Phase 4 handoff: `docs/PHASE4_READINESS.md`.
 PR: #1 open against `main`
 
 ## Current state
@@ -24,6 +26,7 @@ The repository has advanced the independent implementation work and now has dire
 - Local static/gateway smoke behavior: **REAL RUNTIME VERIFIED**
 - WebLLM catalogue and prerequisite probe: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
 - Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104`, `47668336301` and `47669683747`
+- Latest GitHub Actions recheck: PR run `47694880113` completed successfully for `56df228`; push run `47694875517` reached real WebGPU/model/inference/continuity execution but failed at the restart-recovery harness race. Failure evidence is preserved under `docs/real-webllm-evidence/47694875517/`; the harness now waits for durable `task.started` before reload and requires a new push rerun.
 - Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised desktop single-tab and two-tab paths
 - Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301` and `47669683747`
 - Eight-turn bounded continuity: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301` and `47669683747`
@@ -34,9 +37,9 @@ The repository has advanced the independent implementation work and now has dire
 
 ## Current finalization pass
 
-The current implementation pass closes repository-solvable boundary gaps without converting unavailable external evidence into a pass. IndexedDB now retains a checksummed current and previous snapshot, recovers and repairs a corrupt current record, classifies quota/permission/transaction/connection failures, and exposes storage usage/quota/persisted-state telemetry. WebLLM reports Cache Storage accounting where exposed and explicitly reports when catalogue artifact digests are absent. Agency proposals carry stable idempotency keys. Browser sensors expose microphone mute, speech volume, front/rear camera switching, page-visibility/pagehide cleanup and explicit lifecycle events. The PWA manifest/shell has explicit scope/start URL/iOS metadata, and the avatar has a low-resource mode while documenting that browser speech exposes no visemes.
+Phase 3.5 engineering implementation is complete after the browser restart-recovery harness repair; full external acceptance remains open. The current implementation pass closes repository-solvable boundary gaps without converting unavailable external evidence into a pass. IndexedDB now retains a checksummed current and previous snapshot, recovers and repairs a corrupt current record, classifies quota/permission/transaction/connection failures, and exposes storage usage/quota/persisted-state telemetry. WebLLM reports Cache Storage accounting where exposed and explicitly reports when catalogue artifact digests are absent. Agency proposals carry stable idempotency keys. Browser sensors expose microphone mute, speech volume, front/rear camera switching, page-visibility/pagehide cleanup and explicit lifecycle events. The PWA manifest/shell has explicit scope/start URL/iOS metadata, and the avatar has a low-resource mode while documenting that browser speech exposes no visemes.
 
-The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for this pass is 110 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit. Physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
+The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), the actionable register is [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md), the Phase 4 handoff is [`PHASE4_READINESS.md`](PHASE4_READINESS.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for this pass is 110 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit. Physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
 
 ## Earlier implementation milestone (retained for provenance)
 

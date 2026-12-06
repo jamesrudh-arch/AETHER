@@ -20,6 +20,8 @@ const EVIDENCE = {
   automated: { path: 'TEST_REPORT.md', class: 'automated', role: 'automated gate and boundary report' },
   tests: { path: 'tests/', class: 'automated', role: 'deterministic unit/integration/boundary tests' },
   package: { path: 'docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md', class: 'procedure', role: 'external acceptance handoff and evidence rules' },
+  externalRegister: { path: 'docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md', class: 'procedure', role: 'actionable external acceptance register' },
+  phase4: { path: 'docs/PHASE4_READINESS.md', class: 'handoff', role: 'independent Phase 4 scope, dependencies and entry criteria' },
   runbook: { path: 'docs/PHASE3_5_ACCEPTANCE_RUNBOOK.md', class: 'procedure', role: 'reproducible external procedure or explicit limitation' },
   status: { path: 'docs/AETHER_EXECUTION_STATUS.md', class: 'ledger', role: 'human-readable execution ledger' },
   state: { path: 'docs/AETHER_EXECUTION_STATE.json', class: 'ledger', role: 'machine-readable execution ledger' },
@@ -117,7 +119,7 @@ function relevantEvidence(item, classification) {
   if (hasTests(item)) refs.push(EVIDENCE.automated, EVIDENCE.tests);
   if (hasSource(item)) refs.push(EVIDENCE.source);
   refs.push(EVIDENCE.status, EVIDENCE.state);
-  if (classification === 'BLOCKED BY EXTERNAL REQUIREMENT' || classification === 'NOT TESTED' || COMPOSITE_GAP_PATTERNS.some((pattern) => pattern.test(text))) refs.push(EVIDENCE.runbook, EVIDENCE.package, EVIDENCE.environment);
+  if (classification === 'BLOCKED BY EXTERNAL REQUIREMENT' || classification === 'NOT TESTED' || COMPOSITE_GAP_PATTERNS.some((pattern) => pattern.test(text))) refs.push(EVIDENCE.runbook, EVIDENCE.package, EVIDENCE.externalRegister, EVIDENCE.phase4, EVIDENCE.environment);
   if (isDirectDesktop(item) || /webllm|webgpu|model|continuity|multi-tab|contention|task-result|streaming|cancellation/i.test(text) && item.canonSection.startsWith('20.')) refs.push(EVIDENCE.webllm);
   if (/screenshot|visual|image|camera|avatar/i.test(text)) refs.push(EVIDENCE.webllmScreenshot);
   return unique(refs.map((ref) => JSON.stringify(ref))).map((ref) => JSON.parse(ref));

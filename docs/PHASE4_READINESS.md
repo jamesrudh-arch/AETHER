@@ -1,0 +1,86 @@
+# AETHER Phase 4 readiness and engineering handoff
+
+Date: 6 December 2026 (UTC)
+Branch: `arena/525782f8-aether`
+Phase 3.5 matrix: [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json)
+External register: [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md)
+Execution ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
+
+## Decision
+
+**Phase 3.5 engineering implementation is complete after the restart-recovery harness repair is committed and its local gates pass. Full external acceptance is not complete.**
+
+This distinction is intentional:
+
+- Repository-solvable persistence, provider, agency, lifecycle, telemetry, privacy, fallback, cache-accounting and evidence-package work is implemented and covered by automated tests or preserved genuine desktop evidence.
+- Physical iPhone/Safari, real microphone/camera, visual analysis, private/quota, browser-process termination, sustained battery/thermal and configured-remote-provider evidence remains external acceptance work.
+- Those external obligations remain in the separate register and must not be reclassified as passed by simulation or by adding more deterministic doubles.
+- Phase 4 may proceed on independent repository work once this handoff commit is green; it must not weaken or silently replace the open Phase 3.5 evidence requirements.
+
+## Source-of-truth interpretation
+
+The Master Canon does not define a separately numbered “Phase 4” section. It defines the dependency-aware build sequence in §19 as workstreams 0–14. Existing project audit documents use “Phase 4” in two related ways:
+
+1. `PHASE3_5_AUDIT.md` uses **Phase 4 — real persistence readiness** for browser persistence, private/quota and interrupted-write acceptance.
+2. `PHASE3_AUDIT.md` uses **Phase 4 roadmap** for post-acceptance engineering: authenticated sync, connector security, multi-agent/project memory, personalization, accessibility/internationalization, conditional native iOS and long-duration reliability.
+
+This handoff preserves both meanings rather than inventing a new product requirement or omitting the earlier phase obligations.
+
+## Phase 4 engineering scope
+
+The first independent Phase 4 workstream is **optional authenticated synchronization and conflict-safe durable state**, not trading or external side effects. Later workstreams may proceed only when their prerequisites are met:
+
+1. Authenticated sync with end-to-end encryption and explicit conflict resolution.
+2. A reviewed connector registry with signed manifests, capability grants and revocation.
+3. Multi-agent/project memory only after privacy, cost, isolation and provenance controls are proven.
+4. On-device personalization or adapter training only after model, licence and retention review.
+5. Accessibility, internationalization and voice-language support across named target devices.
+6. Native iOS only if physical PWA validation demonstrates a concrete browser limitation.
+7. Long-duration reliability, observability and recovery across supported provider combinations.
+
+No Phase 4 item may add a compulsory paid service, expose credentials, connect real-money execution, or merge AETHER with DY-TRADES. Any trading-adjacent experiment must remain paper-trading-only, use synthetic data/accounts, and have no broker order, wallet, payment or real-funds path.
+
+## Entry criteria
+
+Phase 4 engineering can begin when all of the following are true:
+
+- The current branch contains the Phase 3.5 harness repair, a clean working tree and reproducible local gates.
+- `npm test`, `npm run check`, `npm run build`, `npm run requirements`, `npm audit --omit=dev --audit-level=high`, `git diff --check` and `npm run phase35:package` pass.
+- The 408-row matrix and external register are synchronized, with no failed result hidden as a pass.
+- The product remains local-first: remote inference, sync and connectors are opt-in and consent-bound.
+- The sync design has a threat model, key lifecycle, revocation story, conflict policy, migration plan and deletion/export semantics before implementation.
+- Phase 3.5 external evidence is either supplied for affected rows or explicitly accepted/deferred by the product owner. External device access is not required to begin independent sync design and contract tests, but it is required for mobile/voice/vision claims.
+
+## Dependencies and non-dependencies
+
+### Required dependencies
+
+- Existing `AetherStore`, checksummed persistence, backup/export, retention and cross-tab merge behavior.
+- Existing privacy policy fields, provider provenance, event correlation, redaction and approval boundaries.
+- A documented server contract and key-management approach; no credentials may be placed in the browser bundle.
+- Conflict fixtures covering concurrent updates, deletion, correction, stale clients, schema migration and recovery.
+
+### Explicit non-dependencies
+
+- An iPhone is not required to design or test the sync protocol in Node.
+- A visual analyzer is not required for sync implementation.
+- Real-funds trading, broker credentials, payments and external financial accounts are never a dependency and must not be introduced.
+- Unverified Mobile Safari or voice behavior must not block independent persistence/sync contract work, but it must remain visible in the Phase 3.5 register.
+
+## Phase 4 deliverables
+
+1. A short architecture decision record defining authenticated sync, encryption boundaries, conflict semantics and failure recovery.
+2. Versioned sync request/response schemas with redacted diagnostics and explicit consent states.
+3. Local-only default behavior and a feature flag that keeps sync disabled until configured and approved.
+4. Deterministic tests for key absence, consent, authentication failure, replay/idempotency, conflict resolution, deletion, export, migration and offline recovery.
+5. A threat-model update covering prompt/tool data, metadata, logs, URLs, server retention and key revocation.
+6. A reproducible acceptance manifest and updated execution ledger; no claim of production deployment without a real deployment smoke test.
+7. A paper-trading-only guard if any future project workflow mentions markets: synthetic fixtures only, no real order API, no wallet/payment path and no real funds.
+
+## Exact next implementation task
+
+After the repaired genuine WebLLM workflow produces a new push result, create the Phase 4 sync ADR and contract-test fixture set. Start with the local-only schema and conflict state machine; do not implement a server, connector, trading adapter or credential path in the first task. Keep the existing Phase 3.5 external register active and update only the rows directly affected by new evidence.
+
+## Carry-forward acceptance obligations
+
+The following are not Phase 4 substitutes and remain open until the external register is executed: both named iPhones, Mobile Safari/PWA lifecycle, real microphone-to-transcript-to-response-to-audio interruption, genuine camera/vision analysis, private/quota storage behavior, browser termination during a write, sustained battery/thermal/memory pressure and configured remote inference. The successful desktop WebLLM route is evidence for that route only.

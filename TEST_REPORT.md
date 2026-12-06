@@ -251,8 +251,10 @@ This addendum records the current repository implementation and the reviewed acc
 - `npm audit --omit=dev --audit-level=high`: **PASS — 0 vulnerabilities**.
 - `git diff --check`: **PASS**.
 - `npm run phase35:matrix`: **PASS — 408 manually reviewed rows; `VERIFIED: 50`, `PARTIALLY VERIFIED: 222`, `BLOCKED BY EXTERNAL REQUIREMENT: 34`, `NOT TESTED: 102`, `FAILED: 0`**.
-- `npm run phase35:package`: **PASS — matrix vocabulary, row completeness, manual-review basis, referenced evidence paths and mapped source/test paths validated**.
+- `npm run phase35:package`: **PASS — 12 required handoff artifacts, 14 referenced evidence paths and 38 mapped source/test paths validated**.
 - Static/gateway smoke on `PORT=4174`: **PASS** — root 200 with CSP/Permissions-Policy/nosniff, health 200 configured false, unconfigured inference POST 503, traversal 403.
+- GitHub WebLLM recheck: PR run `47694880113` **PASS** for implementation commit `56df228`; push run `47694875517` **FAILED** at restart recovery because the harness reloaded before durable `task.started` was observed. The real failure evidence is preserved under `docs/real-webllm-evidence/47694875517/`; the harness repair waits for the durable start event and validates the persisted task state before reload.
+- Phase 3.5 engineering closure: **COMPLETE after the harness repair and its replacement push run pass**; external acceptance remains open and is tracked separately in `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`.
 
 Repository-solvable work in this pass includes current/previous checksummed IndexedDB snapshots and recovery, transaction/error classification, storage usage/quota/persisted-state telemetry, WebLLM Cache Storage accounting where exposed, explicit unvalidated artifact-integrity metadata when the installed catalogue exposes no digest, stable agency idempotency keys, camera facing-mode switching, microphone mute and speech volume persistence, page visibility/pagehide cleanup, iOS/PWA metadata, low-resource avatar animation suppression, and an explicit external acceptance package. Deterministic tests prove these boundaries; they do not prove physical microphone/camera, Mobile Safari/iPhone, private-mode/quota, browser-killed writes, visual-analyzer, thermal or controlled battery results.
 

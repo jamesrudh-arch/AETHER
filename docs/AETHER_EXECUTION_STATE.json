@@ -16,10 +16,10 @@
     "base": "main",
     "head": "arena/525782f8-aether"
   },
-  "working_tree": "CLEAN_FINALIZATION_PASS",
+  "working_tree": "DIRTY_PHASE35_HANDOFF",
   "execution_status": "PARTIALLY_VERIFIED",
-  "active_workstream": "phase35-finalization-and-external-acceptance",
-  "current_task": "Preserve the genuine desktop WebLLM evidence, complete repository-solvable resilience/telemetry/lifecycle work, maintain the reviewed 408-row matrix, and run the remaining external Phase 3.5 gates without claiming closure.",
+  "active_workstream": "phase35-closure-and-phase4-readiness",
+  "current_task": "Run the repaired genuine WebLLM workflow, preserve its result, then hand off independent Phase 4 sync design without reopening completed Phase 3.5 implementation.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -49,7 +49,10 @@
     "Added iOS/PWA manifest metadata, low-resource avatar animation suppression and a reviewed external acceptance package.",
     "Added a manually reviewed five-vocabulary 408-row Phase 3.5 matrix and package validation command.",
     "Normalized persisted speech rate and volume values at state migration and covered the persisted-volume constructor path.",
-    "Made the research Today field derive from the current UTC date instead of a stale hardcoded date."
+    "Made the research Today field derive from the current UTC date instead of a stale hardcoded date.",
+    "Repaired the genuine WebLLM acceptance harness to wait for durable task.started state and verify running/verifying persistence before browser reload recovery.",
+    "Added a separate actionable Phase 3.5 external acceptance register covering device, sensor, vision, storage, termination, resource and remote-provider gates.",
+    "Added a Phase 4 readiness handoff that preserves canonical workstream dependencies and the paper-trading-only restriction."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -95,10 +98,13 @@
     "npm_run_build": "PASS: 27 deployable shell/module files; 408 canon requirements synchronized",
     "npm_run_requirements": "PASS: 408 requirements; canon SHA a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2 synchronized",
     "npm_run_phase35_matrix": "PASS: 408 reviewed rows; 50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED",
-    "npm_run_phase35_package": "PASS: 408 reviewed rows; 10 required artifacts; 12 referenced evidence paths and 38 mapped source/test paths",
+    "npm_run_phase35_package": "PASS: 408 reviewed rows; 12 required handoff artifacts; 14 referenced evidence paths and 38 mapped source/test paths",
     "git_diff_check": "PASS",
     "meaning": "Automated evidence is supplemented by direct controlled browser evidence from runs 47662375223, 47667391104, 47668336301 and 47669683747; it does not establish untested physical-device, voice, visual, private/quota/termination, thermal or controlled battery capabilities.",
-    "server_smoke": "PASS on PORT=4174: root 200 with CSP/Permissions-Policy/nosniff, health 200 configured false, unconfigured inference POST 503, traversal 403"
+    "server_smoke": "PASS on PORT=4174: root 200 with CSP/Permissions-Policy/nosniff, health 200 configured false, unconfigured inference POST 503, traversal 403",
+    "github_webllm_pr_47694880113": "PASS: pull_request run for implementation commit 56df228 completed the Genuine WebLLM browser job; raw evidence was uploaded as a GitHub artifact and not persisted because the workflow skips branch persistence for pull_request events.",
+    "github_webllm_push_47694875517": "FAIL: real WebGPU/model/inference/continuity path ran, then the harness timed out waiting for task.recovery_required because the browser reload occurred before durable task.started state was observed; failure evidence is preserved at docs/real-webllm-evidence/47694875517/evidence.json.",
+    "github_webllm_harness_repair": "IMPLEMENTED: scripts/real-webllm-e2e.mjs now waits for task.started and verifies the persisted task is running/verifying before reload; replacement push result is still required."
   },
   "runtime_evidence": [
     {
@@ -275,6 +281,14 @@
       "root_cause": "A fetch implementation that ignored AbortSignal could leave the provider promise pending after the controller timeout.",
       "repair": "Added an independent Promise.race timeout while retaining AbortController cancellation.",
       "retest": "tests/provider-boundary.test.mjs passed"
+    },
+    {
+      "operation": "genuine WebLLM push rerun 47694875517 restart recovery",
+      "classification": "HARNESS TIMING DEFECT",
+      "root_cause": "The acceptance harness waited a fixed 30 ms after approval and could reload before the asynchronous store write containing task.started became durable.",
+      "repair": "Wait for the persisted task.started event, inspect the persisted task status, and only then reload; require task.recovery_required after reload.",
+      "evidence": "docs/real-webllm-evidence/47694875517/evidence.json",
+      "retest": "Replacement GitHub push workflow pending after this repair."
     }
   ],
   "known_defects": [
@@ -313,10 +327,14 @@
     "docs/PHASE3_5_REQUIREMENT_MATRIX.json",
     "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
     "scripts/generate-phase35-matrix.mjs",
-    "scripts/phase35-package-check.mjs"
+    "scripts/phase35-package-check.mjs",
+    "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+    "docs/PHASE4_READINESS.md",
+    "docs/real-webllm-evidence/47694875517/evidence.json",
+    "docs/real-webllm-evidence/47694875517/final.png"
   ],
   "secrets_present": false,
-  "next_operation": "Run the remaining Phase 3.5 gates in appropriate browser/device/provider environments using docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md; update only affected matrix rows with direct manifests and do not mark Phase 3.5 complete from desktop WebLLM evidence alone.",
+  "next_operation": "Run the replacement push WebLLM workflow after the durable restart-recovery harness repair; if it passes, record the new evidence commit and begin the Phase 4 local-only sync ADR and conflict-state-machine fixtures.",
   "genuine_acceptance": {
     "run_id": "47669683747",
     "status": "REAL RUNTIME VERIFIED",
@@ -345,7 +363,13 @@
       "Mobile Safari/iPhone",
       "sustained resource/thermal/battery",
       "visual analyzer"
-    ]
+    ],
+    "latest_workflow_observations": {
+      "pull_request_run": "47694880113 PASS for 56df228; artifact uploaded but not committed by workflow policy",
+      "push_run": "47694875517 FAIL at restart-recovery harness timing; real WebGPU/model/inference/continuity evidence preserved",
+      "replacement_required": true,
+      "repair": "scripts/real-webllm-e2e.mjs waits for durable task.started before reload"
+    }
   },
   "date": "2026-12-06",
   "latest_verified_implementation_commit": "78277499b84563e8d8e5d17cfeeb341f0a56a444",

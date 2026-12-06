@@ -477,9 +477,14 @@ async function main() {
   await page.locator('[data-view-link="agency"]').first().click();
   const restartApprove = await waitForVisible(page, `#agencyTaskList button[data-action="approve-task"][data-id="${restartTaskId}"]`, 'restart-recovery approval control', 30_000);
   await restartApprove.click();
-  await page.waitForTimeout(30);
+  const restartStarted = await waitForEvent(page, (event) => event.type === 'task.started' && event.payload?.task_id === restartTaskId, 'runtime restart task start', 30_000, { afterEventId: restartPlan.event.event_id });
+  const restartSnapshot = await readPersistedState(page);
+  const persistedRestartTask = restartSnapshot?.state?.tasks?.find((task) => task.id === restartTaskId);
+  if (!['running', 'verifying'].includes(persistedRestartTask?.status)) {
+    throw new Error(`Restart recovery precondition was not durably persisted: ${JSON.stringify({ taskId: restartTaskId, status: persistedRestartTask?.status || null })}`);
+  }
   await page.reload({ waitUntil: 'networkidle', timeout: 120_000 });
-  const recoveryRequired = await waitForEvent(page, (event) => event.type === 'task.recovery_required' && event.payload?.task_id === restartTaskId, 'runtime restart recovery event', 30_000, { afterEventId: restartPlan.event.event_id });
+  const recoveryRequired = await waitForEvent(page, (event) => event.type === 'task.recovery_required' && event.payload?.task_id === restartTaskId, 'runtime restart recovery event', 30_000, { afterEventId: restartStarted.event.event_id });
 
   await page.locator('[data-view-link="settings"]').first().click();
   let browserReloadLoad = null;
@@ -497,7 +502,7 @@ async function main() {
   const modelReloadBaseline = unloaded.event.event_id;
   await reloadButton.click();
   const reloaded = await waitForEvent(page, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'model reload', loadTimeoutMs, { afterEventId: modelReloadBaseline, failurePredicate: (event) => event.type === 'cognition.model_load_failed' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, failureLabel: 'model reload failure' });
-  evidence.unloadReload = { browserReloadLoad: browserReloadLoad?.event || null, unloaded: unloaded.event, reloaded: reloaded.event, resourcesAfterReload: await runtimeResources(page), restartRecovery: recoveryRequired.event };
+  evidence.unloadReload = { browserReloadLoad: browserReloadLoad?.event || null, restartStarted: restartStarted.event, unloaded: unloaded.event, reloaded: reloaded.event, resourcesAfterReload: await runtimeResources(page), restartRecovery: recoveryRequired.event };
 
   await page.locator('[data-view-link="conversation"]').first().click();
   const postLifecycleBaseline = await latestEventId(page);

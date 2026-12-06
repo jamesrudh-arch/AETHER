@@ -34,7 +34,7 @@ git diff --check
 npm run phase35:package
 ```
 
-Expected current automated result: `npm test` passes with no failures; `npm run check`, `npm run build`, the dependency audit, the canon hash check and the matrix check pass. The reviewed 408-row matrix currently records `50 VERIFIED`, `222 PARTIALLY VERIFIED`, `34 BLOCKED BY EXTERNAL REQUIREMENT`, `102 NOT TESTED` and `0 FAILED`. These commands do not prove a physical microphone, camera, Safari/iPhone, private-mode quota, battery, thermal or vision-model result.
+Expected current automated result: `npm test` passes with no failures; `npm run check`, `npm run build`, the dependency audit, the canon hash check and the matrix/package checks pass. The package check validates the 12 required handoff artifacts, 14 referenced evidence paths and 38 mapped source/test paths, including the separate external register and Phase 4 readiness document. The reviewed 408-row matrix currently records `50 VERIFIED`, `222 PARTIALLY VERIFIED`, `34 BLOCKED BY EXTERNAL REQUIREMENT`, `102 NOT TESTED` and `0 FAILED`. These commands do not prove a physical microphone, camera, Safari/iPhone, private-mode quota, battery, thermal or vision-model result.
 
 ## Evidence rules
 

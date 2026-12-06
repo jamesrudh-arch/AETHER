@@ -9,7 +9,7 @@
     "requirementCount": 408
   },
   "branch": "arena/525782f8-aether",
-  "generatedFromCommit": "78277499b84563e8d8e5d17cfeeb341f0a56a444",
+  "generatedFromCommit": "29a318419b3e5e6c6e26f6d24a4049beb17102c1",
   "statusVocabulary": [
     "VERIFIED",
     "PARTIALLY VERIFIED",
@@ -247,6 +247,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -328,6 +338,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -415,6 +435,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -520,6 +550,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -1011,6 +1051,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -1072,6 +1122,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -1164,6 +1224,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -1399,6 +1469,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -1455,6 +1535,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -1670,6 +1760,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -1726,6 +1826,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -1786,6 +1896,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -1842,6 +1962,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -1944,6 +2074,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -2416,6 +2556,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -3191,6 +3341,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -3249,6 +3409,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -3305,6 +3475,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -3384,6 +3564,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -3569,6 +3759,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -3831,6 +4031,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -3955,6 +4165,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -4011,6 +4231,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -4136,6 +4366,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -5073,6 +5313,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -5265,6 +5515,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -5452,6 +5712,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -5595,6 +5865,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -5653,6 +5933,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -5709,6 +5999,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -5964,6 +6264,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -6045,6 +6355,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -6318,6 +6638,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -6440,6 +6770,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -6496,6 +6836,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -6623,6 +6973,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -6679,6 +7039,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -6739,6 +7109,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -6797,6 +7177,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -6853,6 +7243,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -6935,6 +7335,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -7320,6 +7730,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -7376,6 +7796,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -7456,6 +7886,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -7649,6 +8089,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -7707,6 +8157,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -7763,6 +8223,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -8328,6 +8798,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -9264,6 +9744,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -9459,6 +9949,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -9515,6 +10015,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -9880,6 +10390,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -10200,6 +10720,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -10394,6 +10924,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -10624,6 +11164,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -10747,6 +11297,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -10829,6 +11389,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -10906,6 +11476,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -11051,6 +11631,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -11107,6 +11697,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -11194,6 +11794,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -11405,6 +12015,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -11490,6 +12110,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -11579,6 +12209,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -11640,6 +12280,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -11942,6 +12592,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -12032,6 +12692,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -12093,6 +12763,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -12372,6 +13052,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -12433,6 +13123,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -12498,6 +13198,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -12561,6 +13271,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -12622,6 +13342,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -13023,6 +13753,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -13084,6 +13824,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -13156,6 +13906,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -13442,6 +14202,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -14071,6 +14841,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -14127,6 +14907,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -14187,6 +14977,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -14245,6 +15045,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -14301,6 +15111,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -14456,6 +15276,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -14801,6 +15631,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -14982,6 +15822,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -15179,6 +16029,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -15573,6 +16433,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -15695,6 +16565,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -16019,6 +16899,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -16143,6 +17033,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -16261,6 +17161,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -16387,6 +17297,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -16794,6 +17714,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -17141,6 +18071,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -17464,6 +18404,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -17856,6 +18806,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -18071,6 +19031,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -18314,6 +19284,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -18384,6 +19364,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -18651,6 +19641,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -18916,6 +19916,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -18994,6 +20004,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -19259,6 +20279,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -19381,6 +20411,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -19439,6 +20479,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -19495,6 +20545,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -19620,6 +20680,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -19678,6 +20748,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -19734,6 +20814,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -19814,6 +20904,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -20121,6 +21221,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -20306,6 +21416,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -20362,6 +21482,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -20565,6 +21695,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -20717,6 +21857,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -20837,6 +21987,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -20991,6 +22151,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -21461,6 +22631,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -21929,6 +23109,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -22042,6 +23232,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -22237,6 +23437,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -22374,6 +23584,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -22432,6 +23652,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -22488,6 +23718,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -23169,6 +24409,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -23319,6 +24569,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -23688,6 +24948,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -24555,6 +25825,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -24738,6 +26018,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -24975,6 +26265,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -25509,6 +26809,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -25567,6 +26877,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -25623,6 +26943,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -25814,6 +27144,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -25870,6 +27210,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -25930,6 +27280,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -25986,6 +27346,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -26046,6 +27416,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -26102,6 +27482,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -26162,6 +27552,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -26218,6 +27618,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -26278,6 +27688,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -26336,6 +27756,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -26392,6 +27822,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -26473,6 +27913,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -26529,6 +27979,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -26615,6 +28075,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -26705,6 +28175,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -26784,6 +28264,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -26879,6 +28369,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -26961,6 +28461,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -27050,6 +28560,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -27120,6 +28640,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -27210,6 +28740,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -27295,6 +28835,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -27384,6 +28934,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -27468,6 +29028,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -27524,6 +29094,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
@@ -27659,6 +29239,16 @@
           "role": "external acceptance handoff and evidence rules"
         },
         {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
+        },
+        {
           "path": "PHASE3_5_AUDIT.md",
           "class": "environment-inventory",
           "role": "environment findings and external acceptance boundary"
@@ -27720,6 +29310,16 @@
           "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
           "class": "procedure",
           "role": "external acceptance handoff and evidence rules"
+        },
+        {
+          "path": "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+          "class": "procedure",
+          "role": "actionable external acceptance register"
+        },
+        {
+          "path": "docs/PHASE4_READINESS.md",
+          "class": "handoff",
+          "role": "independent Phase 4 scope, dependencies and entry criteria"
         },
         {
           "path": "PHASE3_5_AUDIT.md",
