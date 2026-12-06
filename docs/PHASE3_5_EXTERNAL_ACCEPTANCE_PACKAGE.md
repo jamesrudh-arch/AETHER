@@ -1,6 +1,6 @@
 # AETHER Phase 3.5 external acceptance package
 
-Date: 5 December 2026 (UTC)  
+Date: 6 December 2026 (UTC)
 Branch: `arena/525782f8-aether`  
 Controlling specification: [`AETHER_MASTER_CANON.html`](../AETHER_MASTER_CANON.html)  
 Definitive matrix: [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json)  

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-06",
   "generatedBy": "scripts/generate-phase35-matrix.mjs",
   "source": {
     "canon": "AETHER_MASTER_CANON.html",
@@ -9,7 +9,7 @@
     "requirementCount": 408
   },
   "branch": "arena/525782f8-aether",
-  "generatedFromCommit": "d2bde7c13b945fba0560c2f7d281c0c47e947943",
+  "generatedFromCommit": "fcdb98b856e7682d5694a9f00073af92ee941d3d",
   "statusVocabulary": [
     "VERIFIED",
     "PARTIALLY VERIFIED",
@@ -20,7 +20,7 @@
   "evidencePolicy": "Every row has an explicit manual-review basis. Procedure, implementation source, a test double or a generated inventory mapping is not a genuine external-runtime result. Genuine browser/device claims require the cited direct evidence bundle.",
   "manualReview": {
     "reviewer": "Arena Agent Mode",
-    "reviewedAt": "2026-12-05",
+    "reviewedAt": "2026-12-06",
     "method": "Each row was checked against the exact canon criterion, generated inventory status, mapped source/tests, preserved genuine browser evidence and named external prerequisites. Conservative inventory statuses are ceilings; only an exact preserved desktop criterion may be promoted by direct evidence.",
     "limitations": "This review validates evidence classification and package completeness. It does not manufacture missing browser, device, provider, analyzer, private-mode, quota, termination, thermal or battery observations."
   },

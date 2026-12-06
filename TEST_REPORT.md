@@ -1,6 +1,6 @@
 # AETHER Phase 3.2 test report
 
-Date: 5 December 2026 (UTC)
+Date: 6 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
 Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 

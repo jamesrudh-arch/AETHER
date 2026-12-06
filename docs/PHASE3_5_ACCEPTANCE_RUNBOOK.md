@@ -1,6 +1,6 @@
 # Phase 3.5 acceptance runbook
 
-Date: 5 December 2026 (UTC)
+Date: 6 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
 
 This runbook separates automated boundary evidence from genuine browser/device evidence. A passing Node test is never evidence of WebGPU, microphone, camera, IndexedDB quota, thermal, battery, Mobile Safari or visual-model behavior.

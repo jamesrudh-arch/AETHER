@@ -48,7 +48,8 @@
     "Added microphone mute and speech volume controls, front/rear camera switching and page visibility/pagehide sensor cleanup.",
     "Added iOS/PWA manifest metadata, low-resource avatar animation suppression and a reviewed external acceptance package.",
     "Added a manually reviewed five-vocabulary 408-row Phase 3.5 matrix and package validation command.",
-    "Normalized persisted speech rate and volume values at state migration and covered the persisted-volume constructor path."
+    "Normalized persisted speech rate and volume values at state migration and covered the persisted-volume constructor path.",
+    "Made the research Today field derive from the current UTC date instead of a stale hardcoded date."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -92,9 +93,9 @@
     "npm_test": "PASS: 110 passed, 0 failed",
     "npm_run_check": "PASS",
     "npm_run_build": "PASS: 27 deployable shell/module files; 408 canon requirements synchronized",
-    "npm_run_requirements": "PASS: 408 requirements; canon SHA synchronized",
+    "npm_run_requirements": "PASS: 408 requirements; canon SHA a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2 synchronized",
     "npm_run_phase35_matrix": "PASS: 408 reviewed rows; 50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED",
-    "npm_run_phase35_package": "PASS: matrix vocabulary, row completeness, manual-review basis and required artifacts",
+    "npm_run_phase35_package": "PASS: 408 reviewed rows; 10 required artifacts; 12 referenced evidence paths and 38 mapped source/test paths",
     "git_diff_check": "PASS",
     "meaning": "Automated evidence is supplemented by direct controlled browser evidence from runs 47662375223, 47667391104, 47668336301 and 47669683747; it does not establish untested physical-device, voice, visual, private/quota/termination, thermal or controlled battery capabilities.",
     "server_smoke": "PASS on PORT=4174: root 200 with CSP/Permissions-Policy/nosniff, health 200 configured false, unconfigured inference POST 503, traversal 403"
@@ -346,13 +347,13 @@
       "visual analyzer"
     ]
   },
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "latest_verified_implementation_commit": "d2bde7c",
   "latest_genuine_acceptance_commit": "0d26749",
   "phase35_matrix": {
     "path": "docs/PHASE3_5_REQUIREMENT_MATRIX.json",
     "schema_version": 2,
-    "reviewed_at": "2026-12-05",
+    "reviewed_at": "2026-12-06",
     "canon_sha256": "a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2",
     "requirement_count": 408,
     "counts": {

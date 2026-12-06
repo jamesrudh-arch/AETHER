@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 const CANON_PATH = 'AETHER_MASTER_CANON.html';
 const INVENTORY_PATH = 'docs/AETHER_REQUIREMENTS.json';
 const OUTPUT_PATH = process.env.AETHER_MATRIX_PATH || 'docs/PHASE3_5_REQUIREMENT_MATRIX.json';
-const MATRIX_DATE = process.env.AETHER_MATRIX_DATE || '2026-12-05';
+const MATRIX_DATE = process.env.AETHER_MATRIX_DATE || new Date().toISOString().slice(0, 10);
 const STATUS_VOCABULARY = [
   'VERIFIED',
   'PARTIALLY VERIFIED',

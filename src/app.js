@@ -25,6 +25,8 @@ const store = new AetherStore();
 // Hydrate IndexedDB/localStorage before wiring controls so an early turn cannot race a restored snapshot.
 const hydrationStartedAt = performance.now();
 await store.ready;
+const todaySourceOption = $('#researchPublished option[data-today]');
+if (todaySourceOption) todaySourceOption.value = new Date().toISOString().slice(0, 10);
 store.update((state) => {
   state.metrics.startupMs = Math.round(performance.now() - startupStartedAt);
   state.metrics.hydrationMs = Math.round(performance.now() - hydrationStartedAt);

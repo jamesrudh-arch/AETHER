@@ -1,6 +1,6 @@
 # Dependency, licence and cost register
 
-Checked for this delivery on 5 December 2026. The runtime has no compulsory paid service. The browser shell remains vanilla JavaScript, while the locked WebLLM package is an optional real-inference adapter that must be installed from `package-lock.json`.
+Checked for this delivery on 6 December 2026. The runtime has no compulsory paid service. The browser shell remains vanilla JavaScript, while the locked WebLLM package is an optional real-inference adapter that must be installed from `package-lock.json`.
 
 | Component | Role | Source / licence | Model or asset licence | Network / cost | Status and limitation |
 | --- | --- | --- | --- | --- | --- |

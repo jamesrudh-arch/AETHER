@@ -1,6 +1,6 @@
 # AETHER execution status
 
-Date: 5 December 2026 (UTC)
+Date: 6 December 2026 (UTC)
 Canon: [`AETHER_MASTER_CANON.html`](../AETHER_MASTER_CANON.html)
 Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) — 408 canon-derived requirements
 Branch: `arena/525782f8-aether`
