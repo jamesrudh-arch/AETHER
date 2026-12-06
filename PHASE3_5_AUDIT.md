@@ -3,7 +3,7 @@
 Date: 6 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
 Starting/audited commit: `0d4bee909958c784e9756e03e8bd0b5420ccb3cb` (`0d4bee9`)
-Latest implementation commit: `44552db` (`Repair concurrent durable snapshot writes`)
+Latest implementation commit: `7827749` (`Refresh Phase 3.5 finalization metadata`)
 Latest raw-evidence commit: `0d26749` (`Record real WebLLM acceptance evidence 47669683747`)
 Pull request: #1 (open)
 
