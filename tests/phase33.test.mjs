@@ -27,6 +27,7 @@ test('context budgets account for model windows and preserve the current turn', 
   });
   assert.equal(context.privateContextIncluded, true);
   assert.equal(context.messages.at(-1).content, 'current question');
+  assert.equal(context.messages.filter((message) => message.role === 'system').length, 1);
   assert.ok(context.characters <= context.budget);
 });
 
@@ -42,6 +43,7 @@ test('remote context requires separate consent and strips unrelated memory field
   const included = buildProviderContext({ provider, networkAllowed: true, sharePrivateContext: true, input: 'hello', conversation: [], memories: [{ ...privateMemory, relevanceScore: 0.9 }], evidence: [] });
   assert.equal(included.privateContextIncluded, true);
   assert.match(JSON.stringify(included.messages), /private preference/);
+  assert.equal(included.messages.filter((message) => message.role === 'system').length, 1);
   assert.doesNotMatch(JSON.stringify(included.messages), /private-session|accessCount|retention/);
   assert.deepEqual(selectContextMemories([privateMemory], { network: true }), [{ content: 'private preference', confidence: undefined }]);
 });

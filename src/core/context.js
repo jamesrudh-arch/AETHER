@@ -122,10 +122,13 @@ export function buildContextMessages({
     contextRecords.push(untrustedBlock(`EVIDENCE ${item.id || 'record'}`, `${item.content || item.text || ''}\nsource: ${item.source || 'unknown'}`));
   }
   if (contextRecords.length) {
-    const contextMessage = { role: 'system', content: contextRecords.join('\n\n') };
-    if (usedCharacters + contextMessage.content.length + reservedUserLength <= budget) {
-      messages.push(contextMessage);
-      usedCharacters += contextMessage.content.length;
+    const contextContent = contextRecords.join('\n\n');
+    if (usedCharacters + contextContent.length + reservedUserLength <= budget) {
+      // OpenAI-compatible local engines, including WebLLM, require one system
+      // message at index zero. Keep untrusted context inside that same policy
+      // envelope instead of appending a second system message.
+      messages[0].content = `${messages[0].content}\n\n${contextContent}`;
+      usedCharacters += contextContent.length + 2;
     } else {
       truncated = true;
     }
