@@ -505,6 +505,7 @@ async function main() {
   const postLifecycleInference = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'post-lifecycle genuine inference', inferenceTimeoutMs, { afterEventId: postLifecycleBaseline });
   evidence.postLifecycleInference = { event: postLifecycleInference.event, resources: await runtimeResources(page) };
   evidence.multiTab = await runMultiTabBoundary(page, context);
+  if (evidence.multiTab.status === 'FAIL') throw new Error(`Multi-tab acceptance failed: ${JSON.stringify(evidence.multiTab)}`);
   evidence.resourceSustained = {
     status: 'PARTIALLY VERIFIED',
     samples: [evidence.browser.resourcesBeforeLoad, evidence.modelLoad.resourcesAfterLoad, evidence.inference.resourcesAfterInference, evidence.postLifecycleInference.resources],

@@ -110,12 +110,17 @@ export class LocalStoragePersistence {
     return { state, backend: this.backend, status: state ? 'loaded' : 'empty', integrity: state ? 'legacy-unverified' : 'empty' };
   }
 
-  saveSync(state) {
+  saveSync(state, options = {}) {
     try {
       if (!this.storage || typeof this.storage.setItem !== 'function') throw new Error('localStorage is unavailable');
-      this.storage.setItem(this.key, JSON.stringify(state));
+      let persistedState = state;
+      if (typeof options.mergeState === 'function') {
+        const current = this.loadSync();
+        if (current) persistedState = options.mergeState(current) || state;
+      }
+      this.storage.setItem(this.key, JSON.stringify(persistedState));
       this.lastError = null;
-      return { backend: this.backend, status: 'saved', integrity: 'legacy-unverified', savedAt: nowIso() };
+      return { backend: this.backend, status: 'saved', integrity: 'legacy-unverified', savedAt: nowIso(), persistedState };
     } catch (error) {
       this.lastError = storageError(error);
       return { backend: 'memory', status: 'fallback', integrity: 'unavailable', failureCategory: classifyStorageError(error), error: this.lastError };
@@ -163,13 +168,16 @@ export class MemoryPersistence {
     return { state: this.loadSync(), backend: this.backend, status: this.state ? 'loaded' : 'empty', integrity: 'memory-only' };
   }
 
-  saveSync(state) {
-    this.state = clone(state);
-    return { backend: this.backend, status: 'saved', integrity: 'memory-only', savedAt: nowIso() };
+  saveSync(state, options = {}) {
+    const persistedState = typeof options.mergeState === 'function' && this.state
+      ? (options.mergeState(this.state) || state)
+      : state;
+    this.state = clone(persistedState);
+    return { backend: this.backend, status: 'saved', integrity: 'memory-only', savedAt: nowIso(), persistedState: clone(persistedState) };
   }
 
-  async save(state) {
-    return this.saveSync(state);
+  async save(state, options = {}) {
+    return this.saveSync(state, options);
   }
 
   async clear() {
@@ -289,10 +297,20 @@ export class IndexedDBPersistence {
     try {
       const database = await this.open();
       const transaction = database.transaction(SNAPSHOT_STORE, 'readwrite');
-      const request = transaction.objectStore(SNAPSHOT_STORE).put(createSnapshotEnvelope(state, options));
+      const objectStore = transaction.objectStore(SNAPSHOT_STORE);
+      const existingEnvelope = await requestResult(objectStore.get(SNAPSHOT_KEY));
+      let persistedState = state;
+      if (existingEnvelope && typeof options.mergeState === 'function') {
+        const validation = validateSnapshotEnvelope(existingEnvelope);
+        // A checksum failure was already surfaced by load(). The next save is
+        // the recovery write and must replace the corrupt envelope rather than
+        // falling back forever.
+        persistedState = validation.valid ? (options.mergeState(validation.state) || state) : state;
+      }
+      const request = objectStore.put(createSnapshotEnvelope(persistedState, options));
       await transactionResult(transaction, request);
       this.lastError = null;
-      return { backend: this.backend, status: 'saved', integrity: 'verified', savedAt: nowIso(), revision: options.revision || 0, writerId: options.writerId || null };
+      return { backend: this.backend, status: 'saved', integrity: 'verified', savedAt: nowIso(), revision: options.revision || 0, writerId: options.writerId || null, persistedState };
     } catch (error) {
       this.lastError = storageError(error);
       const fallback = await this.fallback.save(state, options);

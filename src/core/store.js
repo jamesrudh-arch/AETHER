@@ -346,21 +346,34 @@ export class AetherStore {
   persistNow({ broadcast = true } = {}) {
     const revision = Number(this.state.diagnostics.storageRevision || 0) + 1;
     const snapshot = this.persistenceSnapshot();
+    const baselineAtCall = clone(this.hydrationBaseline);
     snapshot.diagnostics = {
       ...(snapshot.diagnostics || {}),
       storageRevision: revision,
       storageWriterId: this.tabId
     };
-    if (typeof this.persistence.saveSync === 'function') this.updateStorageDiagnostics(this.persistence.saveSync(snapshot, { revision, writerId: this.tabId }));
+    const mergeState = (latest) => {
+      const merged = latest
+        ? mergeHydratedChanges(latest, baselineAtCall, snapshot)
+        : clone(snapshot);
+      merged.session = clone(snapshot.session);
+      return merged;
+    };
+    if (typeof this.persistence.saveSync === 'function' && !this.coordinator?.enabled) this.updateStorageDiagnostics(this.persistence.saveSync(snapshot, { revision, writerId: this.tabId, mergeState }));
     this.writeQueue = this.writeQueue.then(async () => {
       if (!this.hydrated) await this.hydrationComplete;
-      let result = await this.persistence.save(snapshot, { revision, writerId: this.tabId });
+      let result = await this.persistence.save(snapshot, { revision, writerId: this.tabId, mergeState });
       if (this.storageRecovery && result.status === 'saved') result = { ...result, status: 'recovered', recovery: this.storageRecovery };
       this.updateStorageDiagnostics({ ...result, revision, writerId: this.tabId });
       if (result.status === 'saved' || result.status === 'recovered') {
-        this.hydrationBaseline = clone(snapshot);
+        const persistedState = result.persistedState || snapshot;
+        const mergedCurrent = mergeHydratedChanges(persistedState, baselineAtCall, this.state);
+        mergedCurrent.session = clone(this.state.session);
+        this.state = mergedCurrent;
+        this.updateStorageDiagnostics({ ...result, revision, writerId: this.tabId });
+        this.hydrationBaseline = clone(persistedState);
         this.state.diagnostics.crossTabStatus = this.coordinator?.enabled ? 'ready' : 'unavailable';
-        if (broadcast && !this.crossTabMergeInProgress) this.coordinator?.publish('state-committed', { state: snapshot, revision, writerId: this.tabId });
+        if (broadcast && !this.crossTabMergeInProgress) this.coordinator?.publish('state-committed', { state: persistedState, revision, writerId: this.tabId });
       }
       return result;
     }).catch((error) => {
