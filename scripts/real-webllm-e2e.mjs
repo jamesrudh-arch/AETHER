@@ -281,7 +281,7 @@ async function main() {
   const planCreated = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'approval-bound plan creation', 30_000, { afterEventId: decision.event.event_id });
   const rejectedTaskId = planCreated.event.payload.task_id;
   const rejectedTaskBaseline = planCreated.event.event_id;
-  const rejectButton = await waitForVisible(page, `#agencyTaskList button[data-action="reject-task"][data-id="${rejectedTaskId}"]`, 'unapproved action rejection control', 30_000);
+  const rejectButton = await waitForVisible(page, `#taskList button[data-action="reject-task"][data-id="${rejectedTaskId}"]`, 'unapproved action rejection control', 30_000);
   await rejectButton.click();
   const rejected = await waitForEvent(page, (event) => event.type === 'action.cancelled' && event.payload?.task_id === rejectedTaskId, 'unapproved action rejection', 30_000, { afterEventId: rejectedTaskBaseline });
 
@@ -291,7 +291,7 @@ async function main() {
   const approvedPlan = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'second approval-bound plan', 30_000, { afterEventId: approvedDecision.event.event_id });
   const approvedTaskId = approvedPlan.event.payload.task_id;
   const approvedPlanEventId = approvedPlan.event.event_id;
-  const approveButton = await waitForVisible(page, `#agencyTaskList button[data-action="approve-task"][data-id="${approvedTaskId}"]`, 'plan approval control', 30_000);
+  const approveButton = await waitForVisible(page, `#taskList button[data-action="approve-task"][data-id="${approvedTaskId}"]`, 'plan approval control', 30_000);
   await approveButton.click();
   const approvalGranted = await waitForEvent(page, (event) => event.type === 'action.approval_granted' && event.payload?.task_id === approvedTaskId, 'explicit agency approval', 30_000, { afterEventId: approvedPlanEventId });
   const taskCompleted = await waitForEvent(page, (event) => event.type === 'task.completed' && event.payload?.task_id === approvedTaskId, 'validated local agency execution', 120_000, { afterEventId: approvalGranted.event.event_id });
@@ -313,9 +313,9 @@ async function main() {
   const activePlan = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'active-cancellation plan', 30_000, { afterEventId: activeDecision.event.event_id });
   const activeTaskId = activePlan.event.payload.task_id;
   const activePlanEventId = activePlan.event.event_id;
-  const activeApprove = await waitForVisible(page, `#agencyTaskList button[data-action="approve-task"][data-id="${activeTaskId}"]`, 'active task approval control', 30_000);
+  const activeApprove = await waitForVisible(page, `#taskList button[data-action="approve-task"][data-id="${activeTaskId}"]`, 'active task approval control', 30_000);
   await activeApprove.click();
-  const activeStop = await waitForVisible(page, `#agencyTaskList button[data-action="cancel-task"][data-id="${activeTaskId}"]`, 'active task cancellation control', 10_000);
+  const activeStop = await waitForVisible(page, `#taskList button[data-action="cancel-task"][data-id="${activeTaskId}"]`, 'active task cancellation control', 10_000);
   await activeStop.click();
   const activeCancelled = await waitForEvent(page, (event) => event.type === 'task.cancelled' && event.payload?.task_id === activeTaskId, 'active task cancellation', 30_000, { afterEventId: activePlanEventId });
 
@@ -334,7 +334,7 @@ async function main() {
   const restartDecision = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'restart-recovery model decision', inferenceTimeoutMs, { afterEventId: restartBaseline });
   const restartPlan = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'restart-recovery plan', 30_000, { afterEventId: restartDecision.event.event_id });
   const restartTaskId = restartPlan.event.payload.task_id;
-  const restartApprove = await waitForVisible(page, `#agencyTaskList button[data-action="approve-task"][data-id="${restartTaskId}"]`, 'restart-recovery approval control', 30_000);
+  const restartApprove = await waitForVisible(page, `#taskList button[data-action="approve-task"][data-id="${restartTaskId}"]`, 'restart-recovery approval control', 30_000);
   await restartApprove.click();
   await page.waitForTimeout(30);
   await page.reload({ waitUntil: 'networkidle', timeout: 120_000 });
