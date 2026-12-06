@@ -162,6 +162,15 @@ async function sendMessage(currentPage, text) {
   await currentPage.locator('#composerForm').evaluate((form) => form.requestSubmit());
 }
 
+async function clickRendered(currentPage, selector, label, timeoutMs = 30_000) {
+  await waitForVisible(currentPage, selector, label, timeoutMs);
+  await currentPage.evaluate((targetSelector) => {
+    const element = document.querySelector(targetSelector);
+    if (!element) throw new Error(`Could not click rendered control: ${targetSelector}`);
+    element.click();
+  }, selector);
+}
+
 async function writeEvidence() {
   evidence.finishedAt = now();
   evidence.finalState = page ? await readPersistedState(page).catch(() => null) : null;
@@ -320,8 +329,7 @@ async function main() {
   await page.locator('[data-view-link="agency"]').first().click();
   const activeApprove = await waitForVisible(page, `#agencyTaskList button[data-action="approve-task"][data-id="${activeTaskId}"]`, 'active task approval control', 30_000);
   await activeApprove.click();
-  const activeStop = await waitForVisible(page, `#agencyTaskList button[data-action="cancel-task"][data-id="${activeTaskId}"]`, 'active task cancellation control', 10_000);
-  await activeStop.click();
+  await clickRendered(page, `#agencyTaskList button[data-action="cancel-task"][data-id="${activeTaskId}"]`, 'active task cancellation control', 10_000);
   const activeCancelled = await waitForEvent(page, (event) => event.type === 'task.cancelled' && event.payload?.task_id === activeTaskId, 'active task cancellation', 30_000, { afterEventId: activePlanEventId });
 
   await page.locator('[data-view-link="conversation"]').first().click();
