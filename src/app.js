@@ -717,7 +717,8 @@ function submitText(text, source = 'typed') {
       generated = { ok: false, requestId: inferenceRequestId, error: error?.message || String(error), decision: { providerId: modelRegistry.activeProviderId, reason: 'orchestrator-error' } };
     }
     if (activeInferenceRequestId === inferenceRequestId) activeInferenceRequestId = null;
-    if (requestId !== requestSequence) return;
+    const staleRequest = requestId !== requestSequence;
+    if (staleRequest && !generated?.cancelled) return;
     const extractedDecision = structuredDecisionRequested && generated.ok && !generated.fallback
       ? parseModelDecision(generated.result?.text, { objective: value, context: { sessionId: store.state.session.id, currentTopic: store.state.session.currentTopic }, provenance: { providerId: generated.result?.providerId || generated.decision?.providerId || provider?.id || null, modelId: generated.result?.modelId || selectedModel?.id || null, requestId: generated.requestId, genuine: generated.genuine === true } })
       : null;
@@ -729,10 +730,12 @@ function submitText(text, source = 'typed') {
       const cancelledLatency = Math.round(performance.now() - inferenceStartedAt);
       recordResourceSample('inference-cancelled', { providerId: generated.decision?.providerId || provider?.id || 'local-rules', modelId, durationMs: cancelledLatency, contextCharacters: context.characters });
       store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || provider?.id || 'local-rules', result_provider_id: resultProviderId, model_id: modelId, execution_mode: executionMode, reason: generated.decision?.reason || 'cancelled', capability: 'conversation', request_id: generated.requestId, request_nonce: requestNonce, context_id: context.id, context_characters: context.characters, context_budget: context.budget, context_window: context.contextWindow, context_truncated: context.truncated, private_context_included: context.privateContextIncluded, context_policy: context.contextPolicy, fallback: false, genuine: false, status: 'cancelled', error: generated.error || 'inference cancelled', duration_ms: cancelledLatency, started_at: inferenceStartedAtUtc, ended_at: nowIso(), resources: generated.result?.resources || null }, { source: 'model-orchestrator', confidence: 1, status: 'cancelled' });
-      responseBusy = false;
-      $('#thinkingIndicator').hidden = true;
-      $('#streamPreview').hidden = true;
-      setRuntimeState('INTERRUPTED', 'provider inference cancelled');
+      if (!staleRequest) {
+        responseBusy = false;
+        $('#thinkingIndicator').hidden = true;
+        $('#streamPreview').hidden = true;
+        setRuntimeState('INTERRUPTED', 'provider inference cancelled');
+      }
       return;
     }
     const policyIntent = ['memory.write', 'memory.read', 'memory.delete', 'system.status'];

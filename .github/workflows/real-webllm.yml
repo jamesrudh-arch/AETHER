@@ -1,0 +1,93 @@
+name: Real WebLLM acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      use_swiftshader:
+        description: 'Allow a genuine SwiftShader WebGPU adapter when no hardware adapter is exposed'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  real-webllm:
+    name: Genuine WebLLM browser run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      AETHER_USE_SWIFTSHADER: ${{ inputs.use_swiftshader && '1' || '0' }}
+      AETHER_MODEL_LOAD_TIMEOUT_MS: '1200000'
+      AETHER_INFERENCE_TIMEOUT_MS: '300000'
+      AETHER_EVIDENCE_PATH: '${{ github.workspace }}/artifacts/real-webllm-evidence.json'
+      AETHER_SCREENSHOT_PATH: '${{ github.workspace }}/artifacts/real-webllm-final.png'
+    steps:
+      - name: Check out the acceptance branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the locked application dependencies
+        run: npm ci
+
+      - name: Locate a real browser
+        id: browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
+            if command -v "$candidate" >/dev/null 2>&1; then
+              browser_path="$(command -v "$candidate")"
+              echo "path=$browser_path" >> "$GITHUB_OUTPUT"
+              "$browser_path" --version
+              exit 0
+            fi
+          done
+          echo 'No host browser was present; provisioning Playwright Chromium.'
+          npx playwright install --with-deps chromium
+          browser_path="$(node --input-type=module -e "import { chromium } from 'playwright'; process.stdout.write(chromium.executablePath())")"
+          test -x "$browser_path"
+          echo "path=$browser_path" >> "$GITHUB_OUTPUT"
+          "$browser_path" --version
+
+      - name: Inspect browser and GPU device surface
+        run: |
+          set -euxo pipefail
+          echo "Browser: ${{ steps.browser.outputs.path }}"
+          uname -a
+          ls -la /dev/dri || true
+          ${{ steps.browser.outputs.path }} --version
+
+      - name: Start AETHER
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          npm run dev > artifacts/aether-server.log 2>&1 &
+          echo $! > artifacts/aether-server.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat artifacts/aether-server.log
+          exit 1
+
+      - name: Run the production AETHER WebLLM path in the real browser
+        env:
+          AETHER_BROWSER_EXECUTABLE: ${{ steps.browser.outputs.path }}
+        run: node scripts/real-webllm-e2e.mjs
+
+      - name: Upload raw browser/model evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-real-webllm-evidence-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
