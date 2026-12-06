@@ -1,0 +1,289 @@
+{
+  "schema_version": 2,
+  "project": "AETHER",
+  "canon": "AETHER_MASTER_CANON.html",
+  "canon_requirement_inventory": {
+    "path": "docs/AETHER_REQUIREMENTS.json",
+    "count": 408,
+    "source_sha256": "a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2"
+  },
+  "branch": "arena/525782f8-aether",
+  "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
+  "latest_verified_commit": "0d26749",
+  "pull_request": {
+    "number": 1,
+    "state": "OPEN",
+    "base": "main",
+    "head": "arena/525782f8-aether"
+  },
+  "working_tree": "CLEAN_AFTER_GENUINE_WEBLLM_ACCEPTANCE",
+  "execution_status": "PARTIALLY_VERIFIED",
+  "active_workstream": "real-provider-and-device-acceptance",
+  "current_task": "Complete the remaining Phase 3.5 browser/device gates: quota/private-mode behavior, browser-killed IndexedDB write recovery, interactive voice, Mobile Safari/iPhone, sustained resource/thermal/battery and visual-analyzer acceptance.",
+  "completed_implementation": [
+    "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
+    "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
+    "Added bounded local plan execution with dependency order, step outputs, checkpoints, cancellation, recovery and no-external-side-effect verification.",
+    "Integrated approved local task execution through the existing deterministic agency approval boundary.",
+    "Added explicit response cancellation that discards stale output instead of appending a fallback response.",
+    "Extended event envelopes with event name, component, environment, correlation/request/task IDs and duration.",
+    "Added working and project-scoped memory classes and project-aware retrieval isolation.",
+    "Added bounded remote-provider timeout handling.",
+    "Added persisted fallback policy control so provider errors can remain visible instead of silently switching.",
+    "Added durable task metadata, tool-call status and safe restart reconciliation for active local runs.",
+    "Added declared agency tool contracts, bounded tool timeouts and a 32-step/30-second local-runner safety budget.",
+    "Added exact-target WebLLM browser/WebGPU integration with model/artifact/cache provenance, streaming, structured output, cancellation, duplicate protection and unload cleanup.",
+    "Added structured model-decision validation with approval-bound planner handoff, unsafe-instruction rejection and dependency-cycle checks.",
+    "Added explicit agency permission enforcement and expanded automated coverage for duplicate execution, failure ordering, model unload and genuine/fallback provenance.",
+    "Forwarded deterministic temperature, top_p and seed controls through ModelOrchestrator to the selected provider.",
+    "Kept structured agency planning independent of prior model prose so historical output cannot consume the structured JSON budget.",
+    "Normalized genuine provider/task-result provenance to strict booleans and covered it with regression tests.",
+    "Repaired concurrent durable snapshot writes by merging each queued write against the latest IndexedDB envelope while preserving each runtime session identity.",
+    "Added explicit corrupt-envelope recovery overwrite behavior so an integrity failure is surfaced once and the replacement snapshot can be persisted.",
+    "Made the genuine acceptance workflow fail closed when the multi-tab isolation boundary reports FAIL."
+  ],
+  "dependency_graph": {
+    "canon-and-inventory": {
+      "depends_on": [],
+      "status": "IMPLEMENTED"
+    },
+    "local-runtime-and-persistence": {
+      "depends_on": [
+        "canon-and-inventory"
+      ],
+      "status": "AUTOMATED TESTED"
+    },
+    "bounded-task-and-agency-runtime": {
+      "depends_on": [
+        "local-runtime-and-persistence"
+      ],
+      "status": "AUTOMATED TESTED"
+    },
+    "real-webgpu-model-runtime": {
+      "depends_on": [
+        "local-runtime-and-persistence"
+      ],
+      "status": "REAL RUNTIME VERIFIED"
+    },
+    "browser-continuity-and-real-indexeddb": {
+      "depends_on": [
+        "real-webgpu-model-runtime"
+      ],
+      "status": "REAL RUNTIME VERIFIED"
+    },
+    "voice-vision-mobile-acceptance": {
+      "depends_on": [
+        "real-webgpu-model-runtime"
+      ],
+      "status": "NOT TESTED"
+    }
+  },
+  "automated_evidence": {
+    "npm_ci": "PASS: dependency tree previously installed from package-lock.json",
+    "npm_audit": "PASS: 0 vulnerabilities",
+    "npm_test": "PASS: 106 passed, 0 failed",
+    "npm_run_check": "PASS",
+    "npm_run_build": "PASS: 27 deployable shell/module files; 408 canon requirements synchronized",
+    "npm_run_requirements": "PASS: 408 requirements",
+    "git_diff_check": "PASS",
+    "meaning": "Automated evidence is supplemented by direct controlled browser evidence from runs 47662375223, 47667391104, 47668336301 and 47669683747; it does not establish untested physical-device, voice or visual capabilities."
+  },
+  "runtime_evidence": [
+    {
+      "scope": "local static/gateway server",
+      "status": "REAL RUNTIME VERIFIED",
+      "observations": [
+        "root 200",
+        "cognition module 200",
+        "inference health 200 configured false",
+        "unconfigured inference POST 503",
+        "traversal 403",
+        "CSP/Permissions-Policy/nosniff present"
+      ]
+    },
+    {
+      "scope": "local task runner",
+      "status": "AUTOMATED TESTED",
+      "observations": [
+        "bounded preparation completes and verifies",
+        "cancellation does not report completion",
+        "failure remains recoverable"
+      ]
+    },
+    {
+      "scope": "WebLLM adapter boundary",
+      "status": "AUTOMATED TESTED",
+      "observations": [
+        "exact catalogue model lookup",
+        "WebGPU probe reports Node unavailability honestly",
+        "engine-shaped load/progress/stream/structured-format lifecycle",
+        "load/inference cancellation and unload cleanup are covered by injected adapter tests"
+      ],
+      "limitation": "Injected engine tests are not genuine browser/model evidence; direct genuine evidence is recorded separately under run 47662375223."
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47662375223",
+      "evidence_path": "docs/real-webllm-evidence/47662375223/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "exact target model loaded through the real WebLLM artifact/cache path",
+        "genuine streamed structured planning and post-lifecycle inference used webllm/browser-webgpu with fallback false",
+        "unapproved rejection, explicit approval, bounded local execution, verification and genuine boolean task-result provenance passed",
+        "pre-inference, active-task and streaming cancellation passed",
+        "browser reload emitted task.recovery_required; model load after reload, unload/reload and recovery inference passed",
+        "zero page errors and zero failed network requests were recorded"
+      ],
+      "limitations": [
+        "no controlled model-load-failure recovery was induced",
+        "follow-up gates were run separately in 47667391104; private-mode/quota, interactive voice, physical iPhone and visual analyzer remain open"
+      ]
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47667391104",
+      "evidence_path": "docs/real-webllm-evidence/47667391104/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "controlled module-discovery/download failure recorded retryable provenance without activating the provider; restored route loaded the exact target model on retry",
+        "eight consecutive genuine turns passed with bounded context evidence and maxContextCharacters 2710",
+        "two-tab model contention was classified as coordination/contention; both tab memories persisted in IndexedDB and runtime session IDs were distinct",
+        "zero page errors; resource samples and battery snapshots were captured, while thermal telemetry and controlled battery-discharge measurement were unavailable"
+      ],
+      "limitations": [
+        "private-mode/quota and browser-killed IndexedDB write recovery remain open",
+        "no physical-device, Mobile Safari, interactive voice or genuine visual analyzer acceptance"
+      ]
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47668336301",
+      "evidence_path": "docs/real-webllm-evidence/47668336301/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "controlled module-discovery/download failure recorded retryable provenance without activating the provider; restored route loaded the exact target model on retry",
+        "eight consecutive genuine turns passed with bounded context evidence and maxContextCharacters 2971",
+        "two-tab model contention was classified as coordination/contention; both tab memories persisted in IndexedDB and runtime session IDs were distinct",
+        "zero page errors; resource samples and battery snapshots were captured, while thermal telemetry and controlled battery-discharge measurement were unavailable"
+      ],
+      "limitations": [
+        "private-mode/quota and browser-killed IndexedDB write recovery remain open",
+        "no physical-device, Mobile Safari, interactive voice or genuine visual analyzer acceptance"
+      ]
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47669683747",
+      "evidence_path": "docs/real-webllm-evidence/47669683747/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "controlled module-discovery/download failure recorded retryable provenance without activating the provider; restored route loaded the exact target model on retry",
+        "eight consecutive genuine turns passed with bounded context evidence and maxContextCharacters 2585",
+        "two-tab model contention was classified as coordination/contention; both tab memories persisted in IndexedDB and runtime session IDs were distinct",
+        "zero page errors; resource samples and battery snapshots were captured, while thermal telemetry and controlled battery-discharge measurement were unavailable"
+      ],
+      "limitations": [
+        "private-mode/quota and browser-killed IndexedDB write recovery remain open",
+        "no physical-device, Mobile Safari, interactive voice or genuine visual analyzer acceptance"
+      ]
+    }
+  ],
+  "environment_findings": {
+    "os": "Debian GNU/Linux 12 (bookworm)",
+    "node": "v22.22.3",
+    "npm": "10.9.8",
+    "browser_executables": [],
+    "navigator_gpu": false,
+    "node_webgpu_global": false,
+    "dri_device": false,
+    "ios_simulator": false,
+    "physical_iphone_13_mini": false,
+    "physical_iphone_16": false,
+    "configured_remote_provider": false,
+    "authorized_github_codespace": false,
+    "authorized_github_runner_inventory": "unavailable: GitHub API returned 403 Resource not accessible by integration"
+  },
+  "failed_operations_and_repairs": [
+    {
+      "operation": "remote provider timeout regression test",
+      "classification": "APPLICATION DEFECT",
+      "root_cause": "A fetch implementation that ignored AbortSignal could leave the provider promise pending after the controller timeout.",
+      "repair": "Added an independent Promise.race timeout while retaining AbortController cancellation.",
+      "retest": "tests/provider-boundary.test.mjs passed"
+    }
+  ],
+  "known_defects": [
+    "No physical-device, Mobile Safari, interactive voice or sustained thermal/battery evidence exists.",
+    "No visual analyzer is installed; vision remains capture-only and UNAVAILABLE for understanding.",
+    "Browser Speech Recognition/Synthesis behavior remains browser/vendor-managed and NOT TESTED.",
+    "The avatar remains a CSS state prototype without rigged viseme synchronization.",
+    "No remote upstream endpoint, model or credential is configured.",
+    "The selected model licence and artifact integrity still require review during real model acceptance.",
+    "The WebLLM lifecycle unit tests use an injected fake engine and cannot replace the direct run 47662375223 evidence.",
+    "No genuine visual analyzer is installed; vision remains capture-only and UNAVAILABLE for understanding.",
+    "Quota/private-mode behavior and browser-killed IndexedDB transaction recovery remain untested.",
+    "The WebLLM lifecycle unit tests use an injected fake engine and cannot replace direct browser/model evidence."
+  ],
+  "external_requirements": [
+    "Authorized Chromium-family browser with genuine WebGPU adapter/device and DevTools/network export.",
+    "Permitted access to the selected WebLLM model/config/tokenizer/WASM artifact hosts.",
+    "iOS Safari/PWA access on physical iPhone 13 mini and iPhone 16 for named acceptance rows."
+  ],
+  "evidence_references": [
+    "PHASE3_5_AUDIT.md",
+    "PHASE3_4_AUDIT.md",
+    "TEST_REPORT.md",
+    "docs/AETHER_REQUIREMENTS.json",
+    "docs/AETHER_EXECUTION_STATUS.md",
+    "docs/real-webllm-evidence/47662375223/evidence.json",
+    "docs/real-webllm-evidence/47667391104/evidence.json",
+    "docs/real-webllm-evidence/47667391104/final.png",
+    "docs/real-webllm-evidence/47668336301/evidence.json",
+    "docs/real-webllm-evidence/47668336301/final.png",
+    "docs/real-webllm-evidence/47669683747/evidence.json",
+    "docs/real-webllm-evidence/47669683747/final.png"
+  ],
+  "secrets_present": false,
+  "next_operation": "Run the remaining Phase 3.5 gates in appropriate browser/device environments; update only affected requirement rows and do not mark Phase 3.5 complete from desktop WebLLM evidence alone.",
+  "genuine_acceptance": {
+    "run_id": "47669683747",
+    "status": "REAL RUNTIME VERIFIED",
+    "provider_id": "webllm",
+    "model_id": "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+    "execution_mode": "browser-webgpu",
+    "fallback": false,
+    "genuine": true,
+    "streamed": true,
+    "structured_decision_valid": true,
+    "task_result_genuine": true,
+    "task_result_fallback": false,
+    "evidence_path": "docs/real-webllm-evidence/47669683747/evidence.json",
+    "additional_evidence": [
+      "47668336301",
+      "47667391104",
+      "47662375223"
+    ],
+    "controlled_failure_recovery": true,
+    "long_continuity_turns": 8,
+    "multi_tab_state_isolation": true,
+    "remaining_scope": [
+      "quota/private mode",
+      "browser-killed IndexedDB write recovery",
+      "interactive voice",
+      "Mobile Safari/iPhone",
+      "sustained resource/thermal/battery",
+      "visual analyzer"
+    ]
+  },
+  "date": "2026-12-05",
+  "latest_verified_implementation_commit": "44552db",
+  "latest_genuine_acceptance_commit": "0d26749"
+}

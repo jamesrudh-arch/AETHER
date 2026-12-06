@@ -1,0 +1,139 @@
+name: Real WebLLM acceptance
+
+on:
+  push:
+    branches:
+      - '**'
+    paths-ignore:
+      - 'docs/real-webllm-evidence/**'
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/real-webllm-evidence/**'
+  workflow_dispatch:
+    inputs:
+      use_swiftshader:
+        description: 'Allow a genuine SwiftShader WebGPU adapter when no hardware adapter is exposed'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  real-webllm:
+    name: Genuine WebLLM browser run
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      AETHER_USE_SWIFTSHADER: '0'
+      AETHER_PROBE_ONLY: '0'
+      AETHER_MODEL_LOAD_TIMEOUT_MS: '1200000'
+      AETHER_INFERENCE_TIMEOUT_MS: '300000'
+      AETHER_CONTROLLED_LOAD_FAILURE: '1'
+      AETHER_LONG_TURNS: '8'
+      AETHER_MULTITAB: '1'
+      AETHER_EVIDENCE_PATH: '${{ github.workspace }}/artifacts/real-webllm-evidence.json'
+      AETHER_SCREENSHOT_PATH: '${{ github.workspace }}/artifacts/real-webllm-final.png'
+      AETHER_HOST_GPU_EVIDENCE_PATH: '${{ github.workspace }}/artifacts/host-gpu.txt'
+    steps:
+      - name: Check out the acceptance branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the locked application dependencies
+        run: npm ci
+
+      - name: Locate a real browser
+        id: browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
+              if command -v "$candidate" >/dev/null 2>&1; then
+                browser_path="$(command -v "$candidate")"
+                echo "path=$browser_path" >> "$GITHUB_OUTPUT"
+                "$browser_path" --version
+                exit 0
+              fi
+            done
+          fi
+          echo 'No suitable host browser was present; provisioning Playwright Chromium.'
+          if [ "$RUNNER_OS" = "Linux" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
+          browser_path="$(node --input-type=module -e "import { chromium } from 'playwright'; process.stdout.write(chromium.executablePath())")"
+          test -x "$browser_path"
+          echo "path=$browser_path" >> "$GITHUB_OUTPUT"
+          "$browser_path" --version
+
+      - name: Inspect browser and GPU device surface
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          echo "Browser: ${{ steps.browser.outputs.path }}" | tee artifacts/host-gpu.txt || true
+          uname -a | tee -a artifacts/host-gpu.txt || true
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            sw_vers | tee -a artifacts/host-gpu.txt || true
+            system_profiler SPHardwareDataType SPDisplaysDataType | tee -a artifacts/host-gpu.txt || true
+            sysctl -n hw.memsize hw.ncpu | tee -a artifacts/host-gpu.txt || true
+          else
+            ls -la /dev/dri | tee -a artifacts/host-gpu.txt || true
+            lspci -nnk | tee -a artifacts/host-gpu.txt || true
+            vulkaninfo --summary 2>&1 | tee -a artifacts/host-gpu.txt || true
+          fi
+          ${{ steps.browser.outputs.path }} --version | tee -a artifacts/host-gpu.txt || true
+
+      - name: Start AETHER
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          npm run dev > artifacts/aether-server.log 2>&1 &
+          echo $! > artifacts/aether-server.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat artifacts/aether-server.log
+          exit 1
+
+      - name: Run the production AETHER WebLLM path in the real browser
+        env:
+          AETHER_BROWSER_EXECUTABLE: ${{ steps.browser.outputs.path }}
+        run: node scripts/real-webllm-e2e.mjs
+
+      - name: Persist raw acceptance evidence in the branch
+        if: always() && github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f artifacts/real-webllm-evidence.json ]; then
+            node --input-type=module -e "import { readFileSync, writeFileSync } from 'node:fs'; writeFileSync('artifacts/real-webllm-evidence.json', JSON.stringify({ schemaVersion: 1, targetModel: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', status: 'failed', failure: { name: 'workflow-prerequisite', message: 'The browser/GPU prerequisite step failed before the acceptance harness could start.' }, hostGpuEvidence: readFileSync('artifacts/host-gpu.txt', 'utf8') }, null, 2))"
+          fi
+          mkdir -p "docs/real-webllm-evidence/${GITHUB_RUN_ID}"
+          cp artifacts/real-webllm-evidence.json "docs/real-webllm-evidence/${GITHUB_RUN_ID}/evidence.json"
+          if test -f artifacts/real-webllm-final.png; then
+            cp artifacts/real-webllm-final.png "docs/real-webllm-evidence/${GITHUB_RUN_ID}/final.png"
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "docs/real-webllm-evidence/${GITHUB_RUN_ID}"
+          git commit -m "Record real WebLLM acceptance evidence ${GITHUB_RUN_ID}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Upload raw browser/model evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-real-webllm-evidence-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14

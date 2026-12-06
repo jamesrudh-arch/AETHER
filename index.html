@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d17">
+  <meta name="description" content="AETHER — a local-first multimodal interaction workspace.">
+  <title>AETHER · Local Runtime</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <a class="brand" href="#conversation" data-view-link="conversation" aria-label="AETHER home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-copy"><strong>AETHER</strong><small>LOCAL RUNTIME</small></span>
+      </a>
+      <div class="topbar-status">
+        <span class="status-dot status-dot--live"></span>
+        <span id="topbarState">IDLE</span>
+        <span class="topbar-divider"></span>
+        <span class="privacy-lock" id="topbarPrivacyLock" aria-label="Local data only">⌁</span>
+        <span class="topbar-local" id="topbarPrivacyLabel">LOCAL DATA</span>
+      </div>
+      <button class="icon-button mobile-menu-button" type="button" data-action="toggle-sidebar" aria-label="Open navigation"><span>☰</span></button>
+    </header>
+
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-inner">
+        <p class="eyebrow">Workspace</p>
+        <nav class="primary-nav">
+          <button class="nav-item is-active" type="button" data-view-link="conversation"><span class="nav-icon">◌</span><span>Conversation</span><span class="nav-ping" aria-hidden="true"></span></button>
+          <button class="nav-item" type="button" data-view-link="memory"><span class="nav-icon">◇</span><span>Memory Centre</span><span class="nav-count" id="memoryCount">0</span></button>
+          <button class="nav-item" type="button" data-view-link="intelligence"><span class="nav-icon">✦</span><span>Intelligence</span></button>
+          <button class="nav-item" type="button" data-view-link="planner"><span class="nav-icon">≡</span><span>Task Planner</span><span class="nav-count" id="planCount">0</span></button>
+          <button class="nav-item" type="button" data-view-link="research"><span class="nav-icon">⌕</span><span>Research Centre</span><span class="nav-count" id="sourceCount">0</span></button>
+          <button class="nav-item" type="button" data-view-link="agency"><span class="nav-icon">→</span><span>Agency Queue</span><span class="nav-count" id="actionCount">0</span></button>
+          <button class="nav-item" type="button" data-view-link="tools"><span class="nav-icon">⌘</span><span>Connected Tools</span></button>
+          <button class="nav-item" type="button" data-view-link="timeline"><span class="nav-icon">⋮</span><span>Event trail</span><span class="nav-count" id="eventCount">0</span></button>
+          <button class="nav-item" type="button" data-view-link="diagnostics"><span class="nav-icon">⌁</span><span>Diagnostics</span></button>
+          <button class="nav-item" type="button" data-view-link="settings"><span class="nav-icon">⊙</span><span>Settings & privacy</span></button>
+        </nav>
+
+        <div class="sidebar-session">
+          <div class="session-orbit"><span></span></div>
+          <div>
+            <p class="session-label">SESSION</p>
+            <strong id="sidebarSessionId">—</strong>
+            <small id="sidebarSessionTime">—</small>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="free-badge"><span>✦</span><span><strong>Free-first</strong><small>Local fallback · optional browser model</small></span></div>
+          <p>Browser sensors stay off until you choose to enable them.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+      <section class="view is-visible" id="view-conversation" data-view="conversation" aria-labelledby="conversation-heading">
+        <div class="view-heading conversation-heading">
+          <div>
+            <p class="eyebrow">A01 / live workspace</p>
+            <h1 id="conversation-heading">Good to meet you<span class="heading-period">.</span></h1>
+            <p class="heading-subtitle">A transparent local runtime for conversation, memory and attention.</p>
+          </div>
+          <div class="heading-actions">
+            <button class="button button-quiet" type="button" data-action="new-session"><span>＋</span> New session</button>
+          </div>
+        </div>
+
+        <div class="system-strip" role="status" aria-live="polite">
+          <div class="system-strip-main"><span class="status-dot status-dot--live"></span><strong id="runtimeStatusLabel">Runtime ready</strong><span class="system-strip-copy" id="runtimeStatusCopy">Text dialogue and structured memory are available offline.</span></div>
+          <button class="text-button" type="button" data-view-link="diagnostics">Inspect runtime <span>↗</span></button>
+        </div>
+
+        <div class="conversation-layout">
+          <section class="conversation-card panel panel-shadow" aria-label="Conversation">
+            <div class="panel-header conversation-panel-header">
+              <div class="panel-title-group"><span class="live-pulse"></span><div><span class="panel-kicker">AETHER / <span id="conversationSessionState">IDLE</span></span><h2>Conversation</h2></div></div>
+              <div class="panel-header-actions"><span class="privacy-chip" id="conversationPrivacyChip"><span>⌁</span> local</span><button class="icon-button" type="button" data-action="clear-chat" aria-label="Clear conversation" title="Clear conversation">⌫</button></div>
+            </div>
+            <div class="message-list" id="messageList" aria-live="polite" aria-label="Conversation messages"></div>
+            <div class="thinking-indicator" id="thinkingIndicator" hidden><span class="thinking-orb"><i></i><i></i><i></i></span><span>AETHER is checking context<span class="animated-ellipsis">...</span></span><button class="text-button thinking-stop" type="button" data-action="cancel-response">Stop response</button></div><div class="stream-preview" id="streamPreview" hidden aria-live="polite"></div>
+            <form class="composer" id="composerForm">
+              <label class="sr-only" for="messageInput">Message AETHER</label>
+              <textarea id="messageInput" rows="1" placeholder="Ask, reflect, or say “remember that …”" autocomplete="off"></textarea>
+              <div class="composer-footer">
+                <div class="composer-tools">
+                  <button class="round-tool" type="button" data-action="toggle-listening" aria-label="Use microphone" title="Use microphone"><span id="micIcon">♩</span></button>
+                  <button class="round-tool" type="button" data-action="toggle-speak" aria-label="Toggle automatic speech" title="Toggle automatic speech"><span id="speakIcon">◖</span></button>
+                  <span class="composer-hint" id="composerHint">Enter to send · Shift + Enter for a new line</span>
+                </div>
+                <button class="send-button" type="submit" aria-label="Send message"><span>Send</span><span class="send-arrow">↗</span></button>
+              </div>
+            </form>
+          </section>
+
+          <aside class="conversation-aside">
+            <section class="avatar-card panel panel-shadow" aria-label="AETHER digital human preview">
+              <div class="avatar-card-header"><div><span class="panel-kicker">AVATAR / PROTOTYPE</span><h2>Presence</h2></div><span class="state-badge" id="avatarStateBadge">IDLE</span></div>
+              <div class="avatar-stage" id="avatarStage" data-state="IDLE">
+                <div class="avatar-grid-lines"></div>
+                <div class="avatar-orbit avatar-orbit-one"></div><div class="avatar-orbit avatar-orbit-two"></div>
+                <div class="avatar-head"><div class="avatar-neck"></div><div class="avatar-ear avatar-ear-left"></div><div class="avatar-ear avatar-ear-right"></div><div class="avatar-face"><div class="avatar-hair"></div><div class="avatar-brow avatar-brow-left"></div><div class="avatar-brow avatar-brow-right"></div><div class="avatar-eye avatar-eye-left"><span></span></div><div class="avatar-eye avatar-eye-right"><span></span></div><div class="avatar-nose"></div><div class="avatar-mouth"><span></span></div><div class="avatar-highlight"></div></div></div>
+                <div class="avatar-caption"><span class="avatar-signal"></span><span id="avatarCaption">Ready to listen</span></div>
+              </div>
+              <div class="avatar-notice"><span>✧</span><p>CSS prototype with state-based gaze, blink and speech motion. Visemes are not model-driven yet.</p></div>
+            </section>
+
+            <section class="quick-panel panel">
+              <div class="panel-header compact"><div><span class="panel-kicker">CURRENT WORKSPACE</span><h2>Attention</h2></div><span class="attention-glyph">◎</span></div>
+              <div class="attention-row"><span class="attention-index">01</span><div><strong id="attentionTopic">first contact</strong><small>active topic</small></div><span class="attention-live">LIVE</span></div>
+              <div class="attention-row"><span class="attention-index">02</span><div><strong id="attentionGoal">Be useful without overstating capability</strong><small>current goal</small></div></div>
+              <button class="full-width-link" type="button" data-view-link="timeline">View attention trail <span>↗</span></button>
+            </section>
+
+            <section class="prompt-panel panel">
+              <div class="panel-header compact"><div><span class="panel-kicker">TRY A COMMAND</span><h2>Quick starts</h2></div><span class="spark-icon">✦</span></div>
+              <div class="quick-prompts"><button type="button" data-prompt="Remember that my preferred focus window is early morning.">Save a memory <span>↗</span></button><button type="button" data-prompt="What do you remember about me?">Inspect memory <span>↗</span></button><button type="button" data-prompt="Plan a simple morning review.">Draft a plan <span>↗</span></button></div>
+            </section>
+          </aside>
+        </div>
+
+        <div class="capability-note"><span class="capability-icon">i</span><p><strong>Honest by design.</strong> This build runs without a hosted AI model. Conversation uses a deterministic local dialogue adapter; camera, microphone and browser speech are opt-in and reported as they are.</p><button class="text-button" type="button" data-view-link="diagnostics">See capabilities <span>↗</span></button></div>
+      </section>
+
+      <section class="view" id="view-intelligence" data-view="intelligence" aria-labelledby="intelligence-heading" hidden>
+        <div class="view-heading"><div><p class="eyebrow">A01 / evidence workspace</p><h1 id="intelligence-heading">Intelligence Activity<span class="heading-period">.</span></h1><p class="heading-subtitle">Claims, evidence, contradictions and self-evaluation behind the latest response.</p></div><div class="heading-actions"><span class="runtime-chip"><span class="status-dot status-dot--live"></span><span id="analysisState">WAITING FOR A TURN</span></span></div></div>
+        <div class="memory-summary-grid intelligence-summary-grid"><div class="stat-card"><span class="stat-label">ANALYSIS CONFIDENCE</span><strong id="intelligenceConfidence">—</strong><small>workflow signal, not proof</small></div><div class="stat-card"><span class="stat-label">RESPONSE MODE</span><strong id="intelligenceMode">—</strong><small>selected from context</small></div><div class="stat-card"><span class="stat-label">UNRESOLVED CONFLICTS</span><strong id="intelligenceConflictCount">0</strong><small>requires clarification</small></div></div>
+        <div class="intelligence-layout"><section class="panel analysis-panel"><div class="panel-header"><div><span class="panel-kicker">LATEST ANALYSIS</span><h2>What AETHER represented</h2></div><span class="spark-icon">✦</span></div><div class="analysis-block"><span class="analysis-label">CLAIMS</span><div id="analysisClaimList" class="analysis-list"></div></div><div class="analysis-block"><span class="analysis-label">EVIDENCE LINKS</span><div id="analysisEvidenceList" class="analysis-list"></div></div></section><section class="panel critique-panel"><div class="panel-header"><div><span class="panel-kicker">SELF-EVALUATION</span><h2>Before presenting</h2></div><span class="critique-status" id="critiqueStatus">—</span></div><div id="critiqueList" class="critique-list"></div><div class="uncertainty-box" id="uncertaintyBox"><span>i</span><p>No response evaluation is available until a turn is processed.</p></div></section></div>
+        <section class="panel context-panel"><div class="panel-header"><div><span class="panel-kicker">CONTINUITY</span><h2>Recent context</h2></div><span class="context-count" id="contextTurnCount">0 turns</span></div><div id="contextList" class="context-list"></div></section>
+      </section>
+
+      <section class="view" id="view-planner" data-view="planner" aria-labelledby="planner-heading" hidden>
+        <div class="view-heading"><div><p class="eyebrow">A07 / objective decomposition</p><h1 id="planner-heading">Task Planner<span class="heading-period">.</span></h1><p class="heading-subtitle">Turn a desired outcome into inspectable steps, dependencies, risks and completion criteria.</p></div><div class="heading-actions"><button class="button button-primary" type="button" data-action="focus-plan-form">＋ Draft plan</button></div></div>
+        <div class="planner-layout"><section class="panel planner-form-panel"><div class="panel-header"><div><span class="panel-kicker">NEW OBJECTIVE</span><h2>What outcome do you want?</h2></div><span class="planner-glyph">≡</span></div><p class="panel-description">Planning produces a proposal. It does not grant permission to send, publish, spend, delete or change external state.</p><form id="planForm" class="stack-form"><label>Objective<textarea id="planObjective" rows="4" required placeholder="For example: plan a local weekly review without sending anything externally."></textarea></label><button class="button button-primary" type="submit">Create inspectable plan <span>↗</span></button></form></section><section class="panel plan-list-panel"><div class="panel-header"><div><span class="panel-kicker">PLAN RECORDS</span><h2>Plans</h2></div><span class="context-count" id="planListCount">0 plans</span></div><div id="planList" class="plan-list"></div></section></div>
+      </section>
+
+      <section class="view" id="view-research" data-view="research" aria-labelledby="research-heading" hidden>
+        <div class="view-heading"><div><p class="eyebrow">A05 / source ledger</p><h1 id="research-heading">Research Centre<span class="heading-period">.</span></h1><p class="heading-subtitle">Ingest sources explicitly, compare evidence and keep insufficiency visible.</p></div><div class="heading-actions"><span class="privacy-chip"><span>⌁</span> no hidden fetch</span></div></div>
+        <div class="research-layout"><section class="panel research-form-panel"><div class="panel-header"><div><span class="panel-kicker">INGEST SOURCE</span><h2>Add evidence</h2></div><span class="research-glyph">⌕</span></div><p class="panel-description">Paste the source title and excerpt you actually reviewed. AETHER will not claim to have fetched arbitrary URLs from this browser.</p><form id="researchForm" class="stack-form"><label>Question or topic<input id="researchQuestion" type="text" placeholder="What are we trying to establish?"></label><label>Source title<input id="researchTitle" type="text" required placeholder="Official documentation, paper or note"></label><label>URL<input id="researchUrl" type="url" placeholder="https://…"></label><div class="form-two-col"><label>Source class<select id="researchSourceType"><option value="official">Official / primary</option><option value="peerReviewed">Peer reviewed</option><option value="documentation">Technical documentation</option><option value="reputableSecondary">Reputable secondary</option><option value="userProvided">User provided</option><option value="unknown">Unknown</option></select></label><label>Published<select id="researchPublished"><option value="">Unknown date</option><option value="2026-12-05">Today</option></select></label></div><label>Excerpt or notes<textarea id="researchExcerpt" rows="6" required placeholder="Paste the relevant excerpt or write a clearly labelled note."></textarea></label><button class="button button-primary" type="submit">Ingest source locally <span>↗</span></button></form></section><section class="panel source-list-panel"><div class="panel-header"><div><span class="panel-kicker">SOURCE LEDGER</span><h2>Ingested sources</h2></div><span class="context-count" id="sourceListCount">0 sources</span></div><div id="sourceList" class="source-list"></div></section></div>
+        <section class="panel report-panel"><div class="panel-header"><div><span class="panel-kicker">EVIDENCE REPORT</span><h2>Compare what the sources say</h2></div><button class="button button-quiet" type="button" data-action="run-research">Run comparison <span>↗</span></button></div><div id="researchReport" class="research-report"></div></section>
+      </section>
+
+      <section class="view" id="view-agency" data-view="agency" aria-labelledby="agency-heading" hidden>
+        <div class="view-heading"><div><p class="eyebrow">A08 / permission boundary</p><h1 id="agency-heading">Agency Queue<span class="heading-period">.</span></h1><p class="heading-subtitle">Every proposed action is classified, previewed, approved or rejected, and retained in an audit record.</p></div><div class="heading-actions"><span class="runtime-chip"><span class="status-dot status-dot--live"></span><span id="agencyPendingCount">0 pending</span></span></div></div>
+        <div class="agency-layout"><section class="panel agency-policy-panel"><div class="panel-header"><div><span class="panel-kicker">ACTION POLICY</span><h2>Risk classes</h2></div><span class="agency-glyph">→</span></div><div class="policy-class-list"><div><span class="policy-class-dot read-only"></span><div><strong>Read-only</strong><small>May inspect local data without external side effects.</small></div></div><div><span class="policy-class-dot reversible"></span><div><strong>Reversible</strong><small>Can be undone or exported; still recorded.</small></div></div><div><span class="policy-class-dot consequential"></span><div><strong>Consequential</strong><small>Requires a matching approval token.</small></div></div><div><span class="policy-class-dot irreversible"></span><div><strong>Irreversible</strong><small>Blocked unless explicitly approved and connected.</small></div></div></div></section><section class="panel action-list-panel"><div class="panel-header"><div><span class="panel-kicker">AUDIT RECORDS</span><h2>Actions</h2></div><span class="context-count" id="actionListCount">0 actions</span></div><div id="agencyActionList" class="agency-action-list"></div></section></div>
+        <section class="panel agency-task-panel"><div class="panel-header"><div><span class="panel-kicker">PLAN APPROVALS</span><h2>Pending plans</h2></div><span class="context-count" id="agencyTaskCount">0 plans</span></div><div id="agencyTaskList" class="task-list"></div></section>
+      </section>
+
+      <section class="view" id="view-tools" data-view="tools" aria-labelledby="tools-heading" hidden>
+        <div class="view-heading"><div><p class="eyebrow">A09 / tool registry</p><h1 id="tools-heading">Connected Tools<span class="heading-period">.</span></h1><p class="heading-subtitle">Tools are registered with capabilities and risk classes before the intelligence core can propose them.</p></div></div>
+        <section class="panel tools-panel"><div class="panel-header"><div><span class="panel-kicker">LOCAL REGISTRY</span><h2>Available tools</h2></div><span class="privacy-chip"><span>⌁</span> local only</span></div><div id="toolRegistryList" class="tool-registry-list"></div></section>
+        <div class="capability-note"><span class="capability-icon">i</span><p><strong>No external integrations are connected.</strong> File, messaging, payment and publishing tools are intentionally absent. A future connector must declare its risk class, preview, approval requirements and audit hooks.</p></div>
+      </section>
+
+      <section class="view" id="view-memory" data-view="memory" aria-labelledby="memory-heading" hidden>
+        <div class="view-heading"><div><p class="eyebrow">A04 / source of truth</p><h1 id="memory-heading">Memory<span class="heading-period">.</span></h1><p class="heading-subtitle">User-controlled records with provenance, confidence and deletion.</p></div><div class="heading-actions"><button class="button button-primary" type="button" data-action="focus-memory-form">＋ Add memory</button></div></div>
+        <div class="memory-summary-grid"><div class="stat-card"><span class="stat-label">ACTIVE RECORDS</span><strong id="memoryTotal">0</strong><small>across local store</small></div><div class="stat-card"><span class="stat-label">USER-APPROVED</span><strong id="memoryApproved">0</strong><small>explicitly saved</small></div><div class="stat-card"><span class="stat-label">RETENTION</span><strong>LOCAL</strong><small>editable and deletable</small></div></div>
+        <div class="memory-layout">
+          <section class="panel memory-form-panel" id="memoryFormPanel"><div class="panel-header"><div><span class="panel-kicker">WRITE REQUEST</span><h2>Add a memory</h2></div><span class="memory-lock">⌁</span></div><p class="panel-description">Only save information you are comfortable keeping in this browser. A record never leaves this device through the AETHER runtime.</p><form id="memoryForm" class="stack-form"><label>What should AETHER remember?<textarea id="memoryContent" rows="4" required placeholder="For example: I prefer concise summaries before detailed explanations."></textarea></label><div class="form-two-col"><label>Memory class<select id="memoryType"><option value="working">Working · temporary context</option><option value="semantic">Semantic · stable fact</option><option value="project">Project · scoped decision</option><option value="episodic">Episodic · dated event</option><option value="procedural">Procedural · preference</option><option value="environmental">Environmental · place/object</option><option value="reflective">Reflective · learning note</option></select></label><label>Confidence<select id="memoryConfidence"><option value="1">Certain · user approved</option><option value="0.8">High · confirmed</option><option value="0.6">Tentative · review later</option></select></label></div><label>Project scope <input id="memoryProject" type="text" value="aether" maxlength="80" placeholder="Leave blank for general memory"></label><button class="button button-primary" type="submit">Save to local memory <span>↗</span></button><p class="form-footnote"><span>✦</span> Provenance and timestamps are attached automatically.</p></form></section>
+          <section class="panel memory-list-panel"><div class="panel-header"><div><span class="panel-kicker">RETRIEVABLE RECORDS</span><h2>Your memories</h2></div><div class="filter-wrap"><label class="sr-only" for="memorySearch">Search memories</label><input id="memorySearch" type="search" placeholder="Search…"><label class="sr-only" for="memoryFilter">Filter memories</label><select id="memoryFilter"><option value="all">All classes</option><option value="working">Working</option><option value="semantic">Semantic</option><option value="project">Project</option><option value="episodic">Episodic</option><option value="procedural">Procedural</option><option value="environmental">Environmental</option><option value="reflective">Reflective</option></select></div></div><div class="memory-list" id="memoryList"></div></section>
+        </div>
+      </section>
+
+      <section class="view" id="view-timeline" data-view="timeline" aria-labelledby="timeline-heading" hidden>
+        <div class="view-heading"><div><p class="eyebrow">A02 / shared event stream</p><h1>Event trail<span class="heading-period">.</span></h1><p class="heading-subtitle">The ordered record behind attention, dialogue, sensors and actions.</p></div><div class="heading-actions"><button class="button button-quiet" type="button" data-action="export-data">Export JSON <span>↓</span></button><button class="button button-quiet" type="button" data-action="clear-events">Clear trail</button></div></div>
+        <div class="timeline-toolbar panel"><div class="timeline-intro"><span class="timeline-live-dot"></span><div><strong id="timelineCountLabel">0 events retained</strong><small>Bounded to the latest 320 events · local only</small></div></div><label class="select-label">Show<select id="eventFilter"><option value="all">All events</option><option value="dialogue">Dialogue</option><option value="memory">Memory</option><option value="camera">Camera</option><option value="audio">Audio</option><option value="system">System</option><option value="action">Action</option></select></label></div>
+        <div class="timeline-list" id="timelineList"></div>
+      </section>
+
+      <section class="view" id="view-diagnostics" data-view="diagnostics" aria-labelledby="diagnostics-heading" hidden>
+        <div class="view-heading"><div><p class="eyebrow">A00 / runtime audit</p><h1>Diagnostics<span class="heading-period">.</span></h1><p class="heading-subtitle">What is available, what is measured, and what remains unverified.</p></div><div class="heading-actions"><span class="runtime-chip"><span class="status-dot status-dot--live"></span><span id="diagnosticRuntimeState">IDLE</span></span></div></div>
+        <div class="diagnostics-grid">
+          <section class="panel runtime-health-panel"><div class="panel-header"><div><span class="panel-kicker">RUNTIME HEALTH</span><h2>Signal overview</h2></div><span class="health-score" id="healthScore">—</span></div><div class="health-rows"><div class="health-row"><span class="health-icon health-icon-good">✓</span><div><strong>Persistent storage</strong><small id="storageHealth">Restoring browser storage</small></div><span class="health-status" id="storageHealthBadge">—</span></div><div class="health-row"><span class="health-icon health-icon-neutral">T</span><div><strong>Dialogue adapter</strong><small id="dialogueHealth">Provider validation pending first inference</small></div><span class="health-status" id="dialogueHealthBadge">CATALOGUED</span></div><div class="health-row"><span class="health-icon health-icon-neutral">M</span><div><strong>Microphone / ASR</strong><small id="micHealth">Checking browser support</small></div><span class="health-status" id="micHealthBadge">—</span></div><div class="health-row"><span class="health-icon health-icon-neutral">V</span><div><strong>Camera capture</strong><small id="cameraHealth">Permission is not requested on load</small></div><span class="health-status" id="cameraHealthBadge">OFF</span></div><div class="health-row"><span class="health-icon health-icon-neutral">S</span><div><strong>Speech output</strong><small id="speechHealth">Checking browser support</small></div><span class="health-status" id="speechHealthBadge">—</span></div><div class="health-row"><span class="health-icon health-icon-neutral">I</span><div><strong>Image understanding</strong><small id="visionHealth">Capture/stage only; no visual analyzer is installed</small></div><span class="health-status" id="visionHealthBadge">NO MODEL</span></div></div></section>
+          <section class="panel metrics-panel"><div class="panel-header"><div><span class="panel-kicker">SESSION METRICS</span><h2>Measured here</h2></div><span class="metrics-spark">∿</span></div><div class="metric-grid"><div><strong id="metricTurns">0</strong><small>conversation turns</small></div><div><strong id="metricLatency">—</strong><small>response start · ms</small></div><div><strong id="metricStartup">—</strong><small>startup · ms</small></div><div><strong id="metricModelLoad">—</strong><small>last model load · ms</small></div><div><strong id="metricRetrievals">0</strong><small>memory retrievals</small></div><div><strong id="metricSamples">0</strong><small>camera samples</small></div><div><strong id="metricResourceSamples">0</strong><small>resource samples</small></div></div><div class="measurement-note"><span>i</span><p>Metrics are observations from this browser session, not performance claims for an iPhone 13 mini.</p></div></section>
+        </div>
+        <div class="diagnostics-grid diagnostics-grid-lower">
+          <section class="panel sensor-panel"><div class="panel-header"><div><span class="panel-kicker">OPTIONAL SENSORS</span><h2>Permissioned inputs</h2></div><span class="sensor-status" id="sensorStatus">OFFLINE</span></div><p class="panel-description">Nothing is requested automatically. Enable a sensor only after reading its current limitation.</p><div class="sensor-stage"><video id="cameraPreview" playsinline muted aria-label="Camera preview"></video><div class="camera-placeholder" id="cameraPlaceholder"><span class="camera-glyph">◉</span><strong>Camera is off</strong><small>When enabled, frames stay in this page until you stop it. No object model is bundled.</small></div><canvas id="cameraCanvas" hidden></canvas></div><div class="sensor-actions"><button class="button button-primary" type="button" data-action="toggle-camera" id="cameraButton">Enable camera</button><button class="button button-quiet" type="button" data-action="capture-camera" id="captureButton" disabled>Capture frame</button></div><p class="sensor-footnote" id="cameraFootnote">Browser permission and iOS lifecycle rules apply. Background or locked-device monitoring is not supported.</p><div class="vision-input-block"><div class="vision-input-heading"><div><span class="panel-kicker">IMAGE BOUNDARY</span><strong>Stage an image for an explicit analyzer</strong></div><span class="sensor-status" id="visionStatus">CAPTURE ONLY</span></div><p class="sensor-footnote">Selecting or capturing an image does not mean AETHER understands it. No visual analyzer is bundled in this build, so analysis remains unavailable until a real visual analyzer is registered.</p><div class="sensor-actions"><button class="button button-quiet" type="button" data-action="select-image">Select image</button><button class="button button-quiet" type="button" data-action="analyze-image" id="analyzeImageButton" disabled>Analyze image</button><button class="button button-quiet" type="button" data-action="clear-image" id="clearImageButton" disabled>Clear</button><input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div><p class="sensor-footnote" id="visionFootnote" aria-live="polite">No image staged.</p></div></section>
+          <section class="panel state-panel"><div class="panel-header"><div><span class="panel-kicker">COGNITIVE LOOP</span><h2>Current state</h2></div><span class="loop-glyph">↻</span></div><div class="state-diagram"><div class="state-node is-current" id="stateNodeCurrent"><span>01</span><strong id="stateNodeLabel">IDLE</strong><small>interaction state</small></div><div class="state-arrow">→</div><div class="state-node"><span>02</span><strong>ATTENTION</strong><small id="stateNodeAttention">first contact</small></div><div class="state-arrow">→</div><div class="state-node"><span>03</span><strong>POLICY</strong><small>local + user-approved</small></div></div><div class="policy-list"><div><span class="policy-check">✓</span><span>External actions require approval</span></div><div><span class="policy-check">✓</span><span>Inferences are not saved as facts</span></div><div><span class="policy-check">✓</span><span>Sensor state is visible</span></div></div></section>
+        </div>
+        <section class="panel capability-panel"><div class="panel-header"><div><span class="panel-kicker">CAPABILITY REGISTER</span><h2>Implemented vs. unverified</h2></div><button class="text-button" type="button" data-action="copy-report">Copy audit summary <span>↗</span></button></div><div class="capability-table" id="capabilityTable"></div></section>
+        <section class="panel task-panel"><div class="panel-header"><div><span class="panel-kicker">A08 / POLICY GATE</span><h2>Agency queue</h2></div><span class="task-glyph">→</span></div><p class="panel-description">Plans remain paused until approval. Approved plans run only the bounded local preparation and verification path; no external service or consequential side effect is connected in this build.</p><div class="task-list" id="taskList"></div></section>
+      </section>
+
+      <section class="view" id="view-settings" data-view="settings" aria-labelledby="settings-heading" hidden>
+        <div class="view-heading"><div><p class="eyebrow">A06 / identity & controls</p><h1>Settings<span class="heading-period">.</span></h1><p class="heading-subtitle">Tune the visible identity and keep control of your local data.</p></div></div>
+        <div class="settings-layout"><section class="panel settings-form-panel"><div class="panel-header"><div><span class="panel-kicker">IDENTITY</span><h2>How AETHER presents</h2></div><span class="identity-mark">✦</span></div><form id="settingsForm" class="stack-form"><div class="form-two-col"><label>System name<input id="identityName" type="text" maxlength="24" required></label><label>Your name<input id="identityUserName" type="text" maxlength="32" required></label></div><label>Communication style<input id="identityPersonality" type="text" maxlength="80" placeholder="calm, precise, curious"></label><label class="toggle-row"><span><strong>Speak responses automatically</strong><small>Uses the browser Speech Synthesis API when available.</small></span><input id="autoSpeakSetting" type="checkbox"><span class="toggle-control"></span></label><label class="toggle-row"><span><strong>Low-resource mode</strong><small>Reduces animation intensity and avoids future high-load defaults.</small></span><input id="lowResourceSetting" type="checkbox"><span class="toggle-control"></span></label><label class="toggle-row"><span><strong>Retain conversation history</strong><small>Off by default. Current turns remain visible until reload; explicit export still includes them.</small></span><input id="saveConversationSetting" type="checkbox"><span class="toggle-control"></span></label><label>Preferred browser voice<select id="voiceSetting"><option value="">Browser default</option></select></label><label>Speech rate <input id="speechRateSetting" type="range" min="0.5" max="2" step="0.05" value="0.98"><output id="speechRateValue" for="speechRateSetting">0.98×</output><small>Browser speech processing is vendor-managed or unverified; offline recognition is not claimed.</small></label><button class="button button-primary" type="submit">Save settings <span>↗</span></button><p class="form-save-status" id="settingsSaveStatus" aria-live="polite"></p></form></section><section class="panel data-panel"><div class="panel-header"><div><span class="panel-kicker">DATA CONTROL</span><h2>Export or reset</h2></div><span class="data-lock">⌁</span></div><p class="panel-description">IndexedDB is the primary local store when available, with a detectable localStorage or memory fallback. Export a checksummed portable JSON backup before clearing it.</p><div class="data-actions"><button class="button button-quiet" type="button" data-action="export-data">Download JSON backup <span>↓</span></button><button class="button button-quiet" type="button" data-action="import-data">Import JSON backup <span>↑</span></button><button class="button button-danger" type="button" data-action="reset-data">Reset local runtime</button><input id="importDataInput" type="file" accept="application/json,.json" hidden></div><div class="data-warning"><span>!</span><p>Reset removes conversation, memories, events and settings from this browser. It cannot be undone unless you exported a backup.</p></div><div class="about-runtime"><span class="about-logo">A</span><div><strong>AETHER local runtime</strong><small>v0.2.1 · free-first · local fallback + optional browser inference</small></div></div></section></div>
+        <div class="settings-lower-grid"><section class="panel model-settings-panel"><div class="panel-header"><div><span class="panel-kicker">A09 / MODEL ROUTING</span><h2>Model settings</h2></div><span class="model-glyph">⌁</span></div><p class="panel-description">The local rules route is the offline default. Every provider stays catalogued until its prerequisites and a real inference request validate it; browser model downloads are separate from the server-managed gateway.</p><div id="modelProviderList" class="model-provider-list"></div><p class="form-save-status" id="modelLoadStatus" aria-live="polite"></p><label class="toggle-row settings-toggle"><span><strong>Allow network providers</strong><small>Off by default. Does not create an API key or connect a provider by itself.</small></span><input id="networkModelSetting" type="checkbox"><span class="toggle-control"></span></label><label class="toggle-row settings-toggle"><span><strong>Share bounded private context remotely</strong><small>Off by default. If enabled, only selected memory/evidence context may accompany a remote request after network policy is enabled.</small></span><input id="sharePrivateContextSetting" type="checkbox"><span class="toggle-control"></span></label><label class="toggle-row settings-toggle"><span><strong>Allow deterministic fallback</strong><small>When off, a provider failure remains an error instead of switching to local rules.</small></span><input id="fallbackModelSetting" type="checkbox"><span class="toggle-control"></span></label><button class="button button-quiet settings-save-network" type="button" data-action="save-model-policy">Save model policy</button></section><section class="panel privacy-security-panel"><div class="panel-header"><div><span class="panel-kicker">A10 / PRIVACY & SECURITY</span><h2>Data boundary</h2></div><span class="privacy-glyph">⌁</span></div><div class="privacy-facts"><div><span>01</span><div><strong>Storage</strong><small>IndexedDB is preferred, with localStorage/memory fallback. Data is not encrypted at rest in this PWA.</small></div></div><div><span>02</span><div><strong>Sensors</strong><small>Camera and microphone are off until an explicit user action and remain visible in Diagnostics.</small></div></div><div><span>03</span><div><strong>Credentials</strong><small>No API key, token or password is accepted into frontend state. Remote providers require a user-controlled backend.</small></div></div><div><span>04</span><div><strong>Remote context</strong><small>Network policy and bounded private-context sharing are separate opt-ins. Without both, memories and history stay out of remote requests.</small></div></div><div><span>05</span><div><strong>Deletion</strong><small>Use reset or individual memory deletion. Export a backup first if the data is needed later.</small></div></div></div></section></div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="mobile-nav-item is-active" type="button" data-view-link="conversation"><span>◌</span><small>Talk</small></button>
+      <button class="mobile-nav-item" type="button" data-view-link="intelligence"><span>✦</span><small>Think</small></button>
+      <button class="mobile-nav-item" type="button" data-view-link="planner"><span>≡</span><small>Plan</small></button>
+      <button class="mobile-nav-item" type="button" data-view-link="research"><span>⌕</span><small>Research</small></button>
+      <button class="mobile-nav-item" type="button" data-view-link="settings"><span>⊙</span><small>More</small></button>
+    </nav>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close icon-button" type="button" data-action="close-modal" aria-label="Close">×</button><span class="eyebrow" id="modalEyebrow">CONFIRMATION</span><h2 id="modalTitle">Confirm action</h2><p id="modalBody"></p><div class="modal-actions"><button class="button button-quiet" type="button" data-action="close-modal">Cancel</button><button class="button button-danger" type="button" id="modalConfirm">Confirm</button></div></section></div>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

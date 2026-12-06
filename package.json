@@ -1,0 +1,22 @@
+{
+  "name": "aether-local-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AETHER — a free-first, local-first multimodal interaction shell with an optional browser inference adapter.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node scripts/build.mjs",
+    "requirements": "node scripts/generate-requirements.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check server.mjs && node --check scripts/build.mjs && node --check scripts/generate-requirements.mjs && node --check sw.js && node --check src/app.js && node --check src/core/store.js && node --check src/core/persistence.js && node --check src/core/agency.js && node --check src/core/context.js && node --check src/core/cognition.js && node --check src/core/engine.js && node --check src/core/intelligence.js && node --check src/core/memory.js && node --check src/core/models.js && node --check src/core/coordinator.js && node --check src/core/model-lease.js && node --check src/core/personality.js && node --check src/core/planner.js && node --check src/core/providers/remote.js && node --check src/core/providers/webllm.js && node --check src/core/research.js && node --check src/core/sensors.js && node --check src/core/voice.js && node --check src/core/vision.js && node --check src/core/runtime.js && node --check src/core/tasks.js && node --check scripts/real-webllm-e2e.mjs"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
+    "playwright": "^1.65.2"
+  }
+}
