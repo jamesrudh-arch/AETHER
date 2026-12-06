@@ -11,7 +11,7 @@ Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` — 408 rows;
 External handoff: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`.
 External register: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`.
 Phase 4 handoff: `docs/PHASE4_READINESS.md`.
-PR: #1 open/`UNSTABLE` against `main`
+PR: #1 open, merge state `CLEAN`, against `main`
 
 ## Current state
 
@@ -26,7 +26,7 @@ Phase 3.5 engineering implementation is **COMPLETE**: repository-solvable work a
 - Local static/gateway smoke behavior: **REAL RUNTIME VERIFIED**
 - WebLLM catalogue and prerequisite probe: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
 - Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104`, `47668336301`, `47669683747` and repaired rerun `47707574234`
-- Latest GitHub Actions result: push run `47707574234` **PASS** and committed evidence at `e03589f`; the matching PR run `47707578302` **PASS**. The latest PR-triggered run `47708548336` is `action_required`, so PR #1 remains open/`UNSTABLE` even though the genuine push and browser jobs passed.
+- Latest GitHub Actions result: push run `47707574234` **PASS** and committed evidence at `e03589f`; the matching PR run `47707578302` **PASS**. The latest PR-triggered run `47708548336` is `action_required` with no browser job; at current head `8db41bf`, PR #1 remains open and GitHub reports merge state `CLEAN` even though the genuine push and browser jobs passed.
 - Restart recovery: **REAL RUNTIME VERIFIED** in `47707574234` after the harness waited for durable `task.started`, checked persisted `running`/`verifying` state, reloaded, and observed `task.recovery_required`.
 - Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised desktop single-tab and two-tab paths
 - Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301`, `47669683747` and `47707574234`
