@@ -94,13 +94,16 @@ test('WebLLM adapter passes the selected model configuration through a real engi
   assert.equal(loaded.cacheBackend, 'cache');
   assert.equal(calls.find((call) => call.type === 'construct').config.appConfig.model_list[0].model_id, modelId);
   assert.equal(calls.find((call) => call.type === 'construct').config.appConfig.cacheBackend, 'cache');
-  const result = await provider.generate({ messages: [{ role: 'user', content: 'hello' }] }, { modelId, stream: true, requestId: 'req-webllm', responseFormat: { type: 'json_object' }, onChunk: () => undefined });
+  const result = await provider.generate({ messages: [{ role: 'user', content: 'hello' }], temperature: 0, topP: 1, seed: 42 }, { modelId, stream: true, requestId: 'req-webllm', responseFormat: { type: 'json_object' }, onChunk: () => undefined });
   assert.equal(result.text, 'genuine response');
   assert.equal(result.genuine, true);
   assert.equal(result.providerId, 'webllm');
   assert.equal(result.executionMode, 'browser-webgpu');
   assert.equal(result.requestId, 'req-webllm');
   assert.equal(calls.find((call) => call.type === 'generate').payload.response_format.type, 'json_object');
+  assert.equal(calls.find((call) => call.type === 'generate').payload.temperature, 0);
+  assert.equal(calls.find((call) => call.type === 'generate').payload.top_p, 1);
+  assert.equal(calls.find((call) => call.type === 'generate').payload.seed, 42);
   assert.ok(progress.some((report) => report.phase === 'ready'));
   await provider.dispose?.();
 });

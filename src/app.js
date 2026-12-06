@@ -706,6 +706,9 @@ function submitText(text, source = 'typed') {
         preferredProviderId: modelRegistry.activeProviderId,
         requestId: inferenceRequestId,
         stream: true,
+        temperature: structuredDecisionRequested ? 0 : undefined,
+        topP: structuredDecisionRequested ? 1 : undefined,
+        seed: structuredDecisionRequested ? 42 : undefined,
         responseFormat: structuredDecisionRequested ? MODEL_DECISION_RESPONSE_FORMAT : null,
         onChunk: (chunk) => {
           if (requestId !== requestSequence) return;
@@ -751,7 +754,7 @@ function submitText(text, source = 'typed') {
       : providerFailureNoFallback
         ? { ...localBaseline, text: `The selected provider did not return a response (${generated.error || 'unknown provider error'}). Deterministic fallback is disabled, so no substitute answer was generated.`, source: 'provider-error', confidence: 0, responseMode: 'error' }
         : structuredDecisionFailure
-          ? { ...localBaseline, text: 'The selected model returned an invalid decision envelope. No plan was created and no tool was proposed.', source: 'provider-error', confidence: 0, responseMode: 'error', modelDecisionError: extractedDecision?.errors || ['invalid decision envelope'] }
+          ? { ...localBaseline, plan: null, text: 'The selected model returned an invalid decision envelope. No plan was created and no tool was proposed.', source: 'provider-error', confidence: 0, responseMode: 'error', modelDecisionError: extractedDecision?.errors || ['invalid decision envelope'] }
           : usesStructuredModelDecision
             ? reviewExternalResponse({ input: value, text: extractedDecision.assistantText, baseResult: { ...localBaseline, intent: extractedDecision.intent, plan: extractedDecision.plan, modelDecision: extractedDecision.decision, source: 'model-provider', confidence: 0.8 }, state: store.state })
             : usesModelText
@@ -763,7 +766,7 @@ function submitText(text, source = 'typed') {
       state.metrics.inferenceLatencies.push(inferenceLatency);
       if (state.metrics.inferenceLatencies.length > 30) state.metrics.inferenceLatencies.shift();
     }, 'cognition.inference_measured');
-    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', result_provider_id: resultProviderId, model_id: modelId, execution_mode: executionMode, reason: generated.decision?.reason || 'fallback', capability: 'conversation', request_id: generated.requestId, request_nonce: requestNonce, context_id: context.id, context_characters: context.characters, context_budget: context.budget, context_window: context.contextWindow, context_truncated: context.truncated, private_context_included: context.privateContextIncluded, context_policy: context.contextPolicy, fallback: Boolean(generated.fallback), genuine: generated.genuine === true, status: inferenceStatus, error: generated.error || generated.providerError || null, duration_ms: inferenceLatency, started_at: inferenceStartedAtUtc, ended_at: nowIso(), streamed: Boolean(generated.result?.streamed), structured_decision_requested: structuredDecisionRequested, structured_decision_valid: extractedDecision?.valid === true, model_intent: extractedDecision?.intent || result.intent || localBaseline.intent, model_decision: extractedDecision?.decision || null, resources: generated.result?.resources || null }, { source: 'model-orchestrator', confidence: 1, status: inferenceStatus });
+    store.addEvent('cognition.model_decision', { provider_id: generated.decision?.providerId || 'local-rules', result_provider_id: resultProviderId, model_id: modelId, execution_mode: executionMode, reason: generated.decision?.reason || 'fallback', capability: 'conversation', request_id: generated.requestId, request_nonce: requestNonce, context_id: context.id, context_characters: context.characters, context_budget: context.budget, context_window: context.contextWindow, context_truncated: context.truncated, private_context_included: context.privateContextIncluded, context_policy: context.contextPolicy, fallback: Boolean(generated.fallback), genuine: generated.genuine === true, status: inferenceStatus, error: generated.error || generated.providerError || null, duration_ms: inferenceLatency, started_at: inferenceStartedAtUtc, ended_at: nowIso(), streamed: Boolean(generated.result?.streamed), structured_decision_requested: structuredDecisionRequested, structured_decision_valid: extractedDecision?.valid === true, structured_decision_errors: extractedDecision?.errors || [], model_output: generated.result?.text || null, model_intent: extractedDecision?.intent || result.intent || localBaseline.intent, model_decision: extractedDecision?.decision || null, resources: generated.result?.resources || null }, { source: 'model-orchestrator', confidence: 1, status: inferenceStatus });
     if (result.intent === 'memory.write' && result.memory) {
       const savedMemory = store.addMemory(result.memory);
       store.addEvent(savedMemory.duplicate ? 'memory.duplicate_detected' : 'memory.write_requested', { memory_id: savedMemory.id, content: savedMemory.content, source: 'explicit user command', duplicate_of: savedMemory.duplicateOf || null }, { source: 'dialogue', confidence: 1, status: savedMemory.duplicate ? 'deduplicated' : 'approval-granted' });

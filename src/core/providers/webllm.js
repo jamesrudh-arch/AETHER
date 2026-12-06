@@ -253,6 +253,7 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
       temperature: request.temperature ?? 0.4,
       top_p: request.topP ?? request.top_p ?? 0.9,
       max_tokens: request.maxTokens ?? request.max_tokens ?? 512,
+      ...(request.seed !== undefined && request.seed !== null ? { seed: request.seed } : {}),
       stream: Boolean(stream),
       ...(stream ? { stream_options: { include_usage: true } } : {}),
       ...((responseFormat || request.responseFormat || request.response_format) ? { response_format: responseFormat || request.responseFormat || request.response_format } : {})
