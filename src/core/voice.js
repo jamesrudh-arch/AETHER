@@ -47,6 +47,9 @@ export class BrowserVoiceController {
     this.synthesisSupported = typeof window !== 'undefined' && typeof window.speechSynthesis?.speak === 'function' && typeof (window.SpeechSynthesisUtterance || globalThis.SpeechSynthesisUtterance) === 'function';
     this.lastRecognitionError = null;
     this.lastSpeechError = null;
+    this.microphonePermission = 'not-requested';
+    this.recognitionSessionId = null;
+    this.recognitionTranscriptCount = 0;
     this.speaking = false;
     this.speechQueued = false;
     this.abortSpeech = false;
@@ -55,6 +58,7 @@ export class BrowserVoiceController {
     this.voiceRefresh = null;
     this.setupRecognition();
     this.loadVoices();
+    void this.refreshMicrophonePermission();
   }
 
   emit(type, payload = {}, options = {}) {
@@ -64,6 +68,9 @@ export class BrowserVoiceController {
   getCapabilities() {
     return {
       speech: describeSpeechCapabilities({ recognition: this.speechSupported, synthesis: this.synthesisSupported }),
+      microphonePermission: this.microphonePermission,
+      recognitionSessionId: this.recognitionSessionId,
+      recognitionTranscriptCount: this.recognitionTranscriptCount,
       speechRate: this.speechRate,
       recognitionError: this.lastRecognitionError,
       speechError: this.lastSpeechError
@@ -73,6 +80,24 @@ export class BrowserVoiceController {
   setSpeechRate(value) {
     this.speechRate = normalizeSpeechRate(value);
     return this.speechRate;
+  }
+
+  async refreshMicrophonePermission() {
+    try {
+      const permissions = globalThis.navigator?.permissions;
+      if (!permissions || typeof permissions.query !== 'function') return this.microphonePermission;
+      const status = await permissions.query({ name: 'microphone' });
+      this.microphonePermission = status.state || 'unknown';
+      status.addEventListener?.('change', () => {
+        this.microphonePermission = status.state || 'unknown';
+        this.emit('system.permission_state', { resource: 'microphone', state: this.microphonePermission }, { source: 'microphone', status: this.microphonePermission });
+      });
+    } catch {
+      // Safari and some Chromium permission implementations reject this query.
+      // The recognition start/error events remain the authoritative boundary.
+      this.microphonePermission = 'unavailable-to-query';
+    }
+    return this.microphonePermission;
   }
 
   setupRecognition() {
@@ -86,6 +111,9 @@ export class BrowserVoiceController {
     this.recognition.lang = 'en-US';
     this.recognition.onstart = () => {
       this.lastRecognitionError = null;
+      this.microphonePermission = 'granted-for-session';
+      this.recognitionSessionId = `speech_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      this.recognitionTranscriptCount = 0;
       this.recognitionActive = true;
       this.onStateChange?.('LISTENING');
       this.emit('audio.started', { mode: 'browser-speech-recognition' }, { source: 'microphone' });
@@ -99,9 +127,10 @@ export class BrowserVoiceController {
         if (event.results[index].isFinal) finalText += transcript;
         else interim += transcript;
       }
-      if (interim) this.emit('transcript.partial', { text: interim }, { source: 'microphone', confidence: 0.7, status: 'partial' });
+      if (interim) this.emit('transcript.partial', { text: interim, session_id: this.recognitionSessionId }, { source: 'microphone', confidence: 0.7, status: 'partial' });
       if (finalText.trim()) {
-        this.emit('transcript.final', { text: finalText.trim() }, { source: 'microphone', confidence: 0.86 });
+        this.recognitionTranscriptCount += 1;
+        this.emit('transcript.final', { text: finalText.trim(), session_id: this.recognitionSessionId }, { source: 'microphone', confidence: 0.86 });
         this.onTranscript?.(finalText.trim());
       }
     };
@@ -114,12 +143,14 @@ export class BrowserVoiceController {
       this.lastRecognitionError = event.error || 'unknown-recognition-error';
       const recoverable = ['aborted', 'no-speech', 'audio-capture'].includes(this.lastRecognitionError);
       const denied = ['not-allowed', 'service-not-allowed'].includes(this.lastRecognitionError);
+      if (denied) this.microphonePermission = 'denied';
       this.emit('system.resource_warning', { resource: 'speech-recognition', error: this.lastRecognitionError, recoverable, denied }, { source: 'microphone', confidence: 1, status: denied ? 'denied' : recoverable ? 'recoverable' : 'failed' });
       this.onStateChange?.(recoverable ? 'IDLE' : denied ? 'UNAVAILABLE' : 'ERROR');
     };
     this.recognition.onend = () => {
       this.recognitionActive = false;
-      this.emit('audio.speech_detected', { active: false }, { source: 'microphone' });
+      this.emit('audio.speech_detected', { active: false, session_id: this.recognitionSessionId }, { source: 'microphone' });
+      this.emit('audio.stopped', { session_id: this.recognitionSessionId, transcript_count: this.recognitionTranscriptCount }, { source: 'microphone' });
       if (!this.lastRecognitionError || ['aborted', 'no-speech', 'audio-capture', 'no-match'].includes(this.lastRecognitionError)) this.onStateChange?.('IDLE');
     };
   }
@@ -134,6 +165,7 @@ export class BrowserVoiceController {
   }
 
   startListening() {
+    void this.refreshMicrophonePermission();
     if (!this.recognition) {
       this.emit('system.resource_warning', { resource: 'speech-recognition', reason: 'unsupported-by-browser' }, { source: 'microphone', status: 'blocked' });
       return { ok: false, reason: 'unsupported' };
@@ -195,7 +227,14 @@ export class BrowserVoiceController {
       this.emit('system.resource_warning', { resource: 'speech-synthesis', error: this.lastSpeechError }, { source: 'speech-output', status: 'failed' });
       this.onStateChange?.('ERROR');
     };
-    window.speechSynthesis.speak(utterance);
+    try {
+      window.speechSynthesis.speak(utterance);
+    } catch (error) {
+      this.speechQueued = false;
+      this.lastSpeechError = error?.message || String(error);
+      this.emit('system.resource_warning', { resource: 'speech-synthesis', reason: this.lastSpeechError }, { source: 'speech-output', status: 'failed' });
+      return false;
+    }
     this.emit('dialogue.speech_started', { characters: text.length, voice: selected?.name || 'browser default', timestamp_utc: nowIso() }, { source: 'speech-output' });
     return true;
   }
@@ -206,6 +245,7 @@ export class BrowserVoiceController {
     window.speechSynthesis.cancel();
     this.speechQueued = false;
     this.speaking = false;
+    this.emit('dialogue.speech_cancelled', { reason }, { source: 'speech-output', status: 'cancelled' });
     this.emit('dialogue.interruption', { reason }, { source: 'microphone', status: 'observed' });
     this.onStateChange?.('INTERRUPTED');
     return true;

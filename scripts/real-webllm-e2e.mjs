@@ -29,9 +29,14 @@ const evidence = {
   browser: null,
   gpuProbe: null,
   modelLoad: null,
+  controlledLoadFailure: null,
   inference: null,
+  continuity: null,
   agency: null,
   cancellation: null,
+  multiTab: null,
+  resourceSustained: null,
+  sensorProbe: null,
   unloadReload: null,
   network: [],
   console: [],
@@ -110,6 +115,18 @@ async function runtimeResources(currentPage) {
   return currentPage.evaluate(async () => {
     const storage = await navigator.storage?.estimate?.().catch(() => null) || null;
     const persisted = await navigator.storage?.persisted?.().catch(() => null) ?? null;
+    let battery = { available: false, reason: 'navigator.getBattery is unavailable' };
+    if (typeof navigator.getBattery === 'function') {
+      try {
+        const value = await navigator.getBattery();
+        battery = { available: true, level: value.level ?? null, charging: value.charging ?? null, chargingTimeSeconds: value.chargingTime ?? null, dischargingTimeSeconds: value.dischargingTime ?? null };
+      } catch (error) {
+        battery = { available: false, reason: error?.message || String(error) };
+      }
+    }
+    const thermal = navigator.thermal && typeof navigator.thermal === 'object'
+      ? { available: true, state: navigator.thermal.state || null, source: 'browser-experimental-api' }
+      : { available: false, reason: 'no standardized browser thermal API' };
     return {
       secureContext: window.isSecureContext,
       deviceMemoryGB: Number.isFinite(navigator.deviceMemory) ? navigator.deviceMemory : null,
@@ -118,6 +135,8 @@ async function runtimeResources(currentPage) {
       storageUsageBytes: Number.isFinite(storage?.usage) ? storage.usage : null,
       storageQuotaBytes: Number.isFinite(storage?.quota) ? storage.quota : null,
       storagePersisted: persisted,
+      battery,
+      thermal,
       visibility: document.visibilityState,
       userAgent: navigator.userAgent
     };
@@ -177,6 +196,103 @@ async function writeEvidence() {
   await mkdir(new URL('.', `file://${outputPath}`).pathname, { recursive: true }).catch(() => undefined);
   await writeFile(outputPath, JSON.stringify(evidence, null, 2));
   if (page) await page.screenshot({ path: screenshotPath, fullPage: true }).catch(() => undefined);
+}
+
+async function clearModelArtifactCaches(currentPage) {
+  return currentPage.evaluate(async () => {
+    if (!('caches' in window)) return { available: false, deleted: [] };
+    const keys = await caches.keys();
+    const deleted = [];
+    for (const key of keys) {
+      // The app shell is already loaded. Removing all Cache API entries here
+      // makes the subsequent offline failure a real artifact/network failure,
+      // while IndexedDB application state remains untouched.
+      if (await caches.delete(key)) deleted.push(key);
+    }
+    return { available: true, deleted };
+  });
+}
+
+async function runControlledLoadFailure(currentPage, currentContext, loadControl) {
+  const enabled = process.env.AETHER_CONTROLLED_LOAD_FAILURE !== '0';
+  if (!enabled) return { status: 'NOT TESTED', reason: 'AETHER_CONTROLLED_LOAD_FAILURE=0' };
+  const cacheCleanup = await clearModelArtifactCaches(currentPage);
+  const baseline = await latestEventId(currentPage);
+  await currentContext.setOffline(true);
+  await loadControl.click();
+  let failed;
+  try {
+    failed = await waitForEvent(currentPage, (event) => event.type === 'cognition.model_load_failed' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'controlled offline model-load failure', Math.min(loadTimeoutMs, 180_000), { afterEventId: baseline });
+  } finally {
+    await currentContext.setOffline(false);
+  }
+  const failure = failed.event;
+  if (failure.payload?.failure_category === 'user-cancellation') throw new Error(`Controlled offline run was incorrectly classified as cancellation: ${JSON.stringify(failure)}`);
+  const retryBaseline = await latestEventId(currentPage);
+  const retryControl = await waitForVisible(currentPage, 'button[data-action="load-model"][data-provider-id="webllm"]', 'model retry control', 30_000);
+  await retryControl.click();
+  const recovered = await waitForEvent(currentPage, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'model-load retry after controlled failure', loadTimeoutMs, { afterEventId: retryBaseline, failurePredicate: (event) => event.type === 'cognition.model_load_failed' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, failureLabel: 'model-load retry failure' });
+  return {
+    status: 'PASS',
+    condition: 'browser context offline after artifact Cache API cleanup',
+    cacheCleanup,
+    failureEvent: failure,
+    retryEvent: recovered.event,
+    failureProvenance: failure.payload?.failure_provenance || null,
+    retryResources: await runtimeResources(currentPage)
+  };
+}
+
+async function runLongContinuity(currentPage, count) {
+  if (count <= 0) return { status: 'NOT TESTED', reason: 'AETHER_LONG_TURNS is zero' };
+  const turns = [];
+  const startedAt = Date.now();
+  for (let index = 0; index < count; index += 1) {
+    const baseline = await latestEventId(currentPage);
+    await sendMessage(currentPage, `Continuity turn ${index + 1} of ${count}. Return a concise answer and include marker AETHER-CONTINUITY-${index + 1}.`);
+    const observed = await waitForEvent(currentPage, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', `genuine continuity turn ${index + 1}`, inferenceTimeoutMs, { afterEventId: baseline, failurePredicate: (event) => event.type === 'cognition.model_decision' && event.payload?.status === 'failed', failureLabel: `continuity turn ${index + 1} failure` });
+    turns.push({ index: index + 1, event: observed.event, resources: await runtimeResources(currentPage) });
+  }
+  const contexts = turns.map((turn) => turn.event.payload?.context_characters).filter((value) => Number.isFinite(value));
+  return { status: 'PASS', count, durationMs: Date.now() - startedAt, genuine: turns.every((turn) => turn.event.payload?.genuine === true && turn.event.payload?.fallback === false), contextCharacters: contexts, maxContextCharacters: contexts.length ? Math.max(...contexts) : null, turns };
+}
+
+async function runMultiTabBoundary(currentPage, currentContext) {
+  if (process.env.AETHER_MULTITAB !== '1') return { status: 'NOT TESTED', reason: 'AETHER_MULTITAB is not enabled' };
+  const secondPage = await currentContext.newPage();
+  try {
+    await secondPage.goto(`${baseUrl}/#settings`, { waitUntil: 'networkidle', timeout: 120_000 });
+    const contentionBaseline = await latestEventId(secondPage);
+    const secondLoad = await waitForVisible(secondPage, 'button[data-action="load-model"][data-provider-id="webllm"]', 'second-tab model load control', 30_000);
+    await secondLoad.click();
+    const contention = await waitForEvent(secondPage, (event) => event.type === 'cognition.model_load_failed' && event.payload?.failure_category === 'contention', 'second-tab model contention failure', 60_000, { afterEventId: contentionBaseline });
+
+    const firstMemory = `multi-tab first ${Date.now()}`;
+    const secondMemory = `multi-tab second ${Date.now()}`;
+    await currentPage.locator('[data-view-link="memory"]').first().click();
+    await secondPage.locator('[data-view-link="memory"]').first().click();
+    await Promise.all([
+      currentPage.locator('#memoryContent').fill(firstMemory).then(() => currentPage.locator('#memoryForm').evaluate((form) => form.requestSubmit())),
+      secondPage.locator('#memoryContent').fill(secondMemory).then(() => secondPage.locator('#memoryForm').evaluate((form) => form.requestSubmit()))
+    ]);
+    await currentPage.waitForTimeout(1_000);
+    const persisted = await readPersistedState(currentPage);
+    const state = persisted.state || {};
+    return {
+      status: state.memories?.some((memory) => memory.content === firstMemory) && state.memories?.some((memory) => memory.content === secondMemory) ? 'PASS' : 'FAIL',
+      contentionEvent: contention.event,
+      persistedBackend: persisted.backend,
+      firstMemory,
+      secondMemory,
+      stateIsolation: {
+        firstSessionId: state.events?.find((event) => event.payload?.content === firstMemory)?.session_id || null,
+        secondSessionId: state.events?.find((event) => event.payload?.content === secondMemory)?.session_id || null,
+        distinct: Boolean(state.events?.find((event) => event.payload?.content === firstMemory)?.session_id && state.events?.find((event) => event.payload?.content === secondMemory)?.session_id && state.events.find((event) => event.payload?.content === firstMemory).session_id !== state.events.find((event) => event.payload?.content === secondMemory).session_id)
+      }
+    };
+  } finally {
+    await secondPage.close().catch(() => undefined);
+  }
 }
 
 async function main() {
@@ -258,12 +374,19 @@ async function main() {
   const modelPicker = await waitForVisible(page, 'select[data-model-picker="webllm"]', 'WebLLM model picker', 30_000);
   await modelPicker.selectOption(TARGET_MODEL);
   const loadButton = page.locator('button[data-action="load-model"][data-provider-id="webllm"]');
-  await loadButton.click();
   const loadStarted = Date.now();
-  const loaded = await waitForEvent(page, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'genuine WebLLM model load', loadTimeoutMs, {
-    failurePredicate: (event) => event.type === 'cognition.model_load_failed' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL,
-    failureLabel: 'genuine WebLLM model load failure'
-  });
+  let loaded;
+  if (process.env.AETHER_CONTROLLED_LOAD_FAILURE !== '0') {
+    evidence.controlledLoadFailure = await runControlledLoadFailure(page, context, loadButton);
+    loaded = { event: evidence.controlledLoadFailure.retryEvent };
+  } else {
+    await loadButton.click();
+    loaded = await waitForEvent(page, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'genuine WebLLM model load', loadTimeoutMs, {
+      failurePredicate: (event) => event.type === 'cognition.model_load_failed' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL,
+      failureLabel: 'genuine WebLLM model load failure'
+    });
+    evidence.controlledLoadFailure = { status: 'NOT TESTED', reason: 'controlled failure route disabled' };
+  }
   evidence.modelLoad = { startedAt: new Date(loadStarted).toISOString(), finishedAt: now(), durationMs: Date.now() - loadStarted, event: loaded.event, resourcesAfterLoad: await runtimeResources(page), artifactResponses: evidence.network.filter((item) => item.kind === 'response') };
 
   await page.locator('[data-view-link="conversation"]').first().click();
@@ -286,6 +409,9 @@ async function main() {
   evidence.inference = { requestId: decision.event.payload.request_id, event: decision.event, streamed: decision.event.payload.streamed === true, structuredDecisionValid: decision.event.payload.structured_decision_valid === true, resourcesAfterInference: await runtimeResources(page) };
   if (!evidence.inference.streamed) throw new Error('The genuine model decision did not report streamed output');
   if (!evidence.inference.structuredDecisionValid) throw new Error('The genuine model decision was not accepted as a structured decision');
+
+  evidence.continuity = await runLongContinuity(page, Number(process.env.AETHER_LONG_TURNS || 0));
+  if (evidence.continuity.status === 'PASS' && !evidence.continuity.genuine) throw new Error('Long continuity produced a non-genuine or fallback model decision');
 
   const planCreated = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'approval-bound plan creation', 30_000, { afterEventId: decision.event.event_id });
   const rejectedTaskId = planCreated.event.payload.task_id;
@@ -378,6 +504,19 @@ async function main() {
   await sendMessage(page, 'Give a concise local status summary and state one limitation.');
   const postLifecycleInference = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'post-lifecycle genuine inference', inferenceTimeoutMs, { afterEventId: postLifecycleBaseline });
   evidence.postLifecycleInference = { event: postLifecycleInference.event, resources: await runtimeResources(page) };
+  evidence.multiTab = await runMultiTabBoundary(page, context);
+  evidence.resourceSustained = {
+    status: 'PARTIALLY VERIFIED',
+    samples: [evidence.browser.resourcesBeforeLoad, evidence.modelLoad.resourcesAfterLoad, evidence.inference.resourcesAfterInference, evidence.postLifecycleInference.resources],
+    measured: ['secure context', 'device memory where exposed', 'JS heap where exposed', 'storage estimate where exposed', 'adapter limits', 'battery where exposed'],
+    unavailable: ['GPU VRAM', 'thermal sensor on this browser', 'battery drain over a controlled discharge period']
+  };
+  evidence.sensorProbe = await page.evaluate(async () => ({
+    microphone: { speechRecognition: Boolean(window.SpeechRecognition || window.webkitSpeechRecognition), speechSynthesis: Boolean(window.speechSynthesis), permissionQuery: Boolean(navigator.permissions?.query) },
+    camera: { getUserMedia: typeof navigator.mediaDevices?.getUserMedia === 'function' },
+    vision: { imageInput: true, analyzer: false, claim: 'capture-only; no visual analyzer is registered' },
+    mobile: { userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, screen: { width: screen.width, height: screen.height } }
+  }));
   evidence.status = 'passed';
 }
 

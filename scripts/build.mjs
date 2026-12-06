@@ -12,6 +12,8 @@ const required = [
   'src/core/agency.js',
   'src/core/id.js',
   'src/core/store.js',
+  'src/core/coordinator.js',
+  'src/core/model-lease.js',
   'src/core/engine.js',
   'src/core/intelligence.js',
   'src/core/memory.js',

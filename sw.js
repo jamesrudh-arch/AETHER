@@ -1,4 +1,4 @@
-const CACHE = 'aether-shell-v8';
+const CACHE = 'aether-shell-v9';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -7,6 +7,8 @@ const APP_SHELL = [
   '/src/core/agency.js',
   '/src/core/id.js',
   '/src/core/store.js',
+  '/src/core/coordinator.js',
+  '/src/core/model-lease.js',
   '/src/core/persistence.js',
   '/src/core/engine.js',
   '/src/core/intelligence.js',

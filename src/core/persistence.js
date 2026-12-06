@@ -20,13 +20,15 @@ export function checksum(value) {
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
 
-export function createSnapshotEnvelope(state, { savedAt = nowIso() } = {}) {
+export function createSnapshotEnvelope(state, { savedAt = nowIso(), revision = 0, writerId = null } = {}) {
   const snapshot = clone(state);
   return {
     key: SNAPSHOT_KEY,
     version: 1,
     schemaVersion: snapshot.schemaVersion || 1,
     savedAt,
+    revision: Number.isFinite(Number(revision)) ? Number(revision) : 0,
+    writerId: writerId || snapshot.diagnostics?.storageWriterId || null,
     checksum: checksum(snapshot),
     state: snapshot
   };
@@ -66,11 +68,20 @@ export function validateSnapshotEnvelope(envelope) {
   if (envelope.checksum !== checksum(envelope.state)) {
     return { valid: false, error: 'snapshot integrity checksum mismatch' };
   }
-  return { valid: true, state: clone(envelope.state), savedAt: envelope.savedAt || null, schemaVersion: envelope.schemaVersion || 1 };
+  return { valid: true, state: clone(envelope.state), savedAt: envelope.savedAt || null, revision: Number(envelope.revision) || 0, writerId: envelope.writerId || null, schemaVersion: envelope.schemaVersion || 1 };
 }
 
 function storageError(error) {
   return error?.message || String(error || 'storage operation failed');
+}
+
+export function classifyStorageError(error) {
+  const message = storageError(error);
+  if (/quota|exceeded|max.?size/i.test(message) || error?.name === 'QuotaExceededError') return 'quota';
+  if (/private|security|permission|denied|blocked/i.test(message) || ['NotAllowedError', 'SecurityError'].includes(error?.name)) return 'permission-or-private-mode';
+  if (/checksum|integrity|corrupt|JSON|malformed/i.test(message)) return 'integrity';
+  if (/unavailable|not supported/i.test(message)) return 'unavailable';
+  return 'storage';
 }
 
 export class LocalStoragePersistence {
@@ -95,7 +106,7 @@ export class LocalStoragePersistence {
 
   async load() {
     const state = this.loadSync();
-    if (this.lastError) return { state: null, backend: this.backend, status: 'corrupt-or-unavailable', integrity: 'failed', degraded: true, error: this.lastError };
+    if (this.lastError) return { state: null, backend: this.backend, status: 'corrupt-or-unavailable', integrity: 'failed', degraded: true, failureCategory: classifyStorageError(new Error(this.lastError)), error: this.lastError };
     return { state, backend: this.backend, status: state ? 'loaded' : 'empty', integrity: state ? 'legacy-unverified' : 'empty' };
   }
 
@@ -106,12 +117,13 @@ export class LocalStoragePersistence {
       this.lastError = null;
       return { backend: this.backend, status: 'saved', integrity: 'legacy-unverified', savedAt: nowIso() };
     } catch (error) {
-      return { backend: 'memory', status: 'fallback', integrity: 'unavailable', error: storageError(error) };
+      this.lastError = storageError(error);
+      return { backend: 'memory', status: 'fallback', integrity: 'unavailable', failureCategory: classifyStorageError(error), error: this.lastError };
     }
   }
 
-  async save(state) {
-    return this.saveSync(state);
+  async save(state, options = {}) {
+    return this.saveSync(state, options);
   }
 
   async clear() {
@@ -120,7 +132,7 @@ export class LocalStoragePersistence {
       this.storage.removeItem(this.key);
       return { backend: this.backend, status: 'cleared', integrity: 'legacy-unverified' };
     } catch (error) {
-      return { backend: this.backend, status: 'error', integrity: 'unavailable', error: storageError(error) };
+      return { backend: this.backend, status: 'error', integrity: 'unavailable', failureCategory: classifyStorageError(error), error: storageError(error) };
     }
   }
 
@@ -132,7 +144,7 @@ export class LocalStoragePersistence {
       this.storage.removeItem(testKey);
       return { available: true, backend: this.backend, status: 'ready' };
     } catch (error) {
-      return { available: false, backend: this.backend, status: 'unavailable', error: storageError(error) };
+      return { available: false, backend: this.backend, status: 'unavailable', failureCategory: classifyStorageError(error), error: storageError(error) };
     }
   }
 }
@@ -257,7 +269,7 @@ export class IndexedDBPersistence {
       const validation = validateSnapshotEnvelope(envelope);
       if (!validation.valid) throw new Error(validation.error);
       this.lastError = null;
-      return { state: validation.state, backend: this.backend, status: 'loaded', integrity: 'verified', savedAt: validation.savedAt };
+      return { state: validation.state, backend: this.backend, status: 'loaded', integrity: 'verified', savedAt: validation.savedAt, revision: validation.revision, writerId: validation.writerId };
     } catch (error) {
       this.lastError = storageError(error);
       const legacy = await this.fallback.load();
@@ -267,23 +279,24 @@ export class IndexedDBPersistence {
         status: 'fallback',
         degraded: true,
         integrity: legacy.state ? legacy.integrity : 'unavailable',
+        failureCategory: classifyStorageError(error),
         error: this.lastError
       };
     }
   }
 
-  async save(state) {
+  async save(state, options = {}) {
     try {
       const database = await this.open();
       const transaction = database.transaction(SNAPSHOT_STORE, 'readwrite');
-      const request = transaction.objectStore(SNAPSHOT_STORE).put(createSnapshotEnvelope(state));
+      const request = transaction.objectStore(SNAPSHOT_STORE).put(createSnapshotEnvelope(state, options));
       await transactionResult(transaction, request);
       this.lastError = null;
-      return { backend: this.backend, status: 'saved', integrity: 'verified', savedAt: nowIso() };
+      return { backend: this.backend, status: 'saved', integrity: 'verified', savedAt: nowIso(), revision: options.revision || 0, writerId: options.writerId || null };
     } catch (error) {
       this.lastError = storageError(error);
-      const fallback = await this.fallback.save(state);
-      return { ...fallback, backend: `${fallback.backend || 'memory'}-fallback`, status: 'fallback', degraded: true, integrity: fallback.integrity, error: this.lastError };
+      const fallback = await this.fallback.save(state, options);
+      return { ...fallback, backend: `${fallback.backend || 'memory'}-fallback`, status: 'fallback', degraded: true, integrity: fallback.integrity, failureCategory: classifyStorageError(error), error: this.lastError };
     }
   }
 
@@ -297,7 +310,7 @@ export class IndexedDBPersistence {
       primary = { backend: this.backend, status: 'cleared', integrity: 'verified' };
     } catch (error) {
       this.lastError = storageError(error);
-      primary = { backend: 'indexeddb', status: 'fallback', integrity: 'unavailable', error: this.lastError };
+      primary = { backend: 'indexeddb', status: 'fallback', integrity: 'unavailable', failureCategory: classifyStorageError(error), error: this.lastError };
     }
     const legacy = await this.fallback.clear();
     return primary.status === 'cleared' ? primary : { ...legacy, ...primary };
@@ -308,6 +321,7 @@ export class IndexedDBPersistence {
       available: Boolean(this.indexedDB),
       backend: this.backend,
       status: this.lastError ? 'degraded' : this.db ? 'ready' : 'not-opened',
+      failureCategory: this.lastError ? classifyStorageError(new Error(this.lastError)) : null,
       error: this.lastError
     };
   }

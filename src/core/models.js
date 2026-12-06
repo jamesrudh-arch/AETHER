@@ -186,8 +186,10 @@ export class ModelOrchestrator {
         : provider?.models?.[0]?.id || null,
       updatedAt: nowIso(),
       lastError: null,
+      lastFailure: null,
       lastInferenceAt: null,
       requests: 0,
+      loadAttempts: 0,
       lastProgress: null,
       lastProvenance: null,
       loadResult: null
@@ -206,8 +208,10 @@ export class ModelOrchestrator {
         : provider?.models?.[0]?.id || null,
       updatedAt: nowIso(),
       lastError: provider ? (this.providers.has(providerId) ? null : 'provider implementation is not loaded') : 'unknown provider',
+      lastFailure: null,
       lastInferenceAt: null,
       requests: 0,
+      loadAttempts: 0,
       lastProgress: null,
       lastProvenance: null,
       loadResult: null
@@ -248,7 +252,7 @@ export class ModelOrchestrator {
     const relayAbort = () => controller.abort();
     signal?.addEventListener('abort', relayAbort, { once: true });
     const selectedModelId = modelId || current.modelId;
-    const initial = { ...current, status: 'loading', modelId: selectedModelId, lastError: null, updatedAt: nowIso() };
+    const initial = { ...current, status: 'loading', modelId: selectedModelId, lastError: null, lastFailure: null, loadAttempts: (current.loadAttempts || 0) + 1, updatedAt: nowIso() };
     this.runtime.set(providerId, initial);
     const entry = { controller, implementation, promise: null, settled: false };
     const progress = (report = {}) => {
@@ -259,7 +263,7 @@ export class ModelOrchestrator {
     const loadPromise = (async () => {
       const result = implementation.load ? await implementation.load({ modelId: selectedModelId, signal: controller.signal, onProgress: progress }) : { modelId: selectedModelId };
       if (controller.signal.aborted) throw Object.assign(new Error('load cancelled'), { name: 'AbortError', category: 'user-cancellation' });
-      const next = { ...this.getProviderState(providerId), status: current.status === 'active' && result?.reused ? 'active' : 'loaded', modelId: result?.modelId || selectedModelId, updatedAt: nowIso(), lastError: null, loadResult: result || null, lastProgress: null };
+      const next = { ...this.getProviderState(providerId), status: current.status === 'active' && result?.reused ? 'active' : 'loaded', modelId: result?.modelId || selectedModelId, updatedAt: nowIso(), lastError: null, lastFailure: null, loadResult: result || null, lastProgress: null };
       this.runtime.set(providerId, next);
       return { ok: true, provider, runtime: next, result };
     })();
@@ -280,9 +284,18 @@ export class ModelOrchestrator {
       loadPromise.catch(() => undefined);
       return await Promise.race([loadPromise, cancellation]);
     } catch (error) {
-      const next = { ...this.getProviderState(providerId), status: error?.name === 'AbortError' ? 'catalogued' : 'failed', updatedAt: nowIso(), lastError: error?.message || String(error), lastProgress: null };
+      const cancelled = error?.name === 'AbortError' || controller.signal.aborted;
+      const failure = {
+        at: nowIso(),
+        phase: error?.phase || 'load',
+        category: error?.category || (cancelled ? 'user-cancellation' : 'provider'),
+        message: error?.message || String(error),
+        modelId: selectedModelId,
+        retryable: !cancelled && error?.category !== 'validation'
+      };
+      const next = { ...this.getProviderState(providerId), status: cancelled ? 'catalogued' : 'failed', updatedAt: nowIso(), lastError: failure.message, lastFailure: failure, lastProgress: null };
       this.runtime.set(providerId, next);
-      return { ok: false, provider, runtime: next, error: next.lastError, cancelled: error?.name === 'AbortError' };
+      return { ok: false, provider, runtime: next, error: next.lastError, failureCategory: failure.category, failurePhase: failure.phase, failureProvenance: failure, cancelled };
     } finally {
       signal?.removeEventListener('abort', relayAbort);
       if (entry.settled) this.activeLoads.delete(providerId);
@@ -295,6 +308,12 @@ export class ModelOrchestrator {
     load.controller.abort();
     try { await load.implementation.cancelLoad?.(); } catch { /* provider cleanup remains best-effort */ }
     return { ok: true, providerId };
+  }
+
+  releaseProviderLease(providerId) {
+    const implementation = this.providers.get(providerId);
+    if (!implementation || typeof implementation.releaseLease !== 'function') return false;
+    return implementation.releaseLease();
   }
 
   async unloadProvider(providerId) {

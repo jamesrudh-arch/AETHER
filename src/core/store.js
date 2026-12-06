@@ -3,6 +3,7 @@ import { buildCorrection, createMemoryRecord, findDuplicateMemory, normalizeMemo
 import { editPlan, updatePlanStep, validatePlan } from './planner.js';
 import { createResearchSource } from './research.js';
 import { createBackupEnvelope, createPersistence, getDefaultStorage, LEGACY_STORAGE_KEY, validateBackupEnvelope } from './persistence.js';
+import { createRuntimeCoordinator } from './coordinator.js';
 
 export const STORAGE_KEY = LEGACY_STORAGE_KEY;
 export const MAX_EVENTS = 320;
@@ -47,7 +48,8 @@ export function createDefaultState() {
       currentTopic: 'first contact',
       activeGoal: 'Be useful without overstating capability',
       interrupted: false,
-      lastResponseAt: createdAt
+      lastResponseAt: createdAt,
+      resumedFromSessionId: null
     },
     messages: [
       {
@@ -89,8 +91,12 @@ export function createDefaultState() {
       storageStatus: 'starting',
       storageIntegrity: 'not-checked',
       storageError: null,
+      storageFailureCategory: null,
       storageRecovery: null,
-      storageLastSavedAt: null
+      storageLastSavedAt: null,
+      storageRevision: 0,
+      storageWriterId: null,
+      crossTabStatus: 'unavailable'
     }
   };
 }
@@ -220,7 +226,7 @@ function migrate(raw) {
 }
 
 export class AetherStore {
-  constructor(storage, { persistence } = {}) {
+  constructor(storage, { persistence, coordinator = null, tabId = null } = {}) {
     const explicitStorage = arguments.length > 0 && storage !== undefined;
     this.persistence = persistence || createPersistence({
       storage: explicitStorage ? storage : getDefaultStorage(),
@@ -230,12 +236,32 @@ export class AetherStore {
     this.writeQueue = Promise.resolve();
     this.storageRecovery = null;
     this.hydrated = false;
+    this.tabId = tabId || createId('tab');
+    this.crossTabMergeInProgress = false;
     this.bootstrapState = this.persistence.loadSync?.() || null;
     this.state = this.bootstrapState ? migrate(this.bootstrapState) : createDefaultState();
+    const previousSessionId = this.state.session?.id || null;
+    const sessionStartedAt = nowIso();
+    this.state.session = {
+      ...this.state.session,
+      id: createId('session'),
+      startedAt: sessionStartedAt,
+      state: 'IDLE',
+      interrupted: false,
+      lastResponseAt: sessionStartedAt,
+      resumedFromSessionId: previousSessionId
+    };
     this.state.diagnostics.storageBackend = this.persistence.backend || 'unknown';
     this.state.diagnostics.storageStatus = 'hydrating';
+    this.state.diagnostics.storageWriterId = this.tabId;
+    this.state.diagnostics.crossTabStatus = 'starting';
     this.hydrationBaseline = clone(this.state);
     this.hydrationMutationCount = 0;
+    this.coordinator = coordinator || createRuntimeCoordinator({
+      autoCreate: typeof window !== 'undefined',
+      tabId: this.tabId,
+      onMessage: (message) => this.handleCoordinatorMessage(message)
+    });
     this.hydrationComplete = new Promise((resolve) => { this.resolveHydration = resolve; });
     this.ready = this.hydrate();
   }
@@ -262,12 +288,15 @@ export class AetherStore {
       result = { state: this.bootstrapState, backend: 'memory-fallback', status: 'fallback', integrity: 'unavailable', degraded: true, error: error?.message || String(error) };
     }
     if (result.state) {
+      const runtimeSession = clone(this.state.session);
       this.state = this.hydrationMutationCount
         ? mergeHydratedChanges(result.state, this.hydrationBaseline, this.state)
         : migrate(result.state);
+      this.state.session = runtimeSession;
     }
     if (result.degraded && result.error) this.storageRecovery = result.error;
     this.updateStorageDiagnostics(result);
+    this.state.diagnostics.crossTabStatus = this.coordinator?.enabled ? 'ready' : 'unavailable';
     this.hydrated = true;
     this.resolveHydration?.();
     if (result.needsMigration || result.degraded || !result.state || this.hydrationMutationCount) await this.persistNow();
@@ -281,25 +310,61 @@ export class AetherStore {
     this.state.diagnostics.storageStatus = result.status || 'unknown';
     this.state.diagnostics.storageIntegrity = result.integrity || 'unknown';
     this.state.diagnostics.storageError = result.error || null;
+    this.state.diagnostics.storageFailureCategory = result.failureCategory || null;
     if (result.recovery) this.state.diagnostics.storageRecovery = result.recovery;
     if (result.savedAt) this.state.diagnostics.storageLastSavedAt = result.savedAt;
+    if (result.revision !== undefined) this.state.diagnostics.storageRevision = Number(result.revision) || 0;
+    if (result.writerId) this.state.diagnostics.storageWriterId = result.writerId;
+  }
+
+  handleCoordinatorMessage(message = {}) {
+    if (message.type !== 'state-committed' || !message.payload?.state || this.crossTabMergeInProgress) return;
+    const incoming = migrate(message.payload.state);
+    const localSession = clone(this.state.session);
+    const merged = mergeHydratedChanges(incoming, this.hydrationBaseline, this.state);
+    // A tab may share the durable conversation/memory collections, but its
+    // active runtime session remains isolated for correlation and recovery.
+    merged.session = localSession;
+    const changed = JSON.stringify(merged) !== JSON.stringify(this.state);
+    if (!changed) return;
+    this.crossTabMergeInProgress = true;
+    try {
+      this.state = merged;
+      this.state.diagnostics.crossTabStatus = 'synchronized';
+      this.state.diagnostics.storageWriterId = message.tabId || this.state.diagnostics.storageWriterId;
+      this.hydrationBaseline = clone(this.state);
+      this.emitListeners('state.remote-synchronized');
+    } finally {
+      this.crossTabMergeInProgress = false;
+    }
   }
 
   emitListeners(reason = 'state.updated') {
     for (const listener of this.listeners) listener(this.state, reason);
   }
 
-  persistNow() {
+  persistNow({ broadcast = true } = {}) {
+    const revision = Number(this.state.diagnostics.storageRevision || 0) + 1;
     const snapshot = this.persistenceSnapshot();
-    if (typeof this.persistence.saveSync === 'function') this.updateStorageDiagnostics(this.persistence.saveSync(snapshot));
+    snapshot.diagnostics = {
+      ...(snapshot.diagnostics || {}),
+      storageRevision: revision,
+      storageWriterId: this.tabId
+    };
+    if (typeof this.persistence.saveSync === 'function') this.updateStorageDiagnostics(this.persistence.saveSync(snapshot, { revision, writerId: this.tabId }));
     this.writeQueue = this.writeQueue.then(async () => {
       if (!this.hydrated) await this.hydrationComplete;
-      let result = await this.persistence.save(snapshot);
+      let result = await this.persistence.save(snapshot, { revision, writerId: this.tabId });
       if (this.storageRecovery && result.status === 'saved') result = { ...result, status: 'recovered', recovery: this.storageRecovery };
-      this.updateStorageDiagnostics(result);
+      this.updateStorageDiagnostics({ ...result, revision, writerId: this.tabId });
+      if (result.status === 'saved' || result.status === 'recovered') {
+        this.hydrationBaseline = clone(snapshot);
+        this.state.diagnostics.crossTabStatus = this.coordinator?.enabled ? 'ready' : 'unavailable';
+        if (broadcast && !this.crossTabMergeInProgress) this.coordinator?.publish('state-committed', { state: snapshot, revision, writerId: this.tabId });
+      }
       return result;
     }).catch((error) => {
-      const result = { backend: 'memory-fallback', status: 'fallback', integrity: 'unavailable', error: error?.message || String(error) };
+      const result = { backend: 'memory-fallback', status: 'fallback', integrity: 'unavailable', failureCategory: 'unknown', error: error?.message || String(error) };
       this.updateStorageDiagnostics(result);
       return result;
     });
@@ -308,6 +373,11 @@ export class AetherStore {
 
   async flush() {
     return this.writeQueue;
+  }
+
+  destroy() {
+    this.coordinator?.close?.();
+    this.listeners.clear();
   }
 
   save() {

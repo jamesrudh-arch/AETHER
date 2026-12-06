@@ -18,8 +18,14 @@ export function validateImageInput(input, { maxBytes = MAX_VISION_IMAGE_BYTES } 
   return { valid: errors.length === 0, errors, mimeType, size: Number.isFinite(size) ? size : null };
 }
 
+export function isVisualAnalyzer(analyzer) {
+  return Boolean(analyzer
+    && typeof analyzer.analyze === 'function'
+    && (analyzer.modality === 'vision' || analyzer.inputModality === 'image' || analyzer.inputModalities?.includes?.('image')));
+}
+
 export function describeVisionCapabilities({ analyzer = null, camera = false } = {}) {
-  const analyzerAvailable = Boolean(analyzer && typeof analyzer.analyze === 'function');
+  const analyzerAvailable = isVisualAnalyzer(analyzer);
   return {
     cameraInput: Boolean(camera),
     imageInput: true,
@@ -88,11 +94,11 @@ export class VisionController {
       emitEvent(this.onEvent, 'vision.analysis_failed', { reason: this.lastError, task }, { source: 'vision', status: 'failed' });
       return { ok: false, status: this.status, error: this.lastError };
     }
-    if (!this.analyzer || typeof this.analyzer.analyze !== 'function') {
+    if (!isVisualAnalyzer(this.analyzer)) {
       this.status = 'unavailable';
-      this.lastError = 'no real visual analyzer is installed';
-      emitEvent(this.onEvent, 'vision.analysis_unavailable', { task, reason: this.lastError }, { source: 'vision', status: 'unavailable' });
-      return { ok: false, status: this.status, error: this.lastError };
+      this.lastError = this.analyzer ? 'registered analyzer does not declare image input' : 'no real visual analyzer is installed';
+      emitEvent(this.onEvent, 'vision.analysis_unavailable', { task, reason: this.lastError, text_only_inference_blocked: true }, { source: 'vision', status: 'unavailable' });
+      return { ok: false, status: this.status, error: this.lastError, visualUnderstanding: false };
     }
     if (signal?.aborted) return { ok: false, status: 'cancelled', cancelled: true, error: 'vision analysis cancelled' };
     this.status = 'processing';
@@ -102,10 +108,14 @@ export class VisionController {
       const result = await this.analyzer.analyze(input, { task, signal });
       if (signal?.aborted) return { ok: false, status: 'cancelled', cancelled: true, error: 'vision analysis cancelled' };
       if (!result || typeof result !== 'object') throw new Error('visual analyzer returned no structured result');
+      const visualResult = result.visualUnderstanding === true
+        && (result.inputModality === 'image' || result.modality === 'vision' || result.genuine === true)
+        && result.fallback !== true;
+      if (!visualResult) throw new Error('visual analyzer returned no verifiable image-understanding provenance');
       this.status = 'observed';
       this.lastResult = result;
-      emitEvent(this.onEvent, 'vision.analysis_completed', { task, image_id: this.staged?.id || null }, { source: 'vision', status: 'observed' });
-      return { ok: true, status: this.status, result };
+      emitEvent(this.onEvent, 'vision.analysis_completed', { task, image_id: this.staged?.id || null, visual_understanding: true, genuine: result.genuine === true, fallback: result.fallback === true }, { source: 'vision', status: 'observed' });
+      return { ok: true, status: this.status, result, visualUnderstanding: true };
     } catch (error) {
       this.status = error?.name === 'AbortError' ? 'cancelled' : 'failed';
       this.lastError = error?.message || String(error);

@@ -99,8 +99,11 @@ let responseBusy = false;
 let pendingConfirmation = null;
 let toastTimer = 0;
 let resourceSampleTimer = 0;
+let batteryTelemetry = null;
+let batteryTelemetryCleanup = null;
 const activeTaskControllers = new Map();
 recordResourceSample('startup');
+void initializeBatteryTelemetry();
 
 function validView(view) {
   return ['conversation', 'memory', 'intelligence', 'planner', 'research', 'agency', 'tools', 'timeline', 'diagnostics', 'settings'].includes(view);
@@ -149,15 +152,45 @@ function showToast(message, { error = false } = {}) {
   toastTimer = window.setTimeout(() => toast.remove(), 4200);
 }
 
+async function initializeBatteryTelemetry() {
+  if (batteryTelemetry || typeof navigator?.getBattery !== 'function') return batteryTelemetry;
+  try {
+    const battery = await navigator.getBattery();
+    const update = () => {
+      batteryTelemetry = {
+        available: true,
+        level: Number.isFinite(battery.level) ? battery.level : null,
+        charging: typeof battery.charging === 'boolean' ? battery.charging : null,
+        chargingTimeSeconds: Number.isFinite(battery.chargingTime) ? battery.chargingTime : null,
+        dischargingTimeSeconds: Number.isFinite(battery.dischargingTime) ? battery.dischargingTime : null,
+        observedAt: nowIso()
+      };
+    };
+    update();
+    const events = ['chargingchange', 'levelchange', 'chargingtimechange', 'dischargingtimechange'];
+    for (const type of events) battery.addEventListener?.(type, update);
+    batteryTelemetryCleanup = () => events.forEach((type) => battery.removeEventListener?.(type, update));
+    recordResourceSample('battery-ready');
+  } catch (error) {
+    batteryTelemetry = { available: false, reason: error?.message || String(error), observedAt: nowIso() };
+  }
+  return batteryTelemetry;
+}
+
 function readRuntimeResources() {
   const memory = globalThis.performance?.memory;
+  const thermal = globalThis.navigator?.thermal;
   return {
     deviceMemoryGB: Number.isFinite(globalThis.navigator?.deviceMemory) ? globalThis.navigator.deviceMemory : null,
     jsHeapUsedBytes: Number.isFinite(memory?.usedJSHeapSize) ? memory.usedJSHeapSize : null,
     jsHeapLimitBytes: Number.isFinite(memory?.jsHeapSizeLimit) ? memory.jsHeapSizeLimit : null,
     visibility: document.visibilityState,
     sessionAgeMs: Number.isFinite(Date.parse(store.state.session.startedAt)) ? Math.max(0, Date.now() - Date.parse(store.state.session.startedAt)) : null,
-    viewport: { width: window.innerWidth, height: window.innerHeight }
+    viewport: { width: window.innerWidth, height: window.innerHeight },
+    battery: batteryTelemetry || { available: typeof navigator?.getBattery === 'function' ? 'pending' : false },
+    thermal: thermal && typeof thermal === 'object'
+      ? { available: true, state: thermal.state || null, source: 'browser-experimental-api' }
+      : { available: false, reason: 'no standardized browser thermal API' }
   };
 }
 
@@ -412,7 +445,7 @@ function renderModelSettings() {
         : provider.id === 'remote-openai-compatible' ? `${modelPicker}<button class="button button-quiet" type="button" data-action="select-model" data-provider-id="${safe(provider.id)}">Use server gateway</button>` : '';
     const provenance = runtime.lastProvenance;
     const evidence = runtime.lastError
-      ? `Last error: ${runtime.lastError}`
+      ? `Last error${runtime.lastFailure?.category ? ` [${runtime.lastFailure.category}]` : ''}: ${runtime.lastError}`
       : provenance
         ? `Last inference: ${provenance.genuine ? 'genuine' : 'non-model'} · ${provenance.executionMode || 'unknown'} · request ${provenance.requestId || 'n/a'}`
         : runtime.lastProgress?.text || '';
@@ -447,7 +480,7 @@ function renderVisionControls() {
   const capabilities = vision.capabilities({ camera: sensors.cameraActive });
   const analyzeButton = $('#analyzeImageButton');
   const clearButton = $('#clearImageButton');
-  if (analyzeButton) analyzeButton.disabled = !staged;
+  if (analyzeButton) analyzeButton.disabled = !staged || !capabilities.analyzer;
   if (clearButton) clearButton.disabled = !staged;
   setText('#visionStatus', vision.status.replaceAll('-', ' ').toUpperCase());
   setText('#visionFootnote', staged
@@ -1446,7 +1479,7 @@ async function loadModel(providerId, modelId) {
     if (!loaded.ok) {
       const cancelled = loaded.cancelled || loaded.error === 'load cancelled';
       const loadLatency = recordLoadLatency();
-      store.addEvent(cancelled ? 'cognition.model_load_cancelled' : 'cognition.model_load_failed', { provider_id: providerId, model_id: modelId, error: loaded.error, duration_ms: loadLatency }, { source: 'model-orchestrator', status: cancelled ? 'cancelled' : 'failed' });
+      store.addEvent(cancelled ? 'cognition.model_load_cancelled' : 'cognition.model_load_failed', { provider_id: providerId, model_id: modelId, error: loaded.error, failure_category: loaded.failureCategory || null, failure_phase: loaded.failurePhase || null, failure_provenance: loaded.failureProvenance || null, duration_ms: loadLatency }, { source: 'model-orchestrator', status: cancelled ? 'cancelled' : 'failed' });
       showToast(cancelled ? 'Model load cancelled. Local rules remain available.' : `Model load failed: ${loaded.error}. Local rules remain available.`, { error: !cancelled });
       setText('#modelLoadStatus', cancelled ? 'Load cancelled; no model was activated.' : `Not ready: ${loaded.error}`);
       renderModelSettings();
@@ -1465,7 +1498,8 @@ async function loadModel(providerId, modelId) {
     setText('#modelLoadStatus', `${provider.name} loaded. It will be marked active only after the next successful inference request.`);
     showToast(`${provider.name} loaded; send a message to verify inference.`);
   } catch (error) {
-    recordLoadLatency();
+    const loadLatency = recordLoadLatency();
+    store.addEvent('cognition.model_load_failed', { provider_id: providerId, model_id: modelId, error: error?.message || String(error), failure_category: error?.category || 'application', failure_phase: error?.phase || 'load', duration_ms: loadLatency }, { source: 'model-orchestrator', status: 'failed' });
     setText('#modelLoadStatus', `Model load failed: ${error.message}`);
     showToast(`Model load failed: ${error.message}`, { error: true });
   }
@@ -1635,7 +1669,16 @@ window.addEventListener('hashchange', () => {
   const next = location.hash.replace('#', '');
   if (validView(next)) { currentView = next; renderView(); }
 });
-window.addEventListener('beforeunload', () => sensors.destroy());
+window.addEventListener('beforeunload', () => {
+  // Release the synchronous compatibility lease before the page disappears;
+  // Web Locks normally releases automatically, while localStorage leases need
+  // an explicit unload path to avoid delaying the next-tab retry.
+  modelOrchestrator.releaseProviderLease?.('webllm');
+  void modelOrchestrator.unloadProvider?.('webllm');
+  sensors.destroy();
+  batteryTelemetryCleanup?.();
+  store.destroy?.();
+});
 window.addEventListener('visibilitychange', () => recordResourceSample('visibility'));
 window.addEventListener('resize', () => {
   window.clearTimeout(resourceSampleTimer);

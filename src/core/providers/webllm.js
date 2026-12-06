@@ -1,4 +1,6 @@
 import { createAbortError } from '../context.js';
+import { createModelLease } from '../model-lease.js';
+import { nowIso } from '../id.js';
 
 export const DEFAULT_WEBLLM_MODEL = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
 export const WEBLLM_MODULE_URL = '/node_modules/@mlc-ai/web-llm/lib/index.js';
@@ -41,26 +43,43 @@ function artifactSources(record) {
   } : null;
 }
 
-function classifyError(error) {
-  if (error?.name === 'AbortError') return 'user-cancellation';
+export function classifyWebLLMError(error, { phase = null } = {}) {
+  if (error?.name === 'AbortError' || error?.category === 'user-cancellation') return 'user-cancellation';
+  if (error?.category === 'contention') return 'contention';
   if (/integrity|hash|checksum/i.test(error?.message || '')) return 'integrity';
-  if (/webgpu|gpu|device|out of memory|memory/i.test(error?.message || '')) return 'resource';
+  if (/webgpu|gpu|adapter|device|shader/i.test(error?.message || '')) return 'webgpu';
+  if (/out of memory|memory|allocation/i.test(error?.message || '')) return 'resource';
+  if (phase === 'download' || phase === 'module-discovery' || /fetch|network|download|http|404|403|timeout/i.test(error?.message || '')) return 'download';
   return error?.category || 'provider';
+}
+
+function failureRecord(error, { phase, modelId = null, artifactSources = null } = {}) {
+  return {
+    at: nowIso(),
+    phase,
+    category: classifyWebLLMError(error, { phase }),
+    message: error?.message || String(error),
+    modelId,
+    artifactSources,
+    retryable: !['user-cancellation', 'validation'].includes(classifyWebLLMError(error, { phase }))
+  };
 }
 
 function cancellationError(message = 'model operation cancelled') {
   return Object.assign(createAbortError(message), { category: 'user-cancellation' });
 }
 
-export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, loadModule = null, cacheBackend = WEBLLM_CACHE_BACKEND, environment = null } = {}) {
+export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, loadModule = null, cacheBackend = WEBLLM_CACHE_BACKEND, environment = null, coordination = null } = {}) {
   let webllm = null;
   let engine = null;
   let loadedModelId = null;
   let loadedModelRecord = null;
   let currentRequest = null;
   let currentLoad = null;
+  let activeLease = null;
   let lastProbe = null;
   let lastError = null;
+  let lastFailure = null;
   let lastProgress = null;
   const browserAvailable = () => environment ? environment.browser !== false : typeof window !== 'undefined';
   const gpuApi = () => environment?.navigator?.gpu || globalThis.navigator?.gpu;
@@ -84,7 +103,9 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
       cacheBackend,
       lastProbe,
       lastError,
-      lastProgress
+      lastFailure,
+      lastProgress,
+      coordination: activeLease ? { mechanism: activeLease.mechanism, ownerId: activeLease.ownerId } : null
     };
   }
 
@@ -121,7 +142,7 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
       };
       return lastProbe;
     } catch (error) {
-      lastProbe = { ok: false, reason: error?.message || String(error), category: classifyError(error), resources: runtimeResources(adapter) };
+      lastProbe = { ok: false, reason: error?.message || String(error), category: classifyWebLLMError(error, { phase: 'webgpu-probe' }), resources: runtimeResources(adapter) };
       return lastProbe;
     } finally {
       try { device?.destroy?.(); } catch { /* capability probe cleanup is best effort */ }
@@ -142,91 +163,127 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
   }
 
   async function load({ modelId = DEFAULT_WEBLLM_MODEL, signal, onProgress } = {}) {
-    if (currentLoad) throw Object.assign(new Error('WebLLM model load is already in progress'), { category: 'resource' });
+    if (currentLoad) throw Object.assign(new Error('WebLLM model load is already in progress'), { category: 'resource', phase: 'coordination' });
     if (signal?.aborted) throw cancellationError('model load cancelled before start');
-    const probeResult = await probe();
-    if (!probeResult.ok) throw Object.assign(new Error(probeResult.reason), { category: probeResult.category || 'resource', probe: probeResult });
-    const runtime = await discoverModule();
-    const sourceRecord = modelRecordFor(runtime, modelId);
-    if (!sourceRecord) throw Object.assign(new Error(`WebLLM model is not in the installed prebuilt catalogue: ${modelId}`), { category: 'validation' });
-    if (engine && loadedModelId === modelId) {
-      return {
-        modelId,
-        provider: 'webllm',
-        executionMode: 'browser-webgpu',
-        cacheBackend,
-        modelRecord: clone(sourceRecord),
-        artifactSources: artifactSources(sourceRecord),
-        health: health(),
-        probe: probeResult,
-        resources: probeResult.resources,
-        reused: true
-      };
-    }
-    if (engine && loadedModelId !== modelId) await dispose();
-
-    const operation = { modelId, cancelled: false, candidate: null };
-    currentLoad = operation;
-    const abortLoad = () => {
-      operation.cancelled = true;
-      try { void Promise.resolve(operation.candidate?.unload?.()).catch(() => undefined); } catch { /* unload remains best effort during cancellation */ }
-    };
-    signal?.addEventListener('abort', abortLoad, { once: true });
-    const sources = artifactSources(sourceRecord);
-    const reportProgress = (report = {}) => {
-      lastProgress = { ...report, modelId, artifactSources: sources, cacheBackend };
-      onProgress?.({ phase: report.progress >= 1 ? 'ready' : 'downloading', modelId, artifactSources: sources, cacheBackend, resources: runtimeResources(), ...report });
-    };
+    let phase = 'webgpu-probe';
+    let operation = null;
+    let sources = null;
+    let probeResult = null;
+    let sourceRecord = null;
     try {
-      onProgress?.({ phase: 'initialising', progress: 0, modelId, artifactSources: sources, cacheBackend, resources: runtimeResources() });
-      const appConfig = {
-        ...runtime.prebuiltAppConfig,
-        cacheBackend,
-        model_list: [clone(sourceRecord)]
-      };
-      const Engine = runtime.MLCEngine;
-      let candidate;
-      if (typeof Engine === 'function') {
-        candidate = new Engine({ appConfig, initProgressCallback: reportProgress });
-        operation.candidate = candidate;
-        await candidate.reload(modelId);
-      } else if (typeof runtime.CreateMLCEngine === 'function') {
-        candidate = await runtime.CreateMLCEngine(modelId, { appConfig, initProgressCallback: reportProgress });
-        operation.candidate = candidate;
-      } else {
-        throw new Error('Installed WebLLM package exposes neither MLCEngine nor CreateMLCEngine');
+      probeResult = await probe();
+      if (!probeResult.ok) throw Object.assign(new Error(probeResult.reason), { category: probeResult.category || 'webgpu', phase, probe: probeResult });
+      phase = 'module-discovery';
+      const runtime = await discoverModule();
+      sourceRecord = modelRecordFor(runtime, modelId);
+      if (!sourceRecord) throw Object.assign(new Error(`WebLLM model is not in the installed prebuilt catalogue: ${modelId}`), { category: 'validation', phase });
+      sources = artifactSources(sourceRecord);
+      if (engine && loadedModelId === modelId) {
+        return {
+          modelId,
+          provider: 'webllm',
+          executionMode: 'browser-webgpu',
+          cacheBackend,
+          modelRecord: clone(sourceRecord),
+          artifactSources: sources,
+          health: health(),
+          probe: probeResult,
+          resources: probeResult.resources,
+          reused: true
+        };
       }
-      if (operation.cancelled || signal?.aborted) {
-        await candidate?.unload?.();
-        throw cancellationError('model load cancelled');
-      }
-      engine = candidate;
-      loadedModelId = modelId;
-      loadedModelRecord = clone(sourceRecord);
-      lastError = null;
-      const resources = { ...(probeResult.resources || {}), ...(runtimeResources()) };
-      onProgress?.({ phase: 'ready', progress: 1, modelId, artifactSources: sources, cacheBackend, resources });
-      return {
-        modelId,
-        provider: 'webllm',
-        executionMode: 'browser-webgpu',
-        cacheBackend,
-        modelRecord: clone(sourceRecord),
-        artifactSources: sources,
-        health: health(),
-        probe: probeResult,
-        resources
+      if (engine && loadedModelId !== modelId) await dispose();
+
+      operation = { modelId, cancelled: false, candidate: null };
+      currentLoad = operation;
+      const abortLoad = () => {
+        operation.cancelled = true;
+        try { void Promise.resolve(operation.candidate?.unload?.()).catch(() => undefined); } catch { /* unload remains best effort during cancellation */ }
       };
+      signal?.addEventListener('abort', abortLoad, { once: true });
+      const reportProgress = (report = {}) => {
+        lastProgress = { ...report, modelId, artifactSources: sources, cacheBackend };
+        onProgress?.({ phase: report.progress >= 1 ? 'ready' : 'downloading', modelId, artifactSources: sources, cacheBackend, resources: runtimeResources(), ...report });
+      };
+      try {
+        phase = 'coordination';
+        let storage = null;
+        try { storage = coordination?.storage ?? environment?.storage ?? globalThis.localStorage ?? null; } catch { storage = null; }
+        activeLease = createModelLease({
+          modelId,
+          locks: coordination?.locks || environment?.navigator?.locks || globalThis.navigator?.locks || null,
+          storage,
+          ownerId: coordination?.ownerId || undefined
+        });
+        const leaseResult = await activeLease.acquire({ signal });
+        if (!leaseResult.ok) throw Object.assign(new Error(leaseResult.reason), { category: leaseResult.category || 'contention', phase, lease: leaseResult });
+        operation.lease = leaseResult;
+        if (operation.cancelled || signal?.aborted) throw cancellationError('model load cancelled');
+
+        phase = 'initialization';
+        onProgress?.({ phase: 'initialising', progress: 0, modelId, artifactSources: sources, cacheBackend, resources: runtimeResources(), coordination: leaseResult });
+        const appConfig = {
+          ...runtime.prebuiltAppConfig,
+          cacheBackend,
+          model_list: [clone(sourceRecord)]
+        };
+        const Engine = runtime.MLCEngine;
+        let candidate;
+        if (typeof Engine === 'function') {
+          candidate = new Engine({ appConfig, initProgressCallback: reportProgress });
+          operation.candidate = candidate;
+          await candidate.reload(modelId);
+        } else if (typeof runtime.CreateMLCEngine === 'function') {
+          candidate = await runtime.CreateMLCEngine(modelId, { appConfig, initProgressCallback: reportProgress });
+          operation.candidate = candidate;
+        } else {
+          throw new Error('Installed WebLLM package exposes neither MLCEngine nor CreateMLCEngine');
+        }
+        if (operation.cancelled || signal?.aborted) {
+          await candidate?.unload?.();
+          throw cancellationError('model load cancelled');
+        }
+        engine = candidate;
+        loadedModelId = modelId;
+        loadedModelRecord = clone(sourceRecord);
+        lastError = null;
+        lastFailure = null;
+        const resources = { ...(probeResult.resources || {}), ...(runtimeResources()) };
+        onProgress?.({ phase: 'ready', progress: 1, modelId, artifactSources: sources, cacheBackend, resources, coordination: leaseResult });
+        return {
+          modelId,
+          provider: 'webllm',
+          executionMode: 'browser-webgpu',
+          cacheBackend,
+          modelRecord: clone(sourceRecord),
+          artifactSources: sources,
+          health: health(),
+          probe: probeResult,
+          resources,
+          coordination: leaseResult
+        };
+      } finally {
+        signal?.removeEventListener('abort', abortLoad);
+      }
     } catch (error) {
-      const failure = operation.cancelled || signal?.aborted ? cancellationError('model load cancelled') : error;
-      if (failure && typeof failure === 'object' && !failure.category) failure.category = classifyError(failure);
+      const failure = operation?.cancelled || signal?.aborted ? cancellationError('model load cancelled') : error;
+      const category = classifyWebLLMError(failure, { phase: failure?.phase || phase });
+      if (failure && typeof failure === 'object') {
+        if (!failure.category) failure.category = category;
+        failure.phase = failure.phase || phase;
+        failure.failure = failureRecord(failure, { phase: failure.phase, modelId, artifactSources: sources });
+      }
       lastError = failure?.message || String(failure);
-      if (operation.candidate && operation.candidate !== engine) {
+      lastFailure = failureRecord(failure, { phase: failure?.phase || phase, modelId, artifactSources: sources });
+      if (operation?.candidate && operation.candidate !== engine) {
         try { await operation.candidate.unload?.(); } catch { /* release after failed initialization is best effort */ }
+      }
+      if (activeLease && engine !== operation?.candidate) {
+        try { await activeLease.release(); } catch { /* lease expiry remains the recovery path */ }
+        activeLease = null;
       }
       throw failure;
     } finally {
-      signal?.removeEventListener('abort', abortLoad);
       if (currentLoad === operation) currentLoad = null;
     }
   }
@@ -313,8 +370,9 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
       return await Promise.race([generation, abortPromise]);
     } catch (error) {
       const failure = operation.cancelled || signal?.aborted ? cancellationError() : error;
-      if (failure && typeof failure === 'object' && !failure.category) failure.category = classifyError(failure);
+      if (failure && typeof failure === 'object' && !failure.category) failure.category = classifyWebLLMError(failure, { phase: 'inference' });
       lastError = failure?.message || String(failure);
+      lastFailure = failureRecord(failure, { phase: 'inference', modelId: loadedModelId, artifactSources: artifactSources(loadedModelRecord) });
       throw failure;
     } finally {
       signal?.removeEventListener('abort', interrupt);
@@ -337,12 +395,19 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
   }
 
   async function dispose() {
+    const lease = activeLease;
     try { await engine?.unload?.(); } finally {
       engine = null;
       loadedModelId = null;
       loadedModelRecord = null;
       currentRequest = null;
+      try { await lease?.release?.(); } catch { /* lease cleanup remains best effort */ }
+      if (activeLease === lease) activeLease = null;
     }
+  }
+
+  function releaseLease() {
+    return activeLease?.releaseSync?.() || false;
   }
 
   return {
@@ -354,6 +419,7 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
     generate,
     cancel,
     cancelLoad,
-    dispose
+    dispose,
+    releaseLease
   };
 }

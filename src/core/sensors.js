@@ -20,6 +20,7 @@ export class SensorController {
   get synthesisSupported() { return this.voice.synthesisSupported; }
   get lastRecognitionError() { return this.voice.lastRecognitionError; }
   get lastSpeechError() { return this.voice.lastSpeechError; }
+  get microphonePermission() { return this.voice.microphonePermission; }
   get speaking() { return this.voice.speaking; }
   get speechActive() { return this.voice.speaking || this.voice.speechQueued; }
   get speechRate() { return this.voice.speechRate; }
