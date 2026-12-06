@@ -6,12 +6,12 @@ Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) �
 Branch: `arena/525782f8-aether`
 Base: `900e1bb`
 Latest verified implementation commit: `44552db`
-Latest genuine acceptance evidence commit: `7eaabec`
+Latest genuine acceptance evidence commit: `b357503`
 PR: #1 open against `main`
 
 ## Current state
 
-The repository has advanced the independent implementation work and now has direct evidence from two controlled genuine WebLLM browser runs. The exact candidate `Llama-3.2-1B-Instruct-q4f16_1-MLC` loaded and generated on authorized macOS 15 arm64 hosts; the local-first architecture, approval boundary and fallback honesty remain intact. Phase 3.5 is still open because desktop evidence does not cover every named browser/device/voice/vision requirement.
+The repository has advanced the independent implementation work and now has direct evidence from three controlled genuine WebLLM browser runs, including the latest rerun. The exact candidate `Llama-3.2-1B-Instruct-q4f16_1-MLC` loaded and generated on authorized macOS 15 arm64 hosts; the local-first architecture, approval boundary and fallback honesty remain intact. Phase 3.5 is still open because desktop evidence does not cover every named browser/device/voice/vision requirement.
 
 - Canon requirement inventory: **IMPLEMENTED**
 - Bounded local task execution and recovery: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
@@ -21,11 +21,11 @@ The repository has advanced the independent implementation work and now has dire
 - Agency permission, schema, approval, duplicate, timeout, cancellation and recovery boundaries: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
 - Local static/gateway smoke behavior: **REAL RUNTIME VERIFIED**
 - WebLLM catalogue and prerequisite probe: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
-- Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223` and `47667391104`
+- Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104` and `47668336301`
 - Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised desktop single-tab and two-tab paths
-- Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in run `47667391104`
-- Eight-turn bounded continuity: **REAL RUNTIME VERIFIED** in run `47667391104`
-- Multi-tab contention/session isolation/durable-memory merge: **REAL RUNTIME VERIFIED** in run `47667391104`
+- Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104` and `47668336301`
+- Eight-turn bounded continuity: **REAL RUNTIME VERIFIED** in runs `47667391104` and `47668336301`
+- Multi-tab contention/session isolation/durable-memory merge: **REAL RUNTIME VERIFIED** in runs `47667391104` and `47668336301`
 - Quota/private-mode, browser-killed write, voice/mobile acceptance: **NOT TESTED**
 - Genuine visual understanding: **UNAVAILABLE**
 
@@ -39,7 +39,7 @@ The repository has advanced the independent implementation work and now has dire
 - The approved local task path still performs preparation/verification only. It does not connect arbitrary external side effects; user approval remains required before it runs.
 - The service worker cache version and app shell include the cognition module; the static server serves WebAssembly and binary artifact MIME types.
 
-## Verification performed at `44552db`
+## Verification performed at `d116ea2` (implementation at `44552db`)
 
 - `npm test` — **106 passed, 0 failed**.
 - `npm run check` — **PASS**.
@@ -66,14 +66,14 @@ The WebLLM lifecycle tests inject a fake engine-shaped adapter. They validate ad
 
 ## Latest genuine acceptance evidence
 
-Workflow run `47667391104` passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled; the earlier genuine baseline `47662375223` remains preserved. The latest raw evidence is [`docs/real-webllm-evidence/47667391104/evidence.json`](real-webllm-evidence/47667391104/evidence.json), with the baseline at [`docs/real-webllm-evidence/47662375223/evidence.json`](real-webllm-evidence/47662375223/evidence.json).
+Workflow rerun `47668336301` passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled; the earlier genuine runs `47667391104` and `47662375223` remain preserved. The latest raw evidence is [`docs/real-webllm-evidence/47668336301/evidence.json`](real-webllm-evidence/47668336301/evidence.json), with the preceding evidence at [`docs/real-webllm-evidence/47667391104/evidence.json`](real-webllm-evidence/47667391104/evidence.json).
 
 - The browser reported a secure context, a non-fallback WebGPU adapter, a created device and `shader-f16`.
 - The exact target model loaded from the real WebLLM artifact/cache path and produced streamed, structured genuine inference with `provider_id: webllm`, `execution_mode: browser-webgpu`, `fallback: false` and `genuine: true`.
 - Unapproved rejection, explicit approval, bounded local execution, verification and genuine task-result reporting passed. The task-result `genuine` field is a boolean.
 - Pre-inference, active-task and streaming cancellation passed. Browser reload recovery, model load after reload, unload/reload and post-lifecycle genuine inference passed.
-- The latest evidence recorded zero page errors; its one failed network request is the deliberately blocked controlled-failure module request. Device-memory, JS-heap, storage and adapter-limit telemetry was captured; GPU VRAM, thermal and battery measurements were not.
-- Controlled failure/retry passed with retryable `module-discovery`/`download` provenance and no provider activation before retry. Eight genuine turns passed with bounded context evidence (`maxContextCharacters: 2710`).
+- The latest evidence recorded zero page errors; its one failed network request is the deliberately blocked controlled-failure module request. Device-memory, JS-heap, storage, adapter-limit and battery snapshots were captured; GPU VRAM, thermal telemetry and controlled battery-discharge measurement were not.
+- Controlled failure/retry passed with retryable `module-discovery`/`download` provenance and no provider activation before retry. Eight genuine turns passed with bounded context evidence (`maxContextCharacters: 2971`).
 - Two-tab contention/session isolation passed: both tab memories were present in the final IndexedDB snapshot, the contention event was classified as `coordination`/`contention`, and the two runtime session IDs were distinct.
 
 ## Remaining external acceptance
