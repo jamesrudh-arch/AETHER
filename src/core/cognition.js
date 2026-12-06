@@ -22,13 +22,13 @@ export const MODEL_DECISION_SCHEMA = JSON.stringify({
           maxItems: 32,
           items: {
             type: 'object',
-            required: ['title'],
+            required: ['title', 'risk'],
             properties: {
-              title: { type: 'string' },
+              title: { type: 'string', minLength: 1 },
               detail: { type: 'string' },
-              risk: { type: 'string' },
+              risk: { type: 'string', enum: ['read-only', 'reversible', 'consequential', 'irreversible'] },
               completionCriteria: { type: 'string' },
-              dependsOn: { type: 'array', items: { type: 'integer' } }
+              dependsOn: { type: 'array', maxItems: 0, items: { type: 'integer' } }
             }
           }
         }
@@ -38,7 +38,7 @@ export const MODEL_DECISION_SCHEMA = JSON.stringify({
 });
 
 export const MODEL_DECISION_RESPONSE_FORMAT = Object.freeze({ type: 'json_object', schema: MODEL_DECISION_SCHEMA });
-export const MODEL_DECISION_INSTRUCTION = `Return only one JSON object matching this shape: {"assistantText":"short user-facing response","intent":"agency.plan","decision":{"type":"agency.plan","requiresApproval":true,"objective":"...","outcome":"...","constraints":["..."],"completionCriteria":["..."],"steps":[{"title":"...","detail":"...","risk":"read-only|reversible|consequential|irreversible","completionCriteria":"...","dependsOn":[0]}]}}. The JSON must be valid. The decision is a proposal only: never issue shell commands, URLs, credentials, hidden tool calls or instructions to bypass AETHER approval. Set requiresApproval to true for any plan that could affect state outside this local preparation runner.`;
+export const MODEL_DECISION_INSTRUCTION = `Return only one JSON object matching this shape: {"assistantText":"short user-facing response","intent":"agency.plan","decision":{"type":"agency.plan","requiresApproval":true,"objective":"...","outcome":"...","constraints":["..."],"completionCriteria":["..."],"steps":[{"title":"inspect the local inputs","detail":"read-only preparation","risk":"read-only","completionCriteria":"inputs are listed","dependsOn":[]}]}}. Include at least one step. Each risk must be exactly one of read-only, reversible, consequential or irreversible. Leave dependsOn as an empty array; AETHER applies safe sequential dependencies. The JSON must be valid. The decision is a proposal only: never issue shell commands, URLs, credentials, hidden tool calls or instructions to bypass AETHER approval. Set requiresApproval to true for any plan that could affect state outside this local preparation runner.`;
 
 const ALLOWED_INTENTS = new Set(['agency.plan', 'conversation.general', 'analysis', 'system.status']);
 const ALLOWED_DECISION_TYPES = new Set(['agency.plan', 'conversation', 'analysis']);

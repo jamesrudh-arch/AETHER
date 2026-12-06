@@ -25,6 +25,8 @@ test('structured model decision extraction produces an approval-bound plan', () 
   const schema = JSON.parse(MODEL_DECISION_RESPONSE_FORMAT.schema);
   assert.deepEqual(schema.properties.decision.required, ['type', 'requiresApproval', 'objective', 'steps']);
   assert.equal(schema.properties.decision.properties.steps.minItems, 1);
+  assert.deepEqual(schema.properties.decision.properties.steps.items.properties.risk.enum, ['read-only', 'reversible', 'consequential', 'irreversible']);
+  assert.equal(schema.properties.decision.properties.steps.items.properties.dependsOn.maxItems, 0);
   assert.equal(result.valid, true);
   assert.equal(result.intent, 'agency.plan');
   assert.equal(result.decision.requiresApproval, true);
