@@ -1,6 +1,6 @@
 # AETHER · Local Runtime
 
-AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blueprint. Phase 3.3 provides explicit continuity signals, model-aware context budgets, a separate consent boundary for remote private context, modular browser voice controls, and a capture-only image/perception seam. Phase 3.4 audits those paths for real-runtime reliability, and Phase 3.5 investigates the first genuine WebLLM session through controlled browser acceptance. The UI does not label an unvalidated provider or unsupported sensor capability as active.
+AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blueprint. The [AETHER Master Canon](AETHER_MASTER_CANON.html) is the product and execution specification; existing code and evidence remain authoritative for what is actually implemented. Phase 3.3 provides explicit continuity signals, model-aware context budgets, a separate consent boundary for remote private context, modular browser voice controls, and a capture-only image/perception seam. Phase 3.4 audits those paths for real-runtime reliability, and Phase 3.5 investigates the first genuine WebLLM session through controlled browser acceptance. The UI does not label an unvalidated provider or unsupported sensor capability as active.
 
 ## What is actually implemented
 
@@ -112,6 +112,9 @@ PHASE3_2_AUDIT.md          Phase 3.2 implementation/evidence audit
 PHASE3_3_AUDIT.md          Phase 3.3 continuity/capability audit
 PHASE3_4_AUDIT.md          Phase 3.4 real-runtime acceptance/reliability audit
 PHASE3_5_AUDIT.md          current controlled browser/genuine inference audit
+AETHER_MASTER_CANON.html    master product and autonomous execution specification
+docs/AETHER_EXECUTION_STATE.json machine-readable execution checkpoint
+docs/AETHER_EXECUTION_STATUS.md human-readable execution checkpoint
 ```
 
 ## Data and privacy

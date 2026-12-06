@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "project": "AETHER",
+  "canon": "AETHER_MASTER_CANON.html",
+  "branch": "arena/525782f8-aether",
+  "commit": "d1d40209b275e1f728eb64f3c91aafc3b52db091",
+  "pull_request": {
+    "number": 1,
+    "state": "OPEN",
+    "base": "main"
+  },
+  "last_verified_date_utc": "2026-12-05",
+  "working_tree": "CLEAN",
+  "execution_status": "BLOCKED",
+  "current_milestone": "external-webgpu-provisioning",
+  "milestones": [
+    {
+      "id": "repository-preservation",
+      "status": "PASS",
+      "evidence": ["git status", "HEAD d1d4020", "PR #1 open"]
+    },
+    {
+      "id": "environment-investigation",
+      "status": "PASS",
+      "evidence": ["PHASE3_5_AUDIT.md", "PHASE3_5 model catalogue probe", "local/hosted environment inventory"]
+    },
+    {
+      "id": "webgpu-browser-verification",
+      "status": "BLOCKED",
+      "evidence": ["createWebLLMImplementation().probe() returned browser runtime is unavailable"],
+      "blockers": [
+        "No Chromium-family browser executable is available",
+        "No navigator.gpu or /dev/dri is available",
+        "No authorized external GPU/browser environment is available to this agent",
+        "Selected model artifact hosts are not an available download route in this sandbox"
+      ]
+    },
+    {
+      "id": "genuine-model-inference",
+      "status": "NOT VERIFIED",
+      "depends_on": ["webgpu-browser-verification"],
+      "evidence": [],
+      "required_model": "Llama-3.2-1B-Instruct-q4f16_1-MLC"
+    },
+    {
+      "id": "real-continuity-persistence-voice-mobile",
+      "status": "NOT VERIFIED",
+      "depends_on": ["genuine-model-inference", "webgpu-browser-verification"],
+      "evidence": []
+    }
+  ],
+  "automated_evidence": {
+    "status": "PASS",
+    "tests": "66 passed, 0 failed",
+    "check": "PASS",
+    "build": "PASS",
+    "security_audit": "0 vulnerabilities",
+    "meaning": "Automated evidence only; it does not establish browser, WebGPU, model or device acceptance."
+  },
+  "next_operation": "Provision or obtain an authorized Chromium-family browser with genuine WebGPU/GPU access and permitted model-artifact egress; then execute PHASE3_5_AUDIT.md gates in order.",
+  "secrets_present": false
+}

@@ -1,5 +1,9 @@
 # AETHER architecture
 
+## Master Canon alignment
+
+`AETHER_MASTER_CANON.html` defines the product, security, reliability, execution and evidence contract for this repository. This architecture preserves the existing working boundaries and records runtime truth separately from intended capability. `docs/AETHER_EXECUTION_STATE.json` and `docs/AETHER_EXECUTION_STATUS.md` checkpoint the current milestone, evidence, blockers and next operation without storing credentials.
+
 ## Design decision
 
 The application uses a vanilla browser shell and one locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package and model weights are loaded only after an explicit model-load action; ordinary startup remains local-first. Phase 3.3 keeps the durable local runtime and adds model-aware context budgeting, continuity signals, a separate remote-private-context consent boundary, modular browser voice controls and a capture-only image/perception seam. Phase 3.4 is an evidence audit of these boundaries, not a claim that unavailable browser, provider, analyzer or device paths executed successfully.
