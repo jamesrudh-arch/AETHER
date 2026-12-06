@@ -356,6 +356,13 @@ async function main() {
   const recoveryRequired = await waitForEvent(page, (event) => event.type === 'task.recovery_required' && event.payload?.task_id === restartTaskId, 'runtime restart recovery event', 30_000, { afterEventId: restartPlan.event.event_id });
 
   await page.locator('[data-view-link="settings"]').first().click();
+  let browserReloadLoad = null;
+  const loadAfterBrowserReload = page.locator('button[data-action="load-model"][data-provider-id="webllm"]');
+  if (await loadAfterBrowserReload.isVisible().catch(() => false)) {
+    const browserReloadLoadBaseline = await latestEventId(page);
+    await loadAfterBrowserReload.click();
+    browserReloadLoad = await waitForEvent(page, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'model reload after browser recovery', loadTimeoutMs, { afterEventId: browserReloadLoadBaseline, failurePredicate: (event) => event.type === 'cognition.model_load_failed' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, failureLabel: 'model load after browser recovery failure' });
+  }
   const unloadBaseline = await latestEventId(page);
   const unloadButton = await waitForVisible(page, 'button[data-action="unload-model"][data-provider-id="webllm"]', 'model unload control', 30_000);
   await unloadButton.click();
@@ -364,7 +371,7 @@ async function main() {
   const modelReloadBaseline = unloaded.event.event_id;
   await reloadButton.click();
   const reloaded = await waitForEvent(page, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'model reload', loadTimeoutMs, { afterEventId: modelReloadBaseline, failurePredicate: (event) => event.type === 'cognition.model_load_failed' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, failureLabel: 'model reload failure' });
-  evidence.unloadReload = { unloaded: unloaded.event, reloaded: reloaded.event, resourcesAfterReload: await runtimeResources(page), restartRecovery: recoveryRequired.event };
+  evidence.unloadReload = { browserReloadLoad: browserReloadLoad?.event || null, unloaded: unloaded.event, reloaded: reloaded.event, resourcesAfterReload: await runtimeResources(page), restartRecovery: recoveryRequired.event };
 
   await page.locator('[data-view-link="conversation"]').first().click();
   const postLifecycleBaseline = await latestEventId(page);
