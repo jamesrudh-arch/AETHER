@@ -256,7 +256,7 @@ The WebLLM lifecycle tests use an injected engine-shaped fake. They prove adapte
 The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, configured remote provider, iOS simulator or physical iPhone; the controlled run executed on an authorized external macOS arm64 runner. The selected model route is now genuinely verified by run `47662375223`, but controlled initialization-failure recovery, long model continuity, multi-tab/quota behavior, interactive voice, visual analysis, Mobile Safari/iPhone and sustained thermal/battery acceptance remain **NOT TESTED** or **UNAVAILABLE**. Phase 3.5 remains incomplete and must not be marked complete.
 
 
-## Controlled acceptance addendum — run `47662375223` — 6 December 2026 UTC runner evidence
+## Controlled acceptance addendum — run `47662375223` (CI runner evidence)
 
 The workflow [`/.github/workflows/real-webllm.yml`](.github/workflows/real-webllm.yml) passed on an authorized GitHub macOS 15 arm64 host. The raw record is stored under [`docs/real-webllm-evidence/47662375223/`](docs/real-webllm-evidence/47662375223/).
 
