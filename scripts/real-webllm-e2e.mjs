@@ -121,12 +121,19 @@ function eventsFrom(snapshot) {
   return snapshot?.state?.events || [];
 }
 
-async function waitForEvent(currentPage, predicate, label, timeoutMs, { failurePredicate = null, failureLabel = `${label} failure` } = {}) {
+async function latestEventId(currentPage) {
+  const snapshot = await readPersistedState(currentPage);
+  return eventsFrom(snapshot).at(-1)?.event_id || null;
+}
+
+async function waitForEvent(currentPage, predicate, label, timeoutMs, { afterEventId = null, failurePredicate = null, failureLabel = `${label} failure` } = {}) {
   const started = Date.now();
   let latest = null;
   while (Date.now() - started < timeoutMs) {
     latest = await readPersistedState(currentPage);
-    const events = eventsFrom(latest);
+    const allEvents = eventsFrom(latest);
+    const baselineIndex = afterEventId ? allEvents.findIndex((event) => event.event_id === afterEventId) : -1;
+    const events = afterEventId && baselineIndex >= 0 ? allEvents.slice(baselineIndex + 1) : (afterEventId ? [] : allEvents);
     const failure = failurePredicate ? [...events].reverse().find(failurePredicate) : null;
     if (failure) throw new Error(`Observed ${failureLabel}: ${JSON.stringify(failure)}`);
     const match = [...events].reverse().find(predicate);
@@ -243,20 +250,48 @@ async function main() {
   evidence.modelLoad = { startedAt: new Date(loadStarted).toISOString(), finishedAt: now(), durationMs: Date.now() - loadStarted, event: loaded.event, resourcesAfterLoad: await runtimeResources(page), artifactResponses: evidence.network.filter((item) => item.kind === 'response') };
 
   await page.locator('[data-view-link="conversation"]').first().click();
+
+  const beforeInferenceCancellationBaseline = await latestEventId(page);
+  await sendMessage(page, 'Prepare a short local status response, but stop this turn before the inference timer begins.');
+  const beforeInferenceStop = await waitForVisible(page, 'button[data-action="cancel-response"]', 'pre-inference cancellation control', 10_000);
+  await beforeInferenceStop.click();
+  const beforeInferenceInterruption = await waitForEvent(page, (event) => event.type === 'dialogue.interruption' && event.payload?.stale_output_discarded === true, 'pre-inference cancellation', 30_000, { afterEventId: beforeInferenceCancellationBaseline });
+  await page.waitForTimeout(500);
+  const beforeInferenceSnapshot = await readPersistedState(page);
+  const beforeInferenceEvents = eventsFrom(beforeInferenceSnapshot);
+  const beforeInferenceProviderStarts = beforeInferenceEvents.filter((event) => event.type === 'cognition.inference_started' && event.payload?.provider_id === 'webllm' && event.event_id !== beforeInferenceCancellationBaseline);
+  if (beforeInferenceProviderStarts.length) throw new Error(`Inference started despite pre-inference cancellation: ${JSON.stringify(beforeInferenceProviderStarts)}`);
+
   const planPrompt = 'Plan a local, reversible review of the current AETHER session. Use two or three bounded steps, do not send anything externally, and wait for my approval before any action.';
+  const planBaseline = await latestEventId(page);
   await sendMessage(page, planPrompt);
-  const decision = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'genuine observed model decision', inferenceTimeoutMs);
+  const decision = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'genuine observed model decision', inferenceTimeoutMs, { afterEventId: planBaseline });
   evidence.inference = { requestId: decision.event.payload.request_id, event: decision.event, streamed: decision.event.payload.streamed === true, structuredDecisionValid: decision.event.payload.structured_decision_valid === true, resourcesAfterInference: await runtimeResources(page) };
   if (!evidence.inference.streamed) throw new Error('The genuine model decision did not report streamed output');
   if (!evidence.inference.structuredDecisionValid) throw new Error('The genuine model decision was not accepted as a structured decision');
 
-  const planCreated = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'approval-bound plan creation', 30_000);
-  const approveButton = await waitForVisible(page, 'button[data-action="approve-task"]', 'plan approval control', 30_000);
+  const planCreated = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'approval-bound plan creation', 30_000, { afterEventId: decision.event.event_id });
+  const rejectedTaskId = planCreated.event.payload.task_id;
+  const rejectedTaskBaseline = planCreated.event.event_id;
+  const rejectButton = await waitForVisible(page, `button[data-action="reject-task"][data-id="${rejectedTaskId}"]`, 'unapproved action rejection control', 30_000);
+  await rejectButton.click();
+  const rejected = await waitForEvent(page, (event) => event.type === 'action.cancelled' && event.payload?.task_id === rejectedTaskId, 'unapproved action rejection', 30_000, { afterEventId: rejectedTaskBaseline });
+
+  const approvedPlanBaseline = await latestEventId(page);
+  await sendMessage(page, 'Plan a local reversible session checklist with bounded preparation and verification only. Do not send, publish, spend, delete, or change anything outside this browser, and require my approval.');
+  const approvedDecision = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'second genuine observed model decision', inferenceTimeoutMs, { afterEventId: approvedPlanBaseline });
+  const approvedPlan = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'second approval-bound plan', 30_000, { afterEventId: approvedDecision.event.event_id });
+  const approvedTaskId = approvedPlan.event.payload.task_id;
+  const approvedPlanEventId = approvedPlan.event.event_id;
+  const approveButton = await waitForVisible(page, `button[data-action="approve-task"][data-id="${approvedTaskId}"]`, 'plan approval control', 30_000);
   await approveButton.click();
-  const taskCompleted = await waitForEvent(page, (event) => event.type === 'task.completed' && event.payload?.task_id === planCreated.event.payload.task_id, 'validated local agency execution', 120_000);
-  const taskResult = await waitForEvent(page, (event) => event.type === 'cognition.task_result_response' && event.payload?.task_id === planCreated.event.payload.task_id, 'model task-result response', 120_000);
+  const approvalGranted = await waitForEvent(page, (event) => event.type === 'action.approval_granted' && event.payload?.task_id === approvedTaskId, 'explicit agency approval', 30_000, { afterEventId: approvedPlanEventId });
+  const taskCompleted = await waitForEvent(page, (event) => event.type === 'task.completed' && event.payload?.task_id === approvedTaskId, 'validated local agency execution', 120_000, { afterEventId: approvalGranted.event.event_id });
+  const taskResult = await waitForEvent(page, (event) => event.type === 'cognition.task_result_response' && event.payload?.task_id === approvedTaskId, 'model task-result response', 120_000, { afterEventId: taskCompleted.event.event_id });
   evidence.agency = {
-    planCreated: planCreated.event,
+    rejectedUnapprovedPlan: rejected.event,
+    planCreated: approvedPlan.event,
+    approvalGranted: approvalGranted.event,
     taskCompleted: taskCompleted.event,
     taskResultResponse: taskResult.event,
     taskResultGenuine: taskResult.event.payload?.genuine === true,
@@ -264,23 +299,55 @@ async function main() {
   };
   if (evidence.agency.taskResultFallback || !evidence.agency.taskResultGenuine) throw new Error(`Task-result response was not genuine: ${JSON.stringify(evidence.agency.taskResultResponse.payload)}`);
 
+  const activeCancellationBaseline = await latestEventId(page);
+  await sendMessage(page, 'Plan a local multi-step reversible review with explicit bounded preparation, checkpointing, and verification. Require approval and perform no external side effects.');
+  const activeDecision = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'active-cancellation model decision', inferenceTimeoutMs, { afterEventId: activeCancellationBaseline });
+  const activePlan = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'active-cancellation plan', 30_000, { afterEventId: activeDecision.event.event_id });
+  const activeTaskId = activePlan.event.payload.task_id;
+  const activePlanEventId = activePlan.event.event_id;
+  const activeApprove = await waitForVisible(page, `button[data-action="approve-task"][data-id="${activeTaskId}"]`, 'active task approval control', 30_000);
+  await activeApprove.click();
+  const activeStop = await waitForVisible(page, `button[data-action="cancel-task"][data-id="${activeTaskId}"]`, 'active task cancellation control', 10_000);
+  await activeStop.click();
+  const activeCancelled = await waitForEvent(page, (event) => event.type === 'task.cancelled' && event.payload?.task_id === activeTaskId, 'active task cancellation', 30_000, { afterEventId: activePlanEventId });
+
   const cancellationPrompt = 'Write a very long, detailed explanation of how to review a local session, with many examples and caveats. Keep generating until stopped.';
+  const streamingCancellationBaseline = await latestEventId(page);
   await sendMessage(page, cancellationPrompt);
-  await waitForEvent(page, (event) => event.type === 'cognition.inference_started' && event.payload?.provider_id === 'webllm', 'cancellable inference start', 30_000);
-  const stopButton = await waitForVisible(page, 'button[data-action="cancel-response"]', 'response cancellation control', 10_000);
+  const streamingStarted = await waitForEvent(page, (event) => event.type === 'cognition.inference_started' && event.payload?.provider_id === 'webllm', 'streaming cancellation inference start', 30_000, { afterEventId: streamingCancellationBaseline });
+  const stopButton = await waitForVisible(page, 'button[data-action="cancel-response"]', 'streaming response cancellation control', 10_000);
   await stopButton.click();
-  const interruption = await waitForEvent(page, (event) => event.type === 'dialogue.interruption' && event.payload?.stale_output_discarded === true, 'user-visible inference cancellation', 30_000);
-  const cancelledDecision = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.status === 'cancelled' && event.payload?.provider_id === 'webllm', 'provider cancellation record', 30_000);
-  evidence.cancellation = { interruption: interruption.event, providerDecision: cancelledDecision.event };
+  const interruption = await waitForEvent(page, (event) => event.type === 'dialogue.interruption' && event.payload?.stale_output_discarded === true, 'user-visible streaming cancellation', 30_000, { afterEventId: streamingStarted.event.event_id });
+  const cancelledDecision = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.status === 'cancelled' && event.payload?.provider_id === 'webllm', 'provider streaming cancellation record', 30_000, { afterEventId: streamingStarted.event.event_id });
+  evidence.cancellation = { beforeInference: beforeInferenceInterruption.event, activeExecution: activeCancelled.event, streaming: { started: streamingStarted.event, interruption: interruption.event, providerDecision: cancelledDecision.event } };
+
+  const restartBaseline = await latestEventId(page);
+  await sendMessage(page, 'Plan a local reversible recovery checklist with several bounded preparation steps and verification. Require approval and do not perform external actions.');
+  const restartDecision = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'restart-recovery model decision', inferenceTimeoutMs, { afterEventId: restartBaseline });
+  const restartPlan = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'restart-recovery plan', 30_000, { afterEventId: restartDecision.event.event_id });
+  const restartTaskId = restartPlan.event.payload.task_id;
+  const restartApprove = await waitForVisible(page, `button[data-action="approve-task"][data-id="${restartTaskId}"]`, 'restart-recovery approval control', 30_000);
+  await restartApprove.click();
+  await page.waitForTimeout(30);
+  await page.reload({ waitUntil: 'networkidle', timeout: 120_000 });
+  const recoveryRequired = await waitForEvent(page, (event) => event.type === 'task.recovery_required' && event.payload?.task_id === restartTaskId, 'runtime restart recovery event', 30_000, { afterEventId: restartPlan.event.event_id });
 
   await page.locator('[data-view-link="settings"]').first().click();
+  const unloadBaseline = await latestEventId(page);
   const unloadButton = await waitForVisible(page, 'button[data-action="unload-model"][data-provider-id="webllm"]', 'model unload control', 30_000);
   await unloadButton.click();
-  const unloaded = await waitForEvent(page, (event) => event.type === 'cognition.model_unloaded' && event.payload?.provider_id === 'webllm', 'model unload cleanup', 30_000);
+  const unloaded = await waitForEvent(page, (event) => event.type === 'cognition.model_unloaded' && event.payload?.provider_id === 'webllm', 'model unload cleanup', 30_000, { afterEventId: unloadBaseline });
   const reloadButton = await waitForVisible(page, 'button[data-action="load-model"][data-provider-id="webllm"]', 'model reload control', 30_000);
+  const modelReloadBaseline = unloaded.event.event_id;
   await reloadButton.click();
-  const reloaded = await waitForEvent(page, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'model reload', loadTimeoutMs);
-  evidence.unloadReload = { unloaded: unloaded.event, reloaded: reloaded.event, resourcesAfterReload: await runtimeResources(page) };
+  const reloaded = await waitForEvent(page, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'model reload', loadTimeoutMs, { afterEventId: modelReloadBaseline, failurePredicate: (event) => event.type === 'cognition.model_load_failed' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, failureLabel: 'model reload failure' });
+  evidence.unloadReload = { unloaded: unloaded.event, reloaded: reloaded.event, resourcesAfterReload: await runtimeResources(page), restartRecovery: recoveryRequired.event };
+
+  await page.locator('[data-view-link="conversation"]').first().click();
+  const postLifecycleBaseline = await latestEventId(page);
+  await sendMessage(page, 'Give a concise local status summary and state one limitation.');
+  const postLifecycleInference = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'post-lifecycle genuine inference', inferenceTimeoutMs, { afterEventId: postLifecycleBaseline });
+  evidence.postLifecycleInference = { event: postLifecycleInference.event, resources: await runtimeResources(page) };
   evidence.status = 'passed';
 }
 

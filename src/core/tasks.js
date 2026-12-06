@@ -123,6 +123,9 @@ export async function executePlanLocally(plan, {
   const completed = new Set();
   const startedAt = clock();
   const startedMs = Date.now();
+  const yieldDelayMs = typeof yieldBetweenSteps === 'number'
+    ? Math.max(0, Math.min(500, Math.floor(yieldBetweenSteps)))
+    : yieldBetweenSteps ? 0 : null;
 
   for (const step of [...plan.steps].sort((a, b) => a.order - b.order)) {
     if (Date.now() - startedMs >= boundedMaxDurationMs) return { ok: false, status: 'needs-recovery', runId, taskId, outputs, nextStepId: step.id, startedAt, endedAt: clock(), error: `task exceeded the ${boundedMaxDurationMs}ms safety deadline`, failureCategory: 'resource' };
@@ -152,7 +155,7 @@ export async function executePlanLocally(plan, {
       await onStep?.({ phase: cancelled ? 'cancelled' : 'failed', runId, taskId, step, error: clean(error?.message || error), failureCategory, at: clock() });
       return { ok: false, status, cancelled, runId, taskId, outputs, nextStepId: step.id, startedAt, endedAt: clock(), error: clean(error?.message || error), failureCategory };
     }
-    if (yieldBetweenSteps) await new Promise((resolve) => setTimeout(resolve, 0));
+    if (yieldDelayMs !== null) await new Promise((resolve) => setTimeout(resolve, yieldDelayMs));
   }
 
   const verification = verifyTaskExecution(plan, outputs);

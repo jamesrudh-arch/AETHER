@@ -46,6 +46,25 @@ test('local task runner stops at a cancelled step without reporting completion',
   assert.equal(result.outputs.length, 0);
 });
 
+test('local task runner exposes a bounded cancellation window between active steps', async () => {
+  const controller = new AbortController();
+  const phases = [];
+  const result = await executePlanLocally(plan(), {
+    signal: controller.signal,
+    yieldBetweenSteps: 20,
+    onStep: (progress) => {
+      phases.push(progress.phase);
+      if (progress.phase === 'completed' && progress.step?.order === 1) controller.abort();
+    }
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 'cancelled');
+  assert.equal(result.cancelled, true);
+  assert.equal(result.outputs.length, 1);
+  assert.equal(phases.includes('completed'), true);
+  assert.equal(phases.includes('verifying'), false);
+});
+
 test('local task runner records a recoverable failure and never hides it', async () => {
   const result = await executePlanLocally(plan(), {
     yieldBetweenSteps: false,

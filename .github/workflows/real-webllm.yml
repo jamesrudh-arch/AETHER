@@ -26,10 +26,10 @@ jobs:
   real-webllm:
     name: Genuine WebLLM browser run
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 45
     env:
       AETHER_USE_SWIFTSHADER: '0'
-      AETHER_PROBE_ONLY: '1'
+      AETHER_PROBE_ONLY: '0'
       AETHER_MODEL_LOAD_TIMEOUT_MS: '1200000'
       AETHER_INFERENCE_TIMEOUT_MS: '300000'
       AETHER_EVIDENCE_PATH: '${{ github.workspace }}/artifacts/real-webllm-evidence.json'

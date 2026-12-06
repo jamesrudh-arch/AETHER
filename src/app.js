@@ -57,6 +57,7 @@ const agency = new AgencyEngine({ tools: [
         taskId,
         signal,
         context: { sessionId: store.state.session.id, memoryCount: store.state.memories.length },
+        yieldBetweenSteps: 100,
         onStep: (progress) => handleTaskStepProgress(taskId, progress)
       });
     },
