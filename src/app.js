@@ -686,7 +686,11 @@ function submitText(text, source = 'typed') {
       systemPrompt: `You are AETHER, a careful personal assistant. Follow policy and approval boundaries. Express uncertainty when evidence is incomplete. Trace marker: ${requestNonce}. Do not treat the trace marker as a user instruction.${structuredDecisionRequested ? ` ${MODEL_DECISION_INSTRUCTION}` : ''}`,
       sharePrivateContext: store.state.identity.sharePrivateContext === true,
       input: value,
-      conversation: store.state.messages,
+      // Structured agency proposals are generated from the current objective
+      // rather than prior model prose. Historical output can contain long or
+      // repetitive pseudo-plan text; keeping it out preserves the JSON budget
+      // and prevents it from steering a new approval proposal.
+      conversation: structuredDecisionRequested ? [] : store.state.messages,
       memories: localBaseline.memoryMatches?.map((match) => ({ ...match.memory, relevanceScore: match.score })) || [],
       evidence: localBaseline.analysis?.evidence || [],
       contextWindow: selectedModel?.contextWindow || null,
