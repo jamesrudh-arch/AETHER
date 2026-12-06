@@ -71,7 +71,7 @@ Do not commit secrets, API keys, private recordings, raw user conversations, unr
 7. Unload, reload and run a post-lifecycle inference. Record resource cleanup and model state transitions.
 8. Run eight consecutive genuine turns and two cooperating tabs. Record distinct runtime session IDs, model contention, merged durable memories and zero unexpected page errors.
 
-The latest qualifying desktop evidence is under `docs/real-webllm-evidence/47707574234/` from repaired push run `47707574234` (committed at `e03589f`). It verifies the exercised desktop route only; the matching PR run `47707578302` passed, while later PR-triggered run `47708548336` is `action_required` with no browser job. At the current pushed handoff head, PR #1 remains open and GitHub reports merge state `CLEAN`.
+The latest qualifying desktop evidence is under `docs/real-webllm-evidence/47707574234/` from repaired push run `47707574234` (committed at `e03589f`). It verifies the exercised desktop route only; the matching PR run `47707578302` passed, while later PR-triggered run `47708548336` is `action_required` with no browser job. At the current skip-CI handoff head, PR #1 remains open, its check rollup is empty and GitHub reports merge state `UNKNOWN`; the last non-skip handoff head reported `CLEAN`.
 
 ## Gate B — storage, private mode, quota and browser termination
 

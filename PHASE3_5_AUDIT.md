@@ -5,7 +5,7 @@ Branch: `arena/525782f8-aether`
 Starting/audited commit: `0d4bee909958c784e9756e03e8bd0b5420ccb3cb` (`0d4bee9`)
 Latest implementation commit: `23b5845` (`Stabilize browser restart recovery acceptance`)
 Latest raw-evidence commit: `e03589f` (`Record real WebLLM acceptance evidence 47707574234`)
-Pull request: #1 (open, merge state `CLEAN`)
+Pull request: #1 (open, merge state `UNKNOWN` on the current skip-CI handoff head)
 
 ## Outcome
 
@@ -15,7 +15,7 @@ Run `47662375223` executed the real `Llama-3.2-1B-Instruct-q4f16_1-MLC` path in 
 
 The continuation at implementation commit `44552db` then ran workflow `47667391104` and reruns `47668336301` and `47669683747` on the same genuine macOS 15 arm64 route. It induced a real offline WebLLM module/artifact failure, recorded `download`/`module-discovery` provenance, restored connectivity and retried successfully; ran eight consecutive genuine turns; verified two-tab model contention, concurrent memory writes and distinct tab session correlation; and preserved raw evidence at [`docs/real-webllm-evidence/47669683747/evidence.json`](docs/real-webllm-evidence/47669683747/evidence.json), with the earlier runs also retained.
 
-The repaired harness was then exercised by push run `47707574234` on an authorized macOS 15 arm64 host. It passed the genuine WebGPU/model/inference/continuity route, persisted the failure/retry evidence, waited for durable `task.started`, verified persisted `running`/`verifying` state before reload, observed `task.recovery_required`, and committed the redacted evidence at [`docs/real-webllm-evidence/47707574234/evidence.json`](docs/real-webllm-evidence/47707574234/evidence.json). The matching pull-request browser run `47707578302` passed; later PR-triggered run `47708548336` is `action_required` with no browser job. At the current pushed handoff head, PR #1 is open and GitHub reports merge state `CLEAN`.
+The repaired harness was then exercised by push run `47707574234` on an authorized macOS 15 arm64 host. It passed the genuine WebGPU/model/inference/continuity route, persisted the failure/retry evidence, waited for durable `task.started`, verified persisted `running`/`verifying` state before reload, observed `task.recovery_required`, and committed the redacted evidence at [`docs/real-webllm-evidence/47707574234/evidence.json`](docs/real-webllm-evidence/47707574234/evidence.json). The matching pull-request browser run `47707578302` passed; later PR-triggered run `47708548336` is `action_required` with no browser job. At the current skip-CI handoff head, PR #1 is open, its check rollup is empty and GitHub reports merge state `UNKNOWN`; the last non-skip handoff head reported `CLEAN`.
 
 No mock, deterministic fallback, package catalogue entry or procedure is counted as genuine inference. Phase 3.5 **engineering implementation is complete**: repository-solvable work and the harness race are closed. Full external acceptance remains **PARTIALLY VERIFIED** because private-mode/quota, browser-killed write recovery, physical voice, Mobile Safari/iPhone, thermal/battery discharge, genuine visual understanding and configured remote inference remain open or externally blocked. No new voice service, paid provider or speculative feature was added.
 
@@ -306,7 +306,7 @@ A further rerun on the authorized GitHub macOS 15 arm64 route passed after the e
 
 ## Controlled acceptance evidence refresh — repaired run `47707574234`
 
-The repaired workflow passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled. Raw evidence is committed at [`docs/real-webllm-evidence/47707574234/evidence.json`](docs/real-webllm-evidence/47707574234/evidence.json), with the final screenshot beside it. The matching pull-request browser run `47707578302` also passed; later PR-triggered run `47708548336` is `action_required` with no browser job. At the current pushed handoff head, PR #1 is open and GitHub reports merge state `CLEAN`.
+The repaired workflow passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled. Raw evidence is committed at [`docs/real-webllm-evidence/47707574234/evidence.json`](docs/real-webllm-evidence/47707574234/evidence.json), with the final screenshot beside it. The matching pull-request browser run `47707578302` also passed; later PR-triggered run `47708548336` is `action_required` with no browser job. At the current skip-CI handoff head, PR #1 is open, its check rollup is empty and GitHub reports merge state `UNKNOWN`; the last non-skip handoff head reported `CLEAN`.
 
 - Real browser/model route: **PASS** — secure context, non-fallback WebGPU adapter/device, `shader-f16`, exact `Llama-3.2-1B-Instruct-q4f16_1-MLC`, streamed structured genuine inference, `fallback: false`, `genuine: true`.
 - Controlled failure/retry: **PASS** — the deliberate offline module/artifact condition retained retryable provenance and the restored route loaded the model without mislabeling fallback.
