@@ -346,7 +346,7 @@ export class ModelOrchestrator {
       const current = this.getProviderState(fallback.providerId);
       const activeFallback = { ...current, status: 'active', updatedAt: nowIso(), lastInferenceAt: nowIso(), lastError: null, requests: current.requests + 1, lastProvenance: runtimeProvenance(fallback.providerId, fallbackResultWithProvenance.modelId, fallbackResultWithProvenance, { genuine: false, fallback: true }) };
       this.runtime.set(fallback.providerId, activeFallback);
-      return { ok: true, requestId, decision: { ...decision, fallback: true, reason: error?.reason || 'provider-error-fallback', error: error?.message || String(error) }, runtime: this.getProviderState(decision.providerId), result: fallbackResultWithProvenance, fallback: true, genuine: false };
+      return { ok: true, requestId, decision: { ...decision, fallback: true, reason: error?.reason || 'provider-error-fallback', error: error?.message || String(error) }, runtime: this.getProviderState(decision.providerId), result: fallbackResultWithProvenance, fallback: true, genuine: false, providerError: error?.message || String(error) };
     } catch (fallbackError) {
       return { ok: false, requestId, decision, error: `${error?.message || String(error)}; fallback failed: ${fallbackError.message}` };
     }
