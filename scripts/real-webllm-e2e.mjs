@@ -344,7 +344,7 @@ async function main() {
   evidence.cancellation = { beforeInference: beforeInferenceInterruption.event, activeExecution: activeCancelled.event, streaming: { started: streamingStarted.event, interruption: interruption.event, providerDecision: cancelledDecision.event } };
 
   const restartBaseline = await latestEventId(page);
-  await sendMessage(page, 'Plan a local reversible recovery checklist with several bounded preparation steps and verification. Require approval and do not perform external actions.');
+  await sendMessage(page, 'Plan a local reversible review with exactly three bounded steps. Require approval and perform no external actions.');
   const restartDecision = await waitForEvent(page, (event) => event.type === 'cognition.model_decision' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL && event.payload?.fallback === false && event.payload?.genuine === true && event.payload?.status === 'observed', 'restart-recovery model decision', inferenceTimeoutMs, { afterEventId: restartBaseline });
   const restartPlan = await waitForEvent(page, (event) => event.type === 'cognition.plan_created' && event.payload?.task_id, 'restart-recovery plan', 30_000, { afterEventId: restartDecision.event.event_id });
   const restartTaskId = restartPlan.event.payload.task_id;

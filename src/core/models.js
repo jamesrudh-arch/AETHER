@@ -356,7 +356,16 @@ export class ModelOrchestrator {
     }
   }
 
-  async generate(request, { capability = 'conversation', preferredProviderId, requestId = createId('inference'), stream = false, onChunk, signal, autoLoad = false, responseFormat = null } = {}) {
+  async generate(request, { capability = 'conversation', preferredProviderId, requestId = createId('inference'), stream = false, onChunk, signal, autoLoad = false, responseFormat = null, temperature, topP, top_p, seed } = {}) {
+    const generationRequest = request && typeof request === 'object' && !Array.isArray(request)
+      ? {
+          ...request,
+          ...(temperature !== undefined ? { temperature } : {}),
+          ...(topP !== undefined ? { topP } : {}),
+          ...(top_p !== undefined ? { top_p } : {}),
+          ...(seed !== undefined ? { seed } : {})
+        }
+      : request;
     const decision = this.registry.decide(capability, { preferredProviderId });
     const decisionWithRequest = { ...decision, requestId };
     const implementation = this.providers.get(decision.providerId);
@@ -365,10 +374,10 @@ export class ModelOrchestrator {
     const runtime = this.getProviderState(decision.providerId);
     if (implementation.load && runtime.status !== 'loaded' && runtime.status !== 'active') {
       if (!autoLoad) {
-        return this.fallback(request, decisionWithRequest, capability, requestId, { reason: 'provider-not-ready-fallback', message: `Provider ${decision.providerId} is not ready; load a model explicitly first` }, signal);
+        return this.fallback(generationRequest, decisionWithRequest, capability, requestId, { reason: 'provider-not-ready-fallback', message: `Provider ${decision.providerId} is not ready; load a model explicitly first` }, signal);
       }
       const loaded = await this.loadProvider(decision.providerId, runtime.modelId, { signal });
-      if (!loaded.ok) return this.fallback(request, decisionWithRequest, capability, requestId, { reason: 'provider-load-fallback', message: loaded.error }, signal);
+      if (!loaded.ok) return this.fallback(generationRequest, decisionWithRequest, capability, requestId, { reason: 'provider-load-fallback', message: loaded.error }, signal);
     }
     if (signal?.aborted) return { ok: false, requestId, decision: decisionWithRequest, error: 'inference cancelled', cancelled: true };
     const controller = new AbortController();
@@ -378,7 +387,7 @@ export class ModelOrchestrator {
     const done = new Promise((resolve) => { resolveRequestDone = resolve; });
     this.activeRequests.set(requestId, { providerId: decision.providerId, implementation, controller, done });
     try {
-      const result = await implementation.generate(request, {
+      const result = await implementation.generate(generationRequest, {
         modelId: this.getProviderState(decision.providerId).modelId,
         stream,
         onChunk,
@@ -399,7 +408,7 @@ export class ModelOrchestrator {
       const isCancelled = error?.name === 'AbortError' || controller.signal.aborted;
       if (!isCancelled) this.runtime.set(decision.providerId, { ...this.getProviderState(decision.providerId), status: 'degraded', lastError: error?.message || String(error), updatedAt: nowIso() });
       if (isCancelled) return { ok: false, requestId, decision: decisionWithRequest, error: 'inference cancelled', cancelled: true };
-      return this.fallback(request, decisionWithRequest, capability, requestId, error, controller.signal);
+      return this.fallback(generationRequest, decisionWithRequest, capability, requestId, error, controller.signal);
     } finally {
       signal?.removeEventListener('abort', relayAbort);
       this.activeRequests.delete(requestId);

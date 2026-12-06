@@ -62,6 +62,40 @@ test('provider/model selection preserves the persisted model id until loading', 
   assert.equal(orchestrator.getProviderState('local-rules').modelId, 'rules-b');
 });
 
+test('orchestrator forwards deterministic generation controls to the selected provider', async () => {
+  const selectedRegistry = new ModelRegistry({
+    providers: [
+      { id: 'local-rules', name: 'Local', status: 'enabled', execution: 'test', capabilities: ['conversation'], network: false, models: [{ id: 'rules-v1' }] },
+      { id: 'test-model', name: 'Test model', status: 'optional', execution: 'test', capabilities: ['conversation'], network: false, requiresLoad: true, models: [{ id: 'test-v1' }] }
+    ],
+    activeProviderId: 'test-model'
+  });
+  const orchestrator = new ModelOrchestrator({ registry: selectedRegistry });
+  let received = null;
+  orchestrator.registerImplementation('local-rules', { generate: async () => ({ text: 'fallback' }) });
+  orchestrator.registerImplementation('test-model', {
+    load: async ({ modelId }) => ({ modelId }),
+    generate: async (request, options) => {
+      received = { request, options };
+      return { text: 'deterministic provider output' };
+    }
+  });
+  await orchestrator.loadProvider('test-model', 'test-v1');
+  const result = await orchestrator.generate({ messages: [{ role: 'user', content: 'plan locally' }] }, {
+    preferredProviderId: 'test-model',
+    requestId: 'deterministic-request',
+    temperature: 0,
+    topP: 1,
+    seed: 42,
+    responseFormat: { type: 'json_object' }
+  });
+  assert.equal(result.ok, true);
+  assert.equal(received.request.temperature, 0);
+  assert.equal(received.request.topP, 1);
+  assert.equal(received.request.seed, 42);
+  assert.deepEqual(received.options.responseFormat, { type: 'json_object' });
+});
+
 test('WebLLM discovers installed catalogue metadata and reports unavailable browser GPU honestly in Node', async () => {
   const provider = createWebLLMImplementation({ moduleUrl: '@mlc-ai/web-llm' });
   const models = await provider.listModels();
