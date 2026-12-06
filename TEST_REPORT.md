@@ -169,3 +169,18 @@ The repository now executes the next independent workstream without overstating 
 - The approved plan path now runs a real bounded local preparation/verification workflow and records checkpoints; durable task records retain goal, constraints, plan version, approvals, tool-call status, outputs, verification and restart-recovery reasons; tool contracts, timeout categories and the 32-step/30-second runner budget are explicit; it does not claim to complete arbitrary external work.
 
 External Chromium/WebGPU/model artifact, physical-device, voice-permission, camera, genuine visual analyzer and real browser IndexedDB evidence remain **NOT TESTED** or **UNAVAILABLE**.
+
+## Phase 3.5 implementation follow-up — commit `e347d62`
+
+This addendum records the implementation and automated regression evidence added after the controlled acceptance audit. It does not upgrade the missing browser/model evidence.
+
+- Exact model path: `Llama-3.2-1B-Instruct-q4f16_1-MLC` is the only model exposed by the AETHER WebLLM provider descriptor for this phase. The installed WebLLM catalogue remains the source of artifact URLs and metadata.
+- Direct adapter: WebLLM now receives the selected app configuration, uses the installed `MLCEngine`/`CreateMLCEngine` lifecycle, reports WebGPU/device/artifact/cache/model provenance, forwards JSON response formats, streams deltas, propagates abort/interrupt, and supports cancellation plus unload cleanup.
+- Cognition boundary: genuine WebLLM output is parsed as a bounded JSON decision only for an explicitly loaded WebLLM provider. Invalid JSON, unsafe direct-execution text, missing approval, oversized plans, invalid dependencies and cycles are rejected. Valid model decisions become approval-bound planner records; they do not directly invoke tools.
+- Agency boundary: declared permissions are checked before invocation; missing permissions prevent invocation; external side effects remain approval-bound; output schemas are checked; structured `{ ok: false }` results remain failures/cancellations; active duplicate execution is rejected; timeout and restart recovery remain visible.
+- Provenance: provider id, exact model id, request id, execution mode, fallback/genuine flag and model/artifact metadata are persisted in runtime state/messages/events. Deterministic fallback remains `genuine: false` and is never accepted as model cognition.
+- Automated evidence: `npm test` **PASS — 94 passed, 0 failed**; `npm run check` **PASS**; `npm run build` **PASS — 25 deployable shell/module files, 408 requirements synchronized**; `npm audit --omit=dev --audit-level=high` **PASS — 0 vulnerabilities**; `npm run requirements` **PASS — 408 requirements**; `git diff --check` **PASS**.
+- Local runtime evidence: a fresh `0.0.0.0:4173` server returned root/module/health 200, unconfigured inference 503, traversal 403 and security headers. This is shell/gateway evidence only, not browser or model evidence.
+- Unit tests include an injected fake WebLLM engine to verify adapter contracts. They are explicitly not a genuine browser/model run.
+
+The environment still has no browser executable, WebGPU implementation, `/dev/dri`, permitted model-artifact route, configured remote provider or physical device. Therefore actual model download, initialization, prompt response, streaming, cancellation, recovery, resource measurement, browser persistence, voice, vision and mobile acceptance remain **NOT TESTED** or **UNAVAILABLE**. Phase 3.5 remains incomplete.

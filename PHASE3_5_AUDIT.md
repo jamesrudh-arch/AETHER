@@ -221,3 +221,34 @@ Run this procedure on a controlled HTTPS deployment or a local `localhost` origi
 | Phase 3.5 delivery readiness | PARTIALLY VERIFIED | Automated seams and procedure are ready; the central real-runtime objective remains open. |
 
 The correct release statement is: **model candidate selected and integration audited; automated boundaries pass; first genuine inference and controlled browser/device acceptance remain NOT TESTED; visual understanding is UNAVAILABLE.**
+
+## Implementation follow-up — `e347d62` — 5 December 2026 (UTC)
+
+This follow-up records code and automated evidence added after the controlled audit. It intentionally does not change the final classification above.
+
+### Implemented seams
+
+- The AETHER WebLLM provider is wired to the exact target model `Llama-3.2-1B-Instruct-q4f16_1-MLC`, with the installed catalogue used for the model record, artifact URLs and metadata. The AETHER descriptor exposes only this target for the Phase 3.5 path.
+- The adapter probes the real browser/WebGPU boundary before loading, passes a custom WebLLM app configuration with the selected model and IndexedDB artifact cache, reports progress and resources, forwards `response_format`, streams OpenAI-compatible deltas, propagates abort/interrupt and disposes the engine on unload.
+- Runtime orchestration keeps provider catalogue/loading/loaded/active/degraded states distinct, retains provider/model/request/execution/fallback provenance, rejects duplicate requests, supports explicit load cancellation, waits for active inference cleanup during unload and keeps fallback output marked `genuine: false`.
+- Genuine provider output for an explicitly loaded WebLLM model is the only path that requests the structured model-decision envelope for `agency.plan`. The envelope is parsed and bounded before planner handoff. It must require approval, use valid step/dependency schemas, stay within 32 steps, contain an acyclic dependency graph and avoid direct shell/URL/credential-execution instructions.
+- Plans remain approval-bound. Agency tool contracts now enforce declared permissions before invocation, preserve structured failure/cancellation results, validate successful output schemas, reject duplicate active actions and preserve timeout/recovery states. No model-generated text directly invokes a consequential external tool.
+- The browser app now persists model-decision and task-result provenance in messages/events, exposes explicit model unload cleanup and updates the service-worker shell for the cognition module.
+
+### Automated evidence at `e347d62`
+
+| Check | Result |
+| --- | --- |
+| `npm run requirements` | PASS — 408 canon requirements, synchronized hash |
+| `npm test` | PASS — 94 passed, 0 failed |
+| `npm run check` | PASS |
+| `npm run build` | PASS — 25 deployable shell/module files |
+| `npm audit --omit=dev --audit-level=high` | PASS — 0 vulnerabilities |
+| `git diff --check` | PASS |
+| Local server smoke | REAL RUNTIME VERIFIED for shell/gateway only: root/module/health 200, unconfigured POST 503, traversal 403, security headers present |
+
+The WebLLM lifecycle tests use an injected engine-shaped fake. They prove adapter contract behavior only and are not browser/model evidence.
+
+### Acceptance remains open
+
+The sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, permitted artifact route, configured remote provider, iOS simulator or physical iPhone. `CreateMLCEngine()` has not executed here. No genuine model initialization, generated response, `cognition.model_decision` event with `provider_id: webllm`, `fallback: false`, `genuine: true`, `status: observed`, stream, cancellation, recovery, browser persistence, voice, vision or mobile evidence exists. Phase 3.5 remains incomplete and must not be marked verified.
