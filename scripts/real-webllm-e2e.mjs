@@ -152,7 +152,7 @@ async function latestEventId(currentPage) {
   return eventsFrom(snapshot).at(-1)?.event_id || null;
 }
 
-async function waitForEvent(currentPage, predicate, label, timeoutMs, { afterEventId = null, failurePredicate = null, failureLabel = `${label} failure` } = {}) {
+async function waitForEvent(currentPage, predicate, label, timeoutMs, { afterEventId = null, failurePredicate = null, failureLabel = `${label} failure`, pollMs = 1_000 } = {}) {
   const started = Date.now();
   let latest = null;
   while (Date.now() - started < timeoutMs) {
@@ -164,7 +164,7 @@ async function waitForEvent(currentPage, predicate, label, timeoutMs, { afterEve
     if (failure) throw new Error(`Observed ${failureLabel}: ${JSON.stringify(failure)}`);
     const match = [...events].reverse().find(predicate);
     if (match) return { event: match, snapshot: latest, waitedMs: Date.now() - started };
-    await currentPage.waitForTimeout(1_000);
+    await currentPage.waitForTimeout(pollMs);
   }
   const recent = eventsFrom(latest).slice(-12).map((event) => ({ type: event.type, status: event.status, payload: event.payload }));
   throw new Error(`Timed out waiting for ${label}; recent events: ${JSON.stringify(recent)}`);
@@ -477,7 +477,7 @@ async function main() {
   await page.locator('[data-view-link="agency"]').first().click();
   const restartApprove = await waitForVisible(page, `#agencyTaskList button[data-action="approve-task"][data-id="${restartTaskId}"]`, 'restart-recovery approval control', 30_000);
   await restartApprove.click();
-  const restartStarted = await waitForEvent(page, (event) => event.type === 'task.started' && event.payload?.task_id === restartTaskId, 'runtime restart task start', 30_000, { afterEventId: restartPlan.event.event_id });
+  const restartStarted = await waitForEvent(page, (event) => event.type === 'task.started' && event.payload?.task_id === restartTaskId, 'runtime restart task start', 30_000, { afterEventId: restartPlan.event.event_id, pollMs: 50 });
   const restartSnapshot = await readPersistedState(page);
   const persistedRestartTask = restartSnapshot?.state?.tasks?.find((task) => task.id === restartTaskId);
   if (!['running', 'verifying'].includes(persistedRestartTask?.status)) {
