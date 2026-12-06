@@ -3,7 +3,7 @@
 Date: 5 December 2026 (UTC)
 Canon: [`AETHER_MASTER_CANON.html`](../AETHER_MASTER_CANON.html)
 Branch: `arena/525782f8-aether`
-Commit: `d1d4020`
+Canon content commit: `90c9c1e`
 PR: #1 open against `main`
 
 ## Current state
