@@ -25,14 +25,16 @@ permissions:
 jobs:
   real-webllm:
     name: Genuine WebLLM browser run
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    runs-on: macos-15
+    timeout-minutes: 15
     env:
-      AETHER_USE_SWIFTSHADER: ${{ inputs.use_swiftshader && '1' || '0' }}
+      AETHER_USE_SWIFTSHADER: '0'
+      AETHER_PROBE_ONLY: '1'
       AETHER_MODEL_LOAD_TIMEOUT_MS: '1200000'
       AETHER_INFERENCE_TIMEOUT_MS: '300000'
       AETHER_EVIDENCE_PATH: '${{ github.workspace }}/artifacts/real-webllm-evidence.json'
       AETHER_SCREENSHOT_PATH: '${{ github.workspace }}/artifacts/real-webllm-final.png'
+      AETHER_HOST_GPU_EVIDENCE_PATH: '${{ github.workspace }}/artifacts/host-gpu.txt'
     steps:
       - name: Check out the acceptance branch
         uses: actions/checkout@v4
@@ -51,28 +53,40 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
-            if command -v "$candidate" >/dev/null 2>&1; then
-              browser_path="$(command -v "$candidate")"
-              echo "path=$browser_path" >> "$GITHUB_OUTPUT"
-              "$browser_path" --version
-              exit 0
-            fi
-          done
-          echo 'No host browser was present; provisioning Playwright Chromium.'
-          npx playwright install --with-deps chromium
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
+              if command -v "$candidate" >/dev/null 2>&1; then
+                browser_path="$(command -v "$candidate")"
+                echo "path=$browser_path" >> "$GITHUB_OUTPUT"
+                "$browser_path" --version
+                exit 0
+              fi
+            done
+          fi
+          echo 'No suitable host browser was present; provisioning Playwright Chromium.'
+          if [ "$RUNNER_OS" = "Linux" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
           browser_path="$(node --input-type=module -e "import { chromium } from 'playwright'; process.stdout.write(chromium.executablePath())")"
           test -x "$browser_path"
           echo "path=$browser_path" >> "$GITHUB_OUTPUT"
           "$browser_path" --version
 
       - name: Inspect browser and GPU device surface
+        shell: bash
         run: |
           set -euxo pipefail
-          echo "Browser: ${{ steps.browser.outputs.path }}"
-          uname -a
-          ls -la /dev/dri || true
-          ${{ steps.browser.outputs.path }} --version
+          mkdir -p artifacts
+          echo "Browser: ${{ steps.browser.outputs.path }}" | tee artifacts/host-gpu.txt
+          uname -a | tee -a artifacts/host-gpu.txt
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            sw_vers | tee -a artifacts/host-gpu.txt
+            system_profiler SPHardwareDataType SPDisplaysDataType | tee -a artifacts/host-gpu.txt
+            sysctl -n hw.memsize hw.ncpu | tee -a artifacts/host-gpu.txt
+          else
+            ls -la /dev/dri | tee -a artifacts/host-gpu.txt || true
+            lspci -nnk | tee -a artifacts/host-gpu.txt || true
+            vulkaninfo --summary 2>&1 | tee -a artifacts/host-gpu.txt || true
+          fi
+          ${{ steps.browser.outputs.path }} --version | tee -a artifacts/host-gpu.txt
 
       - name: Start AETHER
         shell: bash

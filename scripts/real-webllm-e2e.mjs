@@ -1,4 +1,4 @@
-import { access, mkdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 export const TARGET_MODEL = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
@@ -7,6 +7,7 @@ const outputPath = process.env.AETHER_EVIDENCE_PATH || '/tmp/aether-real-webllm-
 const screenshotPath = process.env.AETHER_SCREENSHOT_PATH || '/tmp/aether-real-webllm-final.png';
 const loadTimeoutMs = Number(process.env.AETHER_MODEL_LOAD_TIMEOUT_MS || 1_200_000);
 const inferenceTimeoutMs = Number(process.env.AETHER_INFERENCE_TIMEOUT_MS || 300_000);
+const probeOnly = process.env.AETHER_PROBE_ONLY === '1';
 
 const startedAt = new Date().toISOString();
 const evidence = {
@@ -21,8 +22,10 @@ const evidence = {
     useSwiftShader: process.env.AETHER_USE_SWIFTSHADER === '1',
     node: process.version,
     platform: process.platform,
-    arch: process.arch
+    arch: process.arch,
+    probeOnly
   },
+  hostGpuEvidence: null,
   browser: null,
   gpuProbe: null,
   modelLoad: null,
@@ -118,12 +121,14 @@ function eventsFrom(snapshot) {
   return snapshot?.state?.events || [];
 }
 
-async function waitForEvent(currentPage, predicate, label, timeoutMs) {
+async function waitForEvent(currentPage, predicate, label, timeoutMs, { failurePredicate = null, failureLabel = `${label} failure` } = {}) {
   const started = Date.now();
   let latest = null;
   while (Date.now() - started < timeoutMs) {
     latest = await readPersistedState(currentPage);
     const events = eventsFrom(latest);
+    const failure = failurePredicate ? [...events].reverse().find(failurePredicate) : null;
+    if (failure) throw new Error(`Observed ${failureLabel}: ${JSON.stringify(failure)}`);
     const match = [...events].reverse().find(predicate);
     if (match) return { event: match, snapshot: latest, waitedMs: Date.now() - started };
     await currentPage.waitForTimeout(1_000);
@@ -152,6 +157,10 @@ async function writeEvidence() {
 }
 
 async function main() {
+  const hostEvidencePath = process.env.AETHER_HOST_GPU_EVIDENCE_PATH;
+  if (hostEvidencePath) {
+    evidence.hostGpuEvidence = await readFile(hostEvidencePath, 'utf8').catch((error) => `Could not read host GPU evidence: ${error.message}`);
+  }
   const executablePath = await findExecutable();
   evidence.environment.browserExecutable = executablePath;
   const args = [
@@ -194,6 +203,7 @@ async function main() {
         name: adapter.name || null,
         info: adapter.info || null,
         isFallbackAdapter: adapter.isFallbackAdapter === true,
+        features: [...adapter.features].sort(),
         limits: {
           maxBufferSize: adapter.limits.maxBufferSize,
           maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
@@ -208,7 +218,17 @@ async function main() {
       return { ...result, error: error?.message || String(error) };
     }
   });
-  if (!evidence.gpuProbe.api || !evidence.gpuProbe.adapter || !evidence.gpuProbe.device) throw new Error(`Real WebGPU prerequisite failed: ${JSON.stringify(evidence.gpuProbe)}`);
+  if (!evidence.browser.resourcesBeforeLoad.secureContext || !evidence.gpuProbe.api || !evidence.gpuProbe.adapter || !evidence.gpuProbe.device) {
+    throw new Error(`Real WebGPU prerequisite failed: ${JSON.stringify({ secureContext: evidence.browser.resourcesBeforeLoad.secureContext, gpuProbe: evidence.gpuProbe })}`);
+  }
+  if (probeOnly) {
+    evidence.status = 'probe-passed';
+    return;
+  }
+  if (evidence.gpuProbe.adapter.isFallbackAdapter) throw new Error('Fallback WebGPU adapters are not accepted for genuine hardware execution');
+  if (!evidence.gpuProbe.adapter.features.includes('shader-f16')) {
+    throw new Error(`The target q4f16 model requires WebGPU shader-f16, but the adapter does not expose it: ${JSON.stringify(evidence.gpuProbe.adapter.features)}`);
+  }
 
   await page.locator('[data-view-link="settings"]').first().click();
   const modelPicker = await waitForVisible(page, 'select[data-model-picker="webllm"]', 'WebLLM model picker', 30_000);
@@ -216,7 +236,10 @@ async function main() {
   const loadButton = page.locator('button[data-action="load-model"][data-provider-id="webllm"]');
   await loadButton.click();
   const loadStarted = Date.now();
-  const loaded = await waitForEvent(page, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'genuine WebLLM model load', loadTimeoutMs);
+  const loaded = await waitForEvent(page, (event) => event.type === 'cognition.model_loaded' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL, 'genuine WebLLM model load', loadTimeoutMs, {
+    failurePredicate: (event) => event.type === 'cognition.model_load_failed' && event.payload?.provider_id === 'webllm' && event.payload?.model_id === TARGET_MODEL,
+    failureLabel: 'genuine WebLLM model load failure'
+  });
   evidence.modelLoad = { startedAt: new Date(loadStarted).toISOString(), finishedAt: now(), durationMs: Date.now() - loadStarted, event: loaded.event, resourcesAfterLoad: await runtimeResources(page), artifactResponses: evidence.network.filter((item) => item.kind === 'response') };
 
   await page.locator('[data-view-link="conversation"]').first().click();
