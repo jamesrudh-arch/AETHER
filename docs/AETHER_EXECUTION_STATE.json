@@ -15,7 +15,7 @@
     "state": "OPEN",
     "base": "main",
     "head": "arena/525782f8-aether",
-    "head_commit": "8db41bf9404aa91a37603c92e9cd6bd9f601c7fe",
+    "head_commit": "a85d49f",
     "merge_state": "CLEAN",
     "latest_recorded_pr_workflow": 47708548336,
     "status_check_rollup": "empty"
@@ -113,7 +113,7 @@
     "github_webllm_harness_repair": "CONFIRMED: scripts/real-webllm-e2e.mjs waits for task.started, verifies the persisted task is running/verifying before reload, and requires task.recovery_required after reload.",
     "github_webllm_push_47707574234": "PASS: repaired genuine WebLLM browser job completed on authorized macOS 15 arm64 with real WebGPU/model/inference/continuity, durable restart recovery, model reload lifecycle and evidence persistence; committed evidence is docs/real-webllm-evidence/47707574234/evidence.json.",
     "github_webllm_pr_47707578302": "PASS: matching pull_request browser job completed the genuine WebLLM route for merge commit 3d780a7.",
-    "github_webllm_pr_47708548336": "ACTION_REQUIRED: later pull_request-triggered workflow for evidence commit e03589f was not run to a browser job; at current head 8db41bf PR #1 is OPEN and GitHub reports mergeStateStatus CLEAN."
+    "github_webllm_pr_47708548336": "ACTION_REQUIRED: later pull_request-triggered workflow for evidence commit e03589f was not run to a browser job; at the current pushed handoff head PR #1 is OPEN and GitHub reports mergeStateStatus CLEAN."
   },
   "runtime_evidence": [
     {
@@ -380,7 +380,7 @@
     "latest_workflow_observations": {
       "push_run": "47707574234 PASS for repaired workflow; evidence committed at e03589f",
       "pull_request_run": "47707578302 PASS for matching genuine browser job",
-      "latest_pr_run": "47708548336 ACTION_REQUIRED with no browser job; current head 8db41bf has PR #1 OPEN and mergeStateStatus CLEAN",
+      "latest_pr_run": "47708548336 ACTION_REQUIRED with no browser job; current pushed handoff head has PR #1 OPEN and mergeStateStatus CLEAN",
       "old_failed_run": "47694875517 FAIL preserved as harness timing-defect evidence",
       "repair": "scripts/real-webllm-e2e.mjs waits for durable task.started before reload"
     },
