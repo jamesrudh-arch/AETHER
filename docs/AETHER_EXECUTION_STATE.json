@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "178ae1b5d8d39da53cb5a294b1d1a440a5a0fa4c",
+  "latest_verified_commit": "178ae1bf6df5df6b8529478003f9bb856f626e93",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
