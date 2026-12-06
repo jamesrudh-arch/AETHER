@@ -101,9 +101,11 @@ let toastTimer = 0;
 let resourceSampleTimer = 0;
 let batteryTelemetry = null;
 let batteryTelemetryCleanup = null;
+let storageTelemetry = null;
 const activeTaskControllers = new Map();
 recordResourceSample('startup');
 void initializeBatteryTelemetry();
+void initializeStorageTelemetry();
 
 function validView(view) {
   return ['conversation', 'memory', 'intelligence', 'planner', 'research', 'agency', 'tools', 'timeline', 'diagnostics', 'settings'].includes(view);
@@ -152,6 +154,17 @@ function showToast(message, { error = false } = {}) {
   toastTimer = window.setTimeout(() => toast.remove(), 4200);
 }
 
+async function initializeStorageTelemetry() {
+  storageTelemetry = await store.storageEstimate?.() || { available: false, reason: 'storage estimate unavailable' };
+  store.update((state) => {
+    state.diagnostics.storageUsageBytes = storageTelemetry.usageBytes ?? null;
+    state.diagnostics.storageQuotaBytes = storageTelemetry.quotaBytes ?? null;
+    state.diagnostics.storagePersisted = storageTelemetry.persisted ?? null;
+  }, 'diagnostics.storage.estimate');
+  recordResourceSample('storage-ready', { storage: storageTelemetry });
+  return storageTelemetry;
+}
+
 async function initializeBatteryTelemetry() {
   if (batteryTelemetry || typeof navigator?.getBattery !== 'function') return batteryTelemetry;
   try {
@@ -187,6 +200,7 @@ function readRuntimeResources() {
     visibility: document.visibilityState,
     sessionAgeMs: Number.isFinite(Date.parse(store.state.session.startedAt)) ? Math.max(0, Date.now() - Date.parse(store.state.session.startedAt)) : null,
     viewport: { width: window.innerWidth, height: window.innerHeight },
+    storage: storageTelemetry || { available: typeof navigator?.storage?.estimate === 'function' ? 'pending' : false },
     battery: batteryTelemetry || { available: typeof navigator?.getBattery === 'function' ? 'pending' : false },
     thermal: thermal && typeof thermal === 'object'
       ? { available: true, state: thermal.state || null, source: 'browser-experimental-api' }
@@ -499,7 +513,11 @@ function renderDiagnostics() {
   const fallbackActive = storage.stateStatus === 'fallback' || storage.backend?.includes('fallback') || storage.stateBackend?.includes('fallback') || fallbackBackends.has(storage.backend) || fallbackBackends.has(storage.stateBackend);
   const recovered = storage.stateStatus === 'recovered' || Boolean(storage.stateRecovery);
   const storageLabel = fallbackActive ? `Fallback active (${storage.stateBackend || storage.backend})` : recovered ? `Recovered (${storage.stateBackend || storage.backend})` : storage.backend === 'indexeddb' || storage.stateBackend?.startsWith('indexeddb') ? `IndexedDB ${storage.stateStatus}` : storage.backend === 'localstorage' ? 'localStorage fallback' : 'memory-only fallback';
-  setText('#storageHealth', storage.error ? `${storageLabel}: ${storage.error}` : storageLabel);
+  const estimateLabel = Number.isFinite(storageTelemetry?.usageBytes) && Number.isFinite(storageTelemetry?.quotaBytes)
+    ? ` · ${Math.round(storageTelemetry.usageBytes / 1024)} KB / ${Math.round(storageTelemetry.quotaBytes / 1024 / 1024)} MB`
+    : '';
+  const failureLabel = storage.failureCategory ? ` [${storage.failureCategory}]` : '';
+  setText('#storageHealth', `${storage.error ? `${storageLabel}${failureLabel}: ${storage.error}` : storageLabel}${estimateLabel}`);
   const storageGood = !storage.error && !fallbackActive && !recovered;
   setHealthBadge('#storageHealthBadge', storageGood ? 'READY' : recovered ? 'RECOVERED' : 'FALLBACK', storageGood ? 'good' : 'warn');
   const localRuntime = modelOrchestrator.getProviderState('local-rules');
@@ -531,6 +549,7 @@ function renderDiagnostics() {
   setText('#stateNodeAttention', store.state.session.currentTopic || 'unassigned');
   setText('#cameraButton', sensors.cameraActive ? 'Stop camera' : 'Enable camera');
   $('#captureButton').disabled = !sensors.cameraActive;
+  $('#switchCameraButton').disabled = !sensors.cameraActive;
   $('#cameraPreview')?.classList.toggle('is-live', sensors.cameraActive);
   $('#cameraPlaceholder')?.classList.toggle('is-hidden', sensors.cameraActive);
   renderVisionControls();
@@ -585,6 +604,9 @@ function renderSettings() {
   const speechRate = $('#speechRateSetting');
   if (speechRate && document.activeElement !== speechRate) speechRate.value = sensors.speechRate;
   setText('#speechRateValue', `${sensors.speechRate.toFixed(2)}×`);
+  const speechVolume = $('#speechVolumeSetting');
+  if (speechVolume && document.activeElement !== speechVolume) speechVolume.value = sensors.speechVolume;
+  setText('#speechVolumeValue', `${Math.round(sensors.speechVolume * 100)}%`);
   populateVoiceOptions();
   setText('#speakIcon', identity.autoSpeak ? '◉' : '◖');
 }
@@ -614,6 +636,7 @@ function renderView() {
 }
 
 function render() {
+  document.documentElement.dataset.lowResource = store.state.identity.lowResource ? 'true' : 'false';
   renderView();
   renderMessages();
   renderMemory();
@@ -639,8 +662,14 @@ function render() {
   setText('#conversationPrivacyChip', `⌁ ${privacyLabel.toLowerCase()}`);
   $('#topbarPrivacyLock')?.setAttribute('aria-label', remoteTurn ? 'Network provider selected; inspect context policy' : 'Local data only');
   const listening = sensors.recognitionActive;
+  const muted = sensors.microphoneMuted;
   $('#micIcon')?.classList.toggle('is-active', listening);
-  $('#composerHint').textContent = listening ? 'Listening · speak naturally, then pause' : 'Enter to send · Shift + Enter for a new line';
+  $('#muteMicButton')?.classList.toggle('is-active', muted);
+  $('#muteMicButton')?.setAttribute('aria-pressed', String(muted));
+  $('#muteMicButton')?.setAttribute('aria-label', muted ? 'Unmute microphone' : 'Mute microphone');
+  $('#muteMicButton')?.setAttribute('title', muted ? 'Unmute microphone' : 'Mute microphone');
+  setText('#muteMicIcon', muted ? '⊘' : '◌');
+  $('#composerHint').textContent = muted ? 'Microphone muted · text input remains available' : listening ? 'Listening · speak naturally, then pause' : 'Enter to send · Shift + Enter for a new line';
 }
 
 function handleRuntimeEvent(type, payload, options) {
@@ -881,7 +910,17 @@ function resizeComposer() {
   textarea.style.height = `${Math.min(textarea.scrollHeight, 145)}px`;
 }
 
+function toggleMicrophoneMute() {
+  const muted = sensors.toggleMicrophoneMute('user-control');
+  showToast(muted ? 'Microphone muted. Recognition will not start until unmuted.' : 'Microphone unmuted. Press the microphone button to listen.');
+  render();
+}
+
 function toggleListening() {
+  if (sensors.microphoneMuted) {
+    showToast('Microphone is muted. Unmute it before listening.', { error: true });
+    return;
+  }
   if (sensors.recognitionActive) {
     sensors.stopListening();
     return;
@@ -911,6 +950,17 @@ async function toggleCamera() {
   } else {
     showToast(`Camera unavailable: ${result.reason || 'permission or browser support'}.`, { error: true });
   }
+}
+
+async function switchCamera() {
+  const result = await sensors.switchCamera($('#cameraPreview'));
+  if (!result.ok) {
+    showToast(`Camera switch unavailable: ${result.reason || 'unknown error'}.`, { error: true });
+    return;
+  }
+  setRuntimeState('OBSERVING', 'camera switched');
+  showToast(`Using the ${sensors.cameraFacing === 'environment' ? 'rear' : 'front'} camera.`);
+  render();
 }
 
 async function captureCamera() {
@@ -1544,6 +1594,7 @@ function saveSettings(event) {
     state.identity.saveConversation = $('#saveConversationSetting').checked;
     state.identity.voiceName = $('#voiceSetting').value;
     state.identity.speechRate = sensors.setSpeechRate($('#speechRateSetting').value);
+    state.identity.speechVolume = sensors.setSpeechVolume($('#speechVolumeSetting').value);
     state.identity.sharePrivateContext = $('#sharePrivateContextSetting')?.checked === true;
     state.identity.fallbackAllowed = $('#fallbackModelSetting')?.checked !== false;
     state.identity.activeProviderId = modelRegistry.activeProviderId;
@@ -1587,8 +1638,10 @@ function handleClick(event) {
   const action = actionElement.dataset.action;
   if (action === 'toggle-sidebar') $('#sidebar').classList.toggle('is-open');
   if (action === 'toggle-listening') toggleListening();
+  if (action === 'toggle-mic-mute') toggleMicrophoneMute();
   if (action === 'toggle-speak') toggleAutoSpeak();
   if (action === 'toggle-camera') void toggleCamera();
+  if (action === 'switch-camera') void switchCamera();
   if (action === 'capture-camera') void captureCamera();
   if (action === 'select-image') $('#imageInput')?.click();
   if (action === 'analyze-image') void analyzeImage();
@@ -1636,7 +1689,8 @@ const sensors = new SensorController({
   onEvent: handleRuntimeEvent,
   onTranscript: (text) => submitText(text, 'voice'),
   onStateChange: handleSensorState,
-  speechRate: store.state.identity.speechRate
+  speechRate: store.state.identity.speechRate,
+  speechVolume: store.state.identity.speechVolume
 });
 
 store.subscribe(() => render());
@@ -1650,6 +1704,10 @@ $('#messageInput').addEventListener('input', resizeComposer);
 $('#speechRateSetting').addEventListener('input', (event) => {
   sensors.setSpeechRate(event.target.value);
   setText('#speechRateValue', `${sensors.speechRate.toFixed(2)}×`);
+});
+$('#speechVolumeSetting').addEventListener('input', (event) => {
+  sensors.setSpeechVolume(event.target.value);
+  setText('#speechVolumeValue', `${Math.round(sensors.speechVolume * 100)}%`);
 });
 $('#memoryForm').addEventListener('submit', addMemoryFromForm);
 $('#planForm').addEventListener('submit', createPlanFromForm);
@@ -1669,17 +1727,32 @@ window.addEventListener('hashchange', () => {
   const next = location.hash.replace('#', '');
   if (validView(next)) { currentView = next; renderView(); }
 });
-window.addEventListener('beforeunload', () => {
-  // Release the synchronous compatibility lease before the page disappears;
-  // Web Locks normally releases automatically, while localStorage leases need
-  // an explicit unload path to avoid delaying the next-tab retry.
+let runtimeCleanupStarted = false;
+function pauseForPageLifecycle(reason) {
+  const paused = sensors.pauseForHiddenPage($('#cameraPreview'));
+  if (paused) store.addEvent('system.page_lifecycle_paused', { reason }, { source: 'page-lifecycle', status: 'paused' });
+  recordResourceSample(reason);
+}
+function cleanupRuntime(reason = 'page-unload') {
+  if (runtimeCleanupStarted) return;
+  runtimeCleanupStarted = true;
   modelOrchestrator.releaseProviderLease?.('webllm');
   void modelOrchestrator.unloadProvider?.('webllm');
   sensors.destroy();
   batteryTelemetryCleanup?.();
+  store.persistNow?.({ broadcast: false });
+  store.addEvent('system.runtime_cleanup', { reason }, { source: 'page-lifecycle', status: 'cleanup-requested' });
   store.destroy?.();
+}
+window.addEventListener('pagehide', (event) => {
+  if (!event.persisted) cleanupRuntime('pagehide');
+  else pauseForPageLifecycle('pagehide-bfcache');
 });
-window.addEventListener('visibilitychange', () => recordResourceSample('visibility'));
+window.addEventListener('beforeunload', () => cleanupRuntime('beforeunload'));
+window.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') pauseForPageLifecycle('visibility-hidden');
+  else recordResourceSample('visibility-visible');
+});
 window.addEventListener('resize', () => {
   window.clearTimeout(resourceSampleTimer);
   resourceSampleTimer = window.setTimeout(() => recordResourceSample('viewport'), 180);

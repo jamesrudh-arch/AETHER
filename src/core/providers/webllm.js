@@ -27,6 +27,30 @@ function runtimeResources(adapter = null) {
   };
 }
 
+async function cacheDiagnostics() {
+  if (!globalThis.caches?.keys) return { available: false, reason: 'Cache Storage API is unavailable' };
+  try {
+    const cacheNames = await globalThis.caches.keys();
+    let entries = 0;
+    let contentLengthBytes = 0;
+    let unknownContentLength = 0;
+    for (const name of cacheNames) {
+      const cache = await globalThis.caches.open(name);
+      const requests = await cache.keys();
+      entries += requests.length;
+      for (const request of requests) {
+        const response = await cache.match(request);
+        const length = Number(response?.headers?.get?.('content-length'));
+        if (Number.isFinite(length)) contentLengthBytes += length;
+        else unknownContentLength += 1;
+      }
+    }
+    return { available: true, cacheNames, entries, contentLengthBytes, unknownContentLength, accounting: unknownContentLength ? 'content-length-partial' : 'content-length' };
+  } catch (error) {
+    return { available: false, reason: error?.message || String(error) };
+  }
+}
+
 function contentFromChunk(chunk) {
   return chunk?.choices?.[0]?.delta?.content || '';
 }
@@ -35,11 +59,19 @@ function modelRecordFor(runtime, modelId) {
   return runtime?.prebuiltAppConfig?.model_list?.find((model) => model.model_id === modelId) || null;
 }
 
+function artifactIntegrity(record) {
+  const declared = record?.integrity && typeof record.integrity === 'object' ? clone(record.integrity) : null;
+  return declared
+    ? { declared: true, validated: false, source: 'installed-catalogue', metadata: declared }
+    : { declared: false, validated: false, source: 'installed-catalogue', reason: 'catalogue exposes no artifact digest; Cache Storage presence is not an integrity proof' };
+}
+
 function artifactSources(record) {
   return record ? {
     model: record.model || null,
     modelLib: record.model_lib || null,
-    cacheBackend: WEBLLM_CACHE_BACKEND
+    cacheBackend: WEBLLM_CACHE_BACKEND,
+    integrity: artifactIntegrity(record)
   } : null;
 }
 
@@ -81,6 +113,7 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
   let lastError = null;
   let lastFailure = null;
   let lastProgress = null;
+  let lastCacheDiagnostics = null;
   const browserAvailable = () => environment ? environment.browser !== false : typeof window !== 'undefined';
   const gpuApi = () => environment?.navigator?.gpu || globalThis.navigator?.gpu;
 
@@ -105,6 +138,7 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
       lastError,
       lastFailure,
       lastProgress,
+      cacheDiagnostics: lastCacheDiagnostics,
       coordination: activeLease ? { mechanism: activeLease.mechanism, ownerId: activeLease.ownerId } : null
     };
   }
@@ -158,7 +192,7 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
       vramRequiredMB: model.vram_required_MB ?? null,
       lowResource: model.low_resource_required === true,
       contextWindow: model.overrides?.context_window_size ?? null,
-      integrity: clone(model.integrity) || null
+      integrity: artifactIntegrity(model)
     }));
   }
 
@@ -248,7 +282,8 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
         loadedModelRecord = clone(sourceRecord);
         lastError = null;
         lastFailure = null;
-        const resources = { ...(probeResult.resources || {}), ...(runtimeResources()) };
+        lastCacheDiagnostics = await cacheDiagnostics();
+        const resources = { ...(probeResult.resources || {}), ...(runtimeResources()), cache: lastCacheDiagnostics };
         onProgress?.({ phase: 'ready', progress: 1, modelId, artifactSources: sources, cacheBackend, resources, coordination: leaseResult });
         return {
           modelId,
@@ -361,7 +396,7 @@ export function createWebLLMImplementation({ moduleUrl = WEBLLM_MODULE_URL, load
         durationMs: Math.max(0, Math.round(performance.now() - startedAt)),
         modelRecord: clone(loadedModelRecord),
         artifactSources: artifactSources(loadedModelRecord),
-        resources: { ...(lastProbe?.resources || {}), ...runtimeResources() },
+        resources: { ...(lastProbe?.resources || {}), ...runtimeResources(), cache: lastCacheDiagnostics },
         runtimeStats
       };
     })();

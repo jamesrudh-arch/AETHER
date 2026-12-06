@@ -45,6 +45,21 @@ test('agency rejects a successful tool result that violates its output schema', 
   assert.match(result.error, /result.ok is required/);
 });
 
+test('agency carries a stable idempotency key and deduplicates repeated proposals', async () => {
+  const agency = new AgencyEngine({ tools: [tool('idempotency.test', 'consequential')] });
+  const first = agency.propose('idempotency.test', { value: 1 }, { idempotencyKey: 'same-operation' });
+  const second = agency.propose('idempotency.test', { value: 2 }, { idempotencyKey: 'same-operation' });
+  assert.equal(first.ok, true);
+  assert.equal(second.ok, true);
+  assert.equal(second.duplicate, true);
+  assert.equal(second.action.id, first.action.id);
+  let received;
+  const executing = new AgencyEngine({ tools: [{ ...tool('idempotency-context.test', 'read-only', async (_input, context) => { received = context.idempotencyKey; return { ok: true }; }) }] });
+  const proposal = executing.propose('idempotency-context.test');
+  await executing.execute(proposal.action.id);
+  assert.equal(received, proposal.action.idempotencyKey);
+});
+
 test('agency prevents duplicate execution of an active action', async () => {
   let release;
   const agency = new AgencyEngine({ tools: [tool('duplicate.test', 'read-only', async () => new Promise((resolve) => { release = () => resolve({ ok: true }); }))] });

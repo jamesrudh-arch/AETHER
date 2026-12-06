@@ -2,15 +2,17 @@ import { nowIso } from './id.js';
 import { BrowserVoiceController } from './voice.js';
 
 export class SensorController {
-  constructor({ onEvent, onTranscript, onStateChange, speechRate } = {}) {
+  constructor({ onEvent, onTranscript, onStateChange, speechRate, speechVolume } = {}) {
     this.onEvent = onEvent;
     this.stream = null;
     this.cameraActive = false;
+    this.cameraFacingMode = 'user';
     this.voice = new BrowserVoiceController({
       onEvent: (type, payload, options) => this.emit(type, payload, options),
       onTranscript,
       onStateChange,
-      speechRate
+      speechRate,
+      speechVolume
     });
   }
 
@@ -23,7 +25,10 @@ export class SensorController {
   get microphonePermission() { return this.voice.microphonePermission; }
   get speaking() { return this.voice.speaking; }
   get speechActive() { return this.voice.speaking || this.voice.speechQueued; }
+  get microphoneMuted() { return this.voice.muted; }
+  get cameraFacing() { return this.cameraFacingMode; }
   get speechRate() { return this.voice.speechRate; }
+  get speechVolume() { return this.voice.speechVolume; }
   get voiceOptions() { return this.voice.voiceOptions; }
 
   emit(type, payload = {}, options = {}) {
@@ -36,6 +41,7 @@ export class SensorController {
       camera: {
         available: typeof globalThis.navigator?.mediaDevices?.getUserMedia === 'function',
         active: this.cameraActive,
+        facingMode: this.cameraFacingMode,
         permission: this.cameraActive ? 'granted-for-session' : 'not-requested'
       }
     };
@@ -43,6 +49,10 @@ export class SensorController {
 
   setSpeechRate(value) {
     return this.voice.setSpeechRate(value);
+  }
+
+  setSpeechVolume(value) {
+    return this.voice.setSpeechVolume(value);
   }
 
   startListening() {
@@ -61,14 +71,29 @@ export class SensorController {
     return this.voice.cancelSpeech(reason);
   }
 
-  async startCamera(videoElement) {
-    if (this.cameraActive) return { ok: true, alreadyActive: true };
+  toggleMicrophoneMute(reason = 'user-control') {
+    return this.voice.toggleMuted(reason);
+  }
+
+  pauseForHiddenPage(videoElement = null) {
+    const voicePaused = this.voice.pauseForHiddenPage();
+    if (this.cameraActive) {
+      this.stopCamera(videoElement);
+      this.emit('camera.lifecycle_paused', { reason: 'page-hidden' }, { source: 'page-lifecycle', status: 'paused' });
+      return true;
+    }
+    return voicePaused;
+  }
+
+  async startCamera(videoElement, { facingMode = this.cameraFacingMode } = {}) {
+    if (this.cameraActive) return { ok: true, alreadyActive: true, facingMode: this.cameraFacingMode };
     if (!globalThis.navigator?.mediaDevices?.getUserMedia) {
       this.emit('system.resource_warning', { resource: 'camera', reason: 'getUserMedia is unavailable' }, { source: 'camera', status: 'blocked' });
       return { ok: false, reason: 'unsupported' };
     }
     try {
-      this.stream = await globalThis.navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      this.cameraFacingMode = facingMode === 'environment' ? 'environment' : 'user';
+      this.stream = await globalThis.navigator.mediaDevices.getUserMedia({ video: { facingMode: this.cameraFacingMode, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
       videoElement.srcObject = this.stream;
       await videoElement.play();
       this.cameraActive = true;
@@ -83,6 +108,15 @@ export class SensorController {
       this.emit('system.resource_warning', { resource: 'camera', reason: error.message || error.name }, { source: 'camera', status });
       return { ok: false, reason: error.name || error.message };
     }
+  }
+
+  async switchCamera(videoElement) {
+    if (!this.cameraActive) return { ok: false, reason: 'camera-not-active' };
+    const nextFacingMode = this.cameraFacingMode === 'user' ? 'environment' : 'user';
+    this.stopCamera(videoElement);
+    const result = await this.startCamera(videoElement, { facingMode: nextFacingMode });
+    this.emit('camera.switched', { facingMode: nextFacingMode, ok: result.ok }, { source: 'camera', status: result.ok ? 'observed' : 'failed' });
+    return result;
   }
 
   stopCamera(videoElement) {

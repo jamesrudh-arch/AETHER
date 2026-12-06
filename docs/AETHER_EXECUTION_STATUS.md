@@ -5,8 +5,10 @@ Canon: [`AETHER_MASTER_CANON.html`](../AETHER_MASTER_CANON.html)
 Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) — 408 canon-derived requirements
 Branch: `arena/525782f8-aether`
 Base: `900e1bb`
-Latest verified implementation commit: `44552db`
+Latest verified implementation commit before this finalization pass: `d2bde7c`
 Latest genuine acceptance evidence commit: `0d26749`
+Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` — 408 rows; 50 `VERIFIED`, 222 `PARTIALLY VERIFIED`, 34 `BLOCKED BY EXTERNAL REQUIREMENT`, 102 `NOT TESTED`, 0 `FAILED`.
+External handoff: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`.
 PR: #1 open against `main`
 
 ## Current state
@@ -26,10 +28,17 @@ The repository has advanced the independent implementation work and now has dire
 - Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301` and `47669683747`
 - Eight-turn bounded continuity: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301` and `47669683747`
 - Multi-tab contention/session isolation/durable-memory merge: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301` and `47669683747`
-- Quota/private-mode, browser-killed write, voice/mobile acceptance: **NOT TESTED**
-- Genuine visual understanding: **UNAVAILABLE**
+- Quota/private-mode, browser-killed write, voice/mobile acceptance: **BLOCKED BY EXTERNAL REQUIREMENT** or **NOT TESTED**, depending on the row-level minimum proof
+- Genuine visual understanding: **BLOCKED BY EXTERNAL REQUIREMENT** — no authorized analyzer is installed or configured
+- Reviewed Phase 3.5 matrix: **50 VERIFIED / 222 PARTIALLY VERIFIED / 34 BLOCKED BY EXTERNAL REQUIREMENT / 102 NOT TESTED / 0 FAILED** across 408 rows; every row carries a manual-review basis
 
-## What changed in this milestone
+## Current finalization pass
+
+The current implementation pass closes repository-solvable boundary gaps without converting unavailable external evidence into a pass. IndexedDB now retains a checksummed current and previous snapshot, recovers and repairs a corrupt current record, classifies quota/permission/transaction/connection failures, and exposes storage usage/quota/persisted-state telemetry. WebLLM reports Cache Storage accounting where exposed and explicitly reports when catalogue artifact digests are absent. Agency proposals carry stable idempotency keys. Browser sensors expose microphone mute, speech volume, front/rear camera switching, page-visibility/pagehide cleanup and explicit lifecycle events. The PWA manifest/shell has explicit scope/start URL/iOS metadata, and the avatar has a low-resource mode while documenting that browser speech exposes no visemes.
+
+The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for this pass is 110 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit. Physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
+
+## Earlier implementation milestone (retained for provenance)
 
 - `src/core/providers/webllm.js` now uses the installed WebLLM engine API, exact target-model catalogue lookup, WebGPU adapter/device probing, artifact/cache/model metadata, progress reporting, streaming, structured response formats, abort/interrupt propagation and best-effort load/unload cleanup.
 - `src/core/models.js` now keeps catalogued/loading/loaded/active/degraded state separate from provider identity, preserves genuine/fallback provenance, rejects duplicate request IDs, supports load cancellation and waits for active generation cleanup during unload.

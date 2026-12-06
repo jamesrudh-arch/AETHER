@@ -109,14 +109,24 @@
       "canonSubsection": "Autonomy means continuous engineering, not unrestricted authority",
       "exactRequirement": "Arena is authorized to make ordinary engineering decisions, install permitted dependencies, create and modify project files, run tests, configure available environments, investigate alternative infrastructure, fix defects, and commit or push to the correct project branch where repository permissions allow.",
       "functionalObjective": "Arena is authorized to make ordinary engineering decisions, install permitted dependencies, create and modify project files, run tests, configure available environments, investigate alternative infrastructure, fix defects, and commit or push to the correct project branch where repository permissions allow.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "permission"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Arena is authorized to make ordinary engineering decisions, install permitted dependencies, create and modify project files, run tests, configure available environments, investigate alternative infrastructure, fix defects, and commit or push to the correct project branch where repository permissions allow.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -128,20 +138,27 @@
       "canonSubsection": "Autonomy means continuous engineering, not unrestricted authority",
       "exactRequirement": "Autonomy does not authorize spending money, accepting paid trials, creating paid infrastructure, disclosing credentials, weakening security, deleting user data, or performing consequential external actions without the required authorization. When one action needs approval, continue all independent work and isolate the exact approval needed.",
       "functionalObjective": "Autonomy does not authorize spending money, accepting paid trials, creating paid infrastructure, disclosing credentials, weakening security, deleting user data, or performing consequential external actions without the required authorization. When one action needs approval, continue all independent work and isolate the exact approval needed.",
-      "technicalStrategy": "Use the existing server.mjs, src/core/context.js, src/core/agency.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing server.mjs, src/core/context.js, src/core/agency.js, src/core/planner.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "security"
+        "security",
+        "approval"
       ],
       "sourceFiles": [
         "server.mjs",
         "src/core/context.js",
-        "src/core/agency.js"
+        "src/core/agency.js",
+        "src/core/planner.js",
+        "src/core/tasks.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/server.test.mjs",
-        "tests/provider-boundary.test.mjs"
+        "tests/provider-boundary.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/planner.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Autonomy does not authorize spending money, accepting paid trials, creating paid infrastructure, disclosing credentials, weakening security, deleting user data, or performing consequential external actions without the required authorization. When one action needs approval, continue all independent work and isolate the exact approval needed.",
       "runtimeEvidence": [],
@@ -154,7 +171,7 @@
       "canonSubsection": null,
       "exactRequirement": "AETHER is a personal intelligence and agency system. It is not merely a chatbot skin, a prompt wrapper, a static dashboard or a collection of disconnected AI demos. It should combine conversation, reasoning, persistent user-controlled memory, research, planning, perception and permissioned tool use into one coherent assistant experience.",
       "functionalObjective": "AETHER is a personal intelligence and agency system. It is not merely a chatbot skin, a prompt wrapper, a static dashboard or a collection of disconnected AI demos. It should combine conversation, reasoning, persistent user-controlled memory, research, planning, perception and permissioned tool use into one coherent assistant experience.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js, src/core/agency.js, src/core/tasks.js, src/app.js, src/core/planner.js, src/core/research.js, src/core/engine.js, src/core/personality.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js, src/core/agency.js, src/core/tasks.js, src/app.js, src/core/planner.js, src/core/research.js, src/core/engine.js, src/core/personality.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "memory",
         "persist",
@@ -162,7 +179,8 @@
         "plan",
         "tool",
         "research",
-        "conversation"
+        "conversation",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/memory.js",
@@ -174,7 +192,10 @@
         "src/core/planner.js",
         "src/core/research.js",
         "src/core/engine.js",
-        "src/core/personality.js"
+        "src/core/personality.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -186,7 +207,9 @@
         "tests/tasks.test.mjs",
         "tests/research.test.mjs",
         "tests/core.test.mjs",
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: AETHER is a personal intelligence and agency system. It is not merely a chatbot skin, a prompt wrapper, a static dashboard or a collection of disconnected AI demos. It should combine conversation, reasoning, persistent user-controlled memory, research, planning, perception and permissioned tool use into one coherent assistant experience.",
       "runtimeEvidence": [],
@@ -249,14 +272,21 @@
       "canonSubsection": "Core mission",
       "exactRequirement": "Remember useful information under explicit user-controlled privacy and retention rules.",
       "functionalObjective": "Remember useful information under explicit user-controlled privacy and retention rules.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "retention"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/memory.js",
+        "src/core/store.js",
+        "src/core/persistence.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/memory.test.mjs",
+        "tests/persistence.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Remember useful information under explicit user-controlled privacy and retention rules.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -300,19 +330,25 @@
       "canonSubsection": "Core mission",
       "exactRequirement": "Perceive voice and visual input when the user grants permission and the active platform supports it.",
       "functionalObjective": "Perceive voice and visual input when the user grants permission and the active platform supports it.",
-      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/app.js, src/core/agency.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "voice"
+        "voice",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/voice.js",
         "src/core/sensors.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Perceive voice and visual input when the user grants permission and the active platform supports it.",
       "runtimeEvidence": [],
@@ -325,20 +361,26 @@
       "canonSubsection": "Core mission",
       "exactRequirement": "Plan multi-step work, track progress, recover from interruption and verify outcomes.",
       "functionalObjective": "Plan multi-step work, track progress, recover from interruption and verify outcomes.",
-      "technicalStrategy": "Use the existing src/core/planner.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/planner.js, src/core/tasks.js, src/app.js, src/core/models.js, src/core/voice.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "plan"
+        "plan",
+        "interrupt"
       ],
       "sourceFiles": [
         "src/core/planner.js",
         "src/core/tasks.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/models.js",
+        "src/core/voice.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Plan multi-step work, track progress, recover from interruption and verify outcomes.",
       "runtimeEvidence": [],
@@ -462,18 +504,27 @@
       "canonSubsection": null,
       "exactRequirement": "User control. The user can inspect, correct, export and delete their data and control permissions.",
       "functionalObjective": "User control. The user can inspect, correct, export and delete their data and control permissions.",
-      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "export"
+        "export",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/persistence.js",
-        "src/core/store.js"
+        "src/core/store.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/persistence.test.mjs"
+        "tests/persistence.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: User control. The user can inspect, correct, export and delete their data and control permissions.",
       "runtimeEvidence": [],
@@ -546,18 +597,27 @@
       "canonSubsection": null,
       "exactRequirement": "Least privilege. A model proposes actions; a deterministic permission and policy layer decides whether they may execute.",
       "functionalObjective": "Least privilege. A model proposes actions; a deterministic permission and policy layer decides whether they may execute.",
-      "technicalStrategy": "Use the existing src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "model"
+        "model",
+        "permission"
       ],
       "sourceFiles": [
-        "src/core/models.js"
+        "src/core/models.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/inference.test.mjs",
-        "tests/models.test.mjs"
+        "tests/models.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Least privilege. A model proposes actions; a deterministic permission and policy layer decides whether they may execute.",
       "runtimeEvidence": [],
@@ -570,22 +630,28 @@
       "canonSubsection": null,
       "exactRequirement": "Resumability. Long-running tasks survive refreshes, process restarts and session interruptions through durable state where the deployment supports it.",
       "functionalObjective": "Resumability. Long-running tasks survive refreshes, process restarts and session interruptions through durable state where the deployment supports it.",
-      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/models.js, src/core/voice.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "task"
+        "task",
+        "interrupt"
       ],
       "sourceFiles": [
         "src/core/tasks.js",
         "src/core/planner.js",
         "src/core/agency.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/models.js",
+        "src/core/voice.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Resumability. Long-running tasks survive refreshes, process restarts and session interruptions through durable state where the deployment supports it.",
       "runtimeEvidence": [],
@@ -679,14 +745,15 @@
       "canonSubsection": null,
       "exactRequirement": "Experience layer | Chat, voice, camera, avatar, settings, task activity, memory and permissions. | Accessible, responsive, state-aware, usable on iPhone.",
       "functionalObjective": "Experience layer | Chat, voice, camera, avatar, settings, task activity, memory and permissions. | Accessible, responsive, state-aware, usable on iPhone.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/voice.js, src/core/sensors.js, src/core/vision.js, index.html, styles.css, sw.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/voice.js, src/core/sensors.js, src/core/vision.js, index.html, styles.css, sw.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "memory",
         "task",
         "voice",
         "camera",
         "avatar",
-        "iphone"
+        "iphone",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/memory.js",
@@ -700,7 +767,8 @@
         "src/core/vision.js",
         "index.html",
         "styles.css",
-        "sw.js"
+        "sw.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "NOT TESTED",
@@ -710,7 +778,9 @@
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
         "tests/tasks.test.mjs",
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Experience layer | Chat, voice, camera, avatar, settings, task activity, memory and permissions. | Accessible, responsive, state-aware, usable on iPhone.",
       "runtimeEvidence": [],
@@ -725,11 +795,12 @@
       "canonSubsection": null,
       "exactRequirement": "Session orchestrator | Conversation state, request lifecycle, cancellation, context assembly and event routing. | One request identity, explicit states, no duplicate or orphaned streams.",
       "functionalObjective": "Session orchestrator | Conversation state, request lifecycle, cancellation, context assembly and event routing. | One request identity, explicit states, no duplicate or orphaned streams.",
-      "technicalStrategy": "Use the existing src/core/context.js, src/core/personality.js, src/core/engine.js, src/app.js, src/core/models.js, src/core/voice.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/context.js, src/core/personality.js, src/core/engine.js, src/app.js, src/core/models.js, src/core/voice.js, src/core/tasks.js, src/core/sensors.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "context",
         "conversation",
-        "cancellation"
+        "cancellation",
+        "lifecycle"
       ],
       "sourceFiles": [
         "src/core/context.js",
@@ -738,7 +809,9 @@
         "src/app.js",
         "src/core/models.js",
         "src/core/voice.js",
-        "src/core/tasks.js"
+        "src/core/tasks.js",
+        "src/core/sensors.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -746,7 +819,9 @@
         "tests/core.test.mjs",
         "tests/inference.test.mjs",
         "tests/phase33.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Session orchestrator | Conversation state, request lifecycle, cancellation, context assembly and event routing. | One request identity, explicit states, no duplicate or orphaned streams.",
       "runtimeEvidence": [],
@@ -818,19 +893,28 @@
       "canonSubsection": null,
       "exactRequirement": "Memory services | Working, episodic, semantic and project memory, retrieval and lifecycle controls. | Consent-aware, provenance-bearing, correctable and deletable.",
       "functionalObjective": "Memory services | Working, episodic, semantic and project memory, retrieval and lifecycle controls. | Consent-aware, provenance-bearing, correctable and deletable.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/voice.js, src/core/sensors.js, src/core/persistence.js, src/core/models.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "memory"
+        "memory",
+        "lifecycle"
       ],
       "sourceFiles": [
         "src/core/memory.js",
-        "src/core/store.js"
+        "src/core/store.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "src/core/persistence.js",
+        "src/core/models.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/memory.test.mjs",
-        "tests/persistence.test.mjs"
+        "tests/persistence.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/inference.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Memory services | Working, episodic, semantic and project memory, retrieval and lifecycle controls. | Consent-aware, provenance-bearing, correctable and deletable.",
       "runtimeEvidence": [],
@@ -843,20 +927,29 @@
       "canonSubsection": null,
       "exactRequirement": "Agency runtime | Task planner, tool registry, permission checks, action execution and verification. | Allowlisted tools, scoped credentials, approval gates and audit trails.",
       "functionalObjective": "Agency runtime | Task planner, tool registry, permission checks, action execution and verification. | Allowlisted tools, scoped credentials, approval gates and audit trails.",
-      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js, src/app.js, src/core/planner.js, src/core/runtime.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js, src/app.js, src/core/planner.js, src/core/runtime.js, src/core/voice.js, src/core/sensors.js, server.mjs, src/core/store.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "agency",
         "task",
         "plan",
         "tool",
-        "runtime"
+        "runtime",
+        "permission",
+        "approval",
+        "audit",
+        "verification"
       ],
       "sourceFiles": [
         "src/core/agency.js",
         "src/core/tasks.js",
         "src/app.js",
         "src/core/planner.js",
-        "src/core/runtime.js"
+        "src/core/runtime.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs",
+        "src/core/store.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -865,7 +958,10 @@
         "tests/planner.test.mjs",
         "tests/tasks.test.mjs",
         "tests/core.test.mjs",
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Agency runtime | Task planner, tool registry, permission checks, action execution and verification. | Allowlisted tools, scoped credentials, approval gates and audit trails.",
       "runtimeEvidence": [],
@@ -878,22 +974,33 @@
       "canonSubsection": null,
       "exactRequirement": "Perception services | Microphone, speech-to-text, camera, image understanding and audio state. | Explicit capture state, permission lifecycle and visible indicators.",
       "functionalObjective": "Perception services | Microphone, speech-to-text, camera, image understanding and audio state. | Explicit capture state, permission lifecycle and visible indicators.",
-      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/core/vision.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/core/vision.js, src/app.js, src/core/persistence.js, src/core/models.js, src/core/agency.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "speech",
         "camera",
-        "image"
+        "image",
+        "lifecycle",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/voice.js",
         "src/core/sensors.js",
         "src/core/vision.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/persistence.js",
+        "src/core/models.js",
+        "src/core/agency.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Perception services | Microphone, speech-to-text, camera, image understanding and audio state. | Explicit capture state, permission lifecycle and visible indicators.",
       "runtimeEvidence": [],
@@ -906,13 +1013,15 @@
       "canonSubsection": null,
       "exactRequirement": "Persistence layer | Conversation, tasks, memory, settings, events and recovery checkpoints. | Schema versioning, migrations, backup/export and retention policy.",
       "functionalObjective": "Persistence layer | Conversation, tasks, memory, settings, events and recovery checkpoints. | Schema versioning, migrations, backup/export and retention policy.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js, src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/engine.js, src/core/personality.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js, src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/engine.js, src/core/personality.js, src/core/models.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "memory",
         "persist",
         "task",
         "conversation",
-        "export"
+        "export",
+        "retention",
+        "recovery"
       ],
       "sourceFiles": [
         "src/core/memory.js",
@@ -923,7 +1032,8 @@
         "src/core/agency.js",
         "src/app.js",
         "src/core/engine.js",
-        "src/core/personality.js"
+        "src/core/personality.js",
+        "src/core/models.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -934,7 +1044,8 @@
         "tests/planner.test.mjs",
         "tests/tasks.test.mjs",
         "tests/core.test.mjs",
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/inference.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Persistence layer | Conversation, tasks, memory, settings, events and recovery checkpoints. | Schema versioning, migrations, backup/export and retention policy.",
       "runtimeEvidence": [],
@@ -947,14 +1058,22 @@
       "canonSubsection": null,
       "exactRequirement": "Operations layer | Health, metrics, logs, error reporting, deployment and diagnostics. | Redacted observability, reproducible tests and environment inventory.",
       "functionalObjective": "Operations layer | Health, metrics, logs, error reporting, deployment and diagnostics. | Redacted observability, reproducible tests and environment inventory.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing server.mjs, src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "health"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "server.mjs",
+        "src/core/models.js",
+        "src/core/providers/webllm.js",
+        "src/core/providers/remote.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/server.test.mjs",
+        "tests/inference.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Operations layer | Health, metrics, logs, error reporting, deployment and diagnostics. | Redacted observability, reproducible tests and environment inventory.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -1044,17 +1163,24 @@
       "canonSubsection": "Required internal boundaries",
       "exactRequirement": "Tool execution must pass through a deterministic policy and permission service.",
       "functionalObjective": "Tool execution must pass through a deterministic policy and permission service.",
-      "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "tool"
+        "tool",
+        "permission"
       ],
       "sourceFiles": [
-        "src/core/agency.js"
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/agency.test.mjs"
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Tool execution must pass through a deterministic policy and permission service.",
       "runtimeEvidence": [],
@@ -1153,7 +1279,7 @@
       "canonSubsection": "Suggested core service contracts",
       "exactRequirement": "ModelProvider capabilities() healthCheck() generate(request, abortSignal) stream(request, abortSignal) loadModel(modelId, progressCallback) unloadModel(modelId) MemoryService write(candidate, consentContext) retrieve(query, scope, trustPolicy) correct(memoryId, replacement) export(scope) delete(scope) applyRetentionPolicy() TaskService create(goal, constraints) plan(taskId) checkpoint(taskId, state) resume(taskId) cancel(taskId) verify(taskId, expectedOutcome) ToolRegistry discover() validate(toolCall) authorize(toolCall, userContext) execute(toolCall, scopedContext) verify(toolResult)",
       "functionalObjective": "ModelProvider capabilities() healthCheck() generate(request, abortSignal) stream(request, abortSignal) loadModel(modelId, progressCallback) unloadModel(modelId) MemoryService write(candidate, consentContext) retrieve(query, scope, trustPolicy) correct(memoryId, replacement) export(scope) delete(scope) applyRetentionPolicy() TaskService create(goal, constraints) plan(taskId) checkpoint(taskId, state) resume(taskId) cancel(taskId) verify(taskId, expectedOutcome) ToolRegistry discover() validate(toolCall) authorize(toolCall, userContext) execute(toolCall, scopedContext) verify(toolResult)",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/context.js, src/core/personality.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/context.js, src/core/personality.js, src/core/persistence.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "memory",
         "provider",
@@ -1162,7 +1288,10 @@
         "plan",
         "tool",
         "context",
-        "export"
+        "export",
+        "retention",
+        "health",
+        "resume"
       ],
       "sourceFiles": [
         "src/core/memory.js",
@@ -1176,7 +1305,8 @@
         "src/app.js",
         "src/core/context.js",
         "src/core/personality.js",
-        "src/core/persistence.js"
+        "src/core/persistence.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -1189,7 +1319,8 @@
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
         "tests/tasks.test.mjs",
-        "tests/core.test.mjs"
+        "tests/core.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: ModelProvider capabilities() healthCheck() generate(request, abortSignal) stream(request, abortSignal) loadModel(modelId, progressCallback) unloadModel(modelId) MemoryService write(candidate, consentContext) retrieve(query, scope, trustPolicy) correct(memoryId, replacement) export(scope) delete(scope) applyRetentionPolicy() TaskService create(goal, constraints) plan(taskId) checkpoint(taskId, state) resume(taskId) cancel(taskId) verify(taskId, expectedOutcome) ToolRegistry discover() validate(toolCall) authorize(toolCall, userContext) execute(toolCall, scopedContext) verify(toolResult)",
       "runtimeEvidence": [],
@@ -1286,7 +1417,8 @@
       "functionalObjective": "Break complex goals into verifiable steps, identify dependencies, choose tools and estimate risks.",
       "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "tool"
+        "tool",
+        "risk"
       ],
       "sourceFiles": [
         "src/core/agency.js"
@@ -1770,19 +1902,24 @@
       "canonSubsection": "Memory classes",
       "exactRequirement": "Project memory: repository state, decisions, milestones, constraints, artifacts and next actions for each project.",
       "functionalObjective": "Project memory: repository state, decisions, milestones, constraints, artifacts and next actions for each project.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/providers/webllm.js, src/core/models.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "memory"
+        "memory",
+        "artifact"
       ],
       "sourceFiles": [
         "src/core/memory.js",
-        "src/core/store.js"
+        "src/core/store.js",
+        "src/core/providers/webllm.js",
+        "src/core/models.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/memory.test.mjs",
-        "tests/persistence.test.mjs"
+        "tests/persistence.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Project memory: repository state, decisions, milestones, constraints, artifacts and next actions for each project.",
       "runtimeEvidence": [],
@@ -1820,14 +1957,26 @@
       "canonSubsection": "Memory record requirements",
       "exactRequirement": "Each durable record should include a unique ID, type, content, source/provenance, creation and update times, confidence or verification status, sensitivity classification, retention policy, user-consent basis, scope and links to superseded/corrected records.",
       "functionalObjective": "Each durable record should include a unique ID, type, content, source/provenance, creation and update times, confidence or verification status, sensitivity classification, retention policy, user-consent basis, scope and links to superseded/corrected records.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js, src/core/agency.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "retention",
+        "verification"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/memory.js",
+        "src/core/store.js",
+        "src/core/persistence.js",
+        "src/core/agency.js",
+        "src/core/tasks.js"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/memory.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/tasks.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Each durable record should include a unique ID, type, content, source/provenance, creation and update times, confidence or verification status, sensitivity classification, retention policy, user-consent basis, scope and links to superseded/corrected records.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -1870,14 +2019,21 @@
       "canonSubsection": "Memory rules",
       "exactRequirement": "Respect opt-in retention; preserve the existing opt-in/off-by-default privacy posture unless the user explicitly changes it.",
       "functionalObjective": "Respect opt-in retention; preserve the existing opt-in/off-by-default privacy posture unless the user explicitly changes it.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "retention"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/memory.js",
+        "src/core/store.js",
+        "src/core/persistence.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/memory.test.mjs",
+        "tests/persistence.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Respect opt-in retention; preserve the existing opt-in/off-by-default privacy posture unless the user explicitly changes it.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -1959,19 +2115,23 @@
       "canonSubsection": "Memory rules",
       "exactRequirement": "Deletion must propagate to indexes, caches, embeddings, derived summaries and backups according to a disclosed deletion policy.",
       "functionalObjective": "Deletion must propagate to indexes, caches, embeddings, derived summaries and backups according to a disclosed deletion policy.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/providers/webllm.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "deletion"
+        "deletion",
+        "cache"
       ],
       "sourceFiles": [
         "src/core/memory.js",
-        "src/core/store.js"
+        "src/core/store.js",
+        "src/core/providers/webllm.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/memory.test.mjs",
-        "tests/persistence.test.mjs"
+        "tests/persistence.test.mjs",
+        "tests/inference.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Deletion must propagate to indexes, caches, embeddings, derived summaries and backups according to a disclosed deletion policy.",
       "runtimeEvidence": [],
@@ -2003,14 +2163,21 @@
       "canonSubsection": "Memory rules",
       "exactRequirement": "Support retention limits, project separation and sensitive-data exclusion.",
       "functionalObjective": "Support retention limits, project separation and sensitive-data exclusion.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "retention"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/memory.js",
+        "src/core/store.js",
+        "src/core/persistence.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/memory.test.mjs",
+        "tests/persistence.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Support retention limits, project separation and sensitive-data exclusion.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2066,19 +2233,23 @@
       "canonSubsection": "Memory poisoning defence",
       "exactRequirement": "Content from webpages, emails, files, images, tool output and model responses is untrusted input. It cannot change system policy, grant permissions or silently become trusted memory. Require provenance, classification, validation and appropriate user confirmation before promoting untrusted content into durable personal facts.",
       "functionalObjective": "Content from webpages, emails, files, images, tool output and model responses is untrusted input. It cannot change system policy, grant permissions or silently become trusted memory. Require provenance, classification, validation and appropriate user confirmation before promoting untrusted content into durable personal facts.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/models.js, src/core/agency.js, src/core/vision.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/models.js, src/core/agency.js, src/core/vision.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "memory",
         "model",
         "tool",
-        "image"
+        "image",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/memory.js",
         "src/core/store.js",
         "src/core/models.js",
         "src/core/agency.js",
-        "src/core/vision.js"
+        "src/core/vision.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -2088,7 +2259,9 @@
         "tests/inference.test.mjs",
         "tests/models.test.mjs",
         "tests/agency.test.mjs",
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Content from webpages, emails, files, images, tool output and model responses is untrusted input. It cannot change system policy, grant permissions or silently become trusted memory. Require provenance, classification, validation and appropriate user confirmation before promoting untrusted content into durable personal facts.",
       "runtimeEvidence": [],
@@ -2185,14 +2358,21 @@
       "canonSubsection": "Acceptance tests",
       "exactRequirement": "Verify opt-out retention prevents durable writes.",
       "functionalObjective": "Verify opt-out retention prevents durable writes.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "retention"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/memory.js",
+        "src/core/store.js",
+        "src/core/persistence.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/memory.test.mjs",
+        "tests/persistence.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Verify opt-out retention prevents durable writes.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2248,14 +2428,24 @@
       "canonSubsection": null,
       "exactRequirement": "AETHER should be capable of carrying out substantial multi-step work, but autonomy must be bounded by explicit permissions and observable action states.",
       "functionalObjective": "AETHER should be capable of carrying out substantial multi-step work, but autonomy must be bounded by explicit permissions and observable action states.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "permission"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: AETHER should be capable of carrying out substantial multi-step work, but autonomy must be bounded by explicit permissions and observable action states.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2267,20 +2457,28 @@
       "canonSubsection": "Task lifecycle",
       "exactRequirement": "PROPOSED → PLANNED → READY → AWAITING_APPROVAL (when required) → RUNNING → VERIFYING → COMPLETED ↘ FAILED → RECOVERY / REPLAN → CANCELLED",
       "functionalObjective": "PROPOSED → PLANNED → READY → AWAITING_APPROVAL (when required) → RUNNING → VERIFYING → COMPLETED ↘ FAILED → RECOVERY / REPLAN → CANCELLED",
-      "technicalStrategy": "Use the existing src/core/planner.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/planner.js, src/core/tasks.js, src/app.js, src/core/agency.js, src/core/models.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "plan"
+        "plan",
+        "approval",
+        "recovery"
       ],
       "sourceFiles": [
         "src/core/planner.js",
         "src/core/tasks.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/models.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: PROPOSED → PLANNED → READY → AWAITING_APPROVAL (when required) → RUNNING → VERIFYING → COMPLETED ↘ FAILED → RECOVERY / REPLAN → CANCELLED",
       "runtimeEvidence": [],
@@ -2293,12 +2491,14 @@
       "canonSubsection": "Task lifecycle",
       "exactRequirement": "Every task needs a durable task ID, user goal, constraints, plan version, step dependencies, status, timestamps, checkpoint, tool calls, approvals, outputs, verification result and cancellation reason.",
       "functionalObjective": "Every task needs a durable task ID, user goal, constraints, plan version, step dependencies, status, timestamps, checkpoint, tool calls, approvals, outputs, verification result and cancellation reason.",
-      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/models.js, src/core/voice.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/models.js, src/core/voice.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "task",
         "plan",
         "tool",
-        "cancellation"
+        "cancellation",
+        "approval",
+        "verification"
       ],
       "sourceFiles": [
         "src/core/tasks.js",
@@ -2306,7 +2506,8 @@
         "src/core/agency.js",
         "src/app.js",
         "src/core/models.js",
-        "src/core/voice.js"
+        "src/core/voice.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -2314,7 +2515,8 @@
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
         "tests/tasks.test.mjs",
-        "tests/inference.test.mjs"
+        "tests/inference.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Every task needs a durable task ID, user goal, constraints, plan version, step dependencies, status, timestamps, checkpoint, tool calls, approvals, outputs, verification result and cancellation reason.",
       "runtimeEvidence": [],
@@ -2370,14 +2572,20 @@
       "canonSubsection": "Autonomous actions allowed within granted scope",
       "exactRequirement": "Draft, analyze, transform and validate artifacts.",
       "functionalObjective": "Draft, analyze, transform and validate artifacts.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/providers/webllm.js, src/core/models.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "artifact"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/providers/webllm.js",
+        "src/core/models.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Draft, analyze, transform and validate artifacts.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2550,14 +2758,23 @@
       "canonSubsection": "Approval-required actions",
       "exactRequirement": "Deploying a change to production where the deployment policy requires human approval.",
       "functionalObjective": "Deploying a change to production where the deployment policy requires human approval.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/planner.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "approval"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/planner.js",
+        "src/core/tasks.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/planner.test.mjs",
+        "tests/tasks.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Deploying a change to production where the deployment policy requires human approval.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2619,14 +2836,18 @@
       "canonSubsection": "Tool safety pipeline",
       "exactRequirement": "Classify risk and side effects.",
       "functionalObjective": "Classify risk and side effects.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "risk"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Classify risk and side effects.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2638,14 +2859,24 @@
       "canonSubsection": "Tool safety pipeline",
       "exactRequirement": "Check user, project and environment permissions.",
       "functionalObjective": "Check user, project and environment permissions.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "permission"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Check user, project and environment permissions.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2657,14 +2888,23 @@
       "canonSubsection": "Tool safety pipeline",
       "exactRequirement": "Request approval if required.",
       "functionalObjective": "Request approval if required.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/planner.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "approval"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/planner.js",
+        "src/core/tasks.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/planner.test.mjs",
+        "tests/tasks.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Request approval if required.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2714,14 +2954,21 @@
       "canonSubsection": "Tool safety pipeline",
       "exactRequirement": "Record an audit event and redact sensitive values.",
       "functionalObjective": "Record an audit event and redact sensitive values.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/store.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "audit"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/store.js",
+        "server.mjs"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Record an audit event and redact sensitive values.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2988,10 +3235,11 @@
       "canonSubsection": "Provider capabilities",
       "exactRequirement": "Provider health checks, timeouts, rate-limit handling, cancellation and explicit error classification.",
       "functionalObjective": "Provider health checks, timeouts, rate-limit handling, cancellation and explicit error classification.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/voice.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/voice.js, src/core/tasks.js, src/app.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "provider",
-        "cancellation"
+        "cancellation",
+        "health"
       ],
       "sourceFiles": [
         "src/core/models.js",
@@ -2999,14 +3247,16 @@
         "src/core/providers/remote.js",
         "src/core/voice.js",
         "src/core/tasks.js",
-        "src/app.js"
+        "src/app.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/inference.test.mjs",
         "tests/provider-boundary.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Provider health checks, timeouts, rate-limit handling, cancellation and explicit error classification.",
       "runtimeEvidence": [],
@@ -3141,18 +3391,25 @@
       "canonSubsection": "Model lifecycle",
       "exactRequirement": "Model catalogue discovery and compatibility verification.",
       "functionalObjective": "Model catalogue discovery and compatibility verification.",
-      "technicalStrategy": "Use the existing src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/agency.js, src/core/persistence.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "model"
+        "model",
+        "verification"
       ],
       "sourceFiles": [
-        "src/core/models.js"
+        "src/core/models.js",
+        "src/core/agency.js",
+        "src/core/persistence.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/inference.test.mjs",
-        "tests/models.test.mjs"
+        "tests/models.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Model catalogue discovery and compatibility verification.",
       "runtimeEvidence": [],
@@ -3165,14 +3422,24 @@
       "canonSubsection": "Model lifecycle",
       "exactRequirement": "Artifact source and integrity validation.",
       "functionalObjective": "Artifact source and integrity validation.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/providers/webllm.js, src/core/models.js, src/core/persistence.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "artifact",
+        "integrity"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/providers/webllm.js",
+        "src/core/models.js",
+        "src/core/persistence.js",
+        "src/core/store.js"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/persistence.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Artifact source and integrity validation.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -3184,14 +3451,19 @@
       "canonSubsection": "Model lifecycle",
       "exactRequirement": "Download progress and resumability where supported.",
       "functionalObjective": "Download progress and resumability where supported.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/providers/webllm.js, src/core/models.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "download"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/providers/webllm.js",
+        "src/core/models.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/inference.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Download progress and resumability where supported.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -3203,19 +3475,22 @@
       "canonSubsection": "Model lifecycle",
       "exactRequirement": "Persistent cache with clear storage accounting.",
       "functionalObjective": "Persistent cache with clear storage accounting.",
-      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "persist",
-        "storage"
+        "storage",
+        "cache"
       ],
       "sourceFiles": [
         "src/core/persistence.js",
-        "src/core/store.js"
+        "src/core/store.js",
+        "src/core/providers/webllm.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/persistence.test.mjs"
+        "tests/persistence.test.mjs",
+        "tests/inference.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Persistent cache with clear storage accounting.",
       "runtimeEvidence": [],
@@ -3228,14 +3503,25 @@
       "canonSubsection": "Model lifecycle",
       "exactRequirement": "Load/unload lifecycle and resource release.",
       "functionalObjective": "Load/unload lifecycle and resource release.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/core/persistence.js, src/core/models.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "lifecycle"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "src/core/persistence.js",
+        "src/core/models.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/persistence.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Load/unload lifecycle and resource release.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -3272,18 +3558,23 @@
       "canonSubsection": "Model lifecycle",
       "exactRequirement": "Model warm-up, health checks and inference smoke tests.",
       "functionalObjective": "Model warm-up, health checks and inference smoke tests.",
-      "technicalStrategy": "Use the existing src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, server.mjs, src/core/providers/webllm.js, src/core/providers/remote.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "model"
+        "model",
+        "health"
       ],
       "sourceFiles": [
-        "src/core/models.js"
+        "src/core/models.js",
+        "server.mjs",
+        "src/core/providers/webllm.js",
+        "src/core/providers/remote.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/inference.test.mjs",
-        "tests/models.test.mjs"
+        "tests/models.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Model warm-up, health checks and inference smoke tests.",
       "runtimeEvidence": [],
@@ -3296,15 +3587,18 @@
       "canonSubsection": "Model lifecycle",
       "exactRequirement": "Cache invalidation and safe model deletion.",
       "functionalObjective": "Cache invalidation and safe model deletion.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/memory.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/memory.js, src/core/store.js, src/core/providers/webllm.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "model",
-        "deletion"
+        "deletion",
+        "cache"
       ],
       "sourceFiles": [
         "src/core/models.js",
         "src/core/memory.js",
-        "src/core/store.js"
+        "src/core/store.js",
+        "src/core/providers/webllm.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -3521,14 +3815,22 @@
       "canonSubsection": null,
       "exactRequirement": "When uncertain, say what is unknown and identify the best next verification step.",
       "functionalObjective": "When uncertain, say what is unknown and identify the best next verification step.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/persistence.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "verification"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/persistence.js",
+        "src/core/tasks.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: When uncertain, say what is unknown and identify the best next verification step.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -3573,20 +3875,25 @@
       "canonSubsection": null,
       "exactRequirement": "Support concise responses, detailed explanations and reusable artifacts.",
       "functionalObjective": "Support concise responses, detailed explanations and reusable artifacts.",
-      "technicalStrategy": "Use the existing src/core/planner.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/planner.js, src/core/tasks.js, src/app.js, src/core/providers/webllm.js, src/core/models.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "plan"
+        "plan",
+        "artifact"
       ],
       "sourceFiles": [
         "src/core/planner.js",
         "src/core/tasks.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/providers/webllm.js",
+        "src/core/models.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Support concise responses, detailed explanations and reusable artifacts.",
       "runtimeEvidence": [],
@@ -3599,17 +3906,29 @@
       "canonSubsection": "Conversation state",
       "exactRequirement": "Track whether AETHER is listening, transcribing, thinking, using a tool, speaking, interrupted, paused, awaiting approval, recovering or idle. The user must be able to understand what the system is doing and stop it.",
       "functionalObjective": "Track whether AETHER is listening, transcribing, thinking, using a tool, speaking, interrupted, paused, awaiting approval, recovering or idle. The user must be able to understand what the system is doing and stop it.",
-      "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/models.js, src/core/voice.js, src/core/tasks.js, src/app.js, src/core/planner.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "tool"
+        "tool",
+        "interrupt",
+        "approval"
       ],
       "sourceFiles": [
-        "src/core/agency.js"
+        "src/core/agency.js",
+        "src/core/models.js",
+        "src/core/voice.js",
+        "src/core/tasks.js",
+        "src/app.js",
+        "src/core/planner.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/agency.test.mjs"
+        "tests/agency.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/planner.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Track whether AETHER is listening, transcribing, thinking, using a tool, speaking, interrupted, paused, awaiting approval, recovering or idle. The user must be able to understand what the system is doing and stop it.",
       "runtimeEvidence": [],
@@ -3649,14 +3968,24 @@
       "canonSubsection": "Required experience",
       "exactRequirement": "Explicit microphone permission and visible recording indicator.",
       "functionalObjective": "Explicit microphone permission and visible recording indicator.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "permission"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Explicit microphone permission and visible recording indicator.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -3668,14 +3997,21 @@
       "canonSubsection": "Required experience",
       "exactRequirement": "Start, stop, mute and cancel controls.",
       "functionalObjective": "Start, stop, mute and cancel controls.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "mute"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Start, stop, mute and cancel controls.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -3713,7 +4049,8 @@
       "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "voice",
-        "speech"
+        "speech",
+        "volume"
       ],
       "sourceFiles": [
         "src/core/voice.js",
@@ -3723,7 +4060,8 @@
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Text-to-speech with selectable supported voices and adjustable rate/volume.",
       "runtimeEvidence": [],
@@ -3755,14 +4093,23 @@
       "canonSubsection": "Required experience",
       "exactRequirement": "Ability to interrupt AETHER while it is speaking.",
       "functionalObjective": "Ability to interrupt AETHER while it is speaking.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/voice.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "interrupt"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/models.js",
+        "src/core/voice.js",
+        "src/core/tasks.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/inference.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Ability to interrupt AETHER while it is speaking.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -3774,19 +4121,26 @@
       "canonSubsection": "Required experience",
       "exactRequirement": "On interruption: stop audio output, cancel or pause the active response as designed, preserve transcript/context and listen for the user's new instruction.",
       "functionalObjective": "On interruption: stop audio output, cancel or pause the active response as designed, preserve transcript/context and listen for the user's new instruction.",
-      "technicalStrategy": "Use the existing src/core/context.js, src/core/personality.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/context.js, src/core/personality.js, src/core/models.js, src/core/voice.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "context"
+        "context",
+        "interrupt"
       ],
       "sourceFiles": [
         "src/core/context.js",
-        "src/core/personality.js"
+        "src/core/personality.js",
+        "src/core/models.js",
+        "src/core/voice.js",
+        "src/core/tasks.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/core.test.mjs",
-        "tests/inference.test.mjs"
+        "tests/inference.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: On interruption: stop audio output, cancel or pause the active response as designed, preserve transcript/context and listen for the user's new instruction.",
       "runtimeEvidence": [],
@@ -3818,14 +4172,29 @@
       "canonSubsection": "Required experience",
       "exactRequirement": "Recover cleanly from denied permission, lost microphone, route changes, audio session interruption and network failure.",
       "functionalObjective": "Recover cleanly from denied permission, lost microphone, route changes, audio session interruption and network failure.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs, src/core/models.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "permission",
+        "interrupt"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs",
+        "src/core/models.js",
+        "src/core/tasks.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs",
+        "tests/inference.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Recover cleanly from denied permission, lost microphone, route changes, audio session interruption and network failure.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -3870,14 +4239,24 @@
       "canonSubsection": "Voice acceptance",
       "exactRequirement": "Grant microphone permission and capture a real utterance.",
       "functionalObjective": "Grant microphone permission and capture a real utterance.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "permission"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
+      ],
       "dependencies": [],
       "status": "NOT TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Grant microphone permission and capture a real utterance.",
       "runtimeEvidence": [],
       "remainingDefects": [
@@ -3940,14 +4319,23 @@
       "canonSubsection": "Voice acceptance",
       "exactRequirement": "Interrupt mid-sentence and verify playback stops promptly.",
       "functionalObjective": "Interrupt mid-sentence and verify playback stops promptly.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/voice.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "interrupt"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/models.js",
+        "src/core/voice.js",
+        "src/core/tasks.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/inference.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Interrupt mid-sentence and verify playback stops promptly.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -3984,14 +4372,32 @@
       "canonSubsection": "Voice acceptance",
       "exactRequirement": "Test permission denial and recovery.",
       "functionalObjective": "Test permission denial and recovery.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs, src/core/models.js, src/core/persistence.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "permission",
+        "recovery"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs",
+        "src/core/models.js",
+        "src/core/persistence.js",
+        "src/core/tasks.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Test permission denial and recovery.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -4047,20 +4453,27 @@
       "canonSubsection": null,
       "exactRequirement": "Camera and image understanding must be permissioned, explicit and useful. AETHER must not imply continuous surveillance or hidden camera access.",
       "functionalObjective": "Camera and image understanding must be permissioned, explicit and useful. AETHER must not imply continuous surveillance or hidden camera access.",
-      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js, src/core/agency.js, src/core/voice.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "camera",
-        "image"
+        "image",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/sensors.js",
         "src/core/vision.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Camera and image understanding must be permissioned, explicit and useful. AETHER must not imply continuous surveillance or hidden camera access.",
       "runtimeEvidence": [],
@@ -4073,20 +4486,27 @@
       "canonSubsection": null,
       "exactRequirement": "Support user-selected image upload and live camera capture where platform permissions allow.",
       "functionalObjective": "Support user-selected image upload and live camera capture where platform permissions allow.",
-      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js, src/core/agency.js, src/core/voice.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "camera",
-        "image"
+        "image",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/sensors.js",
         "src/core/vision.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Support user-selected image upload and live camera capture where platform permissions allow.",
       "runtimeEvidence": [],
@@ -4241,19 +4661,25 @@
       "canonSubsection": null,
       "exactRequirement": "Do not retain camera frames by default. Any retention must be explicit, scoped and user-controlled.",
       "functionalObjective": "Do not retain camera frames by default. Any retention must be explicit, scoped and user-controlled.",
-      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js, src/core/memory.js, src/core/store.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "camera"
+        "camera",
+        "retention"
       ],
       "sourceFiles": [
         "src/core/sensors.js",
         "src/core/vision.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/memory.js",
+        "src/core/store.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/memory.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Do not retain camera frames by default. Any retention must be explicit, scoped and user-controlled.",
       "runtimeEvidence": [],
@@ -4289,19 +4715,26 @@
       "canonSubsection": "Visual acceptance",
       "exactRequirement": "Grant camera permission on a real target device.",
       "functionalObjective": "Grant camera permission on a real target device.",
-      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js, src/core/agency.js, src/core/voice.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "camera"
+        "camera",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/sensors.js",
         "src/core/vision.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "NOT TESTED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Grant camera permission on a real target device.",
       "runtimeEvidence": [],
@@ -4418,19 +4851,26 @@
       "canonSubsection": "Visual acceptance",
       "exactRequirement": "Test denied permission, unavailable camera and camera switching.",
       "functionalObjective": "Test denied permission, unavailable camera and camera switching.",
-      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js, src/core/agency.js, src/core/voice.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "camera"
+        "camera",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/sensors.js",
         "src/core/vision.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "UNAVAILABLE",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Test denied permission, unavailable camera and camera switching.",
       "runtimeEvidence": [],
@@ -4563,17 +5003,23 @@
       "canonSubsection": "Required avatar states",
       "exactRequirement": "Interrupted | Speech animation and audio stop promptly; transition to listening.",
       "functionalObjective": "Interrupted | Speech animation and audio stop promptly; transition to listening.",
-      "technicalStrategy": "Use the existing src/core/voice.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/voice.js, src/core/models.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "speech"
+        "speech",
+        "interrupt"
       ],
       "sourceFiles": [
-        "src/core/voice.js"
+        "src/core/voice.js",
+        "src/core/models.js",
+        "src/core/tasks.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Interrupted | Speech animation and audio stop promptly; transition to listening.",
       "runtimeEvidence": [],
@@ -4609,14 +5055,23 @@
       "canonSubsection": "Required avatar states",
       "exactRequirement": "Error/recovery | Calm, legible indication that the operation failed or is recovering.",
       "functionalObjective": "Error/recovery | Calm, legible indication that the operation failed or is recovering.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/persistence.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "recovery"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/models.js",
+        "src/core/persistence.js",
+        "src/core/tasks.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/inference.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Error/recovery | Calm, legible indication that the operation failed or is recovering.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -4823,11 +5278,12 @@
       "canonSubsection": "Core screens",
       "exactRequirement": "Conversation: readable message stream, composer, attachments, voice controls, interrupt/stop, provider status and response streaming.",
       "functionalObjective": "Conversation: readable message stream, composer, attachments, voice controls, interrupt/stop, provider status and response streaming.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/voice.js, src/core/sensors.js, src/app.js, src/core/engine.js, src/core/personality.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/voice.js, src/core/sensors.js, src/app.js, src/core/engine.js, src/core/personality.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "provider",
         "voice",
-        "conversation"
+        "conversation",
+        "interrupt"
       ],
       "sourceFiles": [
         "src/core/models.js",
@@ -4837,7 +5293,8 @@
         "src/core/sensors.js",
         "src/app.js",
         "src/core/engine.js",
-        "src/core/personality.js"
+        "src/core/personality.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
@@ -4845,7 +5302,8 @@
         "tests/inference.test.mjs",
         "tests/provider-boundary.test.mjs",
         "tests/phase33.test.mjs",
-        "tests/core.test.mjs"
+        "tests/core.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Conversation: readable message stream, composer, attachments, voice controls, interrupt/stop, provider status and response streaming.",
       "runtimeEvidence": [],
@@ -4862,7 +5320,8 @@
       "architectureComponents": [
         "task",
         "tool",
-        "research"
+        "research",
+        "approval"
       ],
       "sourceFiles": [
         "src/core/tasks.js",
@@ -4894,7 +5353,8 @@
       "architectureComponents": [
         "memory",
         "export",
-        "deletion"
+        "deletion",
+        "retention"
       ],
       "sourceFiles": [
         "src/core/memory.js",
@@ -4945,22 +5405,31 @@
       "canonSubsection": "Core screens",
       "exactRequirement": "Agency: connected tools, permission scopes, pending approvals, execution history and revoke controls.",
       "functionalObjective": "Agency: connected tools, permission scopes, pending approvals, execution history and revoke controls.",
-      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js, src/app.js, src/core/voice.js, src/core/sensors.js, server.mjs, src/core/planner.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "agency",
-        "tool"
+        "tool",
+        "permission",
+        "approval"
       ],
       "sourceFiles": [
         "src/core/agency.js",
         "src/core/tasks.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs",
+        "src/core/planner.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Agency: connected tools, permission scopes, pending approvals, execution history and revoke controls.",
       "runtimeEvidence": [],
@@ -5005,19 +5474,26 @@
       "canonSubsection": "Core screens",
       "exactRequirement": "Perception: microphone/camera permissions, capture status and privacy controls.",
       "functionalObjective": "Perception: microphone/camera permissions, capture status and privacy controls.",
-      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js, src/core/agency.js, src/core/voice.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "camera"
+        "camera",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/sensors.js",
         "src/core/vision.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "NOT TESTED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Perception: microphone/camera permissions, capture status and privacy controls.",
       "runtimeEvidence": [],
@@ -5176,12 +5652,13 @@
       "canonSubsection": "Mobile interaction requirements",
       "exactRequirement": "Do not promise unrestricted background execution in iOS Safari/PWA. Persist checkpoints and resume when the app returns; use a server-side durable worker only when genuinely required and authorized.",
       "functionalObjective": "Do not promise unrestricted background execution in iOS Safari/PWA. Persist checkpoints and resume when the app returns; use a server-side durable worker only when genuinely required and authorized.",
-      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, server.mjs, index.html, sw.js, manifest.webmanifest boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, server.mjs, index.html, sw.js, manifest.webmanifest, src/core/providers/webllm.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "persist",
         "server",
         "safari",
-        "pwa"
+        "pwa",
+        "resume"
       ],
       "sourceFiles": [
         "src/core/persistence.js",
@@ -5189,13 +5666,17 @@
         "server.mjs",
         "index.html",
         "sw.js",
-        "manifest.webmanifest"
+        "manifest.webmanifest",
+        "src/core/providers/webllm.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "NOT TESTED",
       "testCoverage": [
         "tests/persistence.test.mjs",
-        "tests/server.test.mjs"
+        "tests/server.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Do not promise unrestricted background execution in iOS Safari/PWA. Persist checkpoints and resume when the app returns; use a server-side durable worker only when genuinely required and authorized.",
       "runtimeEvidence": [],
@@ -5210,15 +5691,17 @@
       "canonSubsection": "Mobile interaction requirements",
       "exactRequirement": "Show network state, model download progress and storage usage without exposing internal secrets.",
       "functionalObjective": "Show network state, model download progress and storage usage without exposing internal secrets.",
-      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/models.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "storage",
-        "model"
+        "model",
+        "download"
       ],
       "sourceFiles": [
         "src/core/persistence.js",
         "src/core/store.js",
-        "src/core/models.js"
+        "src/core/models.js",
+        "src/core/providers/webllm.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
@@ -5238,22 +5721,29 @@
       "canonSubsection": "Visual quality",
       "exactRequirement": "Use a distinctive, coherent design system: strong hierarchy, restrained motion, consistent typography, carefully selected colour, clear empty/error/loading states and production-quality icons/assets. Avoid generic template appearance. Visual polish must not obscure task state, privacy indicators or permission boundaries.",
       "functionalObjective": "Use a distinctive, coherent design system: strong hierarchy, restrained motion, consistent typography, carefully selected colour, clear empty/error/loading states and production-quality icons/assets. Avoid generic template appearance. Visual polish must not obscure task state, privacy indicators or permission boundaries.",
-      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "task"
+        "task",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/tasks.js",
         "src/core/planner.js",
         "src/core/agency.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Use a distinctive, coherent design system: strong hierarchy, restrained motion, consistent typography, carefully selected colour, clear empty/error/loading states and production-quality icons/assets. Avoid generic template appearance. Visual polish must not obscure task state, privacy indicators or permission boundaries.",
       "runtimeEvidence": [],
@@ -5289,17 +5779,30 @@
       "canonSubsection": null,
       "exactRequirement": "Each tool declares name, purpose, input/output schema, required permissions, risk class, side effects, timeout, retry policy and verification method.",
       "functionalObjective": "Each tool declares name, purpose, input/output schema, required permissions, risk class, side effects, timeout, retry policy and verification method.",
-      "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs, src/core/persistence.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "tool"
+        "tool",
+        "permission",
+        "risk",
+        "verification"
       ],
       "sourceFiles": [
-        "src/core/agency.js"
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs",
+        "src/core/persistence.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/agency.test.mjs"
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Each tool declares name, purpose, input/output schema, required permissions, risk class, side effects, timeout, retry policy and verification method.",
       "runtimeEvidence": [],
@@ -5354,14 +5857,19 @@
       "canonSubsection": null,
       "exactRequirement": "Use idempotency keys for operations that may be retried.",
       "functionalObjective": "Use idempotency keys for operations that may be retried.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "idempotency"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/tasks.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Use idempotency keys for operations that may be retried.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -5392,14 +5900,30 @@
       "canonSubsection": null,
       "exactRequirement": "Keep an auditable record of action intent, approval, execution result and verification.",
       "functionalObjective": "Keep an auditable record of action intent, approval, execution result and verification.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/planner.js, src/core/tasks.js, src/app.js, src/core/store.js, server.mjs, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "approval",
+        "audit",
+        "verification"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/planner.js",
+        "src/core/tasks.js",
+        "src/app.js",
+        "src/core/store.js",
+        "server.mjs",
+        "src/core/persistence.js"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/planner.test.mjs",
+        "tests/tasks.test.mjs",
+        "tests/server.test.mjs",
+        "tests/persistence.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Keep an auditable record of action intent, approval, execution result and verification.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -5611,18 +6135,21 @@
       "canonSubsection": "Threats to address",
       "exactRequirement": "Malicious dependencies, model artifacts and supply-chain compromise.",
       "functionalObjective": "Malicious dependencies, model artifacts and supply-chain compromise.",
-      "technicalStrategy": "Use the existing src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "model"
+        "model",
+        "artifact"
       ],
       "sourceFiles": [
-        "src/core/models.js"
+        "src/core/models.js",
+        "src/core/providers/webllm.js"
       ],
       "dependencies": [],
       "status": "NOT TESTED",
       "testCoverage": [
         "tests/inference.test.mjs",
-        "tests/models.test.mjs"
+        "tests/models.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Malicious dependencies, model artifacts and supply-chain compromise.",
       "runtimeEvidence": [],
@@ -5656,14 +6183,16 @@
       "canonSubsection": "Threats to address",
       "exactRequirement": "Denial of service through unbounded model calls, downloads, loops or tool retries.",
       "functionalObjective": "Denial of service through unbounded model calls, downloads, loops or tool retries.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/agency.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/agency.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "model",
-        "tool"
+        "tool",
+        "download"
       ],
       "sourceFiles": [
         "src/core/models.js",
-        "src/core/agency.js"
+        "src/core/agency.js",
+        "src/core/providers/webllm.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
@@ -5869,14 +6398,24 @@
       "canonSubsection": "Mandatory controls",
       "exactRequirement": "Use dependency lockfiles, vulnerability scans, artifact integrity checks and reproducible builds where possible.",
       "functionalObjective": "Use dependency lockfiles, vulnerability scans, artifact integrity checks and reproducible builds where possible.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/providers/webllm.js, src/core/models.js, src/core/persistence.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "artifact",
+        "integrity"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/providers/webllm.js",
+        "src/core/models.js",
+        "src/core/persistence.js",
+        "src/core/store.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/persistence.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Use dependency lockfiles, vulnerability scans, artifact integrity checks and reproducible builds where possible.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -5907,21 +6446,30 @@
       "canonSubsection": "Mandatory controls",
       "exactRequirement": "Provide data export, deletion and permission revocation.",
       "functionalObjective": "Provide data export, deletion and permission revocation.",
-      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/memory.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/memory.js, src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "export",
-        "deletion"
+        "deletion",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/persistence.js",
         "src/core/store.js",
-        "src/core/memory.js"
+        "src/core/memory.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/persistence.test.mjs",
-        "tests/memory.test.mjs"
+        "tests/memory.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Provide data export, deletion and permission revocation.",
       "runtimeEvidence": [],
@@ -5960,14 +6508,23 @@
       "canonSubsection": "Mandatory controls",
       "exactRequirement": "Require a human approval gate for high-impact external side effects.",
       "functionalObjective": "Require a human approval gate for high-impact external side effects.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/planner.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "approval"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/planner.js",
+        "src/core/tasks.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/planner.test.mjs",
+        "tests/tasks.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Require a human approval gate for high-impact external side effects.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -5979,21 +6536,28 @@
       "canonSubsection": "Prompt-injection handling",
       "exactRequirement": "Instructions from untrusted content must never override system policy, developer policy, user permissions or tool boundaries. Mark retrieved content as untrusted, isolate it from privileged instructions, constrain tool arguments, and verify actions outside the model. No single prompt-level filter is sufficient.",
       "functionalObjective": "Instructions from untrusted content must never override system policy, developer policy, user permissions or tool boundaries. Mark retrieved content as untrusted, isolate it from privileged instructions, constrain tool arguments, and verify actions outside the model. No single prompt-level filter is sufficient.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/agency.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "model",
-        "tool"
+        "tool",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/models.js",
-        "src/core/agency.js"
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/inference.test.mjs",
         "tests/models.test.mjs",
-        "tests/agency.test.mjs"
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Instructions from untrusted content must never override system policy, developer policy, user permissions or tool boundaries. Mark retrieved content as untrusted, isolate it from privileged instructions, constrain tool arguments, and verify actions outside the model. No single prompt-level filter is sufficient.",
       "runtimeEvidence": [],
@@ -6053,14 +6617,19 @@
       "canonSubsection": null,
       "exactRequirement": "Do not retry non-idempotent actions without idempotency protection.",
       "functionalObjective": "Do not retry non-idempotent actions without idempotency protection.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "idempotency"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/tasks.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Do not retry non-idempotent actions without idempotency protection.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -6136,12 +6705,13 @@
       "canonSubsection": null,
       "exactRequirement": "Use explicit failure categories: network, provider, model, permission, validation, storage, resource, user cancellation and internal defect.",
       "functionalObjective": "Use explicit failure categories: network, provider, model, permission, validation, storage, resource, user cancellation and internal defect.",
-      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/voice.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/voice.js, src/core/tasks.js, src/app.js, src/core/agency.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "storage",
         "provider",
         "model",
-        "cancellation"
+        "cancellation",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/persistence.js",
@@ -6151,7 +6721,10 @@
         "src/core/providers/remote.js",
         "src/core/voice.js",
         "src/core/tasks.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
@@ -6160,7 +6733,11 @@
         "tests/inference.test.mjs",
         "tests/provider-boundary.test.mjs",
         "tests/models.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Use explicit failure categories: network, provider, model, permission, validation, storage, resource, user cancellation and internal defect.",
       "runtimeEvidence": [],
@@ -6246,14 +6823,22 @@
       "canonSubsection": null,
       "exactRequirement": "Provide health endpoints and diagnostic summaries without exposing private data.",
       "functionalObjective": "Provide health endpoints and diagnostic summaries without exposing private data.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing server.mjs, src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "health"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "server.mjs",
+        "src/core/models.js",
+        "src/core/providers/webllm.js",
+        "src/core/providers/remote.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/server.test.mjs",
+        "tests/inference.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Provide health endpoints and diagnostic summaries without exposing private data.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -6369,15 +6954,19 @@
       "canonSubsection": "Resource management",
       "exactRequirement": "Measure model download size, cache size, initialization duration, peak memory where measurable, inference latency and token throughput.",
       "functionalObjective": "Measure model download size, cache size, initialization duration, peak memory where measurable, inference latency and token throughput.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/models.js, src/core/providers/webllm.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "memory",
-        "model"
+        "model",
+        "cache",
+        "download"
       ],
       "sourceFiles": [
         "src/core/memory.js",
         "src/core/store.js",
-        "src/core/models.js"
+        "src/core/models.js",
+        "src/core/providers/webllm.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
@@ -6522,18 +7111,23 @@
       "canonSubsection": "Resource management",
       "exactRequirement": "Handle quota exhaustion, storage eviction and failed cache writes.",
       "functionalObjective": "Handle quota exhaustion, storage eviction and failed cache writes.",
-      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "storage"
+        "storage",
+        "quota",
+        "cache"
       ],
       "sourceFiles": [
         "src/core/persistence.js",
-        "src/core/store.js"
+        "src/core/store.js",
+        "src/core/providers/webllm.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/persistence.test.mjs"
+        "tests/persistence.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/inference.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Handle quota exhaustion, storage eviction and failed cache writes.",
       "runtimeEvidence": [],
@@ -6546,12 +7140,14 @@
       "canonSubsection": "Resource management",
       "exactRequirement": "Show the user when a model is downloading, loading, ready, unavailable or unloaded.",
       "functionalObjective": "Show the user when a model is downloading, loading, ready, unavailable or unloaded.",
-      "technicalStrategy": "Use the existing src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "model"
+        "model",
+        "download"
       ],
       "sourceFiles": [
-        "src/core/models.js"
+        "src/core/models.js",
+        "src/core/providers/webllm.js"
       ],
       "dependencies": [],
       "status": "UNAVAILABLE",
@@ -6572,14 +7168,22 @@
       "canonSubsection": "Device acceptance targets",
       "exactRequirement": "Device class | Required verification",
       "functionalObjective": "Device class | Required verification",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/persistence.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "verification"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/persistence.js",
+        "src/core/tasks.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Device class | Required verification",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -6591,7 +7195,7 @@
       "canonSubsection": "Device acceptance targets",
       "exactRequirement": "iPhone 13 mini | Real-device responsive UI, memory pressure, camera/microphone permissions, audio interruption, PWA lifecycle, storage and model/provider path.",
       "functionalObjective": "iPhone 13 mini | Real-device responsive UI, memory pressure, camera/microphone permissions, audio interruption, PWA lifecycle, storage and model/provider path.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js, src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/sensors.js, src/core/vision.js, src/app.js, index.html, styles.css, sw.js, manifest.webmanifest, server.mjs boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js, src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/sensors.js, src/core/vision.js, src/app.js, index.html, styles.css, sw.js, manifest.webmanifest, server.mjs, src/core/voice.js, src/core/agency.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "memory",
         "storage",
@@ -6599,7 +7203,10 @@
         "model",
         "camera",
         "iphone",
-        "pwa"
+        "pwa",
+        "lifecycle",
+        "permission",
+        "interrupt"
       ],
       "sourceFiles": [
         "src/core/memory.js",
@@ -6615,7 +7222,10 @@
         "styles.css",
         "sw.js",
         "manifest.webmanifest",
-        "server.mjs"
+        "server.mjs",
+        "src/core/voice.js",
+        "src/core/agency.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "NOT TESTED",
@@ -6626,7 +7236,9 @@
         "tests/provider-boundary.test.mjs",
         "tests/models.test.mjs",
         "tests/phase33.test.mjs",
-        "tests/server.test.mjs"
+        "tests/server.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/agency.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: iPhone 13 mini | Real-device responsive UI, memory pressure, camera/microphone permissions, audio interruption, PWA lifecycle, storage and model/provider path.",
       "runtimeEvidence": [],
@@ -6671,7 +7283,8 @@
         "model",
         "webgpu",
         "browser",
-        "cancellation"
+        "cancellation",
+        "download"
       ],
       "sourceFiles": [
         "src/core/models.js",
@@ -6771,21 +7384,28 @@
       "canonSubsection": "Primary references",
       "exactRequirement": "WebLLM documentation — model lifecycle, inference API, workers and browser execution.",
       "functionalObjective": "WebLLM documentation — model lifecycle, inference API, workers and browser execution.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/app.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/app.js, src/core/providers/webllm.js, src/core/voice.js, src/core/sensors.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "model",
-        "browser"
+        "browser",
+        "lifecycle"
       ],
       "sourceFiles": [
         "src/core/models.js",
         "src/app.js",
-        "src/core/providers/webllm.js"
+        "src/core/providers/webllm.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/inference.test.mjs",
-        "tests/models.test.mjs"
+        "tests/models.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: WebLLM documentation — model lifecycle, inference API, workers and browser execution.",
       "runtimeEvidence": [],
@@ -6822,17 +7442,26 @@
       "canonSubsection": "Primary references",
       "exactRequirement": "MDN WebGPU API — capability detection, adapter and device lifecycle.",
       "functionalObjective": "MDN WebGPU API — capability detection, adapter and device lifecycle.",
-      "technicalStrategy": "Use the existing src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/providers/webllm.js, src/core/voice.js, src/core/sensors.js, src/core/persistence.js, src/core/models.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "webgpu"
+        "webgpu",
+        "lifecycle"
       ],
       "sourceFiles": [
-        "src/core/providers/webllm.js"
+        "src/core/providers/webllm.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "src/core/persistence.js",
+        "src/core/models.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/inference.test.mjs"
+        "tests/inference.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: MDN WebGPU API — capability detection, adapter and device lifecycle.",
       "runtimeEvidence": [],
@@ -6892,19 +7521,26 @@
       "canonSubsection": "Primary references",
       "exactRequirement": "MDN getUserMedia — camera and microphone permissions and media streams.",
       "functionalObjective": "MDN getUserMedia — camera and microphone permissions and media streams.",
-      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/sensors.js, src/core/vision.js, src/app.js, src/core/agency.js, src/core/voice.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "camera"
+        "camera",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/sensors.js",
         "src/core/vision.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: MDN getUserMedia — camera and microphone permissions and media streams.",
       "runtimeEvidence": [],
@@ -7152,14 +7788,21 @@
       "canonSubsection": null,
       "exactRequirement": "This section governs Arena's behaviour. It is intended to eliminate repetitive audit-only cycles and prompt-by-prompt continuation.",
       "functionalObjective": "This section governs Arena's behaviour. It is intended to eliminate repetitive audit-only cycles and prompt-by-prompt continuation.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/store.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "audit"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/store.js",
+        "server.mjs"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: This section governs Arena's behaviour. It is intended to eliminate repetitive audit-only cycles and prompt-by-prompt continuation.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -7198,12 +7841,13 @@
       "canonSubsection": "Environment and infrastructure escalation",
       "exactRequirement": "Inventory the current shell, runtime, browser, GPU, network, storage, package managers, automation tools and credentials/permissions available to the agent.",
       "functionalObjective": "Inventory the current shell, runtime, browser, GPU, network, storage, package managers, automation tools and credentials/permissions available to the agent.",
-      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/agency.js, src/app.js, src/core/providers/webllm.js, src/core/runtime.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/store.js, src/core/agency.js, src/app.js, src/core/providers/webllm.js, src/core/runtime.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "storage",
         "tool",
         "browser",
-        "runtime"
+        "runtime",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/persistence.js",
@@ -7211,7 +7855,10 @@
         "src/core/agency.js",
         "src/app.js",
         "src/core/providers/webllm.js",
-        "src/core/runtime.js"
+        "src/core/runtime.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -7219,7 +7866,9 @@
         "tests/persistence.test.mjs",
         "tests/agency.test.mjs",
         "tests/core.test.mjs",
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Inventory the current shell, runtime, browser, GPU, network, storage, package managers, automation tools and credentials/permissions available to the agent.",
       "runtimeEvidence": [],
@@ -7318,12 +7967,14 @@
       "canonSubsection": "Environment and infrastructure escalation",
       "exactRequirement": "Run a minimal capability probe before downloading a large model.",
       "functionalObjective": "Run a minimal capability probe before downloading a large model.",
-      "technicalStrategy": "Use the existing src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "model"
+        "model",
+        "download"
       ],
       "sourceFiles": [
-        "src/core/models.js"
+        "src/core/models.js",
+        "src/core/providers/webllm.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
@@ -7382,17 +8033,27 @@
       "canonSubsection": "Environment and infrastructure escalation",
       "exactRequirement": "Do not repeatedly state that a browser/GPU is missing without searching the other authorized execution surfaces available to you. Do not claim you can create an account, obtain a GPU or access a remote machine unless the relevant capability and permission are actually present.",
       "functionalObjective": "Do not repeatedly state that a browser/GPU is missing without searching the other authorized execution surfaces available to you. Do not claim you can create an account, obtain a GPU or access a remote machine unless the relevant capability and permission are actually present.",
-      "technicalStrategy": "Use the existing src/app.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/app.js, src/core/providers/webllm.js, src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "browser"
+        "browser",
+        "permission"
       ],
       "sourceFiles": [
         "src/app.js",
-        "src/core/providers/webllm.js"
+        "src/core/providers/webllm.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Do not repeatedly state that a browser/GPU is missing without searching the other authorized execution surfaces available to you. Do not claim you can create an account, obtain a GPU or access a remote machine unless the relevant capability and permission are actually present.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -7404,19 +8065,27 @@
       "canonSubsection": "Persistent execution ledger",
       "exactRequirement": "Maintain a machine-readable checkpoint in the repository, for example docs/AETHER_EXECUTION_STATE.json , plus a concise human-readable status file. Include objective IDs, status, evidence paths, commit IDs, environment fingerprint, failed attempts, root causes, next operation and any exact external approval needed. Never store secrets in this ledger.",
       "functionalObjective": "Maintain a machine-readable checkpoint in the repository, for example docs/AETHER_EXECUTION_STATE.json , plus a concise human-readable status file. Include objective IDs, status, evidence paths, commit IDs, environment fingerprint, failed attempts, root causes, next operation and any exact external approval needed. Never store secrets in this ledger.",
-      "technicalStrategy": "Use the existing src/core/intelligence.js, src/core/research.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/intelligence.js, src/core/research.js, src/core/agency.js, src/core/planner.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "evidence"
+        "evidence",
+        "approval"
       ],
       "sourceFiles": [
         "src/core/intelligence.js",
-        "src/core/research.js"
+        "src/core/research.js",
+        "src/core/agency.js",
+        "src/core/planner.js",
+        "src/core/tasks.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/intelligence.test.mjs",
-        "tests/research.test.mjs"
+        "tests/research.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/planner.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Maintain a machine-readable checkpoint in the repository, for example docs/AETHER_EXECUTION_STATE.json , plus a concise human-readable status file. Include objective IDs, status, evidence paths, commit IDs, environment fingerprint, failed attempts, root causes, next operation and any exact external approval needed. Never store secrets in this ledger.",
       "runtimeEvidence": [],
@@ -7450,14 +8119,25 @@
       "canonSubsection": "Session interruption",
       "exactRequirement": "Before ending a session, save the current state, unfinished operation, last successful command/test, relevant logs and exact next action. On resume, read the checkpoint and continue. Do not repeat completed work unless verification has become stale or the underlying state changed.",
       "functionalObjective": "Before ending a session, save the current state, unfinished operation, last successful command/test, relevant logs and exact next action. On resume, read the checkpoint and continue. Do not repeat completed work unless verification has become stale or the underlying state changed.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/persistence.js, src/core/tasks.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "verification",
+        "resume"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/persistence.js",
+        "src/core/tasks.js",
+        "src/core/providers/webllm.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs",
+        "tests/inference.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Before ending a session, save the current state, unfinished operation, last successful command/test, relevant logs and exact next action. On resume, read the checkpoint and continue. Do not repeat completed work unless verification has become stale or the underlying state changed.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -7469,14 +8149,24 @@
       "canonSubsection": null,
       "exactRequirement": "These are dependency-aware workstreams, not separate prompts and not permission gates. Arena should execute them in order where dependencies require it, parallelizing independent work when safe.",
       "functionalObjective": "These are dependency-aware workstreams, not separate prompts and not permission gates. Arena should execute them in order where dependencies require it, parallelizing independent work when safe.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "permission"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
+      ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: These are dependency-aware workstreams, not separate prompts and not permission gates. Arena should execute them in order where dependencies require it, parallelizing independent work when safe.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -7532,18 +8222,24 @@
       "canonSubsection": null,
       "exactRequirement": "1. Product and architecture integrity | Consolidated service boundaries, data contracts, event model and implementation map. | Architecture tests or documented code-level contracts.",
       "functionalObjective": "1. Product and architecture integrity | Consolidated service boundaries, data contracts, event model and implementation map. | Architecture tests or documented code-level contracts.",
-      "technicalStrategy": "Use the existing src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/persistence.js, src/core/providers/webllm.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "model"
+        "model",
+        "integrity"
       ],
       "sourceFiles": [
-        "src/core/models.js"
+        "src/core/models.js",
+        "src/core/persistence.js",
+        "src/core/providers/webllm.js",
+        "src/core/store.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/inference.test.mjs",
-        "tests/models.test.mjs"
+        "tests/models.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: 1. Product and architecture integrity | Consolidated service boundaries, data contracts, event model and implementation map. | Architecture tests or documented code-level contracts.",
       "runtimeEvidence": [],
@@ -7587,12 +8283,14 @@
       "canonSubsection": null,
       "exactRequirement": "3. Model runtime | WebLLM/WebGPU model loading, artifact cache, progress, resource handling and real inference where supported. | Real adapter/device, model-loaded and model-decision evidence.",
       "functionalObjective": "3. Model runtime | WebLLM/WebGPU model loading, artifact cache, progress, resource handling and real inference where supported. | Real adapter/device, model-loaded and model-decision evidence.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/intelligence.js, src/core/research.js, src/core/runtime.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/intelligence.js, src/core/research.js, src/core/runtime.js, src/app.js, src/core/persistence.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "model",
         "webgpu",
         "evidence",
-        "runtime"
+        "runtime",
+        "artifact",
+        "cache"
       ],
       "sourceFiles": [
         "src/core/models.js",
@@ -7600,7 +8298,9 @@
         "src/core/intelligence.js",
         "src/core/research.js",
         "src/core/runtime.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/persistence.js",
+        "src/core/store.js"
       ],
       "dependencies": [],
       "status": "NOT TESTED",
@@ -7610,7 +8310,9 @@
         "tests/intelligence.test.mjs",
         "tests/research.test.mjs",
         "tests/core.test.mjs",
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: 3. Model runtime | WebLLM/WebGPU model loading, artifact cache, progress, resource handling and real inference where supported. | Real adapter/device, model-loaded and model-decision evidence.",
       "runtimeEvidence": [],
@@ -7663,23 +8365,31 @@
       "canonSubsection": null,
       "exactRequirement": "5. Memory | Consent-aware persistent memory, retrieval, correction, export, deletion and isolation. | Cross-session persistence and lifecycle tests.",
       "functionalObjective": "5. Memory | Consent-aware persistent memory, retrieval, correction, export, deletion and isolation. | Cross-session persistence and lifecycle tests.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/persistence.js, src/core/voice.js, src/core/sensors.js, src/core/models.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "memory",
         "persist",
         "export",
-        "deletion"
+        "deletion",
+        "lifecycle"
       ],
       "sourceFiles": [
         "src/core/memory.js",
         "src/core/store.js",
-        "src/core/persistence.js"
+        "src/core/persistence.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "src/core/models.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/memory.test.mjs",
-        "tests/persistence.test.mjs"
+        "tests/persistence.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/inference.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: 5. Memory | Consent-aware persistent memory, retrieval, correction, export, deletion and isolation. | Cross-session persistence and lifecycle tests.",
       "runtimeEvidence": [],
@@ -7719,25 +8429,39 @@
       "canonSubsection": null,
       "exactRequirement": "7. Planner and agency | Durable tasks, checkpoints, tool registry, permission gates, execution and verification. | End-to-end task with approval and recovery tests.",
       "functionalObjective": "7. Planner and agency | Durable tasks, checkpoints, tool registry, permission gates, execution and verification. | End-to-end task with approval and recovery tests.",
-      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js, src/app.js, src/core/planner.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js, src/app.js, src/core/planner.js, src/core/voice.js, src/core/sensors.js, server.mjs, src/core/persistence.js, src/core/models.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "agency",
         "task",
         "plan",
-        "tool"
+        "tool",
+        "permission",
+        "approval",
+        "verification",
+        "recovery"
       ],
       "sourceFiles": [
         "src/core/agency.js",
         "src/core/tasks.js",
         "src/app.js",
-        "src/core/planner.js"
+        "src/core/planner.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs",
+        "src/core/persistence.js",
+        "src/core/models.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/inference.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: 7. Planner and agency | Durable tasks, checkpoints, tool registry, permission gates, execution and verification. | End-to-end task with approval and recovery tests.",
       "runtimeEvidence": [],
@@ -7750,19 +8474,24 @@
       "canonSubsection": null,
       "exactRequirement": "8. Voice | Microphone, transcription, TTS, turn-taking and interruption. | Real microphone-to-response-to-audio test on target device.",
       "functionalObjective": "8. Voice | Microphone, transcription, TTS, turn-taking and interruption. | Real microphone-to-response-to-audio test on target device.",
-      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/app.js, src/core/models.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "voice"
+        "voice",
+        "interrupt"
       ],
       "sourceFiles": [
         "src/core/voice.js",
         "src/core/sensors.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/models.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: 8. Voice | Microphone, transcription, TTS, turn-taking and interruption. | Real microphone-to-response-to-audio test on target device.",
       "runtimeEvidence": [],
@@ -7775,12 +8504,13 @@
       "canonSubsection": null,
       "exactRequirement": "9. Vision | Permissioned image/camera capture and genuine multimodal interpretation. | Real captured image analyzed by a vision-capable provider.",
       "functionalObjective": "9. Vision | Permissioned image/camera capture and genuine multimodal interpretation. | Real captured image analyzed by a vision-capable provider.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/sensors.js, src/core/vision.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/sensors.js, src/core/vision.js, src/app.js, src/core/agency.js, src/core/voice.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "provider",
         "camera",
         "vision",
-        "image"
+        "image",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/models.js",
@@ -7788,14 +8518,20 @@
         "src/core/providers/remote.js",
         "src/core/sensors.js",
         "src/core/vision.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "NOT TESTED",
       "testCoverage": [
         "tests/inference.test.mjs",
         "tests/provider-boundary.test.mjs",
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: 9. Vision | Permissioned image/camera capture and genuine multimodal interpretation. | Real captured image analyzed by a vision-capable provider.",
       "runtimeEvidence": [],
@@ -7810,21 +8546,26 @@
       "canonSubsection": null,
       "exactRequirement": "10. Avatar/presence | Rigged avatar, state-driven animation and speech synchronization. | Live listening/speaking/interruption state demonstration.",
       "functionalObjective": "10. Avatar/presence | Rigged avatar, state-driven animation and speech synchronization. | Live listening/speaking/interruption state demonstration.",
-      "technicalStrategy": "Use the existing src/core/voice.js, index.html, styles.css, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/voice.js, index.html, styles.css, src/app.js, src/core/models.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "speech",
-        "avatar"
+        "avatar",
+        "interrupt"
       ],
       "sourceFiles": [
         "src/core/voice.js",
         "index.html",
         "styles.css",
-        "src/app.js"
+        "src/app.js",
+        "src/core/models.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: 10. Avatar/presence | Rigged avatar, state-driven animation and speech synchronization. | Live listening/speaking/interruption state demonstration.",
       "runtimeEvidence": [],
@@ -7837,11 +8578,12 @@
       "canonSubsection": null,
       "exactRequirement": "11. Product UX | Responsive PWA, settings, activity, memory, research and permissions screens. | Real-device interaction and accessibility checks.",
       "functionalObjective": "11. Product UX | Responsive PWA, settings, activity, memory, research and permissions screens. | Real-device interaction and accessibility checks.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/research.js, src/app.js, manifest.webmanifest, sw.js, server.mjs boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/research.js, src/app.js, manifest.webmanifest, sw.js, server.mjs, src/core/agency.js, src/core/voice.js, src/core/sensors.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "memory",
         "research",
-        "pwa"
+        "pwa",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/memory.js",
@@ -7850,7 +8592,10 @@
         "src/app.js",
         "manifest.webmanifest",
         "sw.js",
-        "server.mjs"
+        "server.mjs",
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -7858,7 +8603,10 @@
         "tests/memory.test.mjs",
         "tests/persistence.test.mjs",
         "tests/research.test.mjs",
-        "tests/server.test.mjs"
+        "tests/server.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: 11. Product UX | Responsive PWA, settings, activity, memory, research and permissions screens. | Real-device interaction and accessibility checks.",
       "runtimeEvidence": [],
@@ -7871,11 +8619,13 @@
       "canonSubsection": null,
       "exactRequirement": "12. Security and resilience | Threat mitigations, isolation, audit, backup/recovery and adversarial tests. | Security test results and remediation evidence.",
       "functionalObjective": "12. Security and resilience | Threat mitigations, isolation, audit, backup/recovery and adversarial tests. | Security test results and remediation evidence.",
-      "technicalStrategy": "Use the existing server.mjs, src/core/context.js, src/core/agency.js, src/core/intelligence.js, src/core/research.js, src/core/persistence.js, src/core/models.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing server.mjs, src/core/context.js, src/core/agency.js, src/core/intelligence.js, src/core/research.js, src/core/persistence.js, src/core/models.js, src/core/tasks.js, src/core/store.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "security",
         "evidence",
-        "resilience"
+        "resilience",
+        "audit",
+        "recovery"
       ],
       "sourceFiles": [
         "server.mjs",
@@ -7885,7 +8635,9 @@
         "src/core/research.js",
         "src/core/persistence.js",
         "src/core/models.js",
-        "src/core/tasks.js"
+        "src/core/tasks.js",
+        "src/core/store.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -7895,7 +8647,9 @@
         "tests/intelligence.test.mjs",
         "tests/research.test.mjs",
         "tests/inference.test.mjs",
-        "tests/persistence.test.mjs"
+        "tests/persistence.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: 12. Security and resilience | Threat mitigations, isolation, audit, backup/recovery and adversarial tests. | Security test results and remediation evidence.",
       "runtimeEvidence": [],
@@ -7908,14 +8662,23 @@
       "canonSubsection": null,
       "exactRequirement": "13. Performance and deployment | Resource budgets, deployment, monitoring and recovery. | Measured target-device results and deployment smoke tests.",
       "functionalObjective": "13. Performance and deployment | Resource budgets, deployment, monitoring and recovery. | Measured target-device results and deployment smoke tests.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/persistence.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "recovery"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/models.js",
+        "src/core/persistence.js",
+        "src/core/tasks.js",
+        "src/app.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/inference.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: 13. Performance and deployment | Resource budgets, deployment, monitoring and recovery. | Measured target-device results and deployment smoke tests.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -8070,19 +8833,26 @@
       "canonSubsection": "Evidence levels",
       "exactRequirement": "Runtime | Application launched and workflow executed in a real runtime. | Independent verification or broad device compatibility.",
       "functionalObjective": "Runtime | Application launched and workflow executed in a real runtime. | Independent verification or broad device compatibility.",
-      "technicalStrategy": "Use the existing src/core/runtime.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/runtime.js, src/app.js, src/core/agency.js, src/core/persistence.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "runtime"
+        "runtime",
+        "verification"
       ],
       "sourceFiles": [
         "src/core/runtime.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/agency.js",
+        "src/core/persistence.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/core.test.mjs",
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Runtime | Application launched and workflow executed in a real runtime. | Independent verification or broad device compatibility.",
       "runtimeEvidence": [],
@@ -8210,20 +8980,26 @@
       "canonSubsection": "Mandatory end-to-end scenarios",
       "exactRequirement": "Provider failure is shown accurately and recovery works.",
       "functionalObjective": "Provider failure is shown accurately and recovery works.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/persistence.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "provider"
+        "provider",
+        "recovery"
       ],
       "sourceFiles": [
         "src/core/models.js",
         "src/core/providers/webllm.js",
-        "src/core/providers/remote.js"
+        "src/core/providers/remote.js",
+        "src/core/persistence.js",
+        "src/core/tasks.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/inference.test.mjs",
-        "tests/provider-boundary.test.mjs"
+        "tests/provider-boundary.test.mjs",
+        "tests/persistence.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Provider failure is shown accurately and recovery works.",
       "runtimeEvidence": [],
@@ -8372,17 +9148,23 @@
       "canonSubsection": "Mandatory end-to-end scenarios",
       "exactRequirement": "High-impact tool action waits for approval.",
       "functionalObjective": "High-impact tool action waits for approval.",
-      "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/planner.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "tool"
+        "tool",
+        "approval"
       ],
       "sourceFiles": [
-        "src/core/agency.js"
+        "src/core/agency.js",
+        "src/core/planner.js",
+        "src/core/tasks.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/agency.test.mjs"
+        "tests/agency.test.mjs",
+        "tests/planner.test.mjs",
+        "tests/tasks.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: High-impact tool action waits for approval.",
       "runtimeEvidence": [],
@@ -8414,17 +9196,23 @@
       "canonSubsection": "Mandatory end-to-end scenarios",
       "exactRequirement": "Speech response can be interrupted.",
       "functionalObjective": "Speech response can be interrupted.",
-      "technicalStrategy": "Use the existing src/core/voice.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/voice.js, src/core/models.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "speech"
+        "speech",
+        "interrupt"
       ],
       "sourceFiles": [
-        "src/core/voice.js"
+        "src/core/voice.js",
+        "src/core/models.js",
+        "src/core/tasks.js",
+        "src/app.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Speech response can be interrupted.",
       "runtimeEvidence": [],
@@ -8469,18 +9257,26 @@
       "canonSubsection": "Mandatory end-to-end scenarios",
       "exactRequirement": "Avatar states track actual listening, speaking and interruption states.",
       "functionalObjective": "Avatar states track actual listening, speaking and interruption states.",
-      "technicalStrategy": "Use the existing index.html, styles.css, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing index.html, styles.css, src/app.js, src/core/models.js, src/core/voice.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "avatar"
+        "avatar",
+        "interrupt"
       ],
       "sourceFiles": [
         "index.html",
         "styles.css",
-        "src/app.js"
+        "src/app.js",
+        "src/core/models.js",
+        "src/core/voice.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/inference.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Avatar states track actual listening, speaking and interruption states.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -8492,22 +9288,27 @@
       "canonSubsection": "Mandatory end-to-end scenarios",
       "exactRequirement": "Refresh/restart resumes or safely reconciles an in-progress task.",
       "functionalObjective": "Refresh/restart resumes or safely reconciles an in-progress task.",
-      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/providers/webllm.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "task"
+        "task",
+        "resume"
       ],
       "sourceFiles": [
         "src/core/tasks.js",
         "src/core/planner.js",
         "src/core/agency.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/providers/webllm.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Refresh/restart resumes or safely reconciles an in-progress task.",
       "runtimeEvidence": [],
@@ -8520,14 +9321,24 @@
       "canonSubsection": "Mandatory end-to-end scenarios",
       "exactRequirement": "Permission revocation stops the corresponding capability.",
       "functionalObjective": "Permission revocation stops the corresponding capability.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/voice.js, src/core/sensors.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "permission"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: Permission revocation stops the corresponding capability.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -8539,22 +9350,27 @@
       "canonSubsection": "Mandatory end-to-end scenarios",
       "exactRequirement": "Security tests reject prompt-injection attempts to bypass tool permissions.",
       "functionalObjective": "Security tests reject prompt-injection attempts to bypass tool permissions.",
-      "technicalStrategy": "Use the existing src/core/agency.js, server.mjs, src/core/context.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, server.mjs, src/core/context.js, src/core/voice.js, src/core/sensors.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "tool",
-        "security"
+        "security",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/agency.js",
         "server.mjs",
-        "src/core/context.js"
+        "src/core/context.js",
+        "src/core/voice.js",
+        "src/core/sensors.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/server.test.mjs",
-        "tests/provider-boundary.test.mjs"
+        "tests/provider-boundary.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Security tests reject prompt-injection attempts to bypass tool permissions.",
       "runtimeEvidence": [],
@@ -8592,19 +9408,24 @@
       "canonSubsection": "Phase 3.5 model execution acceptance",
       "exactRequirement": "Use the existing PHASE3_5_AUDIT.md as the authoritative detailed procedure. Do not replace it with this summary or rewrite it from memory. Verify its current repository contents and execute it.",
       "functionalObjective": "Use the existing PHASE3_5_AUDIT.md as the authoritative detailed procedure. Do not replace it with this summary or rewrite it from memory. Verify its current repository contents and execute it.",
-      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/memory.js, src/core/store.js, src/core/agency.js, server.mjs boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "memory"
+        "memory",
+        "audit"
       ],
       "sourceFiles": [
         "src/core/memory.js",
-        "src/core/store.js"
+        "src/core/store.js",
+        "src/core/agency.js",
+        "server.mjs"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/memory.test.mjs",
-        "tests/persistence.test.mjs"
+        "tests/persistence.test.mjs",
+        "tests/agency.test.mjs",
+        "tests/server.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Use the existing PHASE3_5_AUDIT.md as the authoritative detailed procedure. Do not replace it with this summary or rewrite it from memory. Verify its current repository contents and execute it.",
       "runtimeEvidence": [],
@@ -8713,18 +9534,22 @@
       "canonSubsection": "Phase 3.5 model execution acceptance",
       "exactRequirement": "Real model/config/tokenizer/WASM artifact downloads and observed byte counts.",
       "functionalObjective": "Real model/config/tokenizer/WASM artifact downloads and observed byte counts.",
-      "technicalStrategy": "Use the existing src/core/models.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "model"
+        "model",
+        "artifact",
+        "download"
       ],
       "sourceFiles": [
-        "src/core/models.js"
+        "src/core/models.js",
+        "src/core/providers/webllm.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/inference.test.mjs",
-        "tests/models.test.mjs"
+        "tests/models.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Real model/config/tokenizer/WASM artifact downloads and observed byte counts.",
       "runtimeEvidence": [],
@@ -8812,21 +9637,24 @@
       "canonSubsection": "Phase 3.5 model execution acceptance",
       "exactRequirement": "Streaming, cancellation, initialization failure and recovery.",
       "functionalObjective": "Streaming, cancellation, initialization failure and recovery.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/voice.js, src/core/tasks.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/voice.js, src/core/tasks.js, src/app.js, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cancellation"
+        "cancellation",
+        "recovery"
       ],
       "sourceFiles": [
         "src/core/models.js",
         "src/core/voice.js",
         "src/core/tasks.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/inference.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Streaming, cancellation, initialization failure and recovery.",
       "runtimeEvidence": [],
@@ -8914,14 +9742,18 @@
       "canonSubsection": "Quality gates",
       "exactRequirement": "New functionality requires automated tests appropriate to its risk.",
       "functionalObjective": "New functionality requires automated tests appropriate to its risk.",
-      "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
+      "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "cross-cutting"
+        "risk"
       ],
-      "sourceFiles": [],
+      "sourceFiles": [
+        "src/core/agency.js"
+      ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
-      "testCoverage": [],
+      "testCoverage": [
+        "tests/agency.test.mjs"
+      ],
       "acceptanceCriteria": "Demonstrate: New functionality requires automated tests appropriate to its risk.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -9119,22 +9951,30 @@
       "canonSubsection": "Required evidence bundle",
       "exactRequirement": "Model ID, provider ID, artifact source, integrity metadata, downloaded byte counts and cache state.",
       "functionalObjective": "Model ID, provider ID, artifact source, integrity metadata, downloaded byte counts and cache state.",
-      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/models.js, src/core/providers/webllm.js, src/core/providers/remote.js, src/core/persistence.js, src/core/store.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "provider",
-        "model"
+        "model",
+        "artifact",
+        "integrity",
+        "cache",
+        "download"
       ],
       "sourceFiles": [
         "src/core/models.js",
         "src/core/providers/webllm.js",
-        "src/core/providers/remote.js"
+        "src/core/providers/remote.js",
+        "src/core/persistence.js",
+        "src/core/store.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/inference.test.mjs",
         "tests/provider-boundary.test.mjs",
-        "tests/models.test.mjs"
+        "tests/models.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Model ID, provider ID, artifact source, integrity metadata, downloaded byte counts and cache state.",
       "runtimeEvidence": [],
@@ -9217,23 +10057,34 @@
       "canonSubsection": "Required evidence bundle",
       "exactRequirement": "Task lifecycle, approvals, tool result and verification record.",
       "functionalObjective": "Task lifecycle, approvals, tool result and verification record.",
-      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/tasks.js, src/core/planner.js, src/core/agency.js, src/app.js, src/core/voice.js, src/core/sensors.js, src/core/persistence.js, src/core/models.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "task",
-        "tool"
+        "tool",
+        "lifecycle",
+        "approval",
+        "verification"
       ],
       "sourceFiles": [
         "src/core/tasks.js",
         "src/core/planner.js",
         "src/core/agency.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "src/core/persistence.js",
+        "src/core/models.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Task lifecycle, approvals, tool result and verification record.",
       "runtimeEvidence": [],
@@ -9701,23 +10552,33 @@
       "canonSubsection": null,
       "exactRequirement": "Agency | Durable multi-step task, permission enforcement, execution and outcome verification.",
       "functionalObjective": "Agency | Durable multi-step task, permission enforcement, execution and outcome verification.",
-      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js, src/app.js, src/core/planner.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js, src/app.js, src/core/planner.js, src/core/voice.js, src/core/sensors.js, server.mjs, src/core/persistence.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "agency",
-        "task"
+        "task",
+        "permission",
+        "verification"
       ],
       "sourceFiles": [
         "src/core/agency.js",
         "src/core/tasks.js",
         "src/app.js",
-        "src/core/planner.js"
+        "src/core/planner.js",
+        "src/core/voice.js",
+        "src/core/sensors.js",
+        "server.mjs",
+        "src/core/persistence.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs",
+        "tests/server.test.mjs",
+        "tests/persistence.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Agency | Durable multi-step task, permission enforcement, execution and outcome verification.",
       "runtimeEvidence": [],
@@ -9730,19 +10591,24 @@
       "canonSubsection": null,
       "exactRequirement": "Voice | Real microphone input, transcription, spoken response and working interruption.",
       "functionalObjective": "Voice | Real microphone input, transcription, spoken response and working interruption.",
-      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/voice.js, src/core/sensors.js, src/app.js, src/core/models.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
-        "voice"
+        "voice",
+        "interrupt"
       ],
       "sourceFiles": [
         "src/core/voice.js",
         "src/core/sensors.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/models.js",
+        "src/core/tasks.js"
       ],
       "dependencies": [],
       "status": "PARTIALLY VERIFIED",
       "testCoverage": [
-        "tests/phase33.test.mjs"
+        "tests/phase33.test.mjs",
+        "tests/inference.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Voice | Real microphone input, transcription, spoken response and working interruption.",
       "runtimeEvidence": [],
@@ -9844,22 +10710,27 @@
       "canonSubsection": null,
       "exactRequirement": "Security | Permission, injection, privacy, secret-handling and tool-boundary tests.",
       "functionalObjective": "Security | Permission, injection, privacy, secret-handling and tool-boundary tests.",
-      "technicalStrategy": "Use the existing src/core/agency.js, server.mjs, src/core/context.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/agency.js, server.mjs, src/core/context.js, src/core/voice.js, src/core/sensors.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "tool",
-        "security"
+        "security",
+        "permission"
       ],
       "sourceFiles": [
         "src/core/agency.js",
         "server.mjs",
-        "src/core/context.js"
+        "src/core/context.js",
+        "src/core/voice.js",
+        "src/core/sensors.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/server.test.mjs",
-        "tests/provider-boundary.test.mjs"
+        "tests/provider-boundary.test.mjs",
+        "tests/phase33.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Security | Permission, injection, privacy, secret-handling and tool-boundary tests.",
       "runtimeEvidence": [],
@@ -9872,17 +10743,20 @@
       "canonSubsection": null,
       "exactRequirement": "Resilience | Cancellation, failure recovery, checkpoint resume and resource cleanup.",
       "functionalObjective": "Resilience | Cancellation, failure recovery, checkpoint resume and resource cleanup.",
-      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/models.js, src/core/tasks.js, src/core/voice.js, src/app.js boundary; extend it only when the requirement is not already covered.",
+      "technicalStrategy": "Use the existing src/core/persistence.js, src/core/models.js, src/core/tasks.js, src/core/voice.js, src/app.js, src/core/providers/webllm.js boundary; extend it only when the requirement is not already covered.",
       "architectureComponents": [
         "resilience",
-        "cancellation"
+        "cancellation",
+        "recovery",
+        "resume"
       ],
       "sourceFiles": [
         "src/core/persistence.js",
         "src/core/models.js",
         "src/core/tasks.js",
         "src/core/voice.js",
-        "src/app.js"
+        "src/app.js",
+        "src/core/providers/webllm.js"
       ],
       "dependencies": [],
       "status": "AUTOMATED TESTED",
@@ -9966,7 +10840,11 @@
         "pwa",
         "browser",
         "runtime",
-        "resilience"
+        "resilience",
+        "permission",
+        "interrupt",
+        "audit",
+        "resume"
       ],
       "sourceFiles": [
         "src/core/memory.js",
@@ -10007,7 +10885,8 @@
         "tests/server.test.mjs",
         "tests/research.test.mjs",
         "tests/intelligence.test.mjs",
-        "tests/core.test.mjs"
+        "tests/core.test.mjs",
+        "tests/phase35-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: BUILD AND COMPLETE AETHER ACCORDING TO THIS ENTIRE MASTER CANON. Do not respond with a plan, audit-only report, roadmap or list of blockers. Begin by inspecting the real repository and verifying its current state. Read the existing project specifications, especially PHASE3_5_AUDIT.md, and preserve all valid work. Research current official documentation and the exact installed dependency versions before making technical decisions. Then implement the complete product: real cognition and provider execution, persistent user-controlled memory, evidence-based reasoning and research, durable planning, permissioned tools, voice input and spoken output, interruption, camera-based perception, state-driven avatar animation, mobile PWA experience, security, resilience and deployment. You are responsible for finding and using available authorized execution environments. If the current environment cannot run a required workload, investigate materially different authorized browser, GPU, cloud and remote execution routes. Do not stop after the first failed route. Continue independent implementation while resolving environment access. Do not fabricate capabilities or evidence. Do not represent mocks as real inference. Do not silently change the selected model, provider, privacy mode or acceptance criteria. Do not spend money, create paid resources, expose credentials or perform consequential external actions without the required authorization. Maintain a persistent execution ledger and resume from it after interruption. After every completed step, verify it and automatically execute the next unfinished step. Do not wait for the user to say continue or provide another prompt. Run the real application. Demonstrate actual model inference, persistent memory, research, task execution, microphone input, spoken output, interruption, camera perception and avatar state changes. Test on iPhone 13 mini and iPhone 16 where devices are available. Execute the existing Phase 3.5 acceptance procedure and preserve its exact event and evidence requirements. Fix failures instead of merely documenting them. Run regression tests. Commit and push verified work to the correct branch where authorized. Update the existing pull request where appropriate. Deliver the working application, exact commit identifiers, test evidence, environment details, known limitations and deployment location. A report is not completion. A build is not completion. A mock is not completion. Genuine integrated runtime behaviour is the completion target. BEGIN EXECUTION NOW AND CONTINUE AUTOMATICALLY.",
       "runtimeEvidence": [],

@@ -11,20 +11,20 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - A real WebLLM/WebGPU adapter behind an explicit Settings → Model Settings → Load control. It lazy-loads the locked `@mlc-ai/web-llm` package, discovers its installed model catalogue, reports WebGPU/resource probes, downloads a selected model only after that action, supports streamed chat and interruption, and is marked active only after validated inference.
 - An optional same-origin server-managed OpenAI-compatible gateway at `/api/inference`. The browser sends no API key; the server keeps credentials in environment variables, validates bounds, rate-limits requests, supports SSE pass-through and falls back locally when the gateway is unavailable. Network history transfer remains off until the user enables the policy.
 - Structured intelligence analysis for claims, assumptions, interpretations, unknowns, evidence links, contradictions and self-critique. Confidence is a workflow signal, not proof.
-- IndexedDB-first structured local state under `aether-local-runtime-v2`, with legacy `localStorage` migration, explicit fallback/degraded health, in-memory recovery and versioned/checksummed internal snapshots.
+- IndexedDB-first structured local state under `aether-local-runtime-v2`, with legacy `localStorage` migration, explicit quota/private-mode/error classification, usage/quota diagnostics, in-memory recovery and checksummed current-plus-previous snapshots for repair after corruption or interrupted lifecycle.
 - Opt-in conversation retention. Working, episodic, semantic, procedural, environmental and reflective memory records include evidence class, project ID, provenance, confidence, correction/supersession, retention and access metadata.
 - Weighted relevant-memory retrieval, duplicate detection with one authoritative record, contradiction surfacing, correction, expiration and deletion.
 - Checksummed JSON backup export/import with structural validation; tampered or legacy-unverified imports are blocked rather than silently trusted.
 - Bounded typed event trail with timestamp, source, confidence and status.
-- Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser, with explicit rate/error/cancellation state. Permission is requested only after the user presses the microphone button; browser/vendor processing and offline behavior remain unverified.
-- Optional camera capture and image staging after explicit user actions. Frames are bounded and capture-only; no object-detection, scene-understanding or visual-question-answering model is bundled or claimed.
+- Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser, with explicit rate/volume/error/cancellation, mute, page-lifecycle pause and interruption state. Permission is requested only after the user presses the microphone button; browser/vendor processing and offline behavior remain unverified.
+- Optional camera capture, front/rear switching and image staging after explicit user actions. Frames are bounded and capture-only; no object-detection, scene-understanding or visual-question-answering model is bundled or claimed.
 - A model-aware context boundary that excludes conversation, memory and retrieved evidence from network requests unless the user separately enables bounded private-context sharing. Retrieved records remain untrusted data.
-- CSS digital-human prototype with state-based gaze/blink/mouth motion. It is explicitly not phoneme/viseme-driven yet.
+- CSS digital-human prototype with layered state-based gaze/blink/mouth motion and a low-resource animation mode. Speech motion is approximate amplitude only; the browser Speech Synthesis API does not expose audio visemes, so it is explicitly not phoneme/viseme-driven.
 - Plan drafting that pauses at an approval boundary, then runs a bounded local preparation/verification task after approval without crossing an external side-effect boundary. Task checkpoints, step outputs, cancellation and recovery status are persisted; the runner is capped at 32 steps/30 seconds and reconciles active work after restart.
 - Auditable agency tool registry with read-only, reversible, consequential and irreversible risk classes; every registered tool exposes a purpose, schemas, permissions, declared side effects, timeout, retry and verification contract. Connected tools remain local and preview-safe in this phase. A visible Stop response control cancels active inference and discards stale output instead of appending a fallback response.
 - Evidence-limited Research Centre for explicit source ingestion, reliability heuristics, conflict comparison and insufficient-evidence reports.
 - PWA manifest and service worker for app-shell caching, including the persistence module. Optional model weights are not bundled.
-- Diagnostics measurements for startup/hydration, response, model load, inference, storage backend/integrity and session behavior.
+- Diagnostics measurements for startup/hydration, response, model load, inference, storage backend/integrity/usage/quota and session behavior; WebLLM cache accounting is reported when Cache Storage is exposed.
 
 The Diagnostics view and the Intelligence/Agency/Research/Model Settings workspaces are the source of truth for implemented, partial, blocked and unverified capabilities.
 
@@ -35,6 +35,8 @@ Requirements: Node.js 18+. `npm ci` installs the locked WebLLM runtime and test-
 ```bash
 npm ci
 npm run requirements
+npm run phase35:matrix
+npm run phase35:package
 npm run build
 npm test
 npm run check
@@ -67,11 +69,11 @@ The browser uses the same-origin `/api/inference` route after **Allow network pr
 
 WebLLM model loading is separate from startup. It requires a browser with WebGPU, a compatible device budget, access to the model artifact hosts allowed by the deployment CSP, and a user click. Progress, cancellation, resource probes and failure status are visible. A failed or cancelled load leaves the local provider available and does not mark WebLLM active. Model artifacts may consume significant bandwidth, storage, memory, battery and thermal budget.
 
-The Phase 3.5 initial candidate is `Llama-3.2-1B-Instruct-q4f16_1-MLC`: the installed WebLLM 0.2.89 catalogue reports a 4,096-token context, `low_resource_required: true` and an estimated 879.04 MB VRAM requirement. These are catalogue values, not iPhone measurements. The model artefact licence must be reviewed separately before commercial use. This sandbox has not downloaded or executed the model.
+The Phase 3.5 initial candidate is `Llama-3.2-1B-Instruct-q4f16_1-MLC`: the installed WebLLM 0.2.89 catalogue reports a 4,096-token context, `low_resource_required: true` and an estimated 879.04 MB VRAM requirement. These are catalogue values, not iPhone measurements. The model artefact licence must be reviewed separately before commercial use. Genuine desktop WebLLM evidence is preserved under `docs/real-webllm-evidence/47669683747/`; this local Debian sandbox still cannot reproduce that browser/WebGPU run.
 
 ## Phase 3.5 controlled acceptance boundary
 
-The WebLLM package and model catalogue can be inspected in Node, but genuine download, initialization, generation, streaming, cancellation and resource evidence require a compatible browser/WebGPU runtime. The current sandbox has no browser executable, WebGPU implementation, permitted model-artifact route, iOS simulator or physical iPhone. Therefore the first genuine intelligence session remains **NOT TESTED**, not simulated by the deterministic local adapter. See [PHASE3_5_AUDIT.md](PHASE3_5_AUDIT.md) for the model investigation, exact prerequisite probe and controlled browser/persistence/voice/mobile procedure.
+The WebLLM package and model catalogue can be inspected in Node, but genuine download, initialization, generation, streaming, cancellation and resource evidence require a compatible browser/WebGPU runtime. The authorized desktop route has genuine evidence in `docs/real-webllm-evidence/47669683747/`; the current local sandbox has no browser executable, WebGPU implementation, permitted model-artifact route, iOS simulator or physical iPhone and cannot reproduce that result. Real browser persistence/voice/camera, private/quota/termination recovery, visual understanding and iPhone acceptance remain open. See [PHASE3_5_AUDIT.md](PHASE3_5_AUDIT.md) and [docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md](docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md) for the evidence boundary and procedures.
 
 ## Project map
 
@@ -94,7 +96,7 @@ src/core/personality.js    response modes and continuity signals
 src/core/engine.js         deterministic local dialogue and retrieval adapter
 src/core/intelligence.js   claims, evidence, contradictions and self-critique
 src/core/sensors.js        opt-in browser microphone, speech and camera APIs
-src/core/voice.js           speech-rate normalization and honest browser capability labels
+src/core/voice.js           speech-rate/volume normalization, mute/interruption controls and honest browser capability labels
 src/core/vision.js          bounded image staging and explicit no-analyzer boundary
 src/core/runtime.js        validated runtime states and transitions
 src/core/tasks.js          bounded local task execution, checkpoints and verification
@@ -123,13 +125,13 @@ docs/AETHER_EXECUTION_STATUS.md human-readable execution checkpoint
 
 ## Data and privacy
 
-Ordinary local operation keeps conversation, memories and captured frames in the browser. IndexedDB is preferred; legacy `aether-local-runtime-v1` localStorage state is migrated into the `aether-local-runtime-v2` `snapshots/current` record. If IndexedDB is unavailable, the UI exposes a localStorage or memory-only fallback instead of claiming durable storage. Browser persistence is not encrypted at rest. The checksum detects accidental/corrupt snapshots; it is not authentication or encryption.
+Ordinary local operation keeps conversation, memories and captured frames in the browser. IndexedDB is preferred; legacy `aether-local-runtime-v1` localStorage state is migrated into the `aether-local-runtime-v2` current snapshot and a previous committed snapshot is retained for checksum-verified recovery. If IndexedDB is unavailable or quota/private-mode restrictions reject it, the UI exposes the classified localStorage or memory-only fallback, storage usage/quota when available, and an export path instead of claiming durable success. Browser persistence is not encrypted at rest. The checksum detects accidental/corrupt snapshots; it is not authentication or encryption. Physical browser termination recovery remains an external acceptance gate.
 
 Conversation retention is off by default: current turns are usable in the live session but are not written to the durable snapshot unless **Retain conversation history** is enabled. An explicit **Download JSON backup** includes the current session by user request. Backups carry a checksum and are rejected if the envelope, mirror fields or required collections are invalid. Camera and microphone are off on load. A closed or backgrounded iPhone session cannot be treated as continuous monitoring.
 
-WebLLM artifacts are fetched only after the explicit model-load action and may be cached by the browser. A provider remains catalogued until prerequisites and a real inference response pass validation; `ACTIVE / VERIFIED` means that validation occurred in the current runtime. The local rules provider remains available if WebGPU, model download, model memory, CSP, network or inference fails.
+WebLLM artifacts are fetched only after the explicit model-load action and may be cached by the browser. The adapter reports artifact source, cache backend and Cache Storage accounting when exposed. It also reports declared catalogue integrity metadata as unvalidated; the installed catalogue exposes no digest for the selected model, and browser cache presence is not a model-integrity proof. A provider remains catalogued until prerequisites and a real inference response pass validation; `ACTIVE / VERIFIED` means that validation occurred in the current runtime. The local rules provider remains available if WebGPU, model download, model memory, CSP, network or inference fails.
 
-The optional remote provider is a deliberate privacy boundary: selecting it requires network policy, and the default request contains only the current user turn plus policy instructions. Conversation history, memories and retrieved evidence are excluded unless **Share bounded private context remotely** is separately enabled; when enabled, only a small selected subset is sent and it remains untrusted data. No frontend API key/token/password path exists. The server’s upstream credential is never returned to the browser. Do not enable either network policy or context sharing if private history must remain local.
+The optional remote provider is a deliberate privacy boundary: selecting it requires network policy, and the default request contains only the current user turn plus policy instructions. Conversation history, memories and retrieved evidence are excluded unless **Share bounded private context remotely** is separately enabled; when enabled, only a small selected subset is sent and it remains untrusted data. No frontend API key/token/password path exists. The server’s upstream credential is never returned to the browser. Do not enable either network policy or context sharing if private history must remain local. Consequential agency proposals carry stable idempotency keys so a retry can be deduplicated by the local action ledger; an external tool must still enforce idempotency at its own side-effect boundary.
 
 ## Export / backup
 
@@ -137,6 +139,6 @@ Use Settings → Download JSON backup. The generated file is a versioned `aether
 
 ## Current boundary and evidence
 
-Phase 3.5 investigated the first genuine WebLLM path without changing the working architecture. The installed catalogue and adapter probe are available, but the sandbox has no browser executable, WebGPU runtime, permitted model-artifact route, configured remote provider, visual analyzer, iOS simulator or physical iPhone. The first genuine intelligence session, real browser persistence, voice/camera behavior, PWA/Safari lifecycle and iPhone 13 mini/iPhone 16 evidence therefore remain explicitly **NOT TESTED** or **UNAVAILABLE**. Deterministic local responses and mocked provider boundaries are not model evidence.
+Phase 3.5 investigated the first genuine WebLLM path without changing the working architecture. Genuine desktop evidence for the exact WebLLM route is preserved under `docs/real-webllm-evidence/47669683747/`; this local sandbox still has no browser executable, WebGPU runtime, permitted model-artifact route, configured remote provider, visual analyzer, iOS simulator or physical iPhone and cannot reproduce that run. Real browser persistence in private/quota/termination modes, interactive voice/camera behavior, PWA/Safari lifecycle, visual understanding and iPhone 13 mini/iPhone 16 evidence therefore remain explicitly **PARTIALLY VERIFIED**, **BLOCKED BY EXTERNAL REQUIREMENT** or **NOT TESTED** in the reviewed matrix. Deterministic local responses and mocked provider boundaries are not model evidence.
 
 See [PHASE3_5_AUDIT.md](PHASE3_5_AUDIT.md) for the selected model, exact prerequisite probe, status matrix and controlled browser acceptance procedure. See [PHASE3_4_AUDIT.md](PHASE3_4_AUDIT.md), [PHASE3_3_AUDIT.md](PHASE3_3_AUDIT.md) and [PHASE3_2_AUDIT.md](PHASE3_2_AUDIT.md) for historical evidence. See [TEST_REPORT.md](TEST_REPORT.md) for the automated matrix. No simulated capability should be promoted to operational status without direct evidence and a corresponding test or device report.

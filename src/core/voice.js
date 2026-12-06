@@ -4,13 +4,18 @@ export const DEFAULT_SPEECH_RATE = 0.98;
 export const SPEECH_RATE_MIN = 0.5;
 export const SPEECH_RATE_MAX = 2;
 export const SPEECH_RATE_STEP = 0.05;
+export const DEFAULT_SPEECH_VOLUME = 1;
+
+export function normalizeSpeechVolume(value, fallback = DEFAULT_SPEECH_VOLUME) {
+  const numeric = Number(value);
+  const selected = Number.isFinite(numeric) ? numeric : Number(fallback);
+  return Math.min(1, Math.max(0, Number.isFinite(selected) ? selected : DEFAULT_SPEECH_VOLUME));
+}
 
 export function normalizeSpeechRate(value, fallback = DEFAULT_SPEECH_RATE) {
   const numeric = Number(value);
   const safeFallback = Number.isFinite(Number(fallback)) ? Number(fallback) : DEFAULT_SPEECH_RATE;
-  const selected = Number.isFinite(numeric)
-    ? Math.round(numeric / SPEECH_RATE_STEP) * SPEECH_RATE_STEP
-    : safeFallback;
+  const selected = Number.isFinite(numeric) ? numeric : safeFallback;
   return Math.min(SPEECH_RATE_MAX, Math.max(SPEECH_RATE_MIN, selected));
 }
 
@@ -37,7 +42,7 @@ export function speechCapabilityStatus({ recognition = false, synthesis = false 
 }
 
 export class BrowserVoiceController {
-  constructor({ onEvent, onTranscript, onStateChange, speechRate = DEFAULT_SPEECH_RATE } = {}) {
+  constructor({ onEvent, onTranscript, onStateChange, speechRate = DEFAULT_SPEECH_RATE, speechVolume = DEFAULT_SPEECH_VOLUME } = {}) {
     this.onEvent = onEvent;
     this.onTranscript = onTranscript;
     this.onStateChange = onStateChange;
@@ -53,7 +58,9 @@ export class BrowserVoiceController {
     this.speaking = false;
     this.speechQueued = false;
     this.abortSpeech = false;
+    this.muted = false;
     this.speechRate = normalizeSpeechRate(speechRate);
+    this.speechVolume = normalizeSpeechVolume(speechVolume);
     this.voiceOptions = [];
     this.voiceRefresh = null;
     this.setupRecognition();
@@ -71,7 +78,9 @@ export class BrowserVoiceController {
       microphonePermission: this.microphonePermission,
       recognitionSessionId: this.recognitionSessionId,
       recognitionTranscriptCount: this.recognitionTranscriptCount,
+      muted: this.muted,
       speechRate: this.speechRate,
+      speechVolume: this.speechVolume,
       recognitionError: this.lastRecognitionError,
       speechError: this.lastSpeechError
     };
@@ -80,6 +89,24 @@ export class BrowserVoiceController {
   setSpeechRate(value) {
     this.speechRate = normalizeSpeechRate(value);
     return this.speechRate;
+  }
+
+  setSpeechVolume(value) {
+    this.speechVolume = normalizeSpeechVolume(value);
+    return this.speechVolume;
+  }
+
+  setMuted(muted = true, reason = 'user-control') {
+    const next = Boolean(muted);
+    if (next === this.muted) return this.muted;
+    this.muted = next;
+    if (next && this.recognitionActive) this.stopListening();
+    this.emit('microphone.mute_changed', { muted: this.muted, reason }, { source: 'microphone', status: this.muted ? 'muted' : 'unmuted' });
+    return this.muted;
+  }
+
+  toggleMuted(reason = 'user-control') {
+    return this.setMuted(!this.muted, reason);
   }
 
   async refreshMicrophonePermission() {
@@ -166,6 +193,10 @@ export class BrowserVoiceController {
 
   startListening() {
     void this.refreshMicrophonePermission();
+    if (this.muted) {
+      this.emit('system.resource_warning', { resource: 'speech-recognition', reason: 'microphone is muted' }, { source: 'microphone', status: 'muted' });
+      return { ok: false, reason: 'muted' };
+    }
     if (!this.recognition) {
       this.emit('system.resource_warning', { resource: 'speech-recognition', reason: 'unsupported-by-browser' }, { source: 'microphone', status: 'blocked' });
       return { ok: false, reason: 'unsupported' };
@@ -202,6 +233,7 @@ export class BrowserVoiceController {
     const selected = this.voiceOptions.find((voice) => voice.name === voiceName) || this.voiceOptions.find((voice) => voice.lang?.startsWith('en'));
     if (selected) utterance.voice = selected;
     utterance.rate = this.speechRate;
+    utterance.volume = this.speechVolume;
     utterance.pitch = 1;
     this.lastSpeechError = null;
     this.abortSpeech = false;
@@ -249,6 +281,15 @@ export class BrowserVoiceController {
     this.emit('dialogue.interruption', { reason }, { source: 'microphone', status: 'observed' });
     this.onStateChange?.('INTERRUPTED');
     return true;
+  }
+
+  pauseForHiddenPage() {
+    const hadRecognition = this.recognitionActive;
+    const hadSpeech = this.speaking || this.speechQueued;
+    if (hadRecognition) this.stopListening();
+    if (hadSpeech) this.cancelSpeech('page-hidden');
+    if (hadRecognition || hadSpeech) this.emit('audio.lifecycle_paused', { recognition: hadRecognition, speech: hadSpeech }, { source: 'page-lifecycle', status: 'paused' });
+    return hadRecognition || hadSpeech;
   }
 
   destroy() {

@@ -266,6 +266,17 @@ h2 { font-size: 16px; line-height: 1.2; letter-spacing: -.02em; margin: 4px 0 0;
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+html[data-low-resource="true"] .avatar-orbit,
+html[data-low-resource="true"] .thinking-orb i,
+html[data-low-resource="true"] .avatar-eye,
+html[data-low-resource="true"] .avatar-stage[data-state="LISTENING"] .avatar-head,
+html[data-low-resource="true"] .avatar-stage[data-state="OBSERVING"] .avatar-head,
+html[data-low-resource="true"] .avatar-stage[data-state="THINKING"] .avatar-head,
+html[data-low-resource="true"] .avatar-stage[data-state="PROCESSING"] .avatar-head,
+html[data-low-resource="true"] .avatar-stage[data-state="SPEAKING"] .avatar-mouth {
+  animation: none !important;
+}
+
 
 /* Intelligence Core workspaces */
 .intelligence-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

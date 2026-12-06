@@ -2,11 +2,11 @@
 
 ## Master Canon alignment
 
-`AETHER_MASTER_CANON.html` defines the product, security, reliability, execution and evidence contract for this repository. This architecture preserves the existing working boundaries and records runtime truth separately from intended capability. `docs/AETHER_REQUIREMENTS.json` is generated from the canon and contains the current requirement-level source, status, test coverage, evidence and next operation fields. `docs/AETHER_EXECUTION_STATE.json` and `docs/AETHER_EXECUTION_STATUS.md` checkpoint the current milestone, evidence, blockers and next operation without storing credentials.
+`AETHER_MASTER_CANON.html` defines the product, security, reliability, execution and evidence contract for this repository. This architecture preserves the existing working boundaries and records runtime truth separately from intended capability. `docs/AETHER_REQUIREMENTS.json` is generated from the canon and contains the current requirement-level source, status, test coverage, evidence and next operation fields. `docs/PHASE3_5_REQUIREMENT_MATRIX.json` is the reviewed five-vocabulary acceptance ledger for the 408 canon rows, while `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md` is the reproducible external-test handoff. `docs/AETHER_EXECUTION_STATE.json` and `docs/AETHER_EXECUTION_STATUS.md` checkpoint the current milestone, evidence, blockers and next operation without storing credentials.
 
 ## Design decision
 
-The application uses a vanilla browser shell and one locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package and model weights are loaded only after an explicit model-load action; ordinary startup remains local-first. Phase 3.3 keeps the durable local runtime and adds model-aware context budgeting, continuity signals, a separate remote-private-context consent boundary, modular browser voice controls and a capture-only image/perception seam. Phase 3.4 is an evidence audit of these boundaries, not a claim that unavailable browser, provider, analyzer or device paths executed successfully.
+The application uses a vanilla browser shell and one locked WebLLM runtime dependency rather than a framework or compulsory hosted inference service. The WebLLM package and model weights are loaded only after an explicit model-load action; ordinary startup remains local-first. Phase 3.3 keeps the durable local runtime and adds model-aware context budgeting, continuity signals, a separate remote-private-context consent boundary, modular browser voice controls and a capture-only image/perception seam. Phase 3.5 adds current-plus-previous snapshot recovery, storage/quota diagnostics, browser lifecycle cleanup, camera switching, microphone mute, low-resource avatar controls, cache accounting where exposed, idempotency-key propagation and the final acceptance-package/matrix tooling. Phase 3.4 is an evidence audit of these boundaries, not a claim that unavailable browser, provider, analyzer or device paths executed successfully.
 
 The application is an event-driven single-page runtime. `AetherStore` is the local source of truth; `SensorController`, `LocalDialogueEngine` and provider adapters are replaceable boundaries; `app.js` composes them and renders the state. A provider is catalogued or ready until an actual inference response succeeds; deterministic local rules remain the truthful fallback.
 
@@ -20,7 +20,7 @@ Phase 3.4 treats capability status as an evidence property, not a visual label. 
 
 The first genuine-inference candidate is `Llama-3.2-1B-Instruct-q4f16_1-MLC`, selected from the installed WebLLM 0.2.89 catalogue because it is already wired, marked low-resource, reports `879.04 MB` catalogue VRAM and has a `4096`-token context. The value is not a device measurement, and the upstream model licence still requires review. The package describes an MLC model artefact plus a compiled WebAssembly library loaded through WebGPU; package installation alone does not execute either.
 
-Phase 3.5 did not call `CreateMLCEngine()` because the sandbox has no browser, `navigator.gpu`, `/dev/dri`, permitted model-artifact route, iOS simulator or physical device. The adapter's real prerequisite probe returned `browser runtime is unavailable`; this is a controlled failure, not successful inference. The selected provider remains catalogued/unverified, and deterministic local rules remain the truthful fallback. `PHASE3_5_AUDIT.md` records the candidate comparison, exact probe output, no-claim evidence matrix and controlled browser/persistence/voice/mobile procedure.
+The local sandbox did not call `CreateMLCEngine()` because it has no browser, `navigator.gpu`, `/dev/dri`, permitted model-artifact route, iOS simulator or physical device; its adapter probe returned `browser runtime is unavailable`, which is a controlled local failure rather than successful inference. Separately, the authorized macOS Chromium route did load and exercise the exact model; its direct evidence is preserved under `docs/real-webllm-evidence/47669683747/`. The local rules provider remains the truthful fallback in this sandbox. `PHASE3_5_AUDIT.md` records the candidate comparison, exact probe output, genuine desktop evidence boundary and controlled browser/persistence/voice/mobile procedure.
 
 ## Runtime loop
 
@@ -34,12 +34,12 @@ user / browser sensor event
   → untrusted memory/evidence remains delimited; policy intents stay on the deterministic path
   → provider failure or unavailable model returns to local rules without a false active label
   → policy boundary applies explicit local operations only
-  → approved plans enter the bounded local task runner, which checkpoints each step and verifies no external side effect occurred
+  → approved plans enter the bounded local task runner, which checkpoints each step and verifies no external side effect occurred; action proposals carry idempotency keys for safe local retry deduplication
   → response is stored and emitted as dialogue.assistant_turn
   → optional Speech Synthesis / avatar state follows the actual response
 ```
 
-`submitText()` uses a request sequence plus an orchestrator request id as cancellation tokens. A newer turn asks the active provider to cancel and invalidates stale UI output. When browser speech is active, a new user turn calls `SpeechSynthesis.cancel()` and records `dialogue.interruption` before processing the new turn.
+`submitText()` uses a request sequence plus an orchestrator request id as cancellation tokens. A newer turn asks the active provider to cancel and invalidates stale UI output. When browser speech is active, a new user turn calls `SpeechSynthesis.cancel()` and records `dialogue.interruption` before processing the new turn. `visibilitychange`/`pagehide` stop active camera tracks and speech recognition, cancel queued speech, pause the runtime without claiming background monitoring, and release provider resources on final unload.
 
 ## Modules
 

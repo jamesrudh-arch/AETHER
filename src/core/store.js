@@ -2,8 +2,9 @@ import { createId, monotonicMs, nowIso } from './id.js';
 import { buildCorrection, createMemoryRecord, findDuplicateMemory, normalizeMemoryRecord, searchMemories } from './memory.js';
 import { editPlan, updatePlanStep, validatePlan } from './planner.js';
 import { createResearchSource } from './research.js';
-import { createBackupEnvelope, createPersistence, getDefaultStorage, LEGACY_STORAGE_KEY, validateBackupEnvelope } from './persistence.js';
+import { createBackupEnvelope, createPersistence, getDefaultStorage, getStorageEstimate, LEGACY_STORAGE_KEY, validateBackupEnvelope } from './persistence.js';
 import { createRuntimeCoordinator } from './coordinator.js';
+import { normalizeSpeechRate, normalizeSpeechVolume } from './voice.js';
 
 export const STORAGE_KEY = LEGACY_STORAGE_KEY;
 export const MAX_EVENTS = 320;
@@ -34,6 +35,7 @@ export function createDefaultState() {
       saveConversation: false,
       voiceName: '',
       speechRate: 0.98,
+      speechVolume: 1,
       sharePrivateContext: false,
       activeProviderId: 'local-rules',
       activeModelId: 'rules-v1',
@@ -93,6 +95,9 @@ export function createDefaultState() {
       storageError: null,
       storageFailureCategory: null,
       storageRecovery: null,
+      storageUsageBytes: null,
+      storageQuotaBytes: null,
+      storagePersisted: null,
       storageLastSavedAt: null,
       storageRevision: 0,
       storageWriterId: null,
@@ -177,6 +182,8 @@ function migrate(raw) {
     },
     actions: Array.isArray(raw.actions) ? raw.actions : []
   };
+  merged.identity.speechRate = normalizeSpeechRate(merged.identity.speechRate);
+  merged.identity.speechVolume = normalizeSpeechVolume(merged.identity.speechVolume);
   merged.tasks = merged.tasks.map((task) => ({
     ...task,
     executionMode: task.executionMode || 'local-plan-runner',
@@ -364,6 +371,7 @@ export class AetherStore {
       if (!this.hydrated) await this.hydrationComplete;
       let result = await this.persistence.save(snapshot, { revision, writerId: this.tabId, mergeState });
       if (this.storageRecovery && result.status === 'saved') result = { ...result, status: 'recovered', recovery: this.storageRecovery };
+      if (result.recovery && result.status === 'saved') result = { ...result, status: 'recovered' };
       this.updateStorageDiagnostics({ ...result, revision, writerId: this.tabId });
       if (result.status === 'saved' || result.status === 'recovered') {
         const persistedState = result.persistedState || snapshot;
@@ -690,8 +698,13 @@ export class AetherStore {
       stateStatus: this.state.diagnostics.storageStatus,
       integrity: this.state.diagnostics.storageIntegrity,
       error: this.state.diagnostics.storageError,
+      failureCategory: this.state.diagnostics.storageFailureCategory || null,
       stateRecovery: this.state.diagnostics.storageRecovery
     };
+  }
+
+  async storageEstimate() {
+    return getStorageEstimate();
   }
 
   importSnapshot(snapshot, { replace = true } = {}) {

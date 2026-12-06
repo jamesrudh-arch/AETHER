@@ -89,6 +89,45 @@ test('IndexedDB envelope detects corruption before hydration', async () => {
   assert.equal(restored.state.memories.length, 0);
 });
 
+test('a previous committed snapshot recovers a corrupt current record and the next write repairs it', async () => {
+  const name = `previous-recovery-${Date.now()}`;
+  const firstPersistence = persistence(name);
+  const first = new AetherStore(undefined, { persistence: firstPersistence });
+  await first.ready;
+  first.update((state) => { state.identity.saveConversation = true; }, 'test.enable-retention');
+  first.addMemory({ content: 'recoverable durable fact', source: 'user-approved form' });
+  await first.flush();
+
+  const database = await firstPersistence.open();
+  await new Promise((resolve, reject) => {
+    const transaction = database.transaction('snapshots', 'readwrite');
+    const request = transaction.objectStore('snapshots').get('current');
+    request.onsuccess = () => {
+      const envelope = request.result;
+      envelope.state.identity.userName = 'tampered';
+      transaction.objectStore('snapshots').put(envelope);
+    };
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+  });
+
+  const recovered = new AetherStore(undefined, { persistence: persistence(name) });
+  const hydration = await recovered.ready;
+  assert.equal(hydration.status, 'recovered');
+  assert.equal(recovered.state.memories.length, 0);
+  assert.equal(recovered.state.identity.userName, 'there');
+
+  recovered.addMemory({ content: 'repaired durable fact', source: 'user-approved form' });
+  await recovered.flush();
+  const repaired = new AetherStore(undefined, { persistence: persistence(name) });
+  const repairedHydration = await repaired.ready;
+  assert.equal(repairedHydration.status, 'loaded');
+  assert.equal(repaired.state.memories[0].content, 'repaired durable fact');
+  first.destroy();
+  recovered.destroy();
+  repaired.destroy();
+});
+
 test('a write made before asynchronous hydration is merged with the persisted snapshot', async () => {
   const name = `race-${Date.now()}`;
   const first = new AetherStore(undefined, { persistence: persistence(name) });

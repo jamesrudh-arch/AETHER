@@ -16,7 +16,7 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Clean install from lockfile | PASS | `npm ci` added 12 packages and reported 0 vulnerabilities. The lockfile includes WebLLM and the dev-only IndexedDB shim. |
-| Unit/integration/boundary tests | PASS | `npm test`: 106 passed, 0 failed on the latest run. |
+| Unit/integration/boundary tests | PASS | `npm test`: 110 passed, 0 failed on the latest run. |
 | JavaScript syntax | PASS | Final `npm run check` passed for server, build script, service worker, app, persistence, provider adapters and all core modules. |
 | Production shell check | PASS | Final `npm run build` reported 27 deployable shell/module files present, including `src/core/persistence.js`. |
 | Whitespace | PASS | Final `git diff --check` passed. |
@@ -28,8 +28,9 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 | IndexedDB migration | PASS | `fake-indexeddb` test migrates a legacy localStorage state, writes a checksummed IndexedDB snapshot and reloads it with verified integrity. |
 | IndexedDB restart continuity | PASS | A second store instance reads retained messages and approved memory from the same fake IndexedDB database. |
 | Async hydration/write race | PASS | A mutation made before the second store finishes hydration is merged with the persisted state and survives the next write. |
-| Corruption recovery | PASS | A stored envelope is tampered with; checksum validation rejects it, the live state remains usable, and the diagnostics surface recovery. |
+| Corruption recovery | PASS | A stored envelope is tampered with; checksum validation rejects it, the live state remains usable, the previous committed snapshot can recover it, and the diagnostics surface recovery. |
 | Unavailable storage recovery | PASS | A throwing IndexedDB implementation degrades to an explicit memory-only backend without losing the live record. |
+| Storage estimate/error classification | PASS | Usage/quota/persisted-state signals are reported when the browser exposes them; quota, permission/private-mode, transaction-abort and connection failures remain classified rather than presented as durable success. |
 | Backup integrity | PASS | Exported backup carries a checksum; changed canonical state or compatibility mirrors are rejected before import. |
 | Opt-in retention | PASS | Existing core and persistence tests confirm non-retained messages are omitted from persisted snapshots while explicit export contains the live session. |
 | Duplicate memory handling | PASS | Duplicate lexical content returns one authoritative active record and emits the deduplication signal. |
@@ -37,7 +38,7 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 | Bounded context and summary | PASS | Tests enforce a character budget, bounded summary and untrusted summary/memory/evidence delimiters. |
 | Provider lifecycle | PASS | Providers start catalogued; load can be cancelled; a loaded model remains `LOADED / UNVERIFIED`; `active` follows validated inference; failure returns deterministic local fallback. |
 | Contextual streaming/cancellation | REAL RUNTIME VERIFIED for controlled route | Runs `47662375223`, `47667391104`, `47668336301` and `47669683747` captured streamed genuine inference, pre-inference cancellation, active-task cancellation and streaming provider interruption; boundary tests remain separate. |
-| PWA shell reference | PASS static | Build checks required files and the service worker precaches `src/core/persistence.js`; service-worker execution was not run in a browser. |
+| PWA shell reference | PASS static | Build checks required files and the service worker precaches `src/core/persistence.js`; service-worker execution was not run in a browser. Manifest scope/start URL, iOS metadata and lifecycle cleanup are present; physical Safari/PWA behavior remains open. |
 
 ## Measured runtime fields
 
@@ -50,7 +51,9 @@ The browser writes these observations into bounded `state.metrics`/event records
 - Context character count, truncation and summary inclusion in each model decision event.
 - WebLLM probe resources where exposed: `navigator.deviceMemory`, JS heap metrics, GPU limits, adapter metadata and load progress.
 - Bounded `resourceSamples` for startup, model-load, inference and camera-capture observations when the browser exposes the relevant metrics.
-- Storage backend, status, integrity, last save and recovery error in Diagnostics.
+- Storage backend, status, integrity, failure category, last save/recovery error, usage/quota estimate and persisted-state signal in Diagnostics.
+- WebLLM cache backend and Cache Storage entry/content-length accounting when Cache Storage is exposed; this is partial accounting, not artifact hash verification.
+- Page lifecycle pause/cleanup events, microphone mute state, camera facing mode/switching and bounded session resource samples.
 
 These are session observations, not claims about iPhone performance. No performance numbers should be copied from one browser/device to another without a new run.
 
@@ -73,7 +76,7 @@ These are session observations, not claims about iPhone performance. No performa
 | Safari iPhone 13 mini | NOT TESTED | No physical device. |
 | Safari iPhone 16 | NOT TESTED | No physical device. |
 | 20-minute resource/thermal session | NOT TESTED | Requires sustained browser/device run; no false result is recorded. |
-| Camera/microphone/speech | NOT TESTED INTERACTIVELY | Feature detection and permission boundaries are coded; real permission/denial/audio behavior was not available. |
+| Camera/microphone/speech | PARTIALLY VERIFIED / NOT TESTED INTERACTIVELY | Feature detection, mute, camera switching, lifecycle stop, permission/error boundaries and browser/vendor disclosure are coded and deterministically covered; real permission/denial/audio behavior was not available. |
 | Agency external side effects | NOT CONNECTED BY DESIGN | Approval/audit boundaries are tested; no external tool execution is claimed. |
 
 ## Manual Safari/iPhone protocol
@@ -126,7 +129,7 @@ Phase 3.3 added and tested the integration seams without upgrading unavailable r
 | Safari/PWA/iPhone 13 mini/iPhone 16 | NOT TESTED | No Safari runtime, simulator or physical devices are available. |
 | Sustained memory/thermal/long-session behavior | NOT TESTED | Node unit tests cannot establish browser resource, battery, thermal, quota or 20-minute behavior. |
 
-The current Phase 3.3 classification is **implementation audited; automated boundaries PASS; critical runtime/provider/browser/device acceptance NOT TESTED**. Phase 3.3 must not be declared complete until the unavailable evidence is collected or explicitly accepted as an unresolved release limitation.
+The historical Phase 3.3 classification is **implementation audited; automated boundaries PASS; critical runtime/provider/browser/device acceptance NOT TESTED**. It is retained as historical evidence and is superseded for current Phase 3.5 scope by the reviewed matrix and current addenda below.
 
 ## Phase 3.4 audit addendum
 
@@ -190,7 +193,7 @@ At the `e347d62` checkpoint the environment still had no browser executable, Web
 
 The genuine acceptance workflow passed on an authorized GitHub macOS 15 arm64 host with SwiftShader disabled. Raw browser/model evidence is preserved at [`docs/real-webllm-evidence/47662375223/evidence.json`](docs/real-webllm-evidence/47662375223/evidence.json).
 
-- `npm test`: **PASS**, 97 passed, 0 failed; `npm run check`, `npm run build` and `git diff --check`: **PASS**.
+- `npm test`: **PASS**, 106 passed, 0 failed; `npm run check`, `npm run build` and `git diff --check`: **PASS**. (The earlier report's `97` was a count typo; the authoritative run record is 106.)
 - WebGPU prerequisite: **REAL RUNTIME VERIFIED** — secure context, non-fallback adapter, device creation and `shader-f16`.
 - Exact model load/inference: **REAL RUNTIME VERIFIED** — `Llama-3.2-1B-Instruct-q4f16_1-MLC`, `webllm`, `browser-webgpu`, streamed output, structured decision valid, `fallback: false`, `genuine: true`.
 - Agency path: unapproved rejection, explicit approval, bounded three-step local execution, all verification checks, and a genuine task-result response with boolean `genuine: true`.
@@ -236,3 +239,21 @@ A further rerun on the authorized GitHub macOS 15 arm64 host passed after the ev
 - Evidence quality: **PASS** — zero page errors; the single failed request was the deliberate controlled-failure module request.
 
 This refresh does not close private-mode/quota, browser-killed write recovery, interactive voice, Mobile Safari/iPhone, sustained thermal/battery behavior or genuine visual understanding. Phase 3.5 remains incomplete.
+
+## Phase 3.5 finalization implementation addendum — current working pass
+
+This addendum records the current repository implementation and the reviewed acceptance-matrix operation. It does not close Phase 3.5.
+
+- `npm test`: **PASS — 110 passed, 0 failed**.
+- `npm run check`: **PASS**.
+- `npm run build`: **PASS — 27 deployable shell/module files; 408 canon requirements synchronized**.
+- `npm run requirements`: **PASS — 408 requirements; canon SHA `a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2`**.
+- `npm audit --omit=dev --audit-level=high`: **PASS — 0 vulnerabilities**.
+- `git diff --check`: **PASS**.
+- `npm run phase35:matrix`: **PASS — 408 manually reviewed rows; `VERIFIED: 50`, `PARTIALLY VERIFIED: 222`, `BLOCKED BY EXTERNAL REQUIREMENT: 34`, `NOT TESTED: 102`, `FAILED: 0`**.
+- `npm run phase35:package`: **PASS — matrix vocabulary, row completeness, manual-review basis, referenced evidence paths and mapped source/test paths validated**.
+- Static/gateway smoke on `PORT=4174`: **PASS** — root 200 with CSP/Permissions-Policy/nosniff, health 200 configured false, unconfigured inference POST 503, traversal 403.
+
+Repository-solvable work in this pass includes current/previous checksummed IndexedDB snapshots and recovery, transaction/error classification, storage usage/quota/persisted-state telemetry, WebLLM Cache Storage accounting where exposed, explicit unvalidated artifact-integrity metadata when the installed catalogue exposes no digest, stable agency idempotency keys, camera facing-mode switching, microphone mute and speech volume persistence, page visibility/pagehide cleanup, iOS/PWA metadata, low-resource avatar animation suppression, and an explicit external acceptance package. Deterministic tests prove these boundaries; they do not prove physical microphone/camera, Mobile Safari/iPhone, private-mode/quota, browser-killed writes, visual-analyzer, thermal or controlled battery results.
+
+The reviewed matrix is the definitive Phase 3.5 row ledger for this pass. Its `manualReview.basis` field distinguishes automated repository evidence, genuine desktop evidence, repository boundaries with open acceptance, external prerequisites and no qualifying evidence. The latest genuine desktop WebLLM evidence remains limited to the preserved authorized runs; no voice, visual, physical-device or Phase 4 closure claim is made.

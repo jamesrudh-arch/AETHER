@@ -69,7 +69,26 @@ const testFiles = {
   resilience: ['tests/inference.test.mjs', 'tests/persistence.test.mjs'],
   cancellation: ['tests/inference.test.mjs', 'tests/tasks.test.mjs'],
   export: ['tests/persistence.test.mjs'],
-  deletion: ['tests/memory.test.mjs', 'tests/persistence.test.mjs']
+  deletion: ['tests/memory.test.mjs', 'tests/persistence.test.mjs'],
+  artifact: ['tests/inference.test.mjs', 'tests/phase35-boundaries.test.mjs'],
+  integrity: ['tests/inference.test.mjs', 'tests/persistence.test.mjs', 'tests/phase35-boundaries.test.mjs'],
+  idempotency: ['tests/agency.test.mjs'],
+  volume: ['tests/phase33.test.mjs', 'tests/phase35-boundaries.test.mjs'],
+  mute: ['tests/phase33.test.mjs', 'tests/phase35-boundaries.test.mjs'],
+  lifecycle: ['tests/phase33.test.mjs', 'tests/phase35-boundaries.test.mjs', 'tests/inference.test.mjs', 'tests/persistence.test.mjs'],
+  quota: ['tests/persistence.test.mjs', 'tests/phase35-boundaries.test.mjs'],
+  cache: ['tests/inference.test.mjs', 'tests/persistence.test.mjs'],
+  permission: ['tests/agency.test.mjs', 'tests/phase33.test.mjs', 'tests/phase35-boundaries.test.mjs', 'tests/server.test.mjs'],
+  interrupt: ['tests/inference.test.mjs', 'tests/phase33.test.mjs', 'tests/phase35-boundaries.test.mjs'],
+  retention: ['tests/memory.test.mjs', 'tests/persistence.test.mjs'],
+  approval: ['tests/agency.test.mjs', 'tests/planner.test.mjs', 'tests/tasks.test.mjs'],
+  audit: ['tests/agency.test.mjs', 'tests/server.test.mjs'],
+  risk: ['tests/agency.test.mjs'],
+  verification: ['tests/agency.test.mjs', 'tests/persistence.test.mjs', 'tests/tasks.test.mjs'],
+  health: ['tests/server.test.mjs', 'tests/inference.test.mjs'],
+  recovery: ['tests/inference.test.mjs', 'tests/persistence.test.mjs', 'tests/tasks.test.mjs'],
+  download: ['tests/inference.test.mjs'],
+  resume: ['tests/inference.test.mjs', 'tests/persistence.test.mjs', 'tests/tasks.test.mjs']
 };
 
 const sourceFiles = {
@@ -105,7 +124,26 @@ const sourceFiles = {
   resilience: ['src/core/persistence.js', 'src/core/models.js', 'src/core/tasks.js'],
   cancellation: ['src/core/models.js', 'src/core/voice.js', 'src/core/tasks.js', 'src/app.js'],
   export: ['src/core/persistence.js', 'src/core/store.js'],
-  deletion: ['src/core/memory.js', 'src/core/store.js']
+  deletion: ['src/core/memory.js', 'src/core/store.js'],
+  artifact: ['src/core/providers/webllm.js', 'src/core/models.js'],
+  integrity: ['src/core/persistence.js', 'src/core/providers/webllm.js', 'src/core/store.js'],
+  idempotency: ['src/core/agency.js', 'src/core/tasks.js'],
+  volume: ['src/core/voice.js', 'src/core/sensors.js', 'src/app.js'],
+  mute: ['src/core/voice.js', 'src/core/sensors.js', 'src/app.js'],
+  lifecycle: ['src/core/voice.js', 'src/core/sensors.js', 'src/core/persistence.js', 'src/core/models.js', 'src/app.js'],
+  quota: ['src/core/persistence.js', 'src/core/store.js'],
+  cache: ['src/core/providers/webllm.js', 'src/core/persistence.js', 'src/core/store.js'],
+  permission: ['src/core/agency.js', 'src/core/voice.js', 'src/core/sensors.js', 'server.mjs'],
+  interrupt: ['src/core/models.js', 'src/core/voice.js', 'src/core/tasks.js', 'src/app.js'],
+  retention: ['src/core/memory.js', 'src/core/store.js', 'src/core/persistence.js'],
+  approval: ['src/core/agency.js', 'src/core/planner.js', 'src/core/tasks.js', 'src/app.js'],
+  audit: ['src/core/agency.js', 'src/core/store.js', 'server.mjs'],
+  risk: ['src/core/agency.js'],
+  verification: ['src/core/agency.js', 'src/core/persistence.js', 'src/core/tasks.js'],
+  health: ['server.mjs', 'src/core/models.js', 'src/core/providers/webllm.js', 'src/core/providers/remote.js'],
+  recovery: ['src/core/models.js', 'src/core/persistence.js', 'src/core/tasks.js', 'src/app.js'],
+  download: ['src/core/providers/webllm.js', 'src/core/models.js'],
+  resume: ['src/core/providers/webllm.js', 'src/core/persistence.js', 'src/core/tasks.js']
 };
 
 function keywordsFor(text) {

@@ -78,12 +78,13 @@ export function validateTool(tool) {
   return { valid: errors.length === 0, errors };
 }
 
-export function createActionProposal({ tool, input = {}, reason = '', context = {}, now = nowIso() } = {}) {
+export function createActionProposal({ tool, input = {}, reason = '', context = {}, idempotencyKey = null, now = nowIso() } = {}) {
   if (!tool) throw new Error('A tool is required to create an action proposal');
   const contract = normalizeToolContract(tool);
   const requiresApproval = actionRequiresApproval(tool.risk) || contract.externalSideEffect;
   return {
     id: createId('action'),
+    idempotencyKey: clean(idempotencyKey) || createId('idempotency'),
     toolId: tool.id,
     toolName: tool.name,
     risk: tool.risk,
@@ -138,7 +139,11 @@ export class AgencyEngine {
   propose(toolId, input = {}, options = {}) {
     const tool = this.getTool(toolId);
     if (!tool) return { ok: false, error: `Unknown tool ${toolId}` };
-    const action = createActionProposal({ tool, input, reason: options.reason, context: options.context, now: this.clock() });
+    if (options.idempotencyKey) {
+      const existing = [...this.actions.values()].find((action) => action.idempotencyKey === options.idempotencyKey);
+      if (existing) return { ok: true, action: existing, duplicate: true };
+    }
+    const action = createActionProposal({ tool, input, reason: options.reason, context: options.context, idempotencyKey: options.idempotencyKey, now: this.clock() });
     if (typeof tool.preview === 'function') {
       try { action.preview = tool.preview(input); } catch (error) { action.preview = { error: error.message }; }
     }
@@ -152,7 +157,7 @@ export class AgencyEngine {
 
   restoreAction(action) {
     if (!action?.id || !this.tools.has(action.toolId)) return { ok: false, error: 'unknown action or tool' };
-    this.actions.set(action.id, { ...action });
+    this.actions.set(action.id, { ...action, idempotencyKey: action.idempotencyKey || `legacy:${action.id}` });
     return { ok: true, action: this.actions.get(action.id) };
   }
 
@@ -262,7 +267,7 @@ export class AgencyEngine {
     }, timeoutMs);
     try {
       const result = await Promise.race([
-        Promise.resolve().then(() => tool.execute(action.input, { signal: controller.signal, actionId, risk: action.risk, timeoutMs, permissions: [...grantedPermissions] })),
+        Promise.resolve().then(() => tool.execute(action.input, { signal: controller.signal, actionId, idempotencyKey: action.idempotencyKey, risk: action.risk, timeoutMs, permissions: [...grantedPermissions] })),
         timeoutPromise,
         abortPromise
       ]);

@@ -134,6 +134,8 @@ test('WebLLM adapter passes the selected model configuration through a real engi
   const loaded = await provider.load({ modelId, onProgress: (report) => progress.push(report) });
   assert.equal(loaded.modelId, modelId);
   assert.equal(loaded.cacheBackend, 'cache');
+  assert.equal(loaded.artifactSources.integrity.validated, false);
+  assert.equal(loaded.artifactSources.integrity.declared, false);
   assert.equal(calls.find((call) => call.type === 'construct').config.appConfig.model_list[0].model_id, modelId);
   assert.equal(calls.find((call) => call.type === 'construct').config.appConfig.cacheBackend, 'cache');
   const result = await provider.generate({ messages: [{ role: 'user', content: 'hello' }], temperature: 0, topP: 1, seed: 42 }, { modelId, stream: true, requestId: 'req-webllm', responseFormat: { type: 'json_object' }, onChunk: () => undefined });

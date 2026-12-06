@@ -8,7 +8,7 @@ import { RuntimeCoordinator } from '../src/core/coordinator.js';
 import { BrowserVoiceController } from '../src/core/voice.js';
 import { VisionController, describeVisionCapabilities } from '../src/core/vision.js';
 import { AetherStore, createDefaultState } from '../src/core/store.js';
-import { LocalStoragePersistence } from '../src/core/persistence.js';
+import { LocalStoragePersistence, getStorageEstimate } from '../src/core/persistence.js';
 
 function testRegistry() {
   return new ModelRegistry({
@@ -199,6 +199,13 @@ test('cross-tab committed snapshots merge durable collections while preserving e
   second.destroy();
 });
 
+test('storage estimates preserve usage, quota and persistence signals without inventing browser support', async () => {
+  const estimate = await getStorageEstimate({ estimate: async () => ({ usage: 1024, quota: 8192 }), persisted: async () => true });
+  assert.deepEqual(estimate, { available: true, usageBytes: 1024, quotaBytes: 8192, persisted: true });
+  const unavailable = await getStorageEstimate({});
+  assert.equal(unavailable.available, false);
+});
+
 test('quota/private-mode storage failures stay explicit instead of being presented as durable success', async () => {
   const persistence = new LocalStoragePersistence(new QuotaStorage());
   const result = await persistence.save(createDefaultState());
@@ -240,9 +247,17 @@ test('voice and visual boundaries require browser evidence and never turn text-o
     assert.equal(voice.startListening().ok, true);
     voice.recognition.emitResult('hello from microphone');
     voice.stopListening();
+    assert.equal(voice.setMuted(true, 'test'), true);
+    assert.equal(voice.startListening().ok, false);
+    assert.equal(voice.startListening().reason, 'muted');
+    assert.equal(voice.setMuted(false, 'test'), false);
+    assert.equal(voice.startListening().ok, true);
+    voice.stopListening();
     assert.deepEqual(transcripts, ['hello from microphone']);
     assert.equal(voice.microphonePermission, 'granted-for-session');
+    assert.equal(voice.setSpeechVolume(0.4), 0.4);
     assert.equal(voice.speak('spoken response'), true);
+    assert.equal(speechSynthesis.utterance.volume, 0.4);
     assert.equal(voice.cancelSpeech('test-interruption'), true);
     voice.recognition.emitError('not-allowed');
     assert.equal(voice.microphonePermission, 'denied');
