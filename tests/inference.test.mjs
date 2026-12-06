@@ -63,6 +63,48 @@ test('WebLLM discovers installed catalogue metadata and reports unavailable brow
   assert.match(probe.reason, /browser runtime|WebGPU/);
 });
 
+test('WebLLM adapter passes the selected model configuration through a real engine-shaped lifecycle', async () => {
+  const modelId = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
+  const calls = [];
+  const progress = [];
+  const modelRecord = { model: 'https://huggingface.co/mlc-ai/test-model', model_id: modelId, model_lib: 'https://raw.githubusercontent.com/mlc-ai/test.wasm', overrides: { context_window_size: 4096 } };
+  class FakeEngine {
+    constructor(config) {
+      calls.push({ type: 'construct', config });
+      this.chat = { completions: { create: async (payload) => {
+        calls.push({ type: 'generate', payload });
+        return (async function* () {
+          yield { choices: [{ delta: { content: 'genuine ' }, finish_reason: null }] };
+          yield { choices: [{ delta: { content: 'response' }, finish_reason: 'stop' }], usage: { prompt_tokens: 3, completion_tokens: 2 } };
+        }());
+      } } };
+    }
+    async reload(id) { calls.push({ type: 'reload', id }); }
+    async getMessage() { return 'genuine response'; }
+    async runtimeStatsText() { return 'fake runtime stats'; }
+    async interruptGenerate() { calls.push({ type: 'interrupt' }); }
+    async unload() { calls.push({ type: 'unload' }); }
+  }
+  const provider = createWebLLMImplementation({
+    environment: { browser: true, navigator: { gpu: { requestAdapter: async () => ({ name: 'test-gpu', limits: {}, requestDevice: async () => ({ destroy() {} }) }) } } },
+    loadModule: async () => ({ prebuiltAppConfig: { model_list: [modelRecord] }, MLCEngine: FakeEngine })
+  });
+  const loaded = await provider.load({ modelId, onProgress: (report) => progress.push(report) });
+  assert.equal(loaded.modelId, modelId);
+  assert.equal(loaded.cacheBackend, 'indexeddb');
+  assert.equal(calls.find((call) => call.type === 'construct').config.appConfig.model_list[0].model_id, modelId);
+  assert.equal(calls.find((call) => call.type === 'construct').config.appConfig.cacheBackend, 'indexeddb');
+  const result = await provider.generate({ messages: [{ role: 'user', content: 'hello' }] }, { modelId, stream: true, requestId: 'req-webllm', responseFormat: { type: 'json_object' }, onChunk: () => undefined });
+  assert.equal(result.text, 'genuine response');
+  assert.equal(result.genuine, true);
+  assert.equal(result.providerId, 'webllm');
+  assert.equal(result.executionMode, 'browser-webgpu');
+  assert.equal(result.requestId, 'req-webllm');
+  assert.equal(calls.find((call) => call.type === 'generate').payload.response_format.type, 'json_object');
+  assert.ok(progress.some((report) => report.phase === 'ready'));
+  await provider.dispose?.();
+});
+
 test('model load cancellation returns to catalogued without activating a provider', async () => {
   const orchestrator = new ModelOrchestrator({ registry: registry() });
   orchestrator.registerImplementation('local-rules', { generate: async () => ({ text: 'local fallback' }) });

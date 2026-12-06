@@ -23,6 +23,41 @@ test('tool contracts are recorded and external side effects force approval', () 
   assert.equal(proposal.action.externalSideEffect, true);
 });
 
+test('agency refuses execution when a declared permission is missing', async () => {
+  let invoked = false;
+  const agency = new AgencyEngine({ tools: [{ ...tool('permission.test', 'read-only', async () => { invoked = true; return { ok: true }; }), requiredPermissions: ['files.read'] }] });
+  const proposal = agency.propose('permission.test');
+  const result = await agency.execute(proposal.action.id);
+  assert.equal(result.ok, false);
+  assert.equal(result.failureCategory, 'permission');
+  assert.equal(result.action.status, 'failed');
+  assert.match(result.error, /files.read/);
+  assert.equal(invoked, false);
+});
+
+test('agency rejects a successful tool result that violates its output schema', async () => {
+  const agency = new AgencyEngine({ tools: [{ ...tool('output-schema.test', 'read-only', async () => ({ value: 'wrong' })), outputSchema: { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' } } } }] });
+  const proposal = agency.propose('output-schema.test');
+  const result = await agency.execute(proposal.action.id);
+  assert.equal(result.ok, false);
+  assert.equal(result.action.status, 'failed');
+  assert.equal(result.action.failureCategory, 'validation');
+  assert.match(result.error, /result.ok is required/);
+});
+
+test('agency prevents duplicate execution of an active action', async () => {
+  let release;
+  const agency = new AgencyEngine({ tools: [tool('duplicate.test', 'read-only', async () => new Promise((resolve) => { release = () => resolve({ ok: true }); }))] });
+  const proposal = agency.propose('duplicate.test');
+  const first = agency.execute(proposal.action.id);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const duplicate = await agency.execute(proposal.action.id);
+  assert.equal(duplicate.ok, false);
+  assert.equal(duplicate.duplicate, true);
+  release();
+  assert.equal((await first).ok, true);
+});
+
 test('agency validates declared input schemas before invoking a tool', async () => {
   let invoked = false;
   const agency = new AgencyEngine({ tools: [{ ...tool('schema.test', 'read-only', async () => { invoked = true; return { ok: true }; }), inputSchema: { type: 'object', required: ['query'], properties: { query: { type: 'string' } } }, outputSchema: { type: 'object' } }] });
@@ -32,6 +67,15 @@ test('agency validates declared input schemas before invoking a tool', async () 
   assert.equal(result.action.status, 'failed');
   assert.equal(result.action.failureCategory, 'validation');
   assert.equal(invoked, false);
+});
+
+test('granted approval satisfies the explicit approved-plan permission without granting unrelated permissions', async () => {
+  const agency = new AgencyEngine({ tools: [{ ...tool('approved-plan.test', 'consequential'), requiredPermissions: ['user.approved-plan'] }] });
+  const proposal = agency.propose('approved-plan.test');
+  const approved = agency.approve(proposal.action.id, proposal.action.approval.token);
+  const result = await agency.execute(proposal.action.id);
+  assert.equal(approved.ok, true);
+  assert.equal(result.ok, true);
 });
 
 test('agency times out a tool and keeps the timeout failure visible', async () => {
@@ -136,6 +180,6 @@ test('local agency tools remain inside the store boundary', async () => {
   const store = { searchMemories: () => ({ records: ['local'] }), exportSnapshot: () => ({ local: true }) };
   const agency = new AgencyEngine({ tools: createLocalAgencyTools({ store }) });
   const search = agency.propose('memory.search', { query: 'local' });
-  const result = await agency.execute(search.action.id);
+  const result = await agency.execute(search.action.id, { permissions: ['memory.read'] });
   assert.deepEqual(result.result.records, ['local']);
 });

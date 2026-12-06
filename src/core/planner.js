@@ -102,6 +102,49 @@ export function createPlan({ objective, context = {}, requirements = [], constra
   return plan;
 }
 
+export function createPlanFromModelDecision({ objective, decision, context = {}, provenance = null } = {}) {
+  const base = createPlan({ objective, context, constraints: decision?.constraints || [], tools: ['plan.execute'] });
+  const sourceSteps = Array.isArray(decision?.steps) ? decision.steps.slice(0, 32) : [];
+  if (!sourceSteps.length) throw new Error('A model plan must contain at least one step');
+  const ids = sourceSteps.map(() => createId('step'));
+  const steps = sourceSteps.map((item, index) => {
+    const dependencies = (Array.isArray(item.dependsOn) && item.dependsOn.length ? item.dependsOn : (index ? [index - 1] : []))
+      .filter((dependency) => Number.isInteger(dependency) && dependency >= 0 && dependency < ids.length && dependency !== index)
+      .map((dependency) => ids[dependency]);
+    const title = clean(item.title) || `Model-proposed step ${index + 1}`;
+    return {
+      id: ids[index],
+      order: index + 1,
+      title,
+      detail: clean(item.detail),
+      risk: RISK_LEVELS.includes(item.risk) ? item.risk : 'reversible',
+      dependencies,
+      status: 'pending',
+      completionCriteria: clean(item.completionCriteria) || `${title} has an observable result`,
+      result: null,
+      failure: null,
+      startedAt: null,
+      completedAt: null
+    };
+  });
+  const outcome = clean(decision.outcome) || `A verified result for ${clean(objective)}`;
+  const completionCriteria = unique([...(decision.completionCriteria || []), `The stated outcome is observable: ${outcome}`, 'Each completed step has a result or evidence reference.', 'Unresolved uncertainty and failures are recorded.']);
+  return {
+    ...base,
+    title: `Model proposal: ${clean(objective).slice(0, 72)}`,
+    outcome,
+    constraints: unique(decision.constraints || []),
+    steps,
+    dependencies: steps.flatMap((item) => item.dependencies.map((dependency) => ({ stepId: item.id, dependsOn: dependency }))),
+    resources: { ...base.resources, estimatedSteps: steps.length, requiredTools: ['plan.execute'], network: 'not required for the local preparation runner' },
+    completionCriteria,
+    generatedBy: 'model-decision',
+    modelProvenance: provenance || null,
+    approval: { ...base.approval, requiredFor: ['consequential', 'irreversible'] },
+    evaluation: { ...base.evaluation, warnings: ['This plan was proposed by the selected model and still requires deterministic validation and explicit user approval.'] }
+  };
+}
+
 export function validatePlan(plan) {
   const errors = [];
   if (!plan?.objective?.trim()) errors.push('objective is required');

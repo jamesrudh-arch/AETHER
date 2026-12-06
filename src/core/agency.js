@@ -118,6 +118,7 @@ export class AgencyEngine {
   constructor({ tools = [], clock = () => nowIso() } = {}) {
     this.tools = new Map();
     this.actions = new Map();
+    this.activeExecutions = new Set();
     this.clock = clock;
     for (const tool of tools) this.registerTool(tool);
   }
@@ -203,15 +204,26 @@ export class AgencyEngine {
     return { ok: true, action: next };
   }
 
-  async execute(actionId, { signal } = {}) {
+  async execute(actionId, { signal, permissions = [] } = {}) {
     const action = this.getAction(actionId);
     if (!action) return { ok: false, error: 'unknown action' };
+    if (this.activeExecutions.has(actionId)) return { ok: false, error: 'action execution is already active', duplicate: true, action };
     if (action.requiresApproval && action.status !== 'approved') return { ok: false, error: 'approval required', action };
     if (!action.requiresApproval && !['proposed', 'approved'].includes(action.status)) return { ok: false, error: `action is ${action.status}`, action };
     if (signal?.aborted) {
       const cancelled = transition({ ...action, error: 'cancelled before start', failureCategory: 'user-cancellation' }, 'cancelled', { reason: 'cancelled before start', failureCategory: 'user-cancellation' });
       this.actions.set(actionId, cancelled);
       return { ok: false, error: 'cancelled before start', cancelled: true, action: cancelled };
+    }
+    const requiredPermissions = action.toolContract?.requiredPermissions || [];
+    const grantedPermissions = new Set(Array.isArray(permissions) ? permissions.map(clean).filter(Boolean) : []);
+    if (action.approval?.status === 'granted' && requiredPermissions.includes('user.approved-plan')) grantedPermissions.add('user.approved-plan');
+    const missingPermissions = requiredPermissions.filter((permission) => !grantedPermissions.has(permission));
+    if (missingPermissions.length) {
+      const error = `missing required permission${missingPermissions.length === 1 ? '' : 's'}: ${missingPermissions.join(', ')}`;
+      const failed = transition({ ...action, error, failureCategory: 'permission' }, 'failed', { error, failureCategory: 'permission' });
+      this.actions.set(actionId, failed);
+      return { ok: false, error, action: failed, failureCategory: 'permission' };
     }
     const tool = this.getTool(action.toolId);
     if (!tool) {
@@ -227,6 +239,7 @@ export class AgencyEngine {
       this.actions.set(actionId, failed);
       return { ok: false, error, action: failed };
     }
+    this.activeExecutions.add(actionId);
     const started = transition({ ...action, toolContract: contract, externalSideEffect: action.externalSideEffect ?? contract.externalSideEffect }, 'started');
     this.actions.set(actionId, started);
     const timeoutMs = boundedTimeout(contract.timeoutMs || tool.timeoutMs);
@@ -249,7 +262,7 @@ export class AgencyEngine {
     }, timeoutMs);
     try {
       const result = await Promise.race([
-        Promise.resolve().then(() => tool.execute(action.input, { signal: controller.signal, actionId, risk: action.risk, timeoutMs })),
+        Promise.resolve().then(() => tool.execute(action.input, { signal: controller.signal, actionId, risk: action.risk, timeoutMs, permissions: [...grantedPermissions] })),
         timeoutPromise,
         abortPromise
       ]);
@@ -259,8 +272,6 @@ export class AgencyEngine {
         this.actions.set(actionId, cancelled);
         return { ok: false, error: 'cancelled', result, cancelled: true, action: cancelled };
       }
-      const outputErrors = schemaErrors(result, contract.outputSchema, 'result');
-      if (outputErrors.length) throw Object.assign(new Error(outputErrors.join('; ')), { category: 'validation' });
       if (result?.externalSideEffect === true && started.externalSideEffect !== true) throw Object.assign(new Error('tool result exceeded its declared side-effect boundary'), { category: 'security' });
       if (result && typeof result === 'object' && result.ok === false) {
         const failure = clean(result.error || 'tool reported an unsuccessful result');
@@ -271,6 +282,8 @@ export class AgencyEngine {
         this.actions.set(actionId, next);
         return { ok: false, error: failure, result, cancelled, action: next };
       }
+      const outputErrors = schemaErrors(result, contract.outputSchema, 'result');
+      if (outputErrors.length) throw Object.assign(new Error(outputErrors.join('; ')), { category: 'validation' });
       const completed = transition({ ...started, result }, 'completed');
       this.actions.set(actionId, completed);
       return { ok: true, result, action: completed };
@@ -285,6 +298,7 @@ export class AgencyEngine {
     } finally {
       clearTimeout(timer);
       signal?.removeEventListener('abort', relayAbort);
+      this.activeExecutions.delete(actionId);
     }
   }
 

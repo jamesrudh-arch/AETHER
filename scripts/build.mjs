@@ -25,6 +25,7 @@ const required = [
   'src/core/runtime.js',
   'src/core/tasks.js',
   'src/core/context.js',
+  'src/core/cognition.js',
   'src/core/providers/webllm.js',
   'src/core/providers/remote.js'
 ];
