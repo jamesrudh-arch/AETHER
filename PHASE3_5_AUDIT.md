@@ -4,7 +4,7 @@ Date: 5 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
 Starting/audited commit: `0d4bee909958c784e9756e03e8bd0b5420ccb3cb` (`0d4bee9`)
 Latest implementation commit: `44552db` (`Repair concurrent durable snapshot writes`)
-Latest raw-evidence commit: `b357503` (`Record real WebLLM acceptance evidence 47668336301`)
+Latest raw-evidence commit: `0d26749` (`Record real WebLLM acceptance evidence 47669683747`)
 Pull request: #1 (open)
 
 ## Outcome
@@ -13,7 +13,7 @@ The initial 5 December sandbox audit correctly found that the local Debian sandb
 
 Run `47662375223` executed the real `Llama-3.2-1B-Instruct-q4f16_1-MLC` path in a browser with a non-fallback WebGPU adapter and `shader-f16`. It loaded the model from the real artifact/cache path, produced genuine streamed structured planning, enforced rejection and approval, executed and verified the bounded local task, exercised active/streaming cancellation, recovered a persisted task after browser reload, unloaded/reloaded the model and produced post-lifecycle genuine inference. Raw evidence is preserved at [`docs/real-webllm-evidence/47662375223/evidence.json`](docs/real-webllm-evidence/47662375223/evidence.json), with the final screenshot beside it.
 
-The continuation at implementation commit `44552db` then ran workflow `47667391104` and rerun `47668336301` on the same genuine macOS 15 arm64 route. It induced a real offline WebLLM module/artifact failure, recorded `download`/`module-discovery` provenance, restored connectivity and retried successfully; ran eight consecutive genuine turns; verified two-tab model contention, concurrent memory writes and distinct tab session correlation; and preserved raw evidence at [`docs/real-webllm-evidence/47668336301/evidence.json`](docs/real-webllm-evidence/47668336301/evidence.json), with the earlier run also retained. The rerun still does not prove WebGPU failure recovery, private-mode/quota, physical voice, Mobile Safari/iPhone, thermal/battery discharge or genuine visual understanding.
+The continuation at implementation commit `44552db` then ran workflow `47667391104` and reruns `47668336301` and `47669683747` on the same genuine macOS 15 arm64 route. It induced a real offline WebLLM module/artifact failure, recorded `download`/`module-discovery` provenance, restored connectivity and retried successfully; ran eight consecutive genuine turns; verified two-tab model contention, concurrent memory writes and distinct tab session correlation; and preserved raw evidence at [`docs/real-webllm-evidence/47669683747/evidence.json`](docs/real-webllm-evidence/47669683747/evidence.json), with the earlier runs also retained. The latest rerun still does not prove WebGPU failure recovery, private-mode/quota, physical voice, Mobile Safari/iPhone, thermal/battery discharge or genuine visual understanding.
 
 No mock, deterministic fallback, package catalogue entry or procedure is counted as genuine inference. The selected WebLLM provider is supported by direct real-runtime evidence for the exercised desktop route, but Phase 3.5 is **not complete**: hardware- and analyzer-dependent rows remain open or externally blocked. No new voice service, paid provider or speculative feature was added.
 
@@ -130,7 +130,7 @@ The controlled run now proves the selected model can operate through the core br
 | Follow-up and topic-shift signals | AUTOMATED TESTED | Existing personality/Phase 3.3 tests cover prior-turn, overlap, follow-up and topic-shift signals. |
 | Memory retrieval and evidence classes | AUTOMATED TESTED | Existing memory/intelligence tests cover relevance, typed claims, evidence, uncertainty and untrusted framing. |
 | Conflicting memory, correction, expiry and deduplication | AUTOMATED TESTED | Existing memory tests cover all four lifecycle cases. |
-| Long real conversation and actual model context overflow | REAL RUNTIME VERIFIED | Run `47668336301` completed eight consecutive genuine turns with bounded context evidence (`maxContextCharacters: 2971`); this is long-turn continuity evidence, not proof of a model-window overflow. |
+| Long real conversation and actual model context overflow | REAL RUNTIME VERIFIED | Run `47669683747` completed eight consecutive genuine turns with bounded context evidence (`maxContextCharacters: 2585`); this is long-turn continuity evidence, not proof of a model-window overflow. |
 | Model-grounded follow-up/reference/topic-change answers | PARTIALLY VERIFIED | The eight-turn genuine sequence passed, but it is not a complete externally reviewed transcript for every follow-up/reference/topic-shift criterion. |
 | Reload recovery of a real model conversation | PARTIALLY VERIFIED | Browser reload recovered a persisted approved task checkpoint and the model was loaded again; retained multi-turn conversation persistence was not tested as a separate gate. |
 | End-to-end intelligence continuity | REAL RUNTIME VERIFIED | Eight genuine non-fallback turns passed with bounded-context and provenance evidence; broader conversational quality review remains open. |
@@ -226,7 +226,7 @@ Run this procedure on a controlled HTTPS deployment or a local `localhost` origi
 | Genuine visual understanding | UNAVAILABLE | No analyzer is installed or registered. |
 | Phase 3.5 delivery readiness | PARTIALLY VERIFIED | The central real WebLLM route is verified, but named browser/device/voice/vision acceptance remains incomplete. |
 
-The correct release statement is: **selected model integration, genuine browser WebLLM planning/execution, controlled failure/retry, eight-turn continuity and the exercised two-tab persistence/session-isolation route are REAL RUNTIME VERIFIED by runs `47662375223`, `47667391104` and `47668336301`; automated boundaries pass; quota/private-mode, browser-killed-write, voice, visual, physical-device and sustained resource acceptance remain open or unavailable.**
+The correct release statement is: **selected model integration, genuine browser WebLLM planning/execution, controlled failure/retry, eight-turn continuity and the exercised two-tab persistence/session-isolation route are REAL RUNTIME VERIFIED by runs `47662375223`, `47667391104`, `47668336301` and `47669683747`; automated boundaries pass; quota/private-mode, browser-killed-write, voice, visual, physical-device and sustained resource acceptance remain open or unavailable.**
 
 ## Implementation follow-up — `e347d62` — 5 December 2026 (UTC)
 
@@ -257,7 +257,7 @@ The WebLLM lifecycle tests use an injected engine-shaped fake. They prove adapte
 
 ### Acceptance remains open
 
-The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, configured remote provider, iOS simulator or physical iPhone; the controlled runs executed on an authorized external macOS arm64 runner. Runs `47662375223`, `47667391104` and `47668336301` now provide genuine desktop WebLLM lifecycle, controlled failure/retry, eight-turn continuity, two-tab contention/isolation and durable-memory evidence. Quota/private mode, actual browser-killed write recovery, interactive voice, visual analysis, Mobile Safari/iPhone and sustained thermal/battery acceptance remain **NOT TESTED**, **PARTIALLY VERIFIED** or **UNAVAILABLE**. Phase 3.5 remains incomplete and must not be marked complete.
+The local sandbox still has no browser executable, `navigator.gpu`, `/dev/dri`, configured remote provider, iOS simulator or physical iPhone; the controlled runs executed on an authorized external macOS arm64 runner. Runs `47662375223`, `47667391104`, `47668336301` and `47669683747` now provide genuine desktop WebLLM lifecycle, controlled failure/retry, eight-turn continuity, two-tab contention/isolation and durable-memory evidence. Quota/private mode, actual browser-killed write recovery, interactive voice, visual analysis, Mobile Safari/iPhone and sustained thermal/battery acceptance remain **NOT TESTED**, **PARTIALLY VERIFIED** or **UNAVAILABLE**. Phase 3.5 remains incomplete and must not be marked complete.
 
 
 ## Controlled acceptance addendum — run `47662375223` (CI runner evidence)
@@ -290,4 +290,14 @@ A subsequent rerun after the ledger/test update passed on the same authorized Gi
 - Eight consecutive turns remained **PASS** and genuine, with `maxContextCharacters: 2971` in this rerun.
 - The two-tab boundary remained **PASS**: contention was classified as `coordination`/`contention`, both tab memories were present in the final IndexedDB snapshot, and the two runtime session IDs were distinct.
 - The browser reported zero page errors. Battery snapshots were available and the run recorded `charging: true`; no controlled discharge period or standardized thermal API was available. The single failed request was the deliberate controlled-failure module request.
+- This refresh does not change the remaining open gates: private-mode/quota, browser-killed write recovery, interactive voice, Mobile Safari/iPhone, sustained thermal/battery behavior and genuine visual understanding.
+
+## Controlled acceptance evidence refresh — run `47669683747`
+
+A further rerun on the authorized GitHub macOS 15 arm64 route passed after the evidence refresh commit. Raw evidence is preserved at [`docs/real-webllm-evidence/47669683747/evidence.json`](docs/real-webllm-evidence/47669683747/evidence.json), with the final screenshot beside it.
+
+- Controlled failure/retry remained **PASS**: the deliberate module-discovery request failure was classified as retryable `download`, no provider was activated before retry, and the restored route loaded the exact target model.
+- Eight consecutive turns remained **PASS** and genuine, with `maxContextCharacters: 2585` in this rerun.
+- The two-tab boundary remained **PASS**: contention was classified as `coordination`/`contention`, both tab memories were present in the final IndexedDB snapshot, and the two runtime session IDs were distinct.
+- The browser reported zero page errors. Battery snapshots were available and showed `charging: true`; no controlled discharge period or standardized thermal API was available. The single failed request was the deliberate controlled-failure module request.
 - This refresh does not change the remaining open gates: private-mode/quota, browser-killed write recovery, interactive voice, Mobile Safari/iPhone, sustained thermal/battery behavior and genuine visual understanding.

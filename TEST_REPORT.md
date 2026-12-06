@@ -24,7 +24,7 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 | Server-managed gateway | PASS | Tests confirm safe health output, invalid request rejection, explicit 503 when unconfigured, bounded OpenAI-compatible response boundary and no frontend credential header. |
 | Remote SSE boundary | PASS | The remote adapter test parses two SSE deltas and confirms the frontend request contains no authorization header. |
 | WebLLM catalogue discovery | PASS | Node test imports the installed package catalogue and finds the selected Llama 3.2 1B model id. |
-| WebLLM browser/WebGPU probe | REAL RUNTIME VERIFIED for controlled route | The local Node probe remains unavailable, but runs `47662375223`, `47667391104` and `47668336301` observed a non-fallback browser adapter/device and `shader-f16`. |
+| WebLLM browser/WebGPU probe | REAL RUNTIME VERIFIED for controlled route | The local Node probe remains unavailable, but runs `47662375223`, `47667391104`, `47668336301` and `47669683747` observed a non-fallback browser adapter/device and `shader-f16`. |
 | IndexedDB migration | PASS | `fake-indexeddb` test migrates a legacy localStorage state, writes a checksummed IndexedDB snapshot and reloads it with verified integrity. |
 | IndexedDB restart continuity | PASS | A second store instance reads retained messages and approved memory from the same fake IndexedDB database. |
 | Async hydration/write race | PASS | A mutation made before the second store finishes hydration is merged with the persisted state and survives the next write. |
@@ -36,7 +36,7 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 | Contradiction/correction/expiration | PASS | Existing intelligence and memory tests surface conflicts, supersede corrections and exclude expired records. |
 | Bounded context and summary | PASS | Tests enforce a character budget, bounded summary and untrusted summary/memory/evidence delimiters. |
 | Provider lifecycle | PASS | Providers start catalogued; load can be cancelled; a loaded model remains `LOADED / UNVERIFIED`; `active` follows validated inference; failure returns deterministic local fallback. |
-| Contextual streaming/cancellation | REAL RUNTIME VERIFIED for controlled route | Runs `47662375223`, `47667391104` and `47668336301` captured streamed genuine inference, pre-inference cancellation, active-task cancellation and streaming provider interruption; boundary tests remain separate. |
+| Contextual streaming/cancellation | REAL RUNTIME VERIFIED for controlled route | Runs `47662375223`, `47667391104`, `47668336301` and `47669683747` captured streamed genuine inference, pre-inference cancellation, active-task cancellation and streaming provider interruption; boundary tests remain separate. |
 | PWA shell reference | PASS static | Build checks required files and the service worker precaches `src/core/persistence.js`; service-worker execution was not run in a browser. |
 
 ## Measured runtime fields
@@ -59,13 +59,13 @@ These are session observations, not claims about iPhone performance. No performa
 | Capability | Current status | Boundary/evidence |
 | --- | --- | --- |
 | Local text conversation | OPERATIONAL | Deterministic rules adapter, existing tests and UI path. It is not a general language model. |
-| Real WebGPU/model discovery | REAL RUNTIME VERIFIED for controlled route | Runs `47662375223`, `47667391104` and `47668336301` loaded the exact model from the real artifact/cache path on macOS 15 arm64; the local sandbox remains unable to run WebGPU. |
-| Model load progress/cancellation | REAL RUNTIME VERIFIED for controlled route | Explicit load/progress and real inference cancellation passed; runs `47667391104` and `47668336301` also proved controlled module-discovery/download failure provenance and successful retry. |
+| Real WebGPU/model discovery | REAL RUNTIME VERIFIED for controlled route | Runs `47662375223`, `47667391104`, `47668336301` and `47669683747` loaded the exact model from the real artifact/cache path on macOS 15 arm64; the local sandbox remains unable to run WebGPU. |
+| Model load progress/cancellation | REAL RUNTIME VERIFIED for controlled route | Explicit load/progress and real inference cancellation passed; runs `47667391104`, `47668336301` and `47669683747` also proved controlled module-discovery/download failure provenance and successful retry. |
 | Validated provider activation | OPERATIONAL | Runtime remains catalogued/loaded/degraded until validated inference; only successful validated output sets active. |
 | Deterministic fallback | OPERATIONAL | Provider-not-ready, load failure and inference failure tests return local rules without changing the selected provider label. |
 | IndexedDB persistence | REAL RUNTIME VERIFIED for exercised desktop route | Browser reload and a two-tab concurrent-write run persisted durable state in IndexedDB; private-mode/quota and browser-killed-write cases remain open. |
 | Long-term/working memory | PARTIAL | Typed records, retention, provenance, evidence class, project ID, ranking, correction, expiry, deletion and deduplication exist. No embeddings/vector store or automatic semantic consolidation is claimed. |
-| Conversation continuity | REAL RUNTIME VERIFIED for exercised desktop route | Runs `47667391104` and `47668336301` completed eight genuine turns with bounded context evidence; a full externally reviewed follow-up/topic-shift transcript and retained conversation across reload remain open. |
+| Conversation continuity | REAL RUNTIME VERIFIED for exercised desktop route | Runs `47667391104`, `47668336301` and `47669683747` completed eight genuine turns with bounded context evidence; a full externally reviewed follow-up/topic-shift transcript and retained conversation across reload remain open. |
 | Backup/export/import | OPERATIONAL AT STORE BOUNDARY | Checksummed versioned envelope, mirror/collection validation and tamper rejection tested. Not encrypted. |
 | Remote OpenAI-compatible provider | OPERATIONAL BOUNDARY / NOT CONFIGURED | Same-origin server route, server-managed secret, HTTPS upstream requirement, rate/context limits, timeout, disconnect cancellation and SSE support exist. No remote service was configured or called in this sandbox. |
 | Privacy/credential boundary | PASS AT CODE BOUNDARY | No frontend credential input/path; remote policy and private-context sharing are separate opt-ins; server does not return its endpoint/key. Without the second consent, only the current turn is sent. |
@@ -222,5 +222,17 @@ A subsequent rerun after the ledger/test update passed on the authorized GitHub 
 - Resource boundary: **PARTIALLY VERIFIED** — battery snapshots were available and showed `charging: true`; no controlled discharge period or standardized thermal API was available.
 - Evidence quality: **PASS** — zero page errors; the single failed request was the deliberate controlled-failure module request.
 - Local regression suite after the persistence repair: **PASS** — 106 tests, including concurrent IndexedDB writers merging both durable records while preserving each runtime session.
+
+This refresh does not close private-mode/quota, browser-killed write recovery, interactive voice, Mobile Safari/iPhone, sustained thermal/battery behavior or genuine visual understanding. Phase 3.5 remains incomplete.
+
+## Phase 3.5 controlled acceptance evidence refresh — run `47669683747`
+
+A further rerun on the authorized GitHub macOS 15 arm64 host passed after the evidence refresh commit. Raw evidence is preserved at [`docs/real-webllm-evidence/47669683747/evidence.json`](docs/real-webllm-evidence/47669683747/evidence.json).
+
+- Controlled failure/retry: **PASS** — retryable `module-discovery`/`download` provenance was recorded, the provider was not activated before retry, and the restored route loaded the exact target model.
+- Long continuity: **PASS** — eight genuine turns completed with `maxContextCharacters: 2585`.
+- Multi-tab/concurrent writes: **PASS** — contention remained classified as `coordination`/`contention`, both tab memories were in the final IndexedDB snapshot, and the two runtime session IDs were distinct.
+- Resource boundary: **PARTIALLY VERIFIED** — battery snapshots were available and showed `charging: true`; no controlled discharge period or standardized thermal API was available.
+- Evidence quality: **PASS** — zero page errors; the single failed request was the deliberate controlled-failure module request.
 
 This refresh does not close private-mode/quota, browser-killed write recovery, interactive voice, Mobile Safari/iPhone, sustained thermal/battery behavior or genuine visual understanding. Phase 3.5 remains incomplete.

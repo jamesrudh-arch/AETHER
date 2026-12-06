@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "b357503",
+  "latest_verified_commit": "0d26749",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -86,7 +86,7 @@
     "npm_run_build": "PASS: 27 deployable shell/module files; 408 canon requirements synchronized",
     "npm_run_requirements": "PASS: 408 requirements",
     "git_diff_check": "PASS",
-    "meaning": "Automated evidence is supplemented by direct controlled browser evidence from runs 47662375223, 47667391104 and 47668336301; it does not establish untested physical-device, voice or visual capabilities."
+    "meaning": "Automated evidence is supplemented by direct controlled browser evidence from runs 47662375223, 47667391104, 47668336301 and 47669683747; it does not establish untested physical-device, voice or visual capabilities."
   },
   "runtime_evidence": [
     {
@@ -176,6 +176,24 @@
         "private-mode/quota and browser-killed IndexedDB write recovery remain open",
         "no physical-device, Mobile Safari, interactive voice or genuine visual analyzer acceptance"
       ]
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47669683747",
+      "evidence_path": "docs/real-webllm-evidence/47669683747/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "controlled module-discovery/download failure recorded retryable provenance without activating the provider; restored route loaded the exact target model on retry",
+        "eight consecutive genuine turns passed with bounded context evidence and maxContextCharacters 2585",
+        "two-tab model contention was classified as coordination/contention; both tab memories persisted in IndexedDB and runtime session IDs were distinct",
+        "zero page errors; resource samples and battery snapshots were captured, while thermal telemetry and controlled battery-discharge measurement were unavailable"
+      ],
+      "limitations": [
+        "private-mode/quota and browser-killed IndexedDB write recovery remain open",
+        "no physical-device, Mobile Safari, interactive voice or genuine visual analyzer acceptance"
+      ]
     }
   ],
   "environment_findings": {
@@ -229,12 +247,14 @@
     "docs/real-webllm-evidence/47667391104/evidence.json",
     "docs/real-webllm-evidence/47667391104/final.png",
     "docs/real-webllm-evidence/47668336301/evidence.json",
-    "docs/real-webllm-evidence/47668336301/final.png"
+    "docs/real-webllm-evidence/47668336301/final.png",
+    "docs/real-webllm-evidence/47669683747/evidence.json",
+    "docs/real-webllm-evidence/47669683747/final.png"
   ],
   "secrets_present": false,
   "next_operation": "Run the remaining Phase 3.5 gates in appropriate browser/device environments; update only affected requirement rows and do not mark Phase 3.5 complete from desktop WebLLM evidence alone.",
   "genuine_acceptance": {
-    "run_id": "47668336301",
+    "run_id": "47669683747",
     "status": "REAL RUNTIME VERIFIED",
     "provider_id": "webllm",
     "model_id": "Llama-3.2-1B-Instruct-q4f16_1-MLC",
@@ -245,8 +265,9 @@
     "structured_decision_valid": true,
     "task_result_genuine": true,
     "task_result_fallback": false,
-    "evidence_path": "docs/real-webllm-evidence/47668336301/evidence.json",
+    "evidence_path": "docs/real-webllm-evidence/47669683747/evidence.json",
     "additional_evidence": [
+      "47668336301",
       "47667391104",
       "47662375223"
     ],
@@ -264,5 +285,5 @@
   },
   "date": "2026-12-05",
   "latest_verified_implementation_commit": "44552db",
-  "latest_genuine_acceptance_commit": "b357503"
+  "latest_genuine_acceptance_commit": "0d26749"
 }
