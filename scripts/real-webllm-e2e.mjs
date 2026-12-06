@@ -107,14 +107,21 @@ async function readPersistedState(currentPage) {
 }
 
 async function runtimeResources(currentPage) {
-  return currentPage.evaluate(() => ({
-    secureContext: window.isSecureContext,
-    deviceMemoryGB: Number.isFinite(navigator.deviceMemory) ? navigator.deviceMemory : null,
-    jsHeapUsedBytes: Number.isFinite(performance.memory?.usedJSHeapSize) ? performance.memory.usedJSHeapSize : null,
-    jsHeapLimitBytes: Number.isFinite(performance.memory?.jsHeapSizeLimit) ? performance.memory.jsHeapSizeLimit : null,
-    visibility: document.visibilityState,
-    userAgent: navigator.userAgent
-  }));
+  return currentPage.evaluate(async () => {
+    const storage = await navigator.storage?.estimate?.().catch(() => null) || null;
+    const persisted = await navigator.storage?.persisted?.().catch(() => null) ?? null;
+    return {
+      secureContext: window.isSecureContext,
+      deviceMemoryGB: Number.isFinite(navigator.deviceMemory) ? navigator.deviceMemory : null,
+      jsHeapUsedBytes: Number.isFinite(performance.memory?.usedJSHeapSize) ? performance.memory.usedJSHeapSize : null,
+      jsHeapLimitBytes: Number.isFinite(performance.memory?.jsHeapSizeLimit) ? performance.memory.jsHeapSizeLimit : null,
+      storageUsageBytes: Number.isFinite(storage?.usage) ? storage.usage : null,
+      storageQuotaBytes: Number.isFinite(storage?.quota) ? storage.quota : null,
+      storagePersisted: persisted,
+      visibility: document.visibilityState,
+      userAgent: navigator.userAgent
+    };
+  });
 }
 
 function eventsFrom(snapshot) {
@@ -173,7 +180,8 @@ async function main() {
   const args = [
     '--enable-unsafe-webgpu',
     '--ignore-gpu-blocklist',
-    '--enable-features=Vulkan,UseSkiaRenderer'
+    '--enable-features=Vulkan,UseSkiaRenderer',
+    '--unlimited-storage'
   ];
   if (process.env.AETHER_USE_SWIFTSHADER === '1') args.push('--use-angle=swiftshader', '--enable-unsafe-swiftshader');
   browser = await chromium.launch({ executablePath, headless: true, args });
