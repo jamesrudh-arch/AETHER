@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "784ff3d313945fc87eae6182d8bfeda951339189",
+  "latest_verified_commit": "205e6247c538e22f4e5ab31c8eb9d1098a4af41d",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -18,9 +18,9 @@
     "merge_state": "OPEN_UNMERGED",
     "latest_recorded_pr_workflow": 47774119008,
     "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
-    "head_sha": "784ff3d313945fc87eae6182d8bfeda951339189"
+    "head_sha": "205e6247c538e22f4e5ab31c8eb9d1098a4af41d"
   },
-  "working_tree": "M4_FOCUSED_CLOSURE_IMPLEMENTED_LOCAL_EVIDENCE_PENDING_EXTERNAL",
+  "working_tree": "M4_FOCUSED_CLOSURE_COMMITTED_LOCAL_EVIDENCE_PENDING_EXTERNAL",
   "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "authenticated-sync-durable-local-outbox",
   "current_task": "Execute only the owner-approved M4 closure: require supported-installation v1-to-v2 migration, make racing deletion callers both succeed when a deleted tombstone wins, and keep hardware-backed protection explicitly unclaimed. Preserve the 167-test regression baseline, 408 requirements, Phase 4A authority and local-only M4 boundary; do not start M5/M6 or claim production E2EE.",
@@ -109,7 +109,7 @@
         "local-runtime-and-persistence",
         "canon-and-inventory"
       ],
-      "status": "AUTOMATED TESTED — LOCAL-ONLY CONTRACT COMPLETE"
+      "status": "AUTOMATED TESTED \u2014 LOCAL-ONLY CONTRACT COMPLETE"
     },
     "authenticated-sync-design-and-crypto": {
       "depends_on": [
@@ -122,7 +122,7 @@
         "authenticated-sync-design-and-crypto",
         "phase4a-local-sync-contracts"
       ],
-      "status": "AUTOMATED TESTED — LOCAL NODE/FAKE-INDEXEDDB CONTRACT; BROWSER/DEVICE ACCEPTANCE OPEN"
+      "status": "AUTOMATED TESTED \u2014 LOCAL NODE/FAKE-INDEXEDDB CONTRACT; BROWSER/DEVICE ACCEPTANCE OPEN"
     },
     "authenticated-sync-in-process-session": {
       "depends_on": [
@@ -130,7 +130,7 @@
         "authenticated-sync-persistent-key-store",
         "phase4a-local-sync-contracts"
       ],
-      "status": "AUTOMATED TESTED — LOCAL IN-PROCESS CONTRACT; NETWORK/ENROLLMENT OUT OF SCOPE"
+      "status": "AUTOMATED TESTED \u2014 LOCAL IN-PROCESS CONTRACT; NETWORK/ENROLLMENT OUT OF SCOPE"
     },
     "authenticated-sync-durable-local-outbox": {
       "depends_on": [
@@ -139,19 +139,19 @@
         "authenticated-sync-in-process-session",
         "phase4a-local-sync-contracts"
       ],
-      "status": "AUTOMATED TESTED — LOCAL NODE/FAKE-INDEXEDDB CONTRACT; NO DELIVERY OR AUTHORITY CHANGE"
+      "status": "AUTOMATED TESTED \u2014 LOCAL NODE/FAKE-INDEXEDDB CONTRACT; NO DELIVERY OR AUTHORITY CHANGE"
     },
     "authenticated-sync-offline-reconnect": {
       "depends_on": [
         "authenticated-sync-durable-local-outbox"
       ],
-      "status": "NOT IMPLEMENTED — M5 FUTURE"
+      "status": "NOT IMPLEMENTED \u2014 M5 FUTURE"
     },
     "authenticated-sync-production-transport": {
       "depends_on": [
         "authenticated-sync-offline-reconnect"
       ],
-      "status": "NOT IMPLEMENTED — M6 FUTURE; AUTHORIZATION/DEPLOYMENT REVIEW REQUIRED"
+      "status": "NOT IMPLEMENTED \u2014 M6 FUTURE; AUTHORIZATION/DEPLOYMENT REVIEW REQUIRED"
     }
   },
   "automated_evidence": {
@@ -185,7 +185,7 @@
     "authenticated_sync_session": "PASS: 13 fixtures cover both-role authenticated handshakes, M2 available/invalidated/revoked/recovery-required/missing/corrupt/deleted outcomes, authorization, downgrade/tamper/replay, encrypted finished confirmation, frame replay, expiration, suspension/resume, invalidation, revocation and redacted snapshots; local in-process only.",
     "authenticated_sync_outbox": "PASS locally: original M4 coverage plus v1-to-v2 migration/tombstone/corruption fixtures and two-adapter both-success concurrent deletion; Node/fake-IndexedDB only; browser/device and independent review remain unverified.",
     "m4_targeted": "PASS: node --test tests/encrypted-outbox.test.mjs returned 11 passed, 0 failed; npm test returned 169 passed, 0 failed, preserving the 167-test regression baseline.",
-    "post_m4_gate_run": "PENDING FINAL CLOSURE GATES: focused migration/deletion implementation is locally green; rerun check, build, requirements, Phase 3.5 package, audit and diff checks before committing."
+    "post_m4_gate_run": "PASS: node --test tests/encrypted-outbox.test.mjs (11/11); npm test (169/169, original 167-test regression baseline green); npm run check; npm run build (32 deployable files); npm run requirements (408 requirements); npm run phase35:package (50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED); npm audit --omit=dev --audit-level=high (0 vulnerabilities); git diff --check."
   },
   "runtime_evidence": [
     {
@@ -341,7 +341,7 @@
     },
     {
       "scope": "M2 persistent cryptographic key store",
-      "status": "AUTOMATED TESTED — LOCAL CONTRACT ONLY",
+      "status": "AUTOMATED TESTED \u2014 LOCAL CONTRACT ONLY",
       "implementation": "src/core/secure-key-store.js",
       "fixtures": "tests/secure-key-store.test.mjs",
       "observations": [
@@ -462,7 +462,7 @@
     "docs/M4_INDEPENDENT_AUDIT.md"
   ],
   "secrets_present": false,
-  "next_operation": "Run all final closure gates, update exact evidence/status matrices, commit only the focused M4 closure work on arena/525782f8-aether, push that branch, and verify remote SHA. Keep M5/M6, transport, enrollment, authorization, production E2EE and hardware-backed claims out of scope.",
+  "next_operation": "Push commit 205e6247c538e22f4e5ab31c8eb9d1098a4af41d only to arena/525782f8-aether, verify the remote SHA, and keep M4 unaccepted pending browser/device and independent-review evidence. Do not start M5/M6 or add transport, enrollment, authorization, production E2EE or hardware-backed claims.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -505,7 +505,7 @@
     "restart_recovery": true
   },
   "date": "2026-12-05",
-  "latest_verified_implementation_commit": "e40e236e19ed0e917637780597df6690fd0ab741 (pre-closure source baseline; final closure commit pending)",
+  "latest_verified_implementation_commit": "205e6247c538e22f4e5ab31c8eb9d1098a4af41d",
   "latest_genuine_acceptance_commit": "c2f11cf",
   "phase35_matrix": {
     "path": "docs/PHASE3_5_REQUIREMENT_MATRIX.json",
@@ -564,7 +564,7 @@
     "in_process_session_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_IN_PROCESS_CONTRACT_ONLY",
     "in_process_session_scope": "Two function-call endpoints consume M2 loadKey outcomes, authenticate both roles with existing Web Crypto proofs, derive fresh ephemeral material, exchange encrypted handshake.finished confirmations, enforce session lifecycle/replay/failure state and keep synchronization disabled; no network, enrollment or Phase 4A policy mutation.",
     "local_encrypted_outbox_implemented": true,
-    "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY",
+    "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY; closure commit 205e6247c538e22f4e5ab31c8eb9d1098a4af41d",
     "local_encrypted_outbox_database": "aether-encrypted-outbox-v1",
     "local_encrypted_outbox_database_version": 2,
     "local_encrypted_outbox_scope": "Structured records in a separate records store; database version 2 requires v1-to-v2 migration when legacy records exist; active records are validated/decrypted/re-encrypted under v2 M1 AES-GCM/AAD bindings, tombstones remain ciphertext-free, unknown fields are dropped, migration is atomic/fail-closed; both racing deletion callers succeed when a valid tombstone wins; M2-derived non-extractable key on demand; bounded resources; persisted-to-ready interruption recovery; local states only; no transport, receipt or remote delivery.",

@@ -9,7 +9,7 @@
 
 ## Post-approval focused closure update
 
-This addendum is a repository closure record, not a new independent security review. The owner approved the three decisions below:
+This addendum is a repository closure record, not a new independent security review. Focused closure implementation commit: `205e6247c538e22f4e5ab31c8eb9d1098a4af41d`. The owner approved the three decisions below:
 
 - require v1-to-v2 migration wherever supported installations may contain v1 records;
 - make both racing deletion callers receive successful idempotent outcomes when a valid deleted tombstone ultimately wins;

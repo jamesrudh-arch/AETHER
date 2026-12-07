@@ -2,7 +2,7 @@
 
 - **Plan date:** 5 December 2026 UTC
 - **Branch:** `arena/525782f8-aether`
-- **Current committed baseline:** `e40e236e19ed0e917637780597df6690fd0ab741` (closure implementation changes are being verified)
+- **Current committed baseline:** `205e6247c538e22f4e5ab31c8eb9d1098a4af41d` (focused closure implementation and local evidence)
 - **M4 implementation audited:** `bae9fb36bd78f61e64e059bfedfb4781026d4b1a`
 - **Existing audit:** [`M4_INDEPENDENT_AUDIT.md`](M4_INDEPENDENT_AUDIT.md)
 - **Scope:** approved focused M4 closure work only; no M5/M6 expansion
