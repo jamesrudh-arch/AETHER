@@ -84,15 +84,15 @@ user / browser sensor event
 - Uses platform Web Crypto ECDSA P-256 identity keys, ECDH P-256 ephemeral keys, HKDF-SHA-256, AES-256-GCM and SHA-256 fingerprints/transcript hashes; private keys are generated non-extractable and only public SPKI is serialized.
 - Creates and verifies role/session/transcript-bound handshake proofs, derives separate client-to-server and server-to-client session material, authenticates the canonical frame header and enforces sequence-derived nonce/replay behavior.
 - Rejects wrong peers, sessions, directions, scopes, schemas and altered headers before releasing plaintext; failed authentication does not consume replay state.
-- Does not implement network transport, TLS deployment, server enrollment/authorization, outbox integration, rotation/recovery or production E2EE acceptance. Persistent key storage is deliberately owned by `src/core/secure-key-store.js`; its fixtures are in `tests/secure-sync.test.mjs`.
+- Does not implement network transport, TLS deployment, server enrollment/authorization, outbox integration, protocol rotation/recovery or production E2EE acceptance. Persistent key storage is deliberately owned by `src/core/secure-key-store.js`; its fixtures are in `tests/secure-sync.test.mjs`.
 
 ### `src/core/secure-key-store.js`
 
-- Owns the M2 `IndexedDBSecureKeyStore` adapter in the separate `aether-secure-keyring-v1` database, with `keys` and public-only `lifecycle` stores; it never reuses `persistence.js` or ordinary AETHER snapshots.
+- Owns the M2 `IndexedDBSecureKeyStore` adapter in the separate `aether-secure-keyring-v1` database, with `keys` and public-only `lifecycle` stores; database version 2 upgrades the original v1 namespace and migrates only public lifecycle markers. It never reuses `persistence.js` or ordinary AETHER snapshots.
 - Persists non-extractable ECDSA P-256 identity and ECDH P-256 device `CryptoKey` objects and public SPKI/SHA-256 fingerprint, generation, status, scope and redacted lifecycle metadata. It does not export or downgrade private keys, assert hardware backing or enable sync.
-- Validates retrieved key pairs, fingerprint consistency and non-extractability; missing/corrupt/unavailable/revoked keys fail closed and missing identities retain a marker that blocks silent replacement.
-- Classifies connection, transaction-aborted, quota and permission/private-mode failures; diagnostics and enumerable results are public-only. `reconcileSyncKeyLifecycle()` uses the existing `sync.js` transitions and never turns `syncEnabled` on.
-- Its deterministic fixtures are in `tests/secure-key-store.test.mjs`; local fake-IndexedDB/Node evidence does not establish target-browser or physical-device behavior.
+- Defines local creation/retrieval, atomic generation rotation, terminal invalidation/revocation and deletion-with-recovery-tombstone behavior. Missing/corrupt/unavailable keys fail closed and lifecycle markers block silent replacement.
+- Classifies connection, transaction-aborted, quota and permission/private-mode failures; diagnostics and enumerable results are public-only. `reconcileSyncKeyLifecycle()` uses the existing `sync.js` transitions for available, rotating, invalidated, revoked and recovery-required outcomes and never turns `syncEnabled` on.
+- Its 13 deterministic fixtures are in `tests/secure-key-store.test.mjs`; local fake-IndexedDB/Node evidence does not establish target-browser or physical-device behavior.
 
 ### `src/core/memory.js`
 

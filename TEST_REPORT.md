@@ -15,29 +15,32 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 
 Date: 5 December 2026 (UTC). The M0 design package, M1 pure cryptographic contract and M2 dedicated persistent key-store contract are complete for internal review. `src/core/secure-sync.js` uses platform Web Crypto ECDSA P-256 identity proofs, ECDH P-256 ephemeral agreement, HKDF-SHA-256 directional derivation, AES-256-GCM authenticated frames and bounded replay windows. `src/core/secure-key-store.js` uses the separate `aether-secure-keyring-v1` IndexedDB database for non-extractable identity/device keys, public SPKI/fingerprints and redacted lifecycle markers; it does not enable synchronization or repurpose ordinary persistence.
 
-- `npm test`: **PASS — 141 passed, 0 failed**.
+- `npm test`: **PASS — 145 passed, 0 failed**.
 - `npm run check`: **PASS**, including `src/core/secure-sync.js` and `src/core/secure-key-store.js`.
 - `npm run build`: **PASS — 30 deployable shell/module files**, with the secure key-store module included in the deployable-module check.
 - `npm run requirements`: **PASS**, 408 canon requirements synchronized.
 - `npm run phase35:package`: **PASS**, 408 reviewed rows; 50 verified, 222 partially verified, 34 externally blocked, 102 not tested, 0 failed.
 - `npm audit --omit=dev --audit-level=high`: **PASS**, 0 vulnerabilities.
 - `node --test tests/secure-sync.test.mjs`: **PASS — 8 passed, 0 failed**.
-- `node --test tests/secure-key-store.test.mjs`: **PASS — 9 passed, 0 failed**.
+- `node --test tests/secure-key-store.test.mjs`: **PASS — 13 passed, 0 failed**.
 
-M2 local evidence covers creation, fake IndexedDB restart/retrieval, non-extractability, fingerprint consistency, missing/corrupt records, transaction/quota/connection/permission failure categories, revocation, recovery-required reconciliation, exposure attempts and concurrency. This is repository-local Node Web Crypto/fake-IndexedDB evidence only. It does not establish target-browser restart/quota/private-mode behavior, hardware-backed security, TLS/WSS transport, enrollment, encrypted outbox, interoperability, deployment security, physical-device behavior or independent cryptographic review. Phase 3.5 external rows remain unchanged.
+M2 local evidence covers creation, fake IndexedDB restart/retrieval, non-extractability, fingerprint consistency, v1-to-v2 schema upgrade, missing/corrupt records, transaction/quota/connection/permission failure categories, local generation rotation, invalidation, revocation, deletion tombstones, recovery-required reconciliation, exposure attempts and concurrency. This is repository-local Node Web Crypto/fake-IndexedDB evidence only. It does not establish target-browser restart/quota/private-mode behavior, hardware-backed security, authenticated protocol rotation/recovery, TLS/WSS transport, enrollment, encrypted outbox, interoperability, deployment security, physical-device behavior or independent cryptographic review. Phase 3.5 external rows remain unchanged.
 
 ## M2 key-store acceptance matrix
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Dedicated namespace | PASS | `aether-secure-keyring-v1` creates `keys` and public-only `lifecycle` stores; ordinary `aether-local-runtime-v2/snapshots` is not used. |
+| Schema upgrade | PASS at fake-IndexedDB boundary | Database version 2 creates the missing lifecycle store and migrates public-only markers from a v1 `keys` store in the upgrade transaction. |
 | Initial identity/device generation | PASS | M2 fixture creates ECDSA P-256 identity and ECDH P-256 device keys with `extractable === false`, public SPKI, fingerprint, generation, scope and status metadata. |
-| Restart/retrieval | PASS at Node/fake-IndexedDB boundary | A new adapter instance retrieves the same identity and signs successfully; PKCS8 export rejects. |
+| Restart/retrieval | PASS at Node/fake-IndexedDB boundary | New adapter instances retrieve the same identity and device capability; identity signs successfully and PKCS8 export rejects. |
 | Missing/corrupt/recovery | PASS | Missing records use public lifecycle markers, block silent replacement and transition to `recovery-required`; corrupt fingerprint removes the stored private handle. |
+| Local rotation | PASS | Rotation creates a distinct generation atomically, retains the new non-extractable handle and marks the prior record/marker revoked. Protocol enrollment/session rotation remains unimplemented. |
+| Invalidation/deletion | PASS | Invalidation removes the private handle and records `invalidated`; deletion removes the key record but retains a `KEY_DELETED` recovery tombstone that blocks replacement. |
 | Failure handling | PASS at injected boundary | Transaction-aborted, quota, unavailable connection and permission/private-mode errors are classified and fail closed. Real browser quota/private-mode behavior remains untested. |
 | Revocation | PASS | Revocation removes private key material, retains redacted public status and is terminal/non-regenerating. |
 | Exposure boundary | PASS | Key handles are non-enumerable; metadata, lifecycle markers, ordinary snapshots, backup envelopes and diagnostics are public-only. |
-| Sync lifecycle integration | PASS | `reconcileSyncKeyLifecycle()` uses `sync.js` transitions and keeps `syncEnabled: false`; it does not add transport or authorization. |
+| Sync lifecycle integration | PASS | `reconcileSyncKeyLifecycle()` uses `sync.js` transitions for available/rotating/invalidated/recovery outcomes and keeps `syncEnabled: false`; it does not add transport or authorization. |
 | Concurrent operations | PASS | Eight concurrent creates produce one durable identity and seven `already-exists` results; retrieval fingerprints agree. |
 
 ## Automated checks
@@ -45,7 +48,7 @@ M2 local evidence covers creation, fake IndexedDB restart/retrieval, non-extract
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Clean install from lockfile | PASS | `npm ci` added 12 packages and reported 0 vulnerabilities. The lockfile includes WebLLM and the dev-only IndexedDB shim. |
-| Unit/integration/boundary tests | PASS | `npm test`: 141 passed, 0 failed on the latest M2 run. |
+| Unit/integration/boundary tests | PASS | `npm test`: 145 passed, 0 failed on the latest M2 run. |
 | JavaScript syntax | PASS | Final `npm run check` passed for server, build script, service worker, app, persistence, provider adapters and all core modules. |
 | Production shell check | PASS | Final `npm run build` reported 30 deployable shell/module files present, including `src/core/persistence.js` and `src/core/secure-key-store.js`. |
 | Whitespace | PASS | Final `git diff --check` passed. |

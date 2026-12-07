@@ -34,20 +34,23 @@ Command:
 node --test tests/secure-sync.test.mjs
 ```
 
-Expected M1 result: **8 passed, 0 failed**. The M2 adapter fixture file adds **9 passed, 0 failed**; the full repository suite is reported in `TEST_REPORT.md`.
+Expected M1 result: **8 passed, 0 failed**. The M2 adapter fixture file adds **13 passed, 0 failed**; the full repository suite is reported in `TEST_REPORT.md`.
 
 ## M2 persistent key-store results
 
-`node --test tests/secure-key-store.test.mjs` passed **9/9** deterministic fixtures using Node 22 Web Crypto and `fake-indexeddb`:
+`node --test tests/secure-key-store.test.mjs` passed **13/13** deterministic fixtures using Node 22 Web Crypto and `fake-indexeddb`:
 
 - separate `aether-secure-keyring-v1` `keys`/`lifecycle` stores for identity and device keys;
+- version-1-to-version-2 upgrade that creates the lifecycle store and migrates only public markers;
 - restart retrieval of non-extractable identity keys with a successful signing probe;
+- identity and device retrieval/rotation with a fresh non-extractable generation and terminal prior-key revocation;
 - rejected PKCS8 export and non-enumerable key handles in returned load results;
 - stable SPKI/SHA-256 fingerprints and public-only metadata serialization;
 - missing-record lifecycle markers that block silent regeneration;
 - corrupt public metadata detection, private-handle removal and `recovery-required` state;
 - explicit transaction-aborted, quota, unavailable-connection and permission/private-mode categories;
-- terminal revocation with private-handle deletion and public-only revocation metadata;
+- terminal revocation and explicit invalidation with private-handle deletion and public-only lifecycle metadata;
+- deletion that removes the key record but retains a `KEY_DELETED` recovery tombstone;
 - reconciliation with `sync.js` lifecycle states without enabling synchronization; and
 - concurrent creation/retrieval with one durable identity and no replacement.
 
@@ -63,7 +66,7 @@ The following remain incomplete and are not marked verified:
 - encrypted outbox and `AetherStore`/`sync.js` integration;
 - authenticated `handshake.finished` network exchange;
 - disconnect/reconnect interoperability;
-- network handshake, rotation and remote recovery protocol implementation (M2 local revocation/recovery-required handling is tested);
+- network handshake, authenticated protocol rotation and remote recovery implementation (M2 local generation rotation, invalidation, revocation, deletion and recovery-required handling is tested);
 - browser compatibility or physical-device behavior;
 - traffic-analysis/metadata protection;
 - penetration testing;

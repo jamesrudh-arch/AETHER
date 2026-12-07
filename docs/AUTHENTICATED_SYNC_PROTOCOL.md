@@ -213,7 +213,7 @@ Implemented and tested in this repository:
 - sequence-derived nonces and bounded replay windows;
 - explicit peer/session/scope/direction checks;
 - pure crypto module with no network, browser-storage or logging capability;
-- dedicated local IndexedDB key-store adapter with non-extractable identity/device keys, public-only lifecycle metadata and explicit failure/recovery boundaries; it does not enable synchronization.
+- dedicated local IndexedDB key-store adapter with non-extractable identity/device keys, public-only lifecycle metadata, versioned upgrade migration, local rotation/invalidation/revocation/deletion behavior and explicit failure/recovery boundaries; it does not enable synchronization.
 
 Not implemented or accepted:
 
@@ -222,5 +222,5 @@ Not implemented or accepted:
 - transport adapter or TLS deployment;
 - `handshake.finished` wire exchange;
 - encrypted outbox and `AetherStore` integration;
-- key rotation/recovery state machine;
+- authenticated protocol key rotation/recovery state machine (the M2 adapter only provides local generation/lifecycle primitives);
 - interoperability, device, penetration or independent cryptographic review.

@@ -89,7 +89,7 @@ The implementation must preserve these invariants:
 - A sequence number is never reused with a direction key.
 - New sessions use new ephemeral key agreement material.
 - A valid signature from an unauthorized identity is not accepted.
-- Revocation and key invalidation close authorization; reconnect cannot bypass them.
+- Local invalidation, revocation and deletion tombstones remove or block private-key use; Phase 4A authorization remains closed until an explicit recovery/rekey transition, and reconnect cannot bypass it.
 - Transport receipt is not operation acceptance.
 - Encrypted payload validation still passes through the existing local sync state machine.
 - No conflict is automatically resolved because transport delivery succeeded.
@@ -103,7 +103,7 @@ Before enabling a remote endpoint:
 2. Run deterministic interoperability fixtures against an independently implemented test peer or a separately reviewed reference implementation.
 3. Run negative tests for every threat row T1–T20 that is repository-solvable.
 4. Run a loopback transport with disconnect, reorder, duplication, timeout and reconnect faults.
-5. Run the local M2 key-store tests for restart/retrieval, missing/corrupt key, revocation, transaction/quota/permission failure and recovery-required states; separately run named-browser/device persistence, rotation and recovery acceptance.
+5. Run the local M2 key-store tests for schema upgrade, restart/retrieval, missing/corrupt key, rotation, invalidation, deletion, revocation, transaction/quota/permission failure and recovery-required states; separately run named-browser/device persistence, authenticated protocol rotation and recovery acceptance.
 6. Run deployment tests for TLS, origin policy, CSP, server authorization, redaction and no-secret logging.
 7. Obtain an independent cryptographic/protocol review and record scope, findings and disposition.
 8. Execute named device/browser acceptance; do not promote external rows from local test results.

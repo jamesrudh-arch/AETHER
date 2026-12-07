@@ -43,14 +43,16 @@ Exit condition: Node Web Crypto tests pass. This does not establish transport, k
 
 - create and retrieve non-extractable identity (`ECDSA P-256`) and device (`ECDH P-256`) keys;
 - persist private `CryptoKey` handles only in the dedicated `keys` store and public SPKI/fingerprint/generation/status/scope/redacted lifecycle metadata in `keys` plus the public-only `lifecycle` marker store;
-- retain explicit `available`, `revoked` and `recovery-required` storage states while reconciling with the existing `sync.js` `absent`, `creating`, `available`, `rotating`, `revoked`, `invalidated` and `recovery-required` vocabulary;
+- retain explicit `available`, `invalidated`, `revoked` and `recovery-required` storage states while reconciling with the existing `sync.js` `absent`, `creating`, `available`, `rotating`, `revoked`, `invalidated` and `recovery-required` vocabulary;
+- define local creation/retrieval, rotation to a distinct generation, terminal invalidation/revocation and deletion-with-recovery-tombstone behavior; local rotation is not the later authenticated protocol rotation;
+- upgrade database version 1 to version 2 by creating the lifecycle store and copying only public lifecycle markers in the upgrade transaction;
 - keep synchronization disabled and authorization separate from key retrieval;
-- block silent regeneration after a missing record using the lifecycle marker;
+- block silent regeneration after a missing or deleted record using the lifecycle marker;
 - classify transaction abort, connection, quota and permission/private-mode failures;
 - expose non-enumerable key handles for cryptographic use and public-only diagnostics/backup paths;
 - avoid any fallback to ordinary snapshots, localStorage, memory persistence, extractable keys or hardware-backed security claims.
 
-Required deterministic tests are complete: initial generation, fake IndexedDB restart/retrieval, non-extractability, fingerprint consistency, missing/corrupt records, transaction/quota/connection/permission failures, revocation, recovery-required lifecycle reconciliation, exposure attempts and concurrent operations.
+Required deterministic tests are complete: initial generation, fake IndexedDB restart/retrieval, non-extractability, fingerprint consistency, schema upgrade, missing/corrupt records, transaction/quota/connection/permission failures, revocation, invalidation, local rotation, deletion tombstones, recovery-required lifecycle reconciliation, exposure attempts and concurrent operations.
 
 M2 evidence is local Node Web Crypto plus `fake-indexeddb`. Browser restart, browser private-mode/quota, physical-device behavior, hardware-backed status, interoperability and external security review remain unverified.
 
@@ -126,10 +128,10 @@ Before release:
 | Replay | Duplicate/stale/out-of-window rejected; bounded out-of-order accepted | PASS in M1 Node tests |
 | Scope/peer binding | Wrong session/device/direction/scope cannot release plaintext | PASS in M1 Node tests |
 | Network transport | TLS/WSS/HTTPS adapter and secure-origin deployment | NOT IMPLEMENTED |
-| Persistent key store | Dedicated IndexedDB CryptoKey lifecycle, public-only markers, redacted failure behavior and no-regeneration boundary | PASS at Node/fake-IndexedDB contract boundary; browser/device behavior NOT TESTED |
+| Persistent key store | Dedicated IndexedDB CryptoKey lifecycle, public-only markers, version-2 upgrade, local rotation/invalidation/deletion behavior, redacted failure behavior and no-regeneration boundary | PASS at Node/fake-IndexedDB contract boundary; browser/device behavior NOT TESTED |
 | Offline/reconnect | Encrypted outbox and explicit receipt/acceptance states | NOT IMPLEMENTED |
 | Conflict preservation | Remote revisions flow through Phase 4A state machine | NOT IMPLEMENTED |
-| Rotation/recovery | Authorized rotation, revocation and recovery-required state | DESIGN ONLY |
+| Rotation/recovery | Authenticated protocol rotation/recovery, enrollment and session closure | DESIGN ONLY; local key-store rotation/revocation/invalidation/deletion are M2-only primitives |
 | Interoperability | Independent peer/reference implementation | NOT TESTED |
 | External security review | Reviewed protocol, code and deployment findings | NOT PERFORMED |
 | Device acceptance | Named browser/device secure-context evidence | NOT TESTED |

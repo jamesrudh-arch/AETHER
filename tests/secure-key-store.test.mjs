@@ -15,8 +15,11 @@ import {
 import {
   IndexedDBSecureKeyStore,
   SECURE_KEY_DATABASE_NAME,
+  SECURE_KEY_DATABASE_VERSION,
   SECURE_KEY_LIFECYCLE_STORE,
   SECURE_KEY_OBJECT_STORE,
+  SECURE_KEY_RECORD_SCHEMA,
+  SECURE_KEY_RECORD_VERSION,
   reconcileSyncKeyLifecycle,
   serializeKeyMetadata
 } from '../src/core/secure-key-store.js';
@@ -51,6 +54,20 @@ function transaction(database, stores, mode, executor) {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error || new Error('test transaction failed'));
     tx.onabort = () => reject(tx.error || new Error('test transaction aborted'));
+  });
+}
+
+async function createLegacyKeyDatabase(dbName) {
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.open(dbName, 1);
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(SECURE_KEY_OBJECT_STORE, { keyPath: 'keyId' });
+    };
+    request.onsuccess = () => {
+      request.result.close();
+      resolve();
+    };
+    request.onerror = () => reject(request.error || new Error('legacy database setup failed'));
   });
 }
 
@@ -253,6 +270,155 @@ test('revocation is terminal, deletes the private handle, and is retained in lif
   assert.equal(Object.hasOwn(raw, 'privateKey'), false);
   const marker = await readRawRecord(store, SECURE_KEY_LIFECYCLE_STORE, created.metadata.keyId);
   assert.equal(marker.state, 'revoked');
+  store.close();
+});
+
+test('database upgrade adds the lifecycle store without using ordinary AETHER persistence', async () => {
+  assert.equal(SECURE_KEY_DATABASE_VERSION, 2);
+  const dbName = databaseName('schema-upgrade');
+  await createLegacyKeyDatabase(dbName);
+  const legacyDatabase = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(dbName, 1);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('legacy database reopen failed'));
+  });
+  await transaction(legacyDatabase, SECURE_KEY_OBJECT_STORE, 'readwrite', (tx) => {
+    tx.objectStore(SECURE_KEY_OBJECT_STORE).put({
+      schema: SECURE_KEY_RECORD_SCHEMA,
+      schemaVersion: SECURE_KEY_RECORD_VERSION,
+      keyId: 'legacy:device-upgrade',
+      role: 'identity',
+      deviceId: 'device-upgrade',
+      scopeId: 'local:test',
+      algorithm: 'ECDSA-P256-SHA256',
+      state: 'recovery-required',
+      generation: 1,
+      publicKeySpki: null,
+      fingerprint: null,
+      privateKeyExtractable: false,
+      createdAt: FIXED_TIME,
+      updatedAt: FIXED_TIME,
+      revokedAt: null,
+      recoveryRequiredAt: FIXED_TIME,
+      failureCode: 'LEGACY_RECORD',
+      failureCategory: 'integrity'
+    });
+  });
+  legacyDatabase.close();
+
+  const store = new IndexedDBSecureKeyStore({ indexedDB, cryptoImpl: webcrypto, dbName, clock: () => FIXED_TIME });
+  const created = await store.createIdentityKey({ deviceId: 'device-upgrade', scopeId: 'local:test' });
+  assert.equal(created.ok, true);
+  const database = await store.open();
+  assert.equal(database.version, SECURE_KEY_DATABASE_VERSION);
+  assert.equal(database.objectStoreNames.contains(SECURE_KEY_OBJECT_STORE), true);
+  assert.equal(database.objectStoreNames.contains(SECURE_KEY_LIFECYCLE_STORE), true);
+  assert.equal(database.objectStoreNames.contains('snapshots'), false);
+  const migratedMarker = await readRawRecord(store, SECURE_KEY_LIFECYCLE_STORE, 'legacy:device-upgrade');
+  assert.equal(migratedMarker.state, 'recovery-required');
+  assert.equal(migratedMarker.failureCode, 'LEGACY_RECORD');
+  assert.equal(Object.hasOwn(migratedMarker, 'privateKey'), false);
+  store.close();
+});
+
+test('invalidation is terminal for the local key, removes the private handle, and maps to Phase 4A without enabling sync', async () => {
+  const store = storeFor('invalidation');
+  const created = await store.createIdentityKey({ deviceId: 'device-invalidation', scopeId: 'local:test' });
+  const invalidated = await store.invalidateKey(created.metadata.keyId, { code: 'KEY_TEST_INVALIDATED', category: 'integrity' });
+  assert.equal(invalidated.ok, false);
+  assert.equal(invalidated.status, 'invalidated');
+  assert.equal(invalidated.code, 'KEY_TEST_INVALIDATED');
+  assert.equal(invalidated.recoveryRequired, true);
+  assert.equal(invalidated.canRegenerate, false);
+  assert.equal(invalidated.metadata.state, 'invalidated');
+  assert.equal(invalidated.metadata.invalidatedAt, FIXED_TIME);
+
+  const raw = await readRawRecord(store, SECURE_KEY_OBJECT_STORE, created.metadata.keyId);
+  assert.equal(raw.state, 'invalidated');
+  assert.equal(raw.invalidatedAt, FIXED_TIME);
+  assert.equal(Object.hasOwn(raw, 'privateKey'), false);
+  const marker = await readRawRecord(store, SECURE_KEY_LIFECYCLE_STORE, created.metadata.keyId);
+  assert.equal(marker.state, 'invalidated');
+  assert.equal(Object.hasOwn(marker, 'privateKey'), false);
+
+  const loaded = await store.loadKey(created.metadata.keyId);
+  assert.equal(loaded.status, 'invalidated');
+  assert.equal(loaded.code, 'KEY_TEST_INVALIDATED');
+  const replacement = await store.createIdentityKey({ deviceId: 'device-invalidation', scopeId: 'local:test' });
+  assert.equal(replacement.status, 'invalidated');
+  assert.equal(replacement.code, 'KEY_TEST_INVALIDATED');
+
+  const initialPolicy = createDefaultSyncPolicy({ now: FIXED_TIME });
+  const available = reconcileSyncKeyLifecycle(initialPolicy, created, { now: FIXED_TIME });
+  const blocked = reconcileSyncKeyLifecycle(available.policy, invalidated, { now: FIXED_TIME });
+  assert.equal(blocked.ok, true);
+  assert.equal(blocked.policy.keyLifecycle.state, 'invalidated');
+  assert.equal(blocked.policy.syncEnabled, false);
+  store.close();
+});
+
+test('rotation creates a fresh non-extractable generation atomically and revokes the prior local key', async () => {
+  const store = storeFor('rotation');
+  const created = await store.createDeviceKey({ deviceId: 'device-rotation', scopeId: 'local:test' });
+  const loaded = await store.loadKey(created.metadata.keyId);
+  assert.equal(loaded.ok, true);
+  assert.equal(loaded.privateKey.extractable, false);
+
+  const rotated = await store.rotateKey(created.metadata.keyId);
+  assert.equal(rotated.ok, true);
+  assert.equal(rotated.status, 'rotated');
+  assert.equal(rotated.code, 'KEY_ROTATED');
+  assert.equal(rotated.previousKeyId, created.metadata.keyId);
+  assert.equal(rotated.previousMetadata.state, 'revoked');
+  assert.equal(rotated.metadata.state, 'available');
+  assert.equal(rotated.metadata.generation, 2);
+  assert.notEqual(rotated.metadata.keyId, created.metadata.keyId);
+
+  const oldLoaded = await store.loadKey(created.metadata.keyId);
+  assert.equal(oldLoaded.ok, false);
+  assert.equal(oldLoaded.status, 'revoked');
+  const newLoaded = await store.loadKey(rotated.metadata.keyId);
+  assert.equal(newLoaded.ok, true);
+  assert.equal(newLoaded.privateKey.extractable, false);
+  const oldRaw = await readRawRecord(store, SECURE_KEY_OBJECT_STORE, created.metadata.keyId);
+  assert.equal(Object.hasOwn(oldRaw, 'privateKey'), false);
+  const oldMarker = await readRawRecord(store, SECURE_KEY_LIFECYCLE_STORE, created.metadata.keyId);
+  assert.equal(oldMarker.state, 'revoked');
+
+  const initialPolicy = createDefaultSyncPolicy({ now: FIXED_TIME });
+  const available = reconcileSyncKeyLifecycle(initialPolicy, created, { now: FIXED_TIME });
+  const reconciled = reconcileSyncKeyLifecycle(available.policy, rotated, { now: FIXED_TIME });
+  assert.equal(reconciled.ok, true);
+  assert.equal(reconciled.policy.keyLifecycle.state, 'available');
+  assert.equal(reconciled.policy.keyLifecycle.keyId, rotated.metadata.keyId);
+  assert.equal(reconciled.policy.keyLifecycle.generation, 2);
+  assert.equal(reconciled.policy.syncEnabled, false);
+  store.close();
+});
+
+test('deletion removes the private record but keeps a recovery tombstone that blocks silent replacement', async () => {
+  const store = storeFor('deletion');
+  const created = await store.createIdentityKey({ deviceId: 'device-deletion', scopeId: 'local:test' });
+  const deleted = await store.deleteKey(created.metadata.keyId);
+  assert.equal(deleted.ok, true);
+  assert.equal(deleted.status, 'deleted');
+  assert.equal(deleted.code, 'KEY_DELETED');
+  assert.equal(deleted.recoveryRequired, true);
+  assert.equal(deleted.canRegenerate, false);
+  assert.equal(await readRawRecord(store, SECURE_KEY_OBJECT_STORE, created.metadata.keyId), null);
+  const marker = await readRawRecord(store, SECURE_KEY_LIFECYCLE_STORE, created.metadata.keyId);
+  assert.equal(marker.state, 'recovery-required');
+  assert.equal(marker.failureCode, 'KEY_DELETED');
+  assert.equal(Object.hasOwn(marker, 'privateKey'), false);
+
+  const loaded = await store.loadKey(created.metadata.keyId);
+  assert.equal(loaded.status, 'recovery-required');
+  assert.equal(loaded.code, 'KEY_DELETED');
+  const replacement = await store.createIdentityKey({ deviceId: 'device-deletion', scopeId: 'local:test' });
+  assert.equal(replacement.status, 'recovery-required');
+  assert.equal(replacement.code, 'KEY_DELETED');
+  const repeated = await store.deleteKey(created.metadata.keyId);
+  assert.equal(repeated.status, 'deleted');
   store.close();
 });
 

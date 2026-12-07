@@ -64,17 +64,19 @@ The receiver verifies session, peer, role, direction, scope, schema and nonce/se
 
 ## Key storage
 
-The M2 key store is implemented as `IndexedDBSecureKeyStore` in [`src/core/secure-key-store.js`](../src/core/secure-key-store.js). It uses the separate database `aether-secure-keyring-v1` with `keys` and public-only `lifecycle` object stores; it never uses the ordinary `aether-local-runtime-v2/snapshots` store or a localStorage/memory fallback for private keys.
+The M2 key store is implemented as `IndexedDBSecureKeyStore` in [`src/core/secure-key-store.js`](../src/core/secure-key-store.js). It uses the separate database `aether-secure-keyring-v1` with `keys` and public-only `lifecycle` object stores. Database version 2 upgrades a v1 database by creating the lifecycle store and migrating only public markers in the upgrade transaction; it never uses the ordinary `aether-local-runtime-v2/snapshots` store or a localStorage/memory fallback for private keys.
 
 The adapter:
 
 1. stores non-extractable identity (`ECDSA P-256`) and device (`ECDH P-256`) `CryptoKey` objects in the dedicated IndexedDB key store;
 2. stores public SPKI, SHA-256 fingerprint, generation, status, `scopeId`, device/role identifiers and bounded non-secret timestamps/failure categories;
 3. never enumerates private handles in returned results and never serializes a private key into JSON, localStorage, an ordinary snapshot, a backup, a URL, a log or diagnostics;
-4. exposes explicit creation and lifecycle reconciliation hooks; a key result never enables synchronization or grants authorization by itself;
-5. fails closed for missing, corrupt, revoked, unavailable, non-extractable-check failures, transaction, connection, quota and permission/private-mode failures;
-6. retains a public-only lifecycle marker so a missing identity cannot be silently regenerated or replaced; and
+4. exposes explicit creation/retrieval, local generation rotation, invalidation, revocation, deletion and lifecycle reconciliation hooks; a key result never enables synchronization or grants authorization by itself;
+5. fails closed for missing, corrupt, invalidated, revoked, unavailable, non-extractable-check failures, transaction, connection, quota and permission/private-mode failures;
+6. retains a public-only lifecycle marker or deletion tombstone so a missing, invalidated or deleted identity cannot be silently regenerated or replaced; and
 7. exposes only redacted diagnostics and explicitly does not assert hardware-backed storage.
+
+Local key-store lifecycle semantics are explicit: `available` is usable; `invalidated` removes the private handle and requires recovery; `revoked` is terminal and retains only public status; and `recovery-required` blocks use or replacement. `rotateKey()` creates a distinct generation in one read/write transaction, then marks the prior local record revoked. `deleteKey()` removes the key record but keeps a public `KEY_DELETED` recovery tombstone, so deletion does not become an unreviewed identity replacement. These are local storage primitives, not the later authenticated protocol rotation, enrollment or session-closure state machine.
 
 M2 is repository-local evidence using Node Web Crypto and `fake-indexeddb`. It does not establish browser restart behavior, private-mode/quota behavior on target browsers, hardware-backed security, physical-device support, interoperability, deployment security or external review. Ordinary AETHER snapshots and backups remain unencrypted at rest and outside this E2EE boundary.
 
