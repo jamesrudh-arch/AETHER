@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "205e6247c538e22f4e5ab31c8eb9d1098a4af41d",
+  "latest_verified_commit": "125bd2456fc199e639e9cb5645f009c562e3fe41",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -20,10 +20,10 @@
     "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
     "head_sha": "205e6247c538e22f4e5ab31c8eb9d1098a4af41d"
   },
-  "working_tree": "M4_BROWSER_PREFLIGHT_BLOCKED_REVIEW_PACKAGE_PREPARED",
+  "working_tree": "M4_FINAL_CLOSURE_NOT_ACCEPTED_EXTERNAL_DEPENDENCIES_REMAIN",
   "execution_status": "PARTIALLY_VERIFIED",
-  "active_workstream": "authenticated-sync-durable-local-outbox",
-  "current_task": "Execute remaining M4 acceptance without changing the approved local implementation: run real browser/device B1-B6 where infrastructure exists, record exact blockers otherwise, and prepare but do not claim independent C1-C4 review. Preserve the 167-test regression baseline, 408 requirements, Phase 4A authority, local-only boundary and explicit hardware non-claim.",
+  "active_workstream": "authenticated-sync-durable-local-outbox-final-closure",
+  "current_task": "Close M4 without restarting completed work: record that browser installation is blocked by the authorized network policy, retain physical iOS and independent-review blockers, preserve all local PASS evidence and stop until the exact external dependencies are supplied.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -69,7 +69,9 @@
     "Implemented M3 in-process authenticated session endpoints in src/core/secure-session.js with strict hello/proof/finished validation, M2 identity/device outcome mapping, explicit authorization callbacks, fresh ephemeral agreement, encrypted finished confirmation, lifecycle/replay ownership, redacted snapshots and 13 adversarial/lifecycle fixtures in tests/secure-session.test.mjs.",
     "Implemented the owner-approved M4 closure in src/core/encrypted-outbox.js: required database-version-2 opening and v1-to-v2 decrypt/re-encrypt migration with atomic completion marker, tombstone/unknown-field handling and fail-closed legacy retention; both-success concurrent deletion semantics; diagnostics for migration/version boundaries; and two closure fixtures while preserving the original 167-test regression baseline.",
     "Built and executed the audit-only M4 browser acceptance harness in scripts/m4-browser-acceptance.mjs; preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 recorded missing Playwright browser binaries, ADB/xcrun and named physical devices, so B1-B6 remain BLOCKED without fake-browser substitution.",
-    "Prepared docs/M4_INDEPENDENT_REVIEW_PACKAGE.md with exact committed source/test hashes, C1-C4 review questions, independence requirements and signed-report format; no reviewer approval or signature was invented."
+    "Prepared docs/M4_INDEPENDENT_REVIEW_PACKAGE.md with exact committed source/test hashes, C1-C4 review questions, independence requirements and signed-report format; no reviewer approval or signature was invented.",
+    "Performed the one-time browser installability assessment at evidence commit 2cb3429829c8a84a17f9e6957cc739b958813b76: npm registry access works, but Playwright Chromium 1255 and companion artifacts resolve to unauthorized download hosts; no disallowed-host download or repeated preflight was performed.",
+    "Recorded the consolidated M4 final acceptance closure in docs/M4_FINAL_ACCEPTANCE_CLOSURE.md: M4 remains not accepted, PR #1 remains open/unmerged, B1-B6 remain BLOCKED and C1-C4 remain UNVERIFIED."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -189,7 +191,9 @@
     "m4_targeted": "PASS: node --test tests/encrypted-outbox.test.mjs returned 11 passed, 0 failed; npm test returned 169 passed, 0 failed, preserving the 167-test regression baseline.",
     "post_m4_gate_run": "PASS: node --test tests/encrypted-outbox.test.mjs (11/11); npm test (169/169, original 167-test regression baseline green); npm run check; npm run build (32 deployable files); npm run requirements (408 requirements); npm run phase35:package (50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED); npm audit --omit=dev --audit-level=high (0 vulnerabilities); git diff --check.",
     "m4_browser_preflight": "BLOCKED: scripts/m4-browser-acceptance.mjs --preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 found no installed Playwright Chromium/Firefox/WebKit executable, no adb, no xcrun/iOS simulator and no named physical iPhones; artifact docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json records B1-B6.",
-    "m4_independent_review_package": "PREPARED / NOT PERFORMED: docs/M4_INDEPENDENT_REVIEW_PACKAGE.md fixes the exact commit, SHA-256 review set, C1-C4 scope and report format; reviewer identity, signature and findings are absent."
+    "m4_independent_review_package": "PREPARED / NOT PERFORMED: docs/M4_INDEPENDENT_REVIEW_PACKAGE.md fixes the exact commit, SHA-256 review set, C1-C4 scope and report format; reviewer identity, signature and findings are absent.",
+    "m4_browser_installability": "BLOCKED_BY_AUTHORIZED_NETWORK_POLICY: Playwright 1.65.2 dry-run requires cdn.playwright.dev and playwright.download.prss.microsoft.com; @playwright/browser-chromium@1.65.2 from registry.npmjs.org is only a 15,615-byte installer wrapper and contains no browser binary. No disallowed-host download or repeated preflight was performed.",
+    "m4_final_acceptance_closure": "NOT ACCEPTED: docs/M4_FINAL_ACCEPTANCE_CLOSURE.md records the final requirement-level matrix, exact external dependencies, independent-review appointment requirements and no-merge decision."
   },
   "runtime_evidence": [
     {
@@ -359,6 +363,15 @@
         "fake-indexeddb and Node Web Crypto do not establish target-browser restart, quota/private-mode, physical-device, hardware-backed or external-review evidence",
         "ordinary AETHER snapshots remain unencrypted at rest; M2 does not encrypt them"
       ]
+    },
+    {
+      "scope": "M4 final acceptance closure",
+      "status": "NOT ACCEPTED",
+      "observations": [
+        "browser installation blocked by authorized network policy; no genuine browser case ran",
+        "no physical iOS/Safari environment is available",
+        "independent C1-C4 reviewer is not assigned and no signed report exists"
+      ]
     }
   ],
   "environment_findings": {
@@ -374,7 +387,14 @@
     "physical_iphone_16": false,
     "configured_remote_provider": false,
     "authorized_github_codespace": false,
-    "authorized_github_runner_inventory": "unavailable: GitHub API returned 403 Resource not accessible by integration"
+    "authorized_github_runner_inventory": "unavailable: GitHub API returned 403 Resource not accessible by integration",
+    "playwright_registry_access": true,
+    "playwright_download_hosts_outside_allowlist": [
+      "cdn.playwright.dev",
+      "playwright.download.prss.microsoft.com"
+    ],
+    "browser_installability": "BLOCKED_BY_AUTHORIZED_NETWORK_POLICY",
+    "physical_ios_acceptance": "UNAVAILABLE"
   },
   "failed_operations_and_repairs": [
     {
@@ -405,7 +425,9 @@
     "Authenticated sync has no production network transport, enrollment service, M5 offline/reconnection recovery, M6 production authorization, authenticated protocol rotation/recovery implementation or independent security review; M1/M2/M3/M4 are local contracts only. M2/M4 browser/device persistence, private/quota/termination behavior and cross-process/interoperability remain unverified.",
     "No authorized Playwright Chromium/Firefox/WebKit browser executable is installed in the current environment; browser/device B1-B6 cannot run.",
     "No adb, xcrun/iOS simulator, or physical iPhone 13 mini/iPhone 16 is available for named-device acceptance.",
-    "Independent C1-C4 reviewer is not assigned; the review package is prepared but no approval/signature exists."
+    "Independent C1-C4 reviewer is not assigned; the review package is prepared but no approval/signature exists.",
+    "Playwright browser installation is blocked by the authorized network policy: the npm registry is reachable but required browser artifacts are hosted outside the allowlist; no disallowed-host download was attempted.",
+    "The consolidated M4 final acceptance decision remains NOT ACCEPTED because B1-B6 are BLOCKED and C1-C4 are UNVERIFIED."
   ],
   "external_requirements": [
     "Authorized Chromium-family browser with genuine WebGPU adapter/device and DevTools/network export (already satisfied only by preserved external runs).",
@@ -425,7 +447,10 @@
     "Authorized persistent-profile browser run and private/incognito context for B1/B2.",
     "Controlled native quota-pressure and attributable browser/OS eviction mechanism for B3/B4.",
     "Real browser context/process termination capability for B5.",
-    "Independent qualified cryptographic/protocol reviewer with conflict disclosure and signed C1-C4 report."
+    "Independent qualified cryptographic/protocol reviewer with conflict disclosure and signed C1-C4 report.",
+    "Pre-seeded matching Playwright Chromium 1255 cache or authorized access to cdn.playwright.dev and playwright.download.prss.microsoft.com.",
+    "Authorized physical iOS/Safari/PWA operator environment for named-device acceptance.",
+    "Named independent qualified reviewer, conflict disclosure, exact source-hash verification and signed C1-C4 report."
   ],
   "evidence_references": [
     "PHASE3_5_AUDIT.md",
@@ -475,10 +500,11 @@
     "scripts/m4-browser-acceptance.mjs",
     "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
     "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md",
-    "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md"
+    "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
+    "docs/M4_FINAL_ACCEPTANCE_CLOSURE.md"
   ],
   "secrets_present": false,
-  "next_operation": "Supply an authorized real browser runtime and supported device access, then run scripts/m4-browser-acceptance.mjs against commit 125bd2456fc199e639e9cb5645f009c562e3fe41. Assign an independent qualified cryptographic/protocol reviewer and obtain a signed C1-C4 report. Do not substitute fake-indexedDB, claim hardware backing or production E2EE, start M5/M6, or merge PR #1.",
+  "next_operation": "Stop M4 acceptance execution in this environment. Await either a pre-seeded Playwright Chromium 1255 cache or authorization for the exact Playwright download hosts, an authorized physical iOS/Safari environment, and appointment of an independent qualified C1-C4 reviewer with conflict disclosure and signed report. Do not rerun the preflight, repeat passed local tests, modify M5/M6 scope, claim hardware backing or production E2EE, or merge PR #1.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -521,7 +547,7 @@
     "restart_recovery": true
   },
   "date": "2026-12-05",
-  "latest_verified_implementation_commit": "205e6247c538e22f4e5ab31c8eb9d1098a4af41d",
+  "latest_verified_implementation_commit": "125bd2456fc199e639e9cb5645f009c562e3fe41",
   "latest_genuine_acceptance_commit": "c2f11cf",
   "phase35_matrix": {
     "path": "docs/PHASE3_5_REQUIREMENT_MATRIX.json",
@@ -538,7 +564,7 @@
     }
   },
   "engineering_status": "PHASE 3.5/4A COMPLETE; AUTHENTICATED SYNC M1 CRYPTO + M2 KEY STORE + M3 SESSION + M4 LOCAL ENCRYPTED OUTBOX AUTOMATED TESTED",
-  "external_acceptance_status": "PARTIALLY VERIFIED",
+  "external_acceptance_status": "NOT ACCEPTED: B1-B6 BLOCKED; C1-C4 UNVERIFIED",
   "phase35_disposition": "AETHER engineering and repository-solvable acceptance work are complete through the Phase 4A local milestone and authenticated-sync M1/M2/M3/M4 contracts; physical-device/provider acceptance remains open, and production transport/E2EE remains unapproved pending review.",
   "phase4a": {
     "status": "AUTOMATED TESTED",
@@ -601,7 +627,7 @@
     "local_encrypted_outbox_migration": "REQUIRED AND LOCALLY VERIFIED: supported v1 records migrate forward on open; failure leaves legacy records available for retry; browser/device upgrade evidence remains BLOCKED.",
     "local_encrypted_outbox_concurrent_delete": "APPROVED AND LOCALLY VERIFIED: both racing callers receive successful deleted outcomes when the final state is a valid tombstone; no remote-delivery claim.",
     "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation.",
-    "browser_device_acceptance": "BLOCKED: preflight artifact docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json; no real browser/device result exists.",
-    "independent_review": "UNVERIFIED: package prepared at docs/M4_INDEPENDENT_REVIEW_PACKAGE.md; no reviewer assigned or signed report."
+    "browser_device_acceptance": "BLOCKED: exact Playwright browser artifacts require unauthorized download hosts; no physical iOS/Safari environment; existing preflight artifact remains the sole browser run.",
+    "independent_review": "UNVERIFIED: docs/M4_INDEPENDENT_REVIEW_PACKAGE.md is prepared, but no independent reviewer is assigned and no signed C1-C4 report exists."
   }
 }

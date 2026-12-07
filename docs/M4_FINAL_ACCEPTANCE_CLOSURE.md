@@ -1,0 +1,123 @@
+# M4 final acceptance closure report
+
+- **Decision date:** 5 December 2026 UTC
+- **Branch:** `arena/525782f8-aether`
+- **Starting remote HEAD:** `2cb3429829c8a84a17f9e6957cc739b958813b76`
+- **Last implementation commit:** `125bd2456fc199e639e9cb5645f009c562e3fe41`
+- **Pull request:** #1 — open and unmerged
+- **Decision:** **M4 NOT ACCEPTED**
+- **Merge decision:** **Do not merge PR #1**
+
+This is the consolidated closure report requested after the existing one-time browser preflight and review-package preparation. It is not a new audit plan and does not restart M4. No M5/M6, transport, enrollment, authorization, hardware-backed-security or production-E2EE scope was added.
+
+## 1. Browser installation determination
+
+The environment has Playwright `1.65.2` and can reach `registry.npmjs.org`. That does not provide a browser runtime:
+
+- `./node_modules/.bin/playwright install --dry-run chromium` resolves Chrome for Testing `1255` to `https://cdn.playwright.dev/...` and companion ffmpeg artifacts to `cdn.playwright.dev` or `playwright.download.prss.microsoft.com`.
+- Those download hosts are outside the authorized outbound host list for this environment.
+- The npm package `@playwright/browser-chromium@1.65.2` is only a `15,615`-byte installer wrapper and contains no browser binary.
+- No Chromium, Chrome, Firefox or WebKit executable exists in the recorded local inventory.
+- No disallowed-host download was attempted.
+- The browser acceptance preflight was not repeated.
+
+**Exact infrastructure dependency:** either provide the matching Playwright Chromium `1255` cache at `/home/user/.cache/ms-playwright/chromium-1255` with its required companion artifacts, or authorize access to `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` in an approved environment. The detailed recorded assessment is in `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json` and `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md`.
+
+No browser acceptance case genuinely ran. The existing preflight artifact remains the sole harness run and records B1-B6 as BLOCKED. No fake browser API, fake IndexedDB, Node-only Web Crypto, device emulation or artificial storage clearing was promoted to acceptance evidence.
+
+## 2. Physical iOS/Safari determination
+
+No genuine physical iOS/Safari environment is available:
+
+- `adb`: unavailable;
+- `xcrun`: unavailable;
+- `ios-deploy`: unavailable;
+- iOS simulator: unavailable;
+- physical iPhone 13 mini: unavailable;
+- physical iPhone 16: unavailable.
+
+Desktop Playwright profiles cannot satisfy named-device coverage. The exact dependency is an authorized operator with the required physical device(s), Safari/PWA access, a stable origin and permission to capture the browser version, device model, profile mode, timestamps and redacted storage observations. Until that exists, B6 and affected named-device coverage remain BLOCKED.
+
+## 3. Independent review readiness
+
+The existing package at `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md` is ready for external execution but is not a review result.
+
+The outstanding owner action is to appoint a named reviewer who:
+
+1. did not author the M1-M4 implementation, fixtures or acceptance evidence;
+2. discloses organizational, financial and prior-review conflicts;
+3. has relevant cryptographic/protocol and Web Crypto/IndexedDB security expertise;
+4. verifies the exact source and test SHA-256 hashes in the package;
+5. reviews implementation commit `125bd2456fc199e639e9cb5645f009c562e3fe41` rather than an unrecorded working tree;
+6. completes C1, C2, C3 and C4, including independent vectors or reference calculations where requested;
+7. records findings, severity, limitations, residual risk, remediation and retest requirements; and
+8. signs and dates the report using the package's required format.
+
+No reviewer is assigned. No independent report, signature, approval or finding disposition exists. Internal tests, owner decisions and this agent's package preparation cannot satisfy C1-C4.
+
+## 4. Final requirement-level matrix
+
+`FAIL` has no current rows. `PASS` rows are limited to the repository-local or explicitly approved M4 boundary; they do not promote browser/device or independent-review rows.
+
+| ID | Requirement | Status | Remaining dependency or boundary |
+|---|---|---|---|
+| M4-01 | Dedicated durable local record store separate from ordinary snapshots | PASS | Local evidence; no browser durability claim beyond B1. |
+| M4-02 | Structured records with stable bounded IDs, metadata, schema and key generation | PASS | Local evidence. |
+| M4-03 | Payload encrypted before persistence with authenticated encryption | PASS | Local evidence; no production E2EE claim. |
+| M4-04 | Authenticated metadata binding prevents cross-record substitution | PASS | Local evidence; C3 remains independently unverified. |
+| M4-05 | Corruption detection and integrity validation | PASS | Local evidence; C1-C3 remain independently unverified. |
+| M4-06 | M2 device-key boundary is authoritative | PASS | Local evidence; C1 remains independently unverified. |
+| M4-07 | Explicit local key lifecycle; no M3 ephemeral session secret as permanent key | PASS | Local evidence; C1/C2 remain independently unverified. |
+| M4-08 | Missing, unavailable, invalidated, revoked, recovery-required and deleted keys fail closed | PASS | Local evidence; C1/C4 remain independently unverified. |
+| M4-09 | Required local outbox states are explicit | PASS | Local evidence. |
+| M4-10 | Local acknowledgement is not remote delivery | PASS | Local-only boundary; transport is not implemented. |
+| M4-11 | Atomic/interruption-safe encrypted writes | PASS | PASS only at the fake-IndexedDB/local contract boundary; B5 remains BLOCKED. |
+| M4-12 | Bounded resources and local quota/exhaustion handling | PASS | Logical/local evidence; B3 native browser quota remains BLOCKED. |
+| M4-13 | Duplicate insertion and concurrent operations are guarded/idempotent | PASS | Local two-adapter deletion evidence; browser cross-tab evidence remains BLOCKED. |
+| M4-14 | Malformed/corrupt records fail closed | PASS | Local evidence. |
+| M4-15 | Restart/reload and M4 schema compatibility | PASS | Local v1-to-v2 migration evidence; browser/device durability remains BLOCKED. |
+| M4-16 | Idempotent deletion and stable-ID tombstones | PASS | Local concurrent-deletion evidence; cross-browser/tab evidence remains BLOCKED. |
+| M4-17 | Sensitive plaintext is not copied into ordinary state/export | PASS | Local/source-boundary evidence. |
+| M4-18 | Phase 4A policy and export authority remain unchanged | PASS | Scope boundary preserved. |
+| M4-19 | No network, enrollment or background transmission | PASS | Scope boundary preserved; no transport claim. |
+| M4-20 | M5 offline/reconnection, receipts and remote operation acceptance | UNVERIFIED | Intentionally deferred to M5; do not implement in this closure. |
+| M4-21 | M6 production transport, authorization, enrollment and deployment | UNVERIFIED | Intentionally deferred to M6; do not implement in this closure. |
+| M4-22 | Browser private-mode, native quota, termination and named-device persistence | BLOCKED | Real browser runtime, native quota/eviction environment and named physical iOS access are unavailable. |
+| M4-23 | Hardware-backed protection and independent security review | UNVERIFIED | Hardware is explicitly unclaimed; independent C1-C4 review has not been performed. |
+| M4-24 | Production end-to-end encryption claim | UNVERIFIED | Not claimed and not authorized by M4. |
+| B1 | Durable keys/ciphertext survive supported-browser reload/restart | BLOCKED | Matching Playwright Chromium runtime/cache and stable persistent profile. |
+| B2 | Private/incognito behavior fails honestly without ordinary-storage fallback | BLOCKED | Matching real browser plus owner-approved policy for private-profile success/ephemeral lifetime or rejection. |
+| B3 | Native browser quota exhaustion has no plaintext/false-durability failure | BLOCKED | Real browser with controlled native quota pressure and captured quota/storage results. |
+| B4 | Browser/OS eviction is detected rather than treated as durable success | BLOCKED | Attributable platform eviction event and pre/post storage evidence; clearing storage is not sufficient. |
+| B5 | Real interruption during persistence is atomic and recoverable | BLOCKED | Matching real browser, persistent profile and permission to close the context/process at the harness boundary. |
+| B6 | Browser/device evidence is reproducible without changing the 167-test baseline | BLOCKED | Browser manifest plus authorized physical iPhone/Safari evidence for named-device coverage; baseline remains preserved. |
+| C1 | Independent review of M2-derived key handling and lifecycle binding | UNVERIFIED | Named independent qualified reviewer, hash verification and signed C1 report. |
+| C2 | Independent review of HKDF context separation and rotation | UNVERIFIED | Same reviewer requirements plus independent vectors/reference calculations and signed C2 report. |
+| C3 | Independent review of AES-GCM, AAD and nonce construction | UNVERIFIED | Same reviewer requirements plus cryptographic analysis/negative vectors and signed C3 report. |
+| C4 | Independent review of rotation, revocation, deletion and recovery interactions | UNVERIFIED | Same reviewer requirements plus lifecycle/migration/deletion analysis and signed C4 report. |
+| H1 | Hardware-backed protection treated as an M4 requirement or non-claim | UNVERIFIED | Owner decision is recorded as an explicit non-claim; no hardware-backed PASS may be reported. |
+| H2 | Platform evidence for any future hardware claim | BLOCKED | Physical device/vendor evidence and independent platform review would be required for a future claim; this is not an M4 prerequisite. |
+| S1 | Owner approves forward migration as M4 scope | PASS | Owner decision recorded. |
+| S2 | Versioned v1-to-v2 transformation and cryptographic compatibility defined | PASS | Local implementation and focused evidence recorded. |
+| S3 | Migration is atomic, idempotent, interruption-safe and fail-closed | PASS | Local focused evidence recorded; browser interruption remains B5. |
+| S4 | v1-only fail-closed boundary accepted instead of migration | PASS | Not selected; required migration policy remains in force. |
+| D1 | Owner approves concurrent deletion semantics | PASS | Both-success tombstone policy recorded. |
+| D2 | Selected deletion race policy implemented and tested | PASS | Local two-adapter evidence recorded; browser scheduling remains external. |
+
+## 5. Remaining external dependencies and owner actions
+
+| Dependency | Resolves | Exact action required |
+|---|---|---|
+| Matching Playwright browser artifacts | B1, B2, B3, B5 and desktop portion of B6 | Supply Chromium 1255 and companion artifacts in the approved environment, or authorize the exact Playwright download hosts. Then run the existing harness once; do not substitute a mock. |
+| Native storage-pressure environment | B3 | Provide a real browser profile where native IndexedDB quota/pressure can be observed and captured. A large logical fill without a browser-confirmed quota event is not a PASS. |
+| Attributable eviction environment | B4 | Provide a supported browser/OS scenario that genuinely evicts the origin and permits pre/post inventory evidence. Do not clear storage by script and call it eviction. |
+| Physical iOS/Safari access | B6 and named-device portion of M4-22 | Provide the required physical iPhone/Safari or PWA operator environment and capture device/profile/origin/timestamp metadata. Desktop device emulation is insufficient. |
+| Private-mode acceptance policy | B2 | Owner must classify the observed private-context behavior as the accepted fail-closed/rejection or ephemeral-lifetime policy before B2 can become PASS. |
+| Independent reviewer appointment | C1-C4 and the review portion of M4-23 | Appoint a qualified independent reviewer, obtain conflict disclosure, verify the package hashes, receive the signed C1-C4 report, and remediate/retest any critical or high findings. |
+| Later milestones | M4-20, M4-21 and any production E2EE claim | Keep these requirements deferred to M5/M6. Do not resolve them by expanding this branch's M4 scope. |
+
+## Final disposition
+
+M4 remains **NOT ACCEPTED** because the mandatory browser/device rows B1-B6 are BLOCKED and the independent review rows C1-C4 are UNVERIFIED. There is no known M4 behavior marked FAIL, and all previously recorded local PASS results remain preserved. The branch is at a clean, pushed evidence-only closure state; PR #1 must remain open and unmerged.
+
+No further M4 acceptance execution should occur in this environment until at least the matching browser runtime/cache, the required physical-device access and an appointed independent reviewer become available. Hardware-backed protection remains **not asserted**, and production E2EE, transport, enrollment, authorization, M5 and M6 remain **not claimed**.

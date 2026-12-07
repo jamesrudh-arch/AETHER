@@ -6,6 +6,7 @@ Implementation: [`../src/core/encrypted-outbox.js`](../src/core/encrypted-outbox
 Fixtures: [`../tests/encrypted-outbox.test.mjs`](../tests/encrypted-outbox.test.mjs)
 Browser evidence: [`M4_BROWSER_ACCEPTANCE_EVIDENCE.md`](M4_BROWSER_ACCEPTANCE_EVIDENCE.md)
 Independent review package: [`M4_INDEPENDENT_REVIEW_PACKAGE.md`](M4_INDEPENDENT_REVIEW_PACKAGE.md)
+Final closure report: [`M4_FINAL_ACCEPTANCE_CLOSURE.md`](M4_FINAL_ACCEPTANCE_CLOSURE.md)
 Related ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
 
 ## Status vocabulary
@@ -56,7 +57,7 @@ These decisions do not close the separate browser/device or independent-review e
 
 ## Current external/review evidence
 
-- **B1-B6:** **BLOCKED**. The real-browser harness was executed in preflight mode, found no installed Playwright browser executable, no ADB/xcrun tooling and no named physical iPhones. See `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json`.
+- **B1-B6:** **BLOCKED**. The real-browser harness was executed once in preflight mode and found no installed Playwright browser executable, no ADB/xcrun tooling and no named physical iPhones. The one-time installability assessment also found that the required Playwright artifacts resolve to unauthorized download hosts; no preflight was repeated. See `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json` and `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`.
 - **C1-C4:** **UNVERIFIED**. The exact-commit review package, source hashes, questions and signed-report format are prepared. No independent reviewer, signature or finding disposition exists. See `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md`.
 - **Hardware:** **NOT ASSERTED**. The owner decision remains that hardware-backed protection is not an M4 requirement; no hardware-backed claim is made.
 

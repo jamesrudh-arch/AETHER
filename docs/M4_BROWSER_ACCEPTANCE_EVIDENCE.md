@@ -35,6 +35,22 @@ Observed infrastructure:
 
 The preflight artifact records **B1-B6 as BLOCKED**. No fake-IndexedDB, Node Web Crypto or device-emulation result was promoted to browser/device evidence.
 
+## Browser installation capability assessment
+
+A one-time capability assessment was performed on 5 December 2026 against evidence commit `2cb3429829c8a84a17f9e6957cc739b958813b76`; the browser acceptance preflight was not repeated.
+
+- The npm registry is reachable and Playwright `1.65.2` is installed.
+- `playwright install --dry-run chromium` resolves the required Chrome for Testing `1255` artifact to `cdn.playwright.dev`, with ffmpeg fallbacks at `cdn.playwright.dev` and `playwright.download.prss.microsoft.com`.
+- The authorized outbound hosts are limited to GitHub, npm registry and PyPI hosts; the Playwright download hosts are not authorized in this environment.
+- The npm `@playwright/browser-chromium@1.65.2` package is only a small installer wrapper (`15,615` unpacked bytes) containing `install.js` and JavaScript metadata, not a browser binary.
+- Therefore the browser cannot legitimately be installed from the currently authorized network. No disallowed-host download was attempted.
+
+**Exact dependency:** provide the matching Playwright Chromium 1255 cache at `/home/user/.cache/ms-playwright/chromium-1255` and companion artifacts, or authorize `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` in the approved environment. This is an infrastructure blocker, not a browser acceptance result.
+
+## Physical iOS availability
+
+No genuine physical iOS/Safari environment is available in this workspace. The recorded inventory has no `adb`, `xcrun`, `ios-deploy`, iOS simulator, physical iPhone 13 mini or physical iPhone 16. Desktop Playwright profiles cannot satisfy named-device coverage. The exact dependency for device-specific evidence is an authorized operator with the named physical device(s), Safari/PWA access, a stable origin and permission to capture the browser/device manifest and raw redacted observations.
+
 ## Requirement-by-requirement result
 
 | Requirement | Status | Actual evidence or missing dependency |

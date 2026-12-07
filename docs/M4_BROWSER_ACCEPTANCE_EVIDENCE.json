@@ -55,5 +55,52 @@
       "status": "BLOCKED",
       "reason": "Browser/device evidence was not produced; local regression evidence is not substituted."
     }
+  },
+  "installationAssessment": {
+    "assessmentDate": "2026-12-05",
+    "assessmentCommit": "2cb3429829c8a84a17f9e6957cc739b958813b76",
+    "playwright": "1.65.2",
+    "npmRegistry": {
+      "accessible": true,
+      "package": "@playwright/browser-chromium@1.65.2",
+      "unpackedSizeBytes": 15615,
+      "containsBrowserBinary": false,
+      "observedContents": [
+        "index.js",
+        "install.js",
+        "package.json",
+        "README.md",
+        "index.mjs",
+        "index.d.ts",
+        "LICENSE",
+        "NOTICE"
+      ]
+    },
+    "installDryRun": {
+      "command": "./node_modules/.bin/playwright install --dry-run chromium",
+      "chromiumDownloadUrl": "https://cdn.playwright.dev/builds/cft/159.0.8154.6/linux64/chrome-linux64.zip",
+      "headlessShellDownloadUrl": "https://cdn.playwright.dev/builds/cft/159.0.8154.6/linux64/chrome-headless-shell-linux64.zip",
+      "ffmpegDownloadUrls": [
+        "https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip",
+        "https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip",
+        "https://cdn.playwright.dev/builds/ffmpeg/1013/ffmpeg-linux.zip"
+      ]
+    },
+    "authorizedOutboundHosts": [
+      "github.com",
+      "codeload.github.com",
+      "api.github.com",
+      "registry.npmjs.org",
+      "pypi.org",
+      "files.pythonhosted.org"
+    ],
+    "requiredDownloadHostsOutsideAllowlist": [
+      "cdn.playwright.dev",
+      "playwright.download.prss.microsoft.com"
+    ],
+    "status": "BLOCKED_BY_AUTHORIZED_NETWORK_POLICY",
+    "realBrowserInstallAttempted": false,
+    "reason": "The npm registry is reachable, but the registry package is only the Playwright installer wrapper. The required browser and ffmpeg artifacts resolve to hosts outside the authorized outbound allowlist. No disallowed-host download was attempted and no browser acceptance preflight was repeated.",
+    "exactResolution": "Provide the matching Playwright Chromium 1255 browser cache at /home/user/.cache/ms-playwright/chromium-1255 (and required companion artifacts), or authorize access to the exact Playwright download hosts in the approved environment."
   }
 }
