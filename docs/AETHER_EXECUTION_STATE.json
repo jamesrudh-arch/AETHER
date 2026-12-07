@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "d6f571c",
+  "latest_verified_commit": "89634a83d00b8058788c2d0da35517e83954f779",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -18,12 +18,12 @@
     "merge_state": "OPEN_UNMERGED",
     "latest_recorded_pr_workflow": 47774119008,
     "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
-    "head_sha": "3247bc95dcca2cd2a0b29886d8aa3585797df74d"
+    "head_sha": "89634a83d00b8058788c2d0da35517e83954f779"
   },
-  "working_tree": "AETHER_CLEANUP_IN_PROGRESS",
+  "working_tree": "CLEAN_AETHER_ONLY_PHASE4A_STOPPING_POINT",
   "execution_status": "PARTIALLY_VERIFIED",
-  "active_workstream": "aether-contamination-cleanup",
-  "current_task": "Remove the unrelated trading slice and restore the last genuine AETHER stopping point; preserve AETHER intelligence, memory, agency, perception, Phase 3.5 evidence and Phase 4A local-only synchronization.",
+  "active_workstream": "phase4a-local-sync-stopping-point",
+  "current_task": "AETHER contamination cleanup is complete. Hold at the Phase 4A local-only synchronization milestone while the next authenticated transport/end-to-end-encryption design receives separate review and authorization.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -56,13 +56,14 @@
     "Made the research Today field derive from the current UTC date instead of a stale hardcoded date.",
     "Repaired the genuine WebLLM acceptance harness to wait for durable task.started state and verify running/verifying persistence before browser reload recovery.",
     "Added a separate actionable Phase 3.5 external acceptance register covering device, sensor, vision, storage, termination, resource and remote-provider gates.",
-    "Added a Phase 4 readiness handoff that preserves canonical workstream dependencies and the no-unapproved-external-side-effect restriction.",
+    "Added a Phase 4 readiness handoff that preserves canonical workstream dependencies and the paper-trading-only restriction.",
     "Confirmed the repaired genuine WebLLM restart-recovery workflow on push run 47707574234; raw evidence is committed at docs/real-webllm-evidence/47707574234/.",
     "Formally separated Phase 3.5 engineering completion from full external acceptance and refreshed the external register and Phase 4 readiness handoff.",
     "Added Phase 4A versioned local-only synchronization contracts for identities, records, revisions, tombstones, corrections, conflicts, consent, key lifecycle, operations, exports and migration metadata.",
     "Added deterministic conflict/merge behavior with matching idempotency, stale/concurrent/deletion/correction conflicts, explicit approved resolution, tombstone resurrection prevention and correction supersession.",
     "Added explicit consent/key lifecycle gates, disabled-by-default authorization, key-free diagnostics/exports, interrupted-operation recovery and migration rollback states.",
-    "Added 14 behavior-driven (124-suite regression) Phase 4A contract fixtures, prohibited-infrastructure guard, ADR, verification record and canon traceability mappings."
+    "Added 14 behavior-driven (124-suite regression) Phase 4A contract fixtures, prohibited-infrastructure guard, ADR, verification record and canon traceability mappings.",
+    "Removed the unrelated Phase 5 trading implementation, fixtures, records and contaminated status claims without transferring them into AETHER; preserved the canonical DY-TRADES separation and general paper-only/no-live-financial-execution safety boundaries. See docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -111,7 +112,7 @@
     "npm_ci": "PASS: dependency tree installed from package-lock.json; 0 vulnerabilities reported by install audit",
     "npm_audit": "PASS: 0 vulnerabilities",
     "npm_test": "PASS: 124 passed, 0 failed after AETHER-only cleanup.",
-    "npm_run_check": "PASS: includes src/core/sync.js",
+    "npm_run_check": "PASS: syntax checks for the AETHER runtime and current scripts.",
     "npm_run_build": "PASS: 28 deployable shell/module files; 408 canon requirements synchronized.",
     "npm_run_requirements": "PASS: 408 requirements; canon SHA a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2 synchronized",
     "npm_run_phase35_matrix": "PASS: 408 reviewed rows; 50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED",
@@ -124,12 +125,12 @@
     "github_webllm_harness_repair": "CONFIRMED: scripts/real-webllm-e2e.mjs waits for task.started, verifies the persisted task is running/verifying before reload, and requires task.recovery_required after reload.",
     "github_webllm_push_47707574234": "PASS: repaired genuine WebLLM browser job completed on authorized macOS 15 arm64 with real WebGPU/model/inference/continuity, durable restart recovery, model reload lifecycle and evidence persistence; committed evidence is docs/real-webllm-evidence/47707574234/evidence.json.",
     "github_webllm_pr_47707578302": "PASS: matching pull_request browser job completed the genuine WebLLM route for merge commit 3d780a7.",
-    "github_webllm_pr_47708548336": "ACTION_REQUIRED: historical pull_request-triggered workflow for evidence commit e03589f was not run to a browser job; later push run 47773449283 passed, and current PR metadata head b96c067 remains OPEN with an empty check rollup and mergeStateStatus UNKNOWN.",
+    "github_webllm_pr_47708548336": "ACTION_REQUIRED: historical pull_request-triggered workflow for evidence commit e03589f was not run to a browser job; later push run 47773449283 passed. Historical PR metadata is retained for provenance only; the current AETHER-only cleanup was validated at 89634a83d00b8058788c2d0da35517e83954f779.",
     "phase4a_sync": "PASS: 14 sync contract fixtures; full suite 124 passed; default-disabled policy, explicit consent/key gates, invalid transitions, deterministic merge/conflicts, tombstones, corrections, export integrity, migration/operation recovery and prohibited-path guard",
     "phase4a_boundary": "PASS: source guard found no transport, connector, browser credential or external side-effect path in src/core/sync.js.",
     "github_webllm_push_47773449283": "PASS: push run completed the genuine WebLLM browser job on the authorized macOS arm64 route, persisted raw acceptance evidence and committed docs/real-webllm-evidence/47773449283/evidence.json plus final.png; this remains desktop evidence only.",
     "github_webllm_pr_47773457531": "PASS: matching pull_request run for implementation head f26443b completed the genuine WebLLM browser job.",
-    "github_webllm_pr_47774119008": "ACTION_REQUIRED: pull_request run for evidence head c2f11cf had no browser job; current skip-CI metadata head b96c067 has an empty check rollup and GitHub mergeStateStatus UNKNOWN.",
+    "github_webllm_pr_47774119008": "ACTION_REQUIRED: historical pull_request run for evidence head c2f11cf had no browser job; it is not current AETHER cleanup acceptance evidence.",
     "aether_contamination_cleanup": "PASS: removed Phase 5 trading modules, fixtures, records and contaminated status claims; restored last genuine AETHER source baseline at d6f571c. See docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md."
   },
   "runtime_evidence": [
@@ -405,7 +406,7 @@
     "latest_workflow_observations": {
       "push_run": "47707574234 PASS for repaired workflow; evidence committed at e03589f",
       "pull_request_run": "47707578302 PASS for matching genuine browser job",
-      "latest_pr_run": "47708548336 ACTION_REQUIRED with no browser job; current skip-CI handoff head has PR #1 OPEN, empty check rollup and mergeStateStatus UNKNOWN; last non-skip head reported CLEAN",
+      "latest_pr_run": "47708548336 ACTION_REQUIRED with no browser job; historical workflow metadata is retained for provenance only; current AETHER-only cleanup validation is recorded at 89634a83d00b8058788c2d0da35517e83954f779",
       "old_failed_run": "47694875517 FAIL preserved as harness timing-defect evidence",
       "repair": "scripts/real-webllm-e2e.mjs waits for durable task.started before reload"
     },
@@ -428,7 +429,7 @@
       "FAILED": 0
     }
   },
-  "engineering_status": "PHASE 3.5/4A COMPLETE; AETHER CONTAMINATION CLEANUP COMPLETE",
+  "engineering_status": "PHASE 3.5/4A COMPLETE; AETHER-ONLY CLEANUP COMPLETE",
   "external_acceptance_status": "PARTIALLY VERIFIED",
   "phase35_disposition": "AETHER engineering and repository-solvable acceptance work are complete through Phase 4A; physical-device/provider acceptance remains open. No trading workstream belongs to this repository.",
   "phase4a": {

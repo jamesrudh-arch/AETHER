@@ -6,6 +6,7 @@ Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) â€
 Branch: `arena/525782f8-aether`
 Base: `900e1bb`
 Latest genuine AETHER source commit before cleanup: `d6f571c` (Phase 4A contract-helper tidy; milestone implementation at `48cc282`)
+Final AETHER-only cleanup commit: `89634a8` (`Remove non-AETHER trading slice and restore clean baseline`)
 Latest genuine acceptance evidence commit: `c2f11cf` (`Record real WebLLM acceptance evidence 47773449283`)
 AETHER contamination audit and cleanup report: [`AETHER_CONTAMINATION_REMOVAL_REPORT.md`](AETHER_CONTAMINATION_REMOVAL_REPORT.md)
 Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` â€” 408 rows; 50 `VERIFIED`, 222 `PARTIALLY VERIFIED`, 34 `BLOCKED BY EXTERNAL REQUIREMENT`, 102 `NOT TESTED`, 0 `FAILED`.
@@ -21,7 +22,7 @@ Phase 3.5 engineering implementation is **COMPLETE**: repository-solvable work a
 
 The repository is AETHER-only after the contamination cleanup documented in [`AETHER_CONTAMINATION_REMOVAL_REPORT.md`](AETHER_CONTAMINATION_REMOVAL_REPORT.md). The last genuine AETHER source commit before the removed trading slice was `d6f571c`; no trading implementation or acceptance claim is retained in the current tree.
 
-Phase 4A local-only synchronization contract work is **AUTOMATED TESTED** and repository-solvable complete: `src/core/sync.js` provides versioned schemas and deterministic transitions; `tests/sync.test.mjs` covers consent/key invalidation, unauthorized operations, conflicts, deletion/correction, export, migration and interruption; the module has no transport, connector, credential or external side-effect path. This is not remote-sync, end-to-end-encryption, physical-device or external-provider evidence.
+Phase 4A local-only synchronization contract work is **AUTOMATED TESTED** and repository-solvable complete: `src/core/sync.js` provides versioned schemas and deterministic transitions; `tests/sync.test.mjs` covers consent/key invalidation, unauthorized operations, conflicts, deletion/correction, export, migration and interruption; the module has no transport, connector, credential, trading, wallet or payment path. This is not remote-sync, end-to-end-encryption, physical-device or external-provider evidence.
 
 - Canon requirement inventory: **IMPLEMENTED**
 - Bounded local task execution and recovery: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
@@ -32,7 +33,7 @@ Phase 4A local-only synchronization contract work is **AUTOMATED TESTED** and re
 - Local static/gateway smoke behavior: **REAL RUNTIME VERIFIED**
 - WebLLM catalogue and prerequisite probe: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
 - Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104`, `47668336301`, `47669683747`, repaired rerun `47707574234` and latest push run `47773449283`
-- Latest completed genuine push result: run `47773449283` **PASS** and committed evidence at `c2f11cf`; matching PR run `47773457531` **PASS** for implementation head `f26443b`. The later PR run `47774119008` for evidence head `c2f11cf` is `action_required` with no browser job. Current skip-CI metadata head `b96c067` leaves PR #1 open with GitHub merge state `UNKNOWN` and an empty check rollup.
+- Latest completed genuine push result: run `47773449283` **PASS** and committed evidence at `c2f11cf`; matching PR run `47773457531` **PASS** for implementation head `f26443b`. The later PR run `47774119008` for evidence head `c2f11cf` is `action_required` with no browser job. Those historical workflow results are retained for provenance; the current cleanup commit is `89634a8`, and PR #1 remains open and unmerged against `main`.
 - Restart recovery: **REAL RUNTIME VERIFIED** in `47707574234` and `47773449283` after the harness waited for durable `task.started`, checked persisted `running`/`verifying` state, reloaded, and observed `task.recovery_required`.
 - Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised desktop single-tab and two-tab paths
 - Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301`, `47669683747` and `47707574234`

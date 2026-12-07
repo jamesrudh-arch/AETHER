@@ -13,7 +13,23 @@ The repository is an AETHER personal-intelligence and agency project. The comple
 
 The cleanup does not rewrite Git history. `e629c25` and later contaminated commits remain historical objects for auditability, but their current-tree content is no longer part of AETHER. No DY-TRADES repository, branch or file was modified.
 
-## 2. What was removed
+## 2. Provenance and classification of retained references
+
+The audit searched the current tree for `DY-TRADES`, trading, paper-trading, broker, wallet, payment, Binance, Kraken and related terms. The retained hits have the following introducing provenance and disposition:
+
+| Current reference | Introducing commit | Classification and disposition |
+| --- | --- | --- |
+| `AETHER_MASTER_CANON.html:104` — AETHER/DY-TRADES separation | `90c9c1e` (`Adopt AETHER master canon execution ledger`) | **Legitimate AETHER boundary.** It prevents repository, credential, database, branding and release-pipeline merging and forbids inherited trading authority. Preserved unchanged. |
+| `docs/AETHER_REQUIREMENTS.json` — generated copy of the canon separation requirement | `178ae1b` generated canon record | **Legitimate derived AETHER record.** Preserved; it is not implementation or trading evidence. |
+| `docs/PHASE3_5_REQUIREMENT_MATRIX.json` — generated copy of the canon separation requirement | `fcdb98b` generated Phase 3.5 matrix | **Legitimate derived AETHER record.** Preserved; it is not implementation or trading evidence. |
+| `ARCHITECTURE.md`, `docs/PHASE4A_SYNC_ADR.md`, `docs/PHASE4A_VERIFICATION.md`, `tests/sync.test.mjs`, `scripts/generate-requirements.mjs` and their Phase 4A generated mapping | `48cc282` (`Implement Phase 4A local sync contracts`) | **Legitimate AETHER safety boundary.** The no-trading/broker/wallet/payment guard describes what the local-only sync module does not do. It is not a trading feature. Preserved unchanged during cleanup. |
+| `docs/PHASE4_READINESS.md` — paper-only/no-live-financial-execution and AETHER/DY-TRADES boundary | `fac1b48` (`Close Phase 3.5 engineering and prepare Phase 4`) | **Legitimate AETHER safety and approval boundary.** The Phase 4B/5 handoff added later by `e629c25` was removed; the standing guard was preserved. |
+| `docs/AETHER_EXECUTION_STATUS.md` and `docs/AETHER_EXECUTION_STATE.json` — cleanup disposition wording | `89634a8` (cleanup commit) | **Audit metadata, not product capability.** These records identify the removed contamination and the genuine stopping point; they do not claim trading support or acceptance. |
+| `docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md` — historical references to removed modules and claims | `89634a8` (cleanup commit) | **Audit record.** It traces contamination and records that no DY-TRADES work was imported. |
+
+The remaining `Phase 5` heading in `PHASE3_5_AUDIT.md` is the pre-existing AETHER voice/image readiness phase, not a trading reference and not part of the contamination slice. Every actual Binance/Kraken adapter, paper-engine, trading strategy/order/fill/accounting module, trading test and Phase 4B/5 trading record was introduced by `e629c25` and is removed below.
+
+## 3. What was removed
 
 ### Trading implementation and fixtures
 
@@ -52,17 +68,13 @@ The Phase 5 additions were removed from or the clean AETHER versions restored fo
 - `README.md` — removed Phase 5 trading file listings, implementation claims and paper-engine boundary text.
 - `TEST_REPORT.md` — removed the 144-test trading addendum and synthetic provider/trading claims.
 - `package.json` — removed Phase 5-only syntax-check entries.
-- `docs/PHASE4_READINESS.md` — removed the Phase 4B/Phase 5 trading handoff and replaced trading-specific wording with AETHER’s generic external-side-effect and approval boundary.
-- `docs/AETHER_EXECUTION_STATE.json` — restored the pre-contamination AETHER ledger and corrected its generic security terminology.
+- `docs/PHASE4_READINESS.md` — removed the Phase 4B/Phase 5 trading handoff while preserving AETHER’s paper-only/no-live-financial-execution safety boundary.
+- `docs/AETHER_EXECUTION_STATE.json` — restored the pre-contamination AETHER ledger, recorded the cleanup disposition and retained the general safety terminology.
 - `docs/AETHER_EXECUTION_STATUS.md` — restored the clean Phase 4A/Phase 3.5 status and removed trading-specific status claims.
-- `docs/PHASE4A_SYNC_ADR.md` — retained the no-external-service boundary while removing broker/wallet/paper-trading terminology.
-- `docs/PHASE4A_VERIFICATION.md` — retained the prohibited-infrastructure guard using generic external-side-effect terminology.
-- `tests/sync.test.mjs` — retained the Phase 4A source guard while making its test name and prohibited-path vocabulary project-neutral.
-- `scripts/generate-requirements.mjs` and generated `docs/AETHER_REQUIREMENTS.json` — replaced the trading-specific description of the Phase 4A source guard with an external-side-effect description.
 
 No AETHER source module outside the contaminated Phase 5 slice was deleted.
 
-## 3. References deliberately preserved
+## 4. References deliberately preserved
 
 Not every financial or DY-TRADES reference was contamination.
 
@@ -80,7 +92,7 @@ Those generated copies are derived canon records, not evidence that AETHER conta
 
 The Canon’s approval requirement for purchases, paid services, paid compute and financial commitments is a legitimate general AETHER agency safety rule. It governs consequential actions; it does not add a financial product or trading capability. It was preserved.
 
-AETHER’s generic rules against credentials, unapproved external side effects, financial transactions and external account actions were also preserved. Trading-specific vocabulary was removed where it incorrectly suggested a project workstream.
+AETHER’s generic rules against credentials, unapproved external side effects, financial transactions and external account actions were also preserved. The explicit paper-only/no-live-financial-execution and no-broker/wallet/payment boundaries were retained; only trading implementation and workstream claims were removed.
 
 ### Legitimate AETHER implementation and evidence
 
@@ -94,7 +106,7 @@ The following were preserved:
 - existing acceptance matrix, external register and evidence artifacts;
 - all pre-contamination implementation history.
 
-## 4. Real AETHER stopping point
+## 5. Real AETHER stopping point
 
 ### Last genuine implementation
 
@@ -121,7 +133,7 @@ The removed 144-test result was the contaminated tree’s result and is no longe
 
 Development stopped after completing and tidying the Phase 4A local-only synchronization contract and its deterministic conflict/recovery fixtures. The next clean AETHER task was not trading, market acquisition, paper execution or financial accounting.
 
-## 5. Genuine unfinished AETHER work
+## 6. Genuine unfinished AETHER work
 
 ### Partially completed acceptance
 
@@ -157,13 +169,13 @@ The next AETHER workstream is a separately reviewed design for authenticated tra
 
 No implementation of that next workstream was started by this cleanup. No financial or trading work remains in the AETHER plan.
 
-## 6. Validation and residual-reference policy
+## 7. Validation and residual-reference policy
 
 The cleanup validation distinguishes product content from audit history:
 
 - No current AETHER source file contains Binance/Kraken adapters, paper-engine modules, trading strategy/order/fill/accounting logic or broker/wallet/payment integration.
 - No current AETHER status record claims Phase 4B trading evidence, Phase 5 acceptance or trading-specific Bandit remediation.
-- The only intentional current-tree DY-TRADES references are the canonical separation requirement and its generated copies, plus this audit report’s historical cleanup documentation.
+- The only intentional current-tree DY-TRADES references are canonical separation/safety requirements in the Master Canon, generated copies and the Phase 4 readiness boundary, plus this audit report’s historical cleanup documentation.
 - The only intentional current-tree financial language is general AETHER approval/safety language, not a financial execution requirement.
 - Historical contaminated commits are preserved for provenance; they are not current AETHER implementation or acceptance evidence.
 

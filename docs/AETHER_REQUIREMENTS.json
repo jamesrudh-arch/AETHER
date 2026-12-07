@@ -10882,7 +10882,7 @@
         "fixtures": [
           "tests/sync.test.mjs"
         ],
-        "verification": "Contract-tested: invalid schema/key material, redacted summaries/exports and source guard against transport/credential/external-side-effect paths."
+        "verification": "Contract-tested: invalid schema/key material, redacted summaries/exports and source guard against transport/credential/trading paths."
       },
       "acceptanceCriteria": "Demonstrate: Security | Permission, injection, privacy, secret-handling and tool-boundary tests.",
       "runtimeEvidence": [],

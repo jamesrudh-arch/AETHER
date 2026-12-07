@@ -374,10 +374,10 @@ test('negative schema fixtures reject unknown versions, cycles, key material, an
   assert.throws(() => assertValid({ valid: false, errors: ['fixture failure'] }, 'fixture'), SyncContractError);
 });
 
-test('the Phase 4A module contains no transport, connector, credential, or external side-effect path', async () => {
+test('the Phase 4A module contains no transport, connector, credential, trading, wallet, or payment path', async () => {
   const source = await readFile(new URL('../src/core/sync.js', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /\b(?:fetch|WebSocket|EventSource|XMLHttpRequest)\s*\(/);
-  assert.doesNotMatch(source, /navigator\.credentials|localStorage|indexedDB|externalSideEffect/iu);
+  assert.doesNotMatch(source, /navigator\.credentials|localStorage|indexedDB|wallet|broker|payment/iu);
 });
 
 test('consent revocation and key invalidation immediately close authorization', () => {

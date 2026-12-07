@@ -235,7 +235,7 @@ const phase4aMappings = {
     scope: 'secret-exclusion and prohibited-infrastructure boundary',
     implementation: ['src/core/sync.js'],
     fixtures: ['tests/sync.test.mjs'],
-    verification: 'Contract-tested: invalid schema/key material, redacted summaries/exports and source guard against transport/credential/external-side-effect paths.'
+    verification: 'Contract-tested: invalid schema/key material, redacted summaries/exports and source guard against transport/credential/trading paths.'
   }
 };
 

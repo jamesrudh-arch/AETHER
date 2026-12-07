@@ -32,7 +32,7 @@ The existing Phase 3.5 external acceptance register remains active and conservat
 | Operation recovery | Prepared/applying/committed and interrupted/failed/recovery-required/aborted paths are explicit. | Commit from `prepared` and reuse of non-prepared phases are rejected. | AUTOMATED TESTED |
 | Migration recovery | Prepared/running/interrupted/recovery-required/rolled-back/completed transitions validate. | Completion after rollback and unsupported versions reject. | AUTOMATED TESTED |
 | Export determinism | Stable ordering, manifest counts/IDs, canonical checksum and key-free security summary. | Tampered payload/checksum, duplicate/malformed records and unsupported version reject. | AUTOMATED TESTED |
-| Prohibited infrastructure | Module source contains no transport, connector, browser credential or external side-effect path. | Source guard fails if a prohibited call/path is introduced. | AUTOMATED TESTED |
+| Prohibited infrastructure | Module source contains no transport, connector, browser credential, trading, wallet or payment path. | Source guard fails if a prohibited call/path is introduced. | AUTOMATED TESTED |
 | Consent/key invalidation | Disabling the policy makes an otherwise prepared operation unauthorized. | An operation cannot continue after disablement. | AUTOMATED TESTED |
 
 ## Traceability to the canon
