@@ -16,7 +16,8 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Weighted relevant-memory retrieval, duplicate detection with one authoritative record, contradiction surfacing, correction, expiration and deletion.
 - Checksummed JSON backup export/import with structural validation; tampered or legacy-unverified imports are blocked rather than silently trusted.
 - Phase 4A local-only synchronization contracts in `src/core/sync.js`: versioned identities/revisions/tombstones/corrections/conflicts, consent and key lifecycle gates, deterministic merge/resolution, interrupted-operation recovery and key-free export/migration fixtures. This is not a sync server or a remote-provider claim.
-- Authenticated sync design plus a pure Web Crypto contract in `src/core/secure-sync.js`: P-256 identity/proof and ephemeral agreement, HKDF-SHA-256 directional keys, AES-256-GCM frames, authenticated headers and bounded replay protection. This milestone has no network, persistent key store or production E2EE claim; see the authenticated sync ADRs and threat model.
+- Authenticated sync design plus a pure Web Crypto contract in `src/core/secure-sync.js`: P-256 identity/proof and ephemeral agreement, HKDF-SHA-256 directional keys, AES-256-GCM frames, authenticated headers and bounded replay protection.
+- M2 dedicated persistent key store in `src/core/secure-key-store.js`: separate IndexedDB `keys`/`lifecycle` stores for non-extractable identity/device keys, public SPKI/fingerprints, scoped lifecycle metadata, fail-closed recovery and no silent regeneration. It does not enable synchronization, encrypt ordinary snapshots or claim hardware-backed security; browser/device acceptance remains unverified. See the authenticated sync ADRs and threat model.
 - Bounded typed event trail with timestamp, source, confidence and status.
 - Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser, with explicit rate/volume/error/cancellation, mute, page-lifecycle pause and interruption state. Permission is requested only after the user presses the microphone button; browser/vendor processing and offline behavior remain unverified.
 - Optional camera capture, front/rear switching and image staging after explicit user actions. Frames are bounded and capture-only; no object-detection, scene-understanding or visual-question-answering model is bundled or claimed.
@@ -89,6 +90,7 @@ src/core/store.js          hydration, retention, memory lifecycle and backup bou
 src/core/persistence.js    IndexedDB/localStorage/memory backends and checksums
 src/core/sync.js            versioned local-only sync contracts and conflict state machine
 src/core/secure-sync.js     pure Web Crypto identity, session and encrypted-frame contract
+src/core/secure-key-store.js dedicated IndexedDB non-extractable key/lifecycle adapter
 src/core/memory.js         weighted retrieval, retention, evidence and deduplication
 src/core/planner.js        inspectable plans, dependencies and recovery
 src/core/research.js       source ingestion, comparison and evidence reports
@@ -130,7 +132,7 @@ docs/END_TO_END_ENCRYPTION_ADR.md     end-to-end encryption and key lifecycle de
 docs/AUTHENTICATED_SYNC_PROTOCOL.md   normative handshake/frame/reconnect protocol
 docs/AUTHENTICATED_SYNC_THREAT_MODEL.md threat model and security acceptance criteria
 docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md milestone sequence and measurable gates
-docs/AUTHENTICATED_SYNC_VERIFICATION.md M0/M1 local evidence boundary
+docs/AUTHENTICATED_SYNC_VERIFICATION.md M0/M1/M2 local evidence boundary
 docs/AETHER_EXECUTION_STATE.json machine-readable execution checkpoint
 docs/AETHER_EXECUTION_STATUS.md human-readable execution checkpoint
 ```
@@ -138,6 +140,8 @@ docs/AETHER_EXECUTION_STATUS.md human-readable execution checkpoint
 ## Data and privacy
 
 Ordinary local operation keeps conversation, memories and captured frames in the browser. IndexedDB is preferred; legacy `aether-local-runtime-v1` localStorage state is migrated into the `aether-local-runtime-v2` current snapshot and a previous committed snapshot is retained for checksum-verified recovery. If IndexedDB is unavailable or quota/private-mode restrictions reject it, the UI exposes the classified localStorage or memory-only fallback, storage usage/quota when available, and an export path instead of claiming durable success. Browser persistence is not encrypted at rest. The checksum detects accidental/corrupt snapshots; it is not authentication or encryption. Physical browser termination recovery remains an external acceptance gate.
+
+M2 identity/device private keys are not part of this ordinary state. `IndexedDBSecureKeyStore` uses the separate `aether-secure-keyring-v1` database and retains non-extractable Web Crypto `CryptoKey` handles only in its dedicated store. Public SPKI, fingerprints, generation, scope, status and redacted lifecycle metadata are exposed; private handles are non-enumerable in load results and excluded from ordinary backups, diagnostics and JSON metadata. Missing/corrupt/unavailable keys produce explicit recovery-required or storage-failure outcomes, never a replacement identity. This local Node/fake-IndexedDB evidence does not prove browser restart, private-mode/quota, hardware-backed security or physical-device behavior.
 
 Conversation retention is off by default: current turns are usable in the live session but are not written to the durable snapshot unless **Retain conversation history** is enabled. An explicit **Download JSON backup** includes the current session by user request. Backups carry a checksum and are rejected if the envelope, mirror fields or required collections are invalid. Camera and microphone are off on load. A closed or backgrounded iPhone session cannot be treated as continuous monitoring.
 

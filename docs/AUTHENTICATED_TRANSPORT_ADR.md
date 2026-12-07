@@ -27,7 +27,7 @@ TLS alone does not provide the second property, and an application signature alo
 - A user-approved, bounded scope and an available key lifecycle are required before an operation can enter an encrypted outbox.
 - Existing `localOnly: true` and `syncEnabled: false` defaults remain unchanged until a separately reviewed integration changes them.
 
-The current milestone implements only a pure Web Crypto contract. It has no network, browser-storage or logging capability. `describeSecureSyncBoundary()` reports transport and persistent-key-store implementation as false.
+M1 implements the pure Web Crypto contract and M2 adds a separate local IndexedDB key-store adapter. `secure-sync.js` remains a pure module with no network, browser-storage or logging capability; `secure-key-store.js` owns only the dedicated `aether-secure-keyring-v1` keyring and never enables synchronization. `describeSecureSyncBoundary()` reports transport as false and the persistent key-store contract as local-only evidence. No production transport or E2EE deployment is authorized.
 
 ### 2. Use a narrow transport adapter
 

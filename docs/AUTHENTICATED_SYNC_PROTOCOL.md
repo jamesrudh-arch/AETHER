@@ -1,6 +1,6 @@
 # AETHER authenticated synchronization protocol v1
 
-**Status:** Normative design for the next implementation milestones. The repository currently implements only the pure cryptographic contract in `src/core/secure-sync.js`; it does not implement a network endpoint, enrollment service or persistent key store.
+**Status:** Normative design for the next implementation milestones. The repository implements the pure cryptographic contract in `src/core/secure-sync.js` and the M2 local persistent key-store contract in `src/core/secure-key-store.js`; it does not implement a network endpoint or enrollment service.
 
 ## 1. Protocol constants
 
@@ -212,12 +212,13 @@ Implemented and tested in this repository:
 - AES-256-GCM frame encryption/decryption with authenticated headers;
 - sequence-derived nonces and bounded replay windows;
 - explicit peer/session/scope/direction checks;
-- pure crypto module with no network, browser-storage or logging capability.
+- pure crypto module with no network, browser-storage or logging capability;
+- dedicated local IndexedDB key-store adapter with non-extractable identity/device keys, public-only lifecycle metadata and explicit failure/recovery boundaries; it does not enable synchronization.
 
 Not implemented or accepted:
 
 - server enrollment/authorization;
-- persistent IndexedDB key store;
+- browser/physical-device acceptance beyond the local M2 IndexedDB key-store contract;
 - transport adapter or TLS deployment;
 - `handshake.finished` wire exchange;
 - encrypted outbox and `AetherStore` integration;

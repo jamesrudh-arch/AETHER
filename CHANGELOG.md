@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 · 2026-12-05 · Persistent cryptographic key storage
+
+- Added `IndexedDBSecureKeyStore` in the separate `aether-secure-keyring-v1` database with `keys` and public-only `lifecycle` object stores.
+- Persisted non-extractable ECDSA P-256 identity and ECDH P-256 device `CryptoKey` objects with public SPKI, SHA-256 fingerprints, generation, scope, status and redacted lifecycle metadata.
+- Added fail-closed handling for missing/corrupt/inaccessible/revoked keys, transaction abort, quota, connection and permission/private-mode categories, explicit `recovery-required` states and a no-silent-regeneration lifecycle marker.
+- Kept key handles out of enumerable load results, ordinary AETHER persistence, backups, diagnostics and metadata serialization; no extractability downgrade or hardware-backed claim was added.
+- Added `sync.js` lifecycle reconciliation that never enables synchronization, plus 9 deterministic M2 fixtures for restart retrieval, non-extractability, fingerprint consistency, failures, revocation, recovery and concurrency.
+- Preserved Phase 3.5 classifications, Phase 4A conflict/consent/tombstone/recovery behavior, DY-TRADES separation and the no-network/no-financial-capability boundary. The next milestone is the in-process authenticated-handshake state machine.
+
 ## 0.6.0 · 2026-12-05 · Authenticated sync design and crypto contract
 
 - Added authenticated transport and end-to-end-encryption ADRs, a normative protocol, threat model, implementation sequence and evidence boundary.

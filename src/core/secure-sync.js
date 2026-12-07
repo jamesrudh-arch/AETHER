@@ -641,7 +641,9 @@ export function describeSecureSyncBoundary() {
     version: SECURE_SYNC_VERSION,
     algorithms: { ...SECURE_SYNC_ALGORITHMS },
     transportImplemented: false,
-    persistentKeyStoreImplemented: false,
+    persistentKeyStoreImplemented: true,
+    persistentKeyStoreModule: 'src/core/secure-key-store.js',
+    persistentKeyStoreEvidence: 'LOCAL_CONTRACT_ONLY',
     networkAcceptance: 'NOT_TESTED',
     externalSecurityReview: 'NOT_PERFORMED'
   });

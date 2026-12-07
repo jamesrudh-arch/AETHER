@@ -1,13 +1,13 @@
 # AETHER authenticated sync design and crypto verification
 
-- **Verification scope:** M0 design plus M1 pure cryptographic contract
+- **Verification scope:** M0 design, M1 pure cryptographic contract and M2 persistent key-store contract
 - **Date:** 2026-12-05 UTC
-- **Implementation:** [`src/core/secure-sync.js`](../src/core/secure-sync.js)
-- **Fixtures:** [`tests/secure-sync.test.mjs`](../tests/secure-sync.test.mjs)
+- **Implementations:** [`src/core/secure-sync.js`](../src/core/secure-sync.js), [`src/core/secure-key-store.js`](../src/core/secure-key-store.js)
+- **Fixtures:** [`tests/secure-sync.test.mjs`](../tests/secure-sync.test.mjs), [`tests/secure-key-store.test.mjs`](../tests/secure-key-store.test.mjs)
 
 ## Evidence policy
 
-This record distinguishes repository-local contract evidence from transport, browser, deployment and external security evidence. Passing M1 tests does not prove that a server is secure, that a browser stores keys safely, that endpoints interoperate or that the protocol has received independent review.
+This record distinguishes repository-local contract evidence from transport, browser, deployment and external security evidence. Passing M1/M2 tests does not prove that a server is secure, that target browsers persist keys safely, that keys are hardware-backed, that endpoints interoperate or that the protocol has received independent review.
 
 ## M1 results
 
@@ -34,7 +34,24 @@ Command:
 node --test tests/secure-sync.test.mjs
 ```
 
-Expected result for this milestone: **8 passed, 0 failed**.
+Expected M1 result: **8 passed, 0 failed**. The M2 adapter fixture file adds **9 passed, 0 failed**; the full repository suite is reported in `TEST_REPORT.md`.
+
+## M2 persistent key-store results
+
+`node --test tests/secure-key-store.test.mjs` passed **9/9** deterministic fixtures using Node 22 Web Crypto and `fake-indexeddb`:
+
+- separate `aether-secure-keyring-v1` `keys`/`lifecycle` stores for identity and device keys;
+- restart retrieval of non-extractable identity keys with a successful signing probe;
+- rejected PKCS8 export and non-enumerable key handles in returned load results;
+- stable SPKI/SHA-256 fingerprints and public-only metadata serialization;
+- missing-record lifecycle markers that block silent regeneration;
+- corrupt public metadata detection, private-handle removal and `recovery-required` state;
+- explicit transaction-aborted, quota, unavailable-connection and permission/private-mode categories;
+- terminal revocation with private-handle deletion and public-only revocation metadata;
+- reconciliation with `sync.js` lifecycle states without enabling synchronization; and
+- concurrent creation/retrieval with one durable identity and no replacement.
+
+The M2 adapter does not use `persistence.js`, localStorage, memory fallback, ordinary AETHER state, backup envelopes, logs, diagnostics or URLs for private keys. It does not downgrade to extractable keys or assert hardware-backed storage. These are source/test boundary claims, not browser security-review findings.
 
 ## Security claims deliberately not made
 
@@ -42,11 +59,11 @@ The following remain incomplete and are not marked verified:
 
 - production HTTPS/TLS/WSS transport;
 - server identity provisioning or device authorization;
-- persistent IndexedDB key storage;
+- browser/physical-device acceptance of the M2 IndexedDB key store (the local contract is implemented and tested);
 - encrypted outbox and `AetherStore`/`sync.js` integration;
 - authenticated `handshake.finished` network exchange;
 - disconnect/reconnect interoperability;
-- rotation, revocation and recovery implementation;
+- network handshake, rotation and remote recovery protocol implementation (M2 local revocation/recovery-required handling is tested);
 - browser compatibility or physical-device behavior;
 - traffic-analysis/metadata protection;
 - penetration testing;

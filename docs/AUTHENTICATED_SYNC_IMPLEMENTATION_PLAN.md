@@ -1,6 +1,6 @@
 # AETHER authenticated sync implementation plan
 
-- **Status:** Design complete; crypto contract milestone implemented
+- **Status:** M2 persistent key-store adapter implemented; in-process handshake remains next
 - **Date:** 2026-12-05 UTC
 - **Owner boundary:** AETHER only; no DY-TRADES work is in scope
 - **Source of truth:** [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md), [`AUTHENTICATED_SYNC_THREAT_MODEL.md`](AUTHENTICATED_SYNC_THREAT_MODEL.md)
@@ -37,18 +37,22 @@ Exit condition: no protocol step depends on plaintext transport, implicit approv
 
 Exit condition: Node Web Crypto tests pass. This does not establish transport, key persistence, interoperability, browser/device acceptance or external review.
 
-### M2 — Persistent key lifecycle adapter — next
+### M2 — Persistent key lifecycle adapter — implemented
 
-Implement a dedicated IndexedDB key object store, not ordinary AETHER JSON state:
+`src/core/secure-key-store.js` and `tests/secure-key-store.test.mjs` implement a dedicated IndexedDB keyring (`aether-secure-keyring-v1`) separate from ordinary AETHER JSON state:
 
-- create and load non-extractable identity keys;
-- store only `CryptoKey` objects and public metadata;
-- explicit absent/available/rotating/revoked/invalidated/recovery-required states;
-- user-approved scope binding;
-- redacted diagnostics and backup exclusion;
-- restart, quota, permission and missing-key recovery behavior.
+- create and retrieve non-extractable identity (`ECDSA P-256`) and device (`ECDH P-256`) keys;
+- persist private `CryptoKey` handles only in the dedicated `keys` store and public SPKI/fingerprint/generation/status/scope/redacted lifecycle metadata in `keys` plus the public-only `lifecycle` marker store;
+- retain explicit `available`, `revoked` and `recovery-required` storage states while reconciling with the existing `sync.js` `absent`, `creating`, `available`, `rotating`, `revoked`, `invalidated` and `recovery-required` vocabulary;
+- keep synchronization disabled and authorization separate from key retrieval;
+- block silent regeneration after a missing record using the lifecycle marker;
+- classify transaction abort, connection, quota and permission/private-mode failures;
+- expose non-enumerable key handles for cryptographic use and public-only diagnostics/backup paths;
+- avoid any fallback to ordinary snapshots, localStorage, memory persistence, extractable keys or hardware-backed security claims.
 
-Required tests: fake IndexedDB restart/load, corrupt/missing key, private-mode/quota failure, revocation, key generation monotonicity, no private key serialization and no key bytes in export/log fixtures.
+Required deterministic tests are complete: initial generation, fake IndexedDB restart/retrieval, non-extractability, fingerprint consistency, missing/corrupt records, transaction/quota/connection/permission failures, revocation, recovery-required lifecycle reconciliation, exposure attempts and concurrent operations.
+
+M2 evidence is local Node Web Crypto plus `fake-indexeddb`. Browser restart, browser private-mode/quota, physical-device behavior, hardware-backed status, interoperability and external security review remain unverified.
 
 ### M3 — In-process handshake/session state machine
 
@@ -122,7 +126,7 @@ Before release:
 | Replay | Duplicate/stale/out-of-window rejected; bounded out-of-order accepted | PASS in M1 Node tests |
 | Scope/peer binding | Wrong session/device/direction/scope cannot release plaintext | PASS in M1 Node tests |
 | Network transport | TLS/WSS/HTTPS adapter and secure-origin deployment | NOT IMPLEMENTED |
-| Persistent key store | IndexedDB CryptoKey lifecycle and redacted failure behavior | NOT IMPLEMENTED |
+| Persistent key store | Dedicated IndexedDB CryptoKey lifecycle, public-only markers, redacted failure behavior and no-regeneration boundary | PASS at Node/fake-IndexedDB contract boundary; browser/device behavior NOT TESTED |
 | Offline/reconnect | Encrypted outbox and explicit receipt/acceptance states | NOT IMPLEMENTED |
 | Conflict preservation | Remote revisions flow through Phase 4A state machine | NOT IMPLEMENTED |
 | Rotation/recovery | Authorized rotation, revocation and recovery-required state | DESIGN ONLY |

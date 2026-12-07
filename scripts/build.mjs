@@ -11,6 +11,7 @@ const required = [
   'src/core/persistence.js',
   'src/core/sync.js',
   'src/core/secure-sync.js',
+  'src/core/secure-key-store.js',
   'src/core/agency.js',
   'src/core/id.js',
   'src/core/store.js',

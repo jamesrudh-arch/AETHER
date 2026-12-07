@@ -275,5 +275,6 @@ test('secure-sync crypto core has no network, browser-storage or logging capabil
   assert.doesNotMatch(source, /\b(?:fetch|WebSocket|EventSource|XMLHttpRequest)\s*\(/iu);
   assert.doesNotMatch(source, /localStorage|indexedDB|console\.(?:log|error|warn)/iu);
   assert.equal(describeSecureSyncBoundary().transportImplemented, false);
-  assert.equal(describeSecureSyncBoundary().persistentKeyStoreImplemented, false);
+  assert.equal(describeSecureSyncBoundary().persistentKeyStoreImplemented, true);
+  assert.equal(describeSecureSyncBoundary().persistentKeyStoreEvidence, 'LOCAL_CONTRACT_ONLY');
 });

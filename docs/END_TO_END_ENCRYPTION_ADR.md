@@ -5,6 +5,7 @@
 - **Scope:** Identity keys, ephemeral session agreement, authenticated encryption, replay state, rotation and recovery requirements
 - **Related:** [`AUTHENTICATED_TRANSPORT_ADR.md`](AUTHENTICATED_TRANSPORT_ADR.md), [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md), [`AUTHENTICATED_SYNC_THREAT_MODEL.md`](AUTHENTICATED_SYNC_THREAT_MODEL.md)
 - **First implementation:** [`src/core/secure-sync.js`](../src/core/secure-sync.js)
+- **M2 persistent key store:** [`src/core/secure-key-store.js`](../src/core/secure-key-store.js), [`tests/secure-key-store.test.mjs`](../tests/secure-key-store.test.mjs)
 
 ## Decision
 
@@ -46,7 +47,7 @@ HKDF-SHA-256 derives independent material for `client-to-server` and `server-to-
 
 A frame nonce is the concatenation of its direction’s prefix and an eight-byte unsigned sequence number. Sequence numbers are canonical decimal strings in the wire format but are encoded as unsigned big-endian 64-bit values in the nonce. A sequence cannot be reused with the same direction key. A new session always has new ephemeral keys and new direction material.
 
-The current crypto contract derives and tests these keys but does not implement the network handshake or a production key store. No production E2EE claim is made.
+The current crypto contract derives and tests these keys. M2 adds a local persistence adapter for identity/device keys, but it does not implement the network handshake or a production transport. No production E2EE claim is made.
 
 ## Frame protection
 
@@ -63,16 +64,19 @@ The receiver verifies session, peer, role, direction, scope, schema and nonce/se
 
 ## Key storage
 
-The production key store must:
+The M2 key store is implemented as `IndexedDBSecureKeyStore` in [`src/core/secure-key-store.js`](../src/core/secure-key-store.js). It uses the separate database `aether-secure-keyring-v1` with `keys` and public-only `lifecycle` object stores; it never uses the ordinary `aether-local-runtime-v2/snapshots` store or a localStorage/memory fallback for private keys.
 
-1. store non-extractable `CryptoKey` objects in an IndexedDB object store separate from ordinary AETHER state;
-2. store only public SPKI, fingerprints, key generation, status, scope and non-secret timestamps alongside them;
-3. never serialize a private key into JSON, localStorage, a backup, a URL, a log or an error object;
-4. require an explicit user-approved scope before a key can authorize synchronization;
-5. fail closed when the key is missing, revoked, invalidated, unavailable or stored in an unsupported browser; and
-6. expose only redacted diagnostics.
+The adapter:
 
-The first implementation deliberately does not add this persistent key store. The existing AETHER persistence layer is not encrypted at rest and must not be silently repurposed to store private key material.
+1. stores non-extractable identity (`ECDSA P-256`) and device (`ECDH P-256`) `CryptoKey` objects in the dedicated IndexedDB key store;
+2. stores public SPKI, SHA-256 fingerprint, generation, status, `scopeId`, device/role identifiers and bounded non-secret timestamps/failure categories;
+3. never enumerates private handles in returned results and never serializes a private key into JSON, localStorage, an ordinary snapshot, a backup, a URL, a log or diagnostics;
+4. exposes explicit creation and lifecycle reconciliation hooks; a key result never enables synchronization or grants authorization by itself;
+5. fails closed for missing, corrupt, revoked, unavailable, non-extractable-check failures, transaction, connection, quota and permission/private-mode failures;
+6. retains a public-only lifecycle marker so a missing identity cannot be silently regenerated or replaced; and
+7. exposes only redacted diagnostics and explicitly does not assert hardware-backed storage.
+
+M2 is repository-local evidence using Node Web Crypto and `fake-indexeddb`. It does not establish browser restart behavior, private-mode/quota behavior on target browsers, hardware-backed security, physical-device support, interoperability, deployment security or external review. Ordinary AETHER snapshots and backups remain unencrypted at rest and outside this E2EE boundary.
 
 ## Rotation
 
