@@ -1,9 +1,9 @@
 # AETHER authenticated sync design and crypto verification
 
-- **Verification scope:** M0 design, M1 pure cryptographic contract and M2 persistent key-store contract
+- **Verification scope:** M0 design, M1 pure cryptographic contract, M2 persistent key-store contract and M3 in-process authenticated session contract
 - **Date:** 2026-12-05 UTC
-- **Implementations:** [`src/core/secure-sync.js`](../src/core/secure-sync.js), [`src/core/secure-key-store.js`](../src/core/secure-key-store.js)
-- **Fixtures:** [`tests/secure-sync.test.mjs`](../tests/secure-sync.test.mjs), [`tests/secure-key-store.test.mjs`](../tests/secure-key-store.test.mjs)
+- **Implementations:** [`src/core/secure-sync.js`](../src/core/secure-sync.js), [`src/core/secure-key-store.js`](../src/core/secure-key-store.js), [`src/core/secure-session.js`](../src/core/secure-session.js)
+- **Fixtures:** [`tests/secure-sync.test.mjs`](../tests/secure-sync.test.mjs), [`tests/secure-key-store.test.mjs`](../tests/secure-key-store.test.mjs), [`tests/secure-session.test.mjs`](../tests/secure-session.test.mjs)
 
 ## Evidence policy
 
@@ -34,7 +34,23 @@ Command:
 node --test tests/secure-sync.test.mjs
 ```
 
-Expected M1 result: **8 passed, 0 failed**. The M2 adapter fixture file adds **13 passed, 0 failed**; the full repository suite is reported in `TEST_REPORT.md`.
+Expected M1 result: **8 passed, 0 failed**. The M2 adapter fixture file adds **13 passed, 0 failed**; the M3 endpoint fixture file adds **13 passed, 0 failed**; the full repository suite is reported in `TEST_REPORT.md`.
+
+## M3 in-process authenticated session results
+
+`node --test tests/secure-session.test.mjs` passed **13/13** deterministic fixtures using Node 22 Web Crypto and fake IndexedDB-backed M2 stores:
+
+- both client and server load M2 identity/device outcomes and complete transcript-bound proof authentication;
+- each side creates fresh non-extractable ephemeral ECDH material and derives matching direction-separated session keys through `secure-sync.js`;
+- both roles exchange encrypted sequence-zero `handshake.finished` confirmations before entering `established`;
+- explicit peer authorization, scope binding, exact algorithm binding and redacted public snapshots remain separate from Phase 4A synchronization readiness;
+- application frame sequence allocation and replay-window ownership are endpoint-local and authentication failures terminate the session without releasing plaintext;
+- invalidated, revoked, recovery-required, missing, corrupted and deleted-tombstone M2 outcomes fail closed with their source codes retained only as redacted failure metadata;
+- malformed, downgraded, tampered, replayed and unauthorized handshakes are rejected;
+- expiration, suspension/resume, M2 revalidation, invalidation, revocation, idempotent terminal calls and precondition failures are covered;
+- the module source contains no network, browser-storage, connector, logging or synchronization-enable path.
+
+This is an in-process Node contract only. It does not establish network authentication, a production authorization service, interoperability, browser/device acceptance, hardware-backed protection, transport security or production E2EE readiness.
 
 ## M2 persistent key-store results
 
@@ -64,9 +80,9 @@ The following remain incomplete and are not marked verified:
 - server identity provisioning or device authorization;
 - browser/physical-device acceptance of the M2 IndexedDB key store (the local contract is implemented and tested);
 - encrypted outbox and `AetherStore`/`sync.js` integration;
-- authenticated `handshake.finished` network exchange;
+- authenticated `handshake.finished` network exchange and production transport;
 - disconnect/reconnect interoperability;
-- network handshake, authenticated protocol rotation and remote recovery implementation (M2 local generation rotation, invalidation, revocation, deletion and recovery-required handling is tested);
+- authenticated protocol rotation and remote recovery implementation (M2 local generation rotation, invalidation, revocation, deletion and recovery-required handling plus M3 session closure are tested in-process);
 - browser compatibility or physical-device behavior;
 - traffic-analysis/metadata protection;
 - penetration testing;

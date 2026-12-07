@@ -20,10 +20,10 @@
     "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
     "head_sha": "afe014560739320d20052c0dd0583c6a309fc1a7"
   },
-  "working_tree": "CLEAN_M2_PERSISTENT_KEY_STORE",
+  "working_tree": "IN_PROGRESS_M3_AUTHENTICATED_SESSION",
   "execution_status": "PARTIALLY_VERIFIED",
-  "active_workstream": "authenticated-sync-persistent-key-store",
-  "current_task": "M2 persistent cryptographic key storage is implemented and verified in a dedicated IndexedDB keyring with non-extractable identity/device CryptoKeys, public-only lifecycle markers, explicit failure/recovery handling and no silent regeneration. Preserve Phase 4A as the local sync authority; next implement the in-process authenticated-handshake state machine without network transport.",
+  "active_workstream": "authenticated-sync-in-process-session",
+  "current_task": "M3 in-process authenticated handshake/session state is implemented and locally verified using authoritative M2 key-store outcomes and existing Phase 4A authority. M4 transport remains unstarted; preserve the no-network, no-enrollment, no-remote-sync and paper-trading-only boundaries.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -65,7 +65,8 @@
     "Added 14 behavior-driven (124-suite regression) Phase 4A contract fixtures, prohibited-infrastructure guard, ADR, verification record and canon traceability mappings.",
     "Removed the unrelated Phase 5 trading implementation, fixtures, records and contaminated status claims without transferring them into AETHER; preserved the canonical DY-TRADES separation and general paper-only/no-live-financial-execution safety boundaries. See docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md.",
     "Implemented the M0/M1 authenticated sync milestone: documented transport/E2EE architecture, protocol, threat model and implementation plan; added a Web Crypto-only P-256/HKDF/AES-GCM session and replay contract with negative security fixtures. No transport or production E2EE claim was added; M2 owns persistent key storage.",
-    "Implemented M2 dedicated IndexedDB cryptographic key storage in src/core/secure-key-store.js with non-extractable ECDSA P-256 identity/ECDH P-256 device keys, public SPKI/fingerprint/scope/generation metadata, version-2 lifecycle-store upgrade migration, local rotation/invalidation/revocation/deletion behavior, fail-closed storage errors, non-enumerable key handles, sync.js lifecycle reconciliation and no silent regeneration; added 13 deterministic fixtures in tests/secure-key-store.test.mjs."
+    "Implemented M2 dedicated IndexedDB cryptographic key storage in src/core/secure-key-store.js with non-extractable ECDSA P-256 identity/ECDH P-256 device keys, public SPKI/fingerprint/scope/generation metadata, version-2 lifecycle-store upgrade migration, local rotation/invalidation/revocation/deletion behavior, fail-closed storage errors, non-enumerable key handles, sync.js lifecycle reconciliation and no silent regeneration; added 13 deterministic fixtures in tests/secure-key-store.test.mjs.",
+    "Implemented M3 in-process authenticated session endpoints in src/core/secure-session.js with strict hello/proof/finished validation, M2 identity/device outcome mapping, explicit authorization callbacks, fresh ephemeral agreement, encrypted finished confirmation, lifecycle/replay ownership, redacted snapshots and 13 adversarial/lifecycle fixtures in tests/secure-session.test.mjs."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -121,14 +122,22 @@
         "phase4a-local-sync-contracts"
       ],
       "status": "AUTOMATED TESTED \u2014 LOCAL NODE/FAKE-INDEXEDDB CONTRACT; BROWSER/DEVICE ACCEPTANCE OPEN"
+    },
+    "authenticated-sync-in-process-session": {
+      "depends_on": [
+        "authenticated-sync-design-and-crypto",
+        "authenticated-sync-persistent-key-store",
+        "phase4a-local-sync-contracts"
+      ],
+      "status": "AUTOMATED TESTED \u2014 LOCAL IN-PROCESS CONTRACT; NETWORK/ENROLLMENT OUT OF SCOPE"
     }
   },
   "automated_evidence": {
     "npm_ci": "PASS: dependency tree installed from package-lock.json; 0 vulnerabilities reported by install audit",
     "npm_audit": "PASS: 0 vulnerabilities",
-    "npm_test": "PASS: 145 passed, 0 failed; includes 8 M1 crypto fixtures and 13 M2 secure key-store fixtures.",
-    "npm_run_check": "PASS: syntax checks include src/core/secure-sync.js and src/core/secure-key-store.js at the verified M2 lifecycle-completion head.",
-    "npm_run_build": "PASS: 30 deployable shell/module files; 408 canon requirements synchronized.",
+    "npm_test": "PASS: 158 passed, 0 failed; includes 8 M1 crypto fixtures, 13 M2 secure key-store fixtures and 13 M3 authenticated-session fixtures.",
+    "npm_run_check": "PASS: syntax checks include src/core/secure-sync.js, src/core/secure-key-store.js and src/core/secure-session.js at the verified M3 head.",
+    "npm_run_build": "PASS: 31 deployable shell/module files; 408 canon requirements synchronized.",
     "npm_run_requirements": "PASS: 408 requirements; canon SHA a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2 synchronized",
     "npm_run_phase35_matrix": "PASS: 408 reviewed rows; 50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED",
     "npm_run_phase35_package": "PASS: 408 reviewed rows; 12 required handoff artifacts; 14 referenced evidence paths and 38 mapped source/test paths.",
@@ -150,7 +159,8 @@
     "authenticated_sync_crypto": "PASS: 8 fixtures cover non-extractable keys, transcript proofs, P-256 ECDH, HKDF-SHA-256 direction separation, AES-256-GCM frames, header binding, peer/session checks and replay behavior.",
     "authenticated_sync_boundary": "PASS: secure-sync remains a pure crypto module; the separate secure-key-store adapter owns IndexedDB and reports the persistent key-store boundary as local-contract-only.",
     "authenticated_sync_external": "NOT CLAIMED: no server, TLS deployment, browser/device key-store acceptance, hardware-backed status, interoperability or independent security review.",
-    "authenticated_sync_key_store": "PASS: 13 M2 fixtures cover v1-to-v2 upgrade migration, dedicated namespace, identity/device creation and retrieval, restart retrieval, non-extractability, fingerprints, missing/corrupt markers, transaction/quota/connection/permission failures, local rotation, invalidation, deletion tombstones, revocation, recovery lifecycle reconciliation, exposure attempts and concurrent operations."
+    "authenticated_sync_key_store": "PASS: 13 M2 fixtures cover v1-to-v2 upgrade migration, dedicated namespace, identity/device creation and retrieval, restart retrieval, non-extractability, fingerprints, missing/corrupt markers, transaction/quota/connection/permission failures, local rotation, invalidation, deletion tombstones, revocation, recovery lifecycle reconciliation, exposure attempts and concurrent operations.",
+    "authenticated_sync_session": "PASS: 13 fixtures cover both-role authenticated handshakes, M2 available/invalidated/revoked/recovery-required/missing/corrupt/deleted outcomes, authorization, downgrade/tamper/replay, encrypted finished confirmation, frame replay, expiration, suspension/resume, invalidation, revocation and redacted snapshots; local in-process only."
   },
   "runtime_evidence": [
     {
@@ -363,7 +373,7 @@
     "The selected model licence requires separate review; the installed catalogue exposes no artifact digest, so AETHER reports integrity as declared/unvalidated rather than inventing verification.",
     "Cache Storage byte accounting is partial when response content-length headers are absent.",
     "Quota/private-mode behavior and browser-killed IndexedDB transaction recovery remain external acceptance gates despite deterministic boundary coverage.",
-    "Authenticated sync has no network transport, enrollment service, encrypted outbox, authenticated protocol rotation/recovery implementation or independent security review; the M1/M2 contracts explicitly report these boundaries. The M2 local key store is implemented and tested only at the Node/fake-IndexedDB boundary."
+    "Authenticated sync has no network transport, enrollment service, encrypted outbox, authenticated protocol rotation/recovery implementation or independent security review; M1/M2/M3 are local contracts only. M2 browser/device persistence and M3 cross-process/interoperability behavior remain unverified."
   ],
   "external_requirements": [
     "Authorized Chromium-family browser with genuine WebGPU adapter/device and DevTools/network export (already satisfied only by preserved external runs).",
@@ -416,10 +426,12 @@
     "docs/AUTHENTICATED_SYNC_PROTOCOL.md",
     "docs/AUTHENTICATED_SYNC_THREAT_MODEL.md",
     "docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md",
-    "docs/AUTHENTICATED_SYNC_VERIFICATION.md"
+    "docs/AUTHENTICATED_SYNC_VERIFICATION.md",
+    "src/core/secure-session.js",
+    "tests/secure-session.test.mjs"
   ],
   "secrets_present": false,
-  "next_operation": "Implement the in-process authenticated-handshake/session state machine using the M2 key-store outcomes and existing Phase 4A sync authority; do not add network communication, relay/production transport, remote-sync enablement, DY-TRADES functionality or financial capabilities.",
+  "next_operation": "Run independent local verification for the completed M3 boundary, commit and push the M3 implementation only to arena/525782f8-aether, verify the exact remote SHA, and leave M4 transport/enrollment/remote synchronization unimplemented.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -478,9 +490,9 @@
       "FAILED": 0
     }
   },
-  "engineering_status": "PHASE 3.5/4A COMPLETE; AUTHENTICATED SYNC M1 CRYPTO + M2 PERSISTENT KEY-STORE CONTRACT COMPLETE",
+  "engineering_status": "PHASE 3.5/4A COMPLETE; AUTHENTICATED SYNC M1 CRYPTO + M2 KEY STORE + M3 IN-PROCESS SESSION CONTRACT AUTOMATED TESTED",
   "external_acceptance_status": "PARTIALLY VERIFIED",
-  "phase35_disposition": "AETHER engineering and repository-solvable acceptance work are complete through the Phase 4A local milestone and authenticated-sync M1/M2 contracts; physical-device/provider acceptance remains open, and production transport/E2EE remains unapproved pending review.",
+  "phase35_disposition": "AETHER engineering and repository-solvable acceptance work are complete through the Phase 4A local milestone and authenticated-sync M1/M2/M3 contracts; physical-device/provider acceptance remains open, and production transport/E2EE remains unapproved pending review.",
   "phase4a": {
     "status": "AUTOMATED TESTED",
     "implementation": "src/core/sync.js",
@@ -490,14 +502,16 @@
     "external_verification": "NOT CLAIMED"
   },
   "authenticated_sync": {
-    "status": "DESIGN COMPLETE FOR INTERNAL REVIEW; M1 CRYPTO + M2 KEY-STORE LIFECYCLE CONTRACT AUTOMATED TESTED",
+    "status": "DESIGN COMPLETE FOR INTERNAL REVIEW; M1 CRYPTO + M2 KEY-STORE + M3 IN-PROCESS SESSION CONTRACTS AUTOMATED TESTED",
     "implementation": [
       "src/core/secure-sync.js",
-      "src/core/secure-key-store.js"
+      "src/core/secure-key-store.js",
+      "src/core/secure-session.js"
     ],
     "fixtures": [
       "tests/secure-sync.test.mjs",
-      "tests/secure-key-store.test.mjs"
+      "tests/secure-key-store.test.mjs",
+      "tests/secure-session.test.mjs"
     ],
     "protocol": "docs/AUTHENTICATED_SYNC_PROTOCOL.md",
     "transport_adr": "docs/AUTHENTICATED_TRANSPORT_ADR.md",
@@ -512,6 +526,9 @@
     "persistent_key_store_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY",
     "persistent_key_store_database": "aether-secure-keyring-v1",
     "persistent_key_store_scope": "Non-extractable identity/device CryptoKeys in dedicated IndexedDB schema version 2; public-only metadata and lifecycle markers; local rotation/invalidation/revocation/deletion tombstones; no ordinary-state/localStorage/memory fallback; sync remains disabled.",
-    "persistent_key_store_database_version": 2
+    "persistent_key_store_database_version": 2,
+    "in_process_session_implemented": true,
+    "in_process_session_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_IN_PROCESS_CONTRACT_ONLY",
+    "in_process_session_scope": "Two function-call endpoints consume M2 loadKey outcomes, authenticate both roles with existing Web Crypto proofs, derive fresh ephemeral material, exchange encrypted handshake.finished confirmations, enforce session lifecycle/replay/failure state and keep synchronization disabled; no network, enrollment or Phase 4A policy mutation."
   }
 }

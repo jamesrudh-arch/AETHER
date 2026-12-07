@@ -6,6 +6,7 @@
 - **Related:** [`AUTHENTICATED_TRANSPORT_ADR.md`](AUTHENTICATED_TRANSPORT_ADR.md), [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md), [`AUTHENTICATED_SYNC_THREAT_MODEL.md`](AUTHENTICATED_SYNC_THREAT_MODEL.md)
 - **First implementation:** [`src/core/secure-sync.js`](../src/core/secure-sync.js)
 - **M2 persistent key store:** [`src/core/secure-key-store.js`](../src/core/secure-key-store.js), [`tests/secure-key-store.test.mjs`](../tests/secure-key-store.test.mjs)
+- **M3 in-process session:** [`src/core/secure-session.js`](../src/core/secure-session.js), [`tests/secure-session.test.mjs`](../tests/secure-session.test.mjs)
 
 ## Decision
 
@@ -47,7 +48,7 @@ HKDF-SHA-256 derives independent material for `client-to-server` and `server-to-
 
 A frame nonce is the concatenation of its direction’s prefix and an eight-byte unsigned sequence number. Sequence numbers are canonical decimal strings in the wire format but are encoded as unsigned big-endian 64-bit values in the nonce. A sequence cannot be reused with the same direction key. A new session always has new ephemeral keys and new direction material.
 
-The current crypto contract derives and tests these keys. M2 adds a local persistence adapter for identity/device keys, but it does not implement the network handshake or a production transport. No production E2EE claim is made.
+The current crypto contract derives and tests these keys. M2 adds a local persistence adapter for identity/device keys, and M3 composes those outcomes into an in-process authenticated handshake/session state machine. M3 does not implement a network handshake, production transport or a production authorization service. No production E2EE claim is made.
 
 ## Frame protection
 
@@ -79,6 +80,12 @@ The adapter:
 Local key-store lifecycle semantics are explicit: `available` is usable; `invalidated` removes the private handle and requires recovery; `revoked` is terminal and retains only public status; and `recovery-required` blocks use or replacement. `rotateKey()` creates a distinct generation in one read/write transaction, then marks the prior local record revoked. `deleteKey()` removes the key record but keeps a public `KEY_DELETED` recovery tombstone, so deletion does not become an unreviewed identity replacement. These are local storage primitives, not the later authenticated protocol rotation, enrollment or session-closure state machine.
 
 M2 is repository-local evidence using Node Web Crypto and `fake-indexeddb`. It does not establish browser restart behavior, private-mode/quota behavior on target browsers, hardware-backed security, physical-device support, interoperability, deployment security or external review. Ordinary AETHER snapshots and backups remain unencrypted at rest and outside this E2EE boundary.
+
+## M3 in-process session boundary
+
+`AuthenticatedSessionEndpoint` consumes M2 identity/device `loadKey()` results and refuses establishment for every non-available, mismatched, corrupted, missing or tombstoned outcome. It uses the existing M1 transcript proof, fresh ephemeral ECDH, HKDF and AES-GCM helpers rather than introducing new cryptographic primitives. Both roles must pass an injected authorization callback and exchange encrypted `handshake.finished` confirmations before `established`. The endpoint owns only in-memory session state, directional sequence/replay windows, expiration and explicit suspension/invalidation/revocation/failure transitions; it never changes Phase 4A consent, conflict, tombstone, correction, export or synchronization state.
+
+M3 tests are local Node Web Crypto/fake-IndexedDB evidence. They establish neither network authentication nor production E2EE readiness, hardware-backed protection, browser/device behavior, server enrollment, authenticated key rotation/recovery, interoperability or independent review. A later transport must preserve the M3 messages and preconditions rather than bypassing them.
 
 ## Rotation
 

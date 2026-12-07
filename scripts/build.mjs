@@ -12,6 +12,7 @@ const required = [
   'src/core/sync.js',
   'src/core/secure-sync.js',
   'src/core/secure-key-store.js',
+  'src/core/secure-session.js',
   'src/core/agency.js',
   'src/core/id.js',
   'src/core/store.js',

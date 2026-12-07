@@ -14,7 +14,7 @@ Phase 4A adds `src/core/sync.js` as a pure local contract boundary, not a second
 
 ## Authenticated transport and end-to-end encryption design boundary
 
-The authenticated-sync workstream is documented in `docs/AUTHENTICATED_TRANSPORT_ADR.md`, `docs/END_TO_END_ENCRYPTION_ADR.md`, `docs/AUTHENTICATED_SYNC_PROTOCOL.md`, `docs/AUTHENTICATED_SYNC_THREAT_MODEL.md` and `docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md`. It preserves Phase 4A as the local source of truth and defines an opt-in, device-authenticated transport with transcript-bound Web Crypto sessions, AES-GCM frames, replay protection and explicit reconnect/conflict behavior. `src/core/secure-sync.js` is the pure cryptographic contract and `src/core/secure-key-store.js` is the M2 dedicated IndexedDB key-store adapter. M2 does not add network transport, encrypted outbox, enrollment, production deployment or an end-to-end acceptance claim.
+The authenticated-sync workstream is documented in `docs/AUTHENTICATED_TRANSPORT_ADR.md`, `docs/END_TO_END_ENCRYPTION_ADR.md`, `docs/AUTHENTICATED_SYNC_PROTOCOL.md`, `docs/AUTHENTICATED_SYNC_THREAT_MODEL.md` and `docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md`. It preserves Phase 4A as the local source of truth and defines an opt-in, device-authenticated transport with transcript-bound Web Crypto sessions, AES-GCM frames, replay protection and explicit reconnect/conflict behavior. `src/core/secure-sync.js` is the pure cryptographic contract, `src/core/secure-key-store.js` is the M2 dedicated IndexedDB key-store adapter and `src/core/secure-session.js` is the M3 in-process authenticated-handshake/session lifecycle boundary. M3 consumes explicit M2 outcomes and an injected authorization callback but does not add network transport, encrypted outbox, enrollment, production deployment or an end-to-end acceptance claim.
 
 ## Phase 3.4 evidence boundary
 
@@ -93,6 +93,14 @@ user / browser sensor event
 - Defines local creation/retrieval, atomic generation rotation, terminal invalidation/revocation and deletion-with-recovery-tombstone behavior. Missing/corrupt/unavailable keys fail closed and lifecycle markers block silent replacement.
 - Classifies connection, transaction-aborted, quota and permission/private-mode failures; diagnostics and enumerable results are public-only. `reconcileSyncKeyLifecycle()` uses the existing `sync.js` transitions for available, rotating, invalidated, revoked and recovery-required outcomes and never turns `syncEnabled` on.
 - Its 13 deterministic fixtures are in `tests/secure-key-store.test.mjs`; local fake-IndexedDB/Node evidence does not establish target-browser or physical-device behavior.
+
+### `src/core/secure-session.js`
+
+- Owns the M3 in-process `AuthenticatedSessionEndpoint` for client/server hello exchange, strict suite/scope validation, transcript-bound proof verification, explicit peer-authorization callback invocation and encrypted sequence-zero `handshake.finished` confirmation.
+- Loads both M2 identity and device keys through `loadKey()` and maps available, invalidated, revoked, recovery-required, missing, corrupted, deleted-tombstone and storage failures to fail-closed session outcomes. It does not recreate key storage or silently regenerate a key.
+- Enforces `uninitialized`, `initiating`, `authenticating`, `established`, `suspended`, `expired`, `invalidated`, `revoked` and `failed` transitions; owns in-memory directional sequence/replay state, expiration, resume revalidation and redacted snapshots without exposing private handles.
+- Provides an in-process function-call harness only. It does not import `sync.js`, enable synchronization, alter Phase 4A consent/authorization/conflict/tombstone/correction/export authority, open a transport, perform enrollment or implement protocol key rotation/recovery.
+- Its 13 deterministic fixtures are in `tests/secure-session.test.mjs`; Node Web Crypto/fake-IndexedDB evidence does not establish network authentication, interoperability, browser/device behavior, hardware-backed protection or production E2EE readiness.
 
 ### `src/core/memory.js`
 

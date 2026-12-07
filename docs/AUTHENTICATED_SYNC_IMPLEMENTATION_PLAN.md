@@ -1,6 +1,6 @@
 # AETHER authenticated sync implementation plan
 
-- **Status:** M2 persistent key-store adapter implemented; in-process handshake remains next
+- **Status:** M3 in-process authenticated-handshake/session milestone implemented and locally verified; transport remains next
 - **Date:** 2026-12-05 UTC
 - **Owner boundary:** AETHER only; no DY-TRADES work is in scope
 - **Source of truth:** [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md), [`AUTHENTICATED_SYNC_THREAT_MODEL.md`](AUTHENTICATED_SYNC_THREAT_MODEL.md)
@@ -56,19 +56,23 @@ Required deterministic tests are complete: initial generation, fake IndexedDB re
 
 M2 evidence is local Node Web Crypto plus `fake-indexeddb`. Browser restart, browser private-mode/quota, physical-device behavior, hardware-backed status, interoperability and external security review remain unverified.
 
-### M3 — In-process handshake/session state machine
+### M3 — In-process handshake/session state machine — implemented
 
-Implement the protocol state machine without a network dependency:
+`src/core/secure-session.js` and `tests/secure-session.test.mjs` implement and verify the protocol state machine without a network dependency:
 
-- hello validation and algorithm negotiation;
-- server/device authorization callback;
-- transcript proof verification;
-- encrypted `handshake.finished` confirmation;
-- session close and timeout states;
-- sequence allocation and replay-window ownership;
-- explicit downgrade and authorization failures.
+- strict client/server hello validation, exact suite binding and scope negotiation;
+- consumption of M2 `loadKey()` outcomes for both non-extractable identity and device keys;
+- transcript-bound ECDSA proof verification for both roles plus an explicit injected peer-authorization callback;
+- fresh non-extractable ephemeral ECDH material and matching HKDF/AES-GCM direction keys through the existing M1 primitives;
+- encrypted sequence-zero `handshake.finished` confirmation in both directions before `established`;
+- endpoint-owned application sequence allocation and bounded replay-window updates;
+- required `uninitialized`, `initiating`, `authenticating`, `established`, `suspended`, `expired`, `invalidated`, `revoked` and `failed` states with guarded transitions, expiration, revalidation, terminal lifecycle handling and idempotency;
+- fail-closed malformed, downgrade, proof, authorization, replay, frame, invalidated, revoked, recovery-required, missing, corrupted and deleted-tombstone fixtures;
+- redacted snapshots with no private key handles, no Phase 4A policy mutation and no synchronization enablement.
 
-Use deterministic fault fixtures and an in-process peer, not a fake success flag. Do not call the production server because none exists for this milestone.
+The peer is an in-process function-call harness only. It does not call a production server because none exists for this milestone. M3 evidence is Node Web Crypto plus fake IndexedDB; it is not network authentication, interoperability, browser/device acceptance, hardware-backed protection or a production E2EE claim.
+
+Exit condition: the dedicated M3 fixture file and the full repository suite pass while M4 transport remains disabled.
 
 ### M4 — Transport adapter and loopback fault harness
 
@@ -120,13 +124,16 @@ Before release:
 
 | Gate | Measurement | Current status |
 | --- | --- | --- |
-| Primitive selection | Only documented Web Crypto primitives are used; no custom cipher/MAC/KDF | PASS for M1 source review |
-| Key non-exportability | Identity/ephemeral private `CryptoKey.extractable === false`; PKCS8 export rejects | PASS in M1 Node tests |
-| Transcript authentication | Tampered transcript, role, fingerprint or signature fails | PASS in M1 Node tests |
-| Key agreement | Independent client/server derivation decrypts in both directions | PASS in M1 Node tests |
-| Frame confidentiality/integrity | Plaintext absent from frame; header/ciphertext tampering fails | PASS in M1 Node tests |
-| Replay | Duplicate/stale/out-of-window rejected; bounded out-of-order accepted | PASS in M1 Node tests |
-| Scope/peer binding | Wrong session/device/direction/scope cannot release plaintext | PASS in M1 Node tests |
+| Primitive selection | Only documented Web Crypto primitives are used; no custom cipher/MAC/KDF | PASS for M1/M3 source review |
+| Key non-exportability | Identity/ephemeral private `CryptoKey.extractable === false`; PKCS8 export rejects | PASS in M1/M2/M3 local tests |
+| Transcript authentication | Tampered transcript, role, fingerprint or signature fails | PASS in M1/M3 local tests |
+| Key agreement | Independent client/server derivation decrypts in both directions | PASS in M1/M3 local tests |
+| Frame confidentiality/integrity | Plaintext absent from frame; header/ciphertext tampering fails | PASS in M1/M3 local tests |
+| Replay | Duplicate/stale/out-of-window rejected; bounded out-of-order accepted | PASS in M1/M3 local tests |
+| Scope/peer binding | Wrong session/device/direction/scope cannot release plaintext | PASS in M1/M3 local tests |
+| M2 key outcome integration | Available, invalidated, revoked, recovery-required, missing, corrupt and deleted-tombstone outcomes fail closed | PASS in M3 local tests |
+| Session lifecycle | Required states, guarded transitions, expiration, suspension/resume, invalidation, revocation and idempotent terminal calls | PASS in M3 local tests |
+| Encrypted finished confirmation | Both roles exchange sequence-zero authenticated confirmation before establishment | PASS in M3 local tests |
 | Network transport | TLS/WSS/HTTPS adapter and secure-origin deployment | NOT IMPLEMENTED |
 | Persistent key store | Dedicated IndexedDB CryptoKey lifecycle, public-only markers, version-2 upgrade, local rotation/invalidation/deletion behavior, redacted failure behavior and no-regeneration boundary | PASS at Node/fake-IndexedDB contract boundary; browser/device behavior NOT TESTED |
 | Offline/reconnect | Encrypted outbox and explicit receipt/acceptance states | NOT IMPLEMENTED |

@@ -1,6 +1,6 @@
 # AETHER authenticated synchronization protocol v1
 
-**Status:** Normative design for the next implementation milestones. The repository implements the pure cryptographic contract in `src/core/secure-sync.js` and the M2 local persistent key-store contract in `src/core/secure-key-store.js`; it does not implement a network endpoint or enrollment service.
+**Status:** Normative design for the M3 in-process authenticated-handshake/session milestone. The repository implements the pure cryptographic contract in `src/core/secure-sync.js`, the M2 local persistent key-store contract in `src/core/secure-key-store.js` and the M3 endpoint in `src/core/secure-session.js`; it does not implement a network endpoint or enrollment service.
 
 ## 1. Protocol constants
 
@@ -46,6 +46,8 @@ The outer transport carries bounded JSON handshake messages. Public keys and non
     "contentEncryption": "AES-256-GCM",
     "digest": "SHA-256"
   },
+  "identityKeyFingerprint": "base64url-sha256-of-client-spki",
+  "deviceKeyFingerprint": "base64url-sha256-of-client-device-spki",
   "requestedScope": "local-aether-scope"
 }
 ```
@@ -72,8 +74,9 @@ The server returns the selected suite and its fresh ephemeral public key. It doe
     "contentEncryption": "AES-256-GCM",
     "digest": "SHA-256"
   },
-  "scope": "approved-scope-or-rejected",
-  "serverIdentityPublicKey": "SPKI-base64url"
+  "identityKeyFingerprint": "base64url-sha256-of-server-spki",
+  "deviceKeyFingerprint": "base64url-sha256-of-server-device-spki",
+  "scope": "approved-scope-or-rejected"
 }
 ```
 
@@ -99,7 +102,17 @@ Each identity signs a canonical object, including the SHA-256 digest of the comp
 
 The verifier checks the signature, recomputes the public-key fingerprint, checks the expected role and session, and checks authorization against the configured device/scope registry. Proof-of-possession is not authorization.
 
-The client and server both send an authenticated `handshake.finished` message under the derived direction keys before application frames. A finished message is not implemented in the current crypto-only milestone; it is required before a transport adapter can be accepted.
+The client and server both send an authenticated `handshake.finished` message under the derived direction keys before application frames. M3 implements this as an in-process encrypted frame with sequence `0`; the later transport milestone must carry the same message without changing its fields or state preconditions.
+
+### 3.4 M3 session states and transitions
+
+The in-process endpoint exposes exactly these states: `uninitialized`, `initiating`, `authenticating`, `established`, `suspended`, `expired`, `invalidated`, `revoked` and `failed`.
+
+- A client moves `uninitialized → initiating → authenticating → established` after both proofs, authorization callbacks and encrypted finished confirmations succeed. A server enters `initiating` when it accepts a client hello and follows the same authenticated path.
+- `established → suspended → established` is allowed only through the explicit local lifecycle API and a successful M2 key revalidation on resume.
+- Any active state may become `expired`, `invalidated`, `revoked` or `failed`; terminal states are not reusable for a new handshake.
+- Expiration, invalidation, revocation, malformed/replayed messages, proof failure, authorization rejection, frame authentication failure and recovery-required key outcomes fail closed. Terminal lifecycle calls are idempotent; a replayed protocol message is not treated as an idempotent success.
+- `authenticated`, `authorized`, `synchronizationReady` and `syncEnabled` are separate observations. M3 never changes Phase 4A consent, authorization, conflict, tombstone, correction or export state.
 
 ## 4. Key derivation
 
@@ -125,7 +138,7 @@ Each label derives 32 bytes of AES key material followed by 4 bytes of nonce-pre
     "sessionId": "session-opaque-id",
     "senderDeviceId": "device-client-id",
     "direction": "client-to-server",
-    "sequence": "0",
+    "sequence": "1",
     "messageId": "opaque-message-id",
     "scopeId": "local-aether-scope",
     "schemaVersion": 1,
@@ -138,7 +151,7 @@ Each label derives 32 bytes of AES key material followed by 4 bytes of nonce-pre
 
 The canonical serialized header is AES-GCM additional authenticated data. Header changes therefore fail authentication even though the header is visible to the relay. The payload is a canonical JSON serialization of an existing `aether.sync.*` contract or an opaque binary protocol extension.
 
-The nonce is `directionNoncePrefix || uint64(sequence)`. Sequence values are canonical unsigned decimal strings from `0` through `2^64 - 1`. A sender must never reuse a sequence in one session and direction.
+The nonce is `directionNoncePrefix || uint64(sequence)`. Sequence values are canonical unsigned decimal strings from `0` through `2^64 - 1`; M3 reserves sequence `0` for `handshake.finished` and starts application frames at `1`. A sender must never reuse a sequence in one session and direction.
 
 ## 6. Receiver procedure
 
@@ -213,14 +226,15 @@ Implemented and tested in this repository:
 - sequence-derived nonces and bounded replay windows;
 - explicit peer/session/scope/direction checks;
 - pure crypto module with no network, browser-storage or logging capability;
-- dedicated local IndexedDB key-store adapter with non-extractable identity/device keys, public-only lifecycle metadata, versioned upgrade migration, local rotation/invalidation/revocation/deletion behavior and explicit failure/recovery boundaries; it does not enable synchronization.
+- dedicated local IndexedDB key-store adapter with non-extractable identity/device keys, public-only lifecycle metadata, versioned upgrade migration, local rotation/invalidation/revocation/deletion behavior and explicit failure/recovery boundaries; it does not enable synchronization;
+- in-process M3 endpoint that consumes M2 `loadKey()` outcomes, validates strict hello/proof/finished messages, invokes an explicit peer authorization callback, confirms matching ephemeral session material, owns sequence/replay state and enforces the required session lifecycle;
+- positive and adversarial M3 fixtures for available, invalidated, revoked, recovery-required, missing, corrupted and deleted-tombstone key outcomes, downgrade, malformed/replayed/tampered messages, unauthorized peers, expiration, suspension, invalidation and revocation.
 
 Not implemented or accepted:
 
-- server enrollment/authorization;
+- server enrollment or a production authorization service (M3 only provides an injected local callback boundary);
 - browser/physical-device acceptance beyond the local M2 IndexedDB key-store contract;
-- transport adapter or TLS deployment;
-- `handshake.finished` wire exchange;
+- transport adapter, TLS/WSS deployment or a wire-level network exchange;
 - encrypted outbox and `AetherStore` integration;
 - authenticated protocol key rotation/recovery state machine (the M2 adapter only provides local generation/lifecycle primitives);
 - interoperability, device, penetration or independent cryptographic review.

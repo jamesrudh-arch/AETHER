@@ -5,6 +5,7 @@
 - **Scope:** Device-authenticated sessions carrying the existing local synchronization contracts
 - **Related:** [`PHASE4A_SYNC_ADR.md`](PHASE4A_SYNC_ADR.md), [`END_TO_END_ENCRYPTION_ADR.md`](END_TO_END_ENCRYPTION_ADR.md), [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md)
 - **First implementation:** [`src/core/secure-sync.js`](../src/core/secure-sync.js)
+- **M3 in-process session implementation:** [`src/core/secure-session.js`](../src/core/secure-session.js) with [`tests/secure-session.test.mjs`](../tests/secure-session.test.mjs)
 
 ## Context
 
@@ -27,7 +28,7 @@ TLS alone does not provide the second property, and an application signature alo
 - A user-approved, bounded scope and an available key lifecycle are required before an operation can enter an encrypted outbox.
 - Existing `localOnly: true` and `syncEnabled: false` defaults remain unchanged until a separately reviewed integration changes them.
 
-M1 implements the pure Web Crypto contract and M2 adds a separate local IndexedDB key-store adapter. `secure-sync.js` remains a pure module with no network, browser-storage or logging capability; `secure-key-store.js` owns only the dedicated `aether-secure-keyring-v1` keyring and never enables synchronization. `describeSecureSyncBoundary()` reports transport as false and the persistent key-store contract as local-only evidence. No production transport or E2EE deployment is authorized.
+M1 implements the pure Web Crypto contract, M2 adds a separate local IndexedDB key-store adapter and M3 composes them into an in-process authenticated session endpoint. `secure-sync.js` remains a pure module with no network, browser-storage or logging capability; `secure-key-store.js` owns only the dedicated `aether-secure-keyring-v1` keyring and never enables synchronization; `secure-session.js` owns only message validation, authorization-callback orchestration, session lifecycle and frame/replay ownership in memory. The M3 endpoint has no transport, enrollment or Phase 4A policy authority. `describeSecureSyncBoundary()` and `describeAuthenticatedSessionBoundary()` report transport as false and local-contract evidence only. No production transport or E2EE deployment is authorized.
 
 ### 2. Use a narrow transport adapter
 

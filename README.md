@@ -18,6 +18,7 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Phase 4A local-only synchronization contracts in `src/core/sync.js`: versioned identities/revisions/tombstones/corrections/conflicts, consent and key lifecycle gates, deterministic merge/resolution, interrupted-operation recovery and key-free export/migration fixtures. This is not a sync server or a remote-provider claim.
 - Authenticated sync design plus a pure Web Crypto contract in `src/core/secure-sync.js`: P-256 identity/proof and ephemeral agreement, HKDF-SHA-256 directional keys, AES-256-GCM frames, authenticated headers and bounded replay protection.
 - M2 dedicated persistent key store in `src/core/secure-key-store.js`: separate IndexedDB `keys`/`lifecycle` stores for non-extractable identity/device keys, public SPKI/fingerprints, scoped lifecycle metadata, versioned upgrade migration, local rotation, invalidation, deletion tombstones, fail-closed recovery and no silent regeneration. It does not enable synchronization, encrypt ordinary snapshots or claim hardware-backed security; browser/device acceptance remains unverified. See the authenticated sync ADRs and threat model.
+- M3 in-process authenticated session state in `src/core/secure-session.js`: consumes M2 identity/device outcomes, authenticates client/server roles with existing Web Crypto transcript proofs, confirms fresh ephemeral session material with encrypted `handshake.finished`, enforces the required lifecycle states, authorization boundary, expiration, suspension/resume, replay and failure handling, and keeps `syncEnabled` false. This is local Node/fake-IndexedDB evidence only; it is not network authentication, enrollment, interoperability or production E2EE readiness.
 - Bounded typed event trail with timestamp, source, confidence and status.
 - Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser, with explicit rate/volume/error/cancellation, mute, page-lifecycle pause and interruption state. Permission is requested only after the user presses the microphone button; browser/vendor processing and offline behavior remain unverified.
 - Optional camera capture, front/rear switching and image staging after explicit user actions. Frames are bounded and capture-only; no object-detection, scene-understanding or visual-question-answering model is bundled or claimed.
@@ -91,6 +92,7 @@ src/core/persistence.js    IndexedDB/localStorage/memory backends and checksums
 src/core/sync.js            versioned local-only sync contracts and conflict state machine
 src/core/secure-sync.js     pure Web Crypto identity, session and encrypted-frame contract
 src/core/secure-key-store.js dedicated IndexedDB non-extractable key/lifecycle adapter
+src/core/secure-session.js   in-process authenticated handshake and session lifecycle boundary
 src/core/memory.js         weighted retrieval, retention, evidence and deduplication
 src/core/planner.js        inspectable plans, dependencies and recovery
 src/core/research.js       source ingestion, comparison and evidence reports
@@ -132,7 +134,7 @@ docs/END_TO_END_ENCRYPTION_ADR.md     end-to-end encryption and key lifecycle de
 docs/AUTHENTICATED_SYNC_PROTOCOL.md   normative handshake/frame/reconnect protocol
 docs/AUTHENTICATED_SYNC_THREAT_MODEL.md threat model and security acceptance criteria
 docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md milestone sequence and measurable gates
-docs/AUTHENTICATED_SYNC_VERIFICATION.md M0/M1/M2 local evidence boundary
+docs/AUTHENTICATED_SYNC_VERIFICATION.md M0/M1/M2/M3 local evidence boundary
 docs/AETHER_EXECUTION_STATE.json machine-readable execution checkpoint
 docs/AETHER_EXECUTION_STATUS.md human-readable execution checkpoint
 ```
