@@ -12,7 +12,7 @@ External handoff: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`.
 External register: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`.
 Phase 4 handoff: `docs/PHASE4_READINESS.md`.
 Phase 4A ADR: `docs/PHASE4A_SYNC_ADR.md`; verification: `docs/PHASE4A_VERIFICATION.md`.
-PR: #1 open, merge state `UNSTABLE` on the current evidence head `c2f11cf`, against `main`; current check rollup is empty
+PR: #1 open, merge state `UNKNOWN` on current skip-CI metadata head `b96c067`, against `main`; current check rollup is empty
 
 ## Current state
 
@@ -29,7 +29,7 @@ Phase 4A local-only synchronization contract work is **AUTOMATED TESTED** and re
 - Local static/gateway smoke behavior: **REAL RUNTIME VERIFIED**
 - WebLLM catalogue and prerequisite probe: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
 - Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104`, `47668336301`, `47669683747`, repaired rerun `47707574234` and latest push run `47773449283`
-- Latest GitHub Actions result: push run `47773449283` **PASS** and committed evidence at `c2f11cf`; the earlier matching PR run `47707578302` **PASS** and repaired push run `47707574234` **PASS** remain preserved. The latest PR-triggered run `47708548336` is `action_required` with no browser job; after the evidence commit PR #1 remains open with GitHub merge state `UNSTABLE` and an empty current check rollup.
+- Latest completed genuine push result: run `47773449283` **PASS** and committed evidence at `c2f11cf`; matching PR run `47773457531` **PASS** for implementation head `f26443b`. The later PR run `47774119008` for evidence head `c2f11cf` is `action_required` with no browser job. Current skip-CI metadata head `b96c067` leaves PR #1 open with GitHub merge state `UNKNOWN` and an empty check rollup.
 - Restart recovery: **REAL RUNTIME VERIFIED** in `47707574234` and `47773449283` after the harness waited for durable `task.started`, checked persisted `running`/`verifying` state, reloaded, and observed `task.recovery_required`.
 - Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised desktop single-tab and two-tab paths
 - Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301`, `47669683747` and `47707574234`
