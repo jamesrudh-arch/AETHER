@@ -16,6 +16,7 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Weighted relevant-memory retrieval, duplicate detection with one authoritative record, contradiction surfacing, correction, expiration and deletion.
 - Checksummed JSON backup export/import with structural validation; tampered or legacy-unverified imports are blocked rather than silently trusted.
 - Phase 4A local-only synchronization contracts in `src/core/sync.js`: versioned identities/revisions/tombstones/corrections/conflicts, consent and key lifecycle gates, deterministic merge/resolution, interrupted-operation recovery and key-free export/migration fixtures. This is not a sync server or a remote-provider claim.
+- The first Phase 5 paper-only contracts are separated under `src/core/trusted-time.js`, `market-data.js`, `strategy.js`, `risk.js`, `order.js`, `paper-engine.js`, `paper-store.js`, `backup.js`, `paper-operation.js` and `monitoring.js`. They provide read-only provider adapter seams, evidence-gated `NO_TRADE`, deterministic fills, durable journal/checkpoint recovery and paper-only reporting; no live order, wallet or payment path exists.
 - Bounded typed event trail with timestamp, source, confidence and status.
 - Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser, with explicit rate/volume/error/cancellation, mute, page-lifecycle pause and interruption state. Permission is requested only after the user presses the microphone button; browser/vendor processing and offline behavior remain unverified.
 - Optional camera capture, front/rear switching and image staging after explicit user actions. Frames are bounded and capture-only; no object-detection, scene-understanding or visual-question-answering model is bundled or claimed.
@@ -87,6 +88,16 @@ src/core/agency.js         typed tools, risk classes and audit records
 src/core/store.js          hydration, retention, memory lifecycle and backup boundary
 src/core/persistence.js    IndexedDB/localStorage/memory backends and checksums
 src/core/sync.js            versioned local-only sync contracts and conflict state machine
+src/core/trusted-time.js    quorum-based trusted-time contract and fail-closed clock
+src/core/market-data.js     read-only Binance/Kraken adapters, normalization and provenance
+src/core/strategy.js        market-state evidence gate and deterministic signal/NO_TRADE layer
+src/core/risk.js            paper-only order eligibility and notional/cash/position limits
+src/core/order.js           versioned paper order intents and lifecycle conservation
+src/core/paper-engine.js    serialized paper event engine, fills, accounting and recovery state
+src/core/paper-store.js     append-journal/atomic-checkpoint filesystem store
+src/core/backup.js          authorized off-host backup contract without acceptance claims
+src/core/paper-operation.js bounded paper liveness verifier (not continuous external evidence)
+src/core/monitoring.js      paper-only monitoring, analytics and operational report contracts
 src/core/memory.js         weighted retrieval, retention, evidence and deduplication
 src/core/planner.js        inspectable plans, dependencies and recovery
 src/core/research.js       source ingestion, comparison and evidence reports
@@ -123,6 +134,9 @@ AETHER_MASTER_CANON.html    master product and autonomous execution specificatio
 docs/AETHER_REQUIREMENTS.json machine-readable inventory synchronized to the canon, with Phase 4A traceability
 docs/PHASE4A_SYNC_ADR.md       local-only synchronization architecture decision record
 docs/PHASE4A_VERIFICATION.md    deterministic contract fixture and evidence record
+docs/PHASE4B_PROGRESS.md          separate external-evidence and remediation register
+docs/PHASE5_PROGRESS.md            separate paper-engine milestone record
+docs/PHASE5_PAPER_ENGINE_ADR.md    paper-only boundary and recovery decisions
 docs/AETHER_EXECUTION_STATE.json machine-readable execution checkpoint
 docs/AETHER_EXECUTION_STATUS.md human-readable execution checkpoint
 ```
@@ -146,6 +160,12 @@ Use Settings → Download JSON backup. The generated file is a versioned `aether
 `src/core/sync.js` is a pure local contract/state-machine module. It does not transmit data or own IndexedDB; `store.js` remains the runtime state owner and `persistence.js` remains the durable snapshot/recovery owner. New synchronization policy is unconfigured and disabled by default. An operation requires explicit local configuration, approved scoped consent, an available key lifecycle and the exact approval identifier. Consent or key invalidation disables future operations.
 
 A revision can advance only from the current head. Stale, concurrent and deletion-related revisions are retained as explicit conflict candidates rather than silently overwriting data. Deletes create tombstones; stale revisions cannot resurrect them. Corrections link to the superseded revision. Resolutions append an approved decision and never erase the losing history. Exports are deterministic, integrity-checked and omit approval/key identifiers and key material. The Phase 4A module does not implement a server, connector, browser credential path, authenticated remote sync or end-to-end encryption; see [the ADR](docs/PHASE4A_SYNC_ADR.md) and [verification record](docs/PHASE4A_VERIFICATION.md).
+
+## Phase 5 paper-only boundary
+
+The first Phase 5 slice is a library-level paper engine, not a live trading service. `market-data.js` can perform only allowlisted HTTPS public GET acquisition for Binance/Kraken when an authorized caller supplies the runtime fetch; it has no credentials or write endpoint, and adapter output is explicitly `unverified` unless a separate evidence workflow promotes it. `strategy.js` requires fresh, independent, mutually consistent observations and emits `NO_TRADE` for insufficient, stale or conflicting evidence. `risk.js` and `order.js` remain separate from acquisition and execution. `paper-engine.js` accepts only `mode: paper-only`, simulates deterministic limit fills at the normalized top of book, rejects shorting and enforces accounting invariants. `paper-store.js` journals events before atomic state checkpoints and replays uncheckpointed events after an interrupted write.
+
+The off-host backup verifier and bounded operation verifier are contracts. A target write requires explicit authorization, and `paper-operation.js` returns `externalContinuous: false` for local bounded runs. No provider response, trusted external timestamp, off-host recovery receipt or continuous-operation outcome is claimed by local tests. See [`docs/PHASE4B_PROGRESS.md`](docs/PHASE4B_PROGRESS.md) and [`docs/PHASE5_PROGRESS.md`](docs/PHASE5_PROGRESS.md).
 
 ## Current boundary and evidence
 

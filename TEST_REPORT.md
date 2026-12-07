@@ -11,6 +11,19 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 - **Physical device** means a real iPhone or other target device; none was available.
 - **Unverified** means code exists but this environment did not execute the browser/device path. It is not a pass.
 
+## Current Phase 5 paper-only increment addendum
+
+Date: 5 December 2026 (UTC). This addendum supersedes only the current automated count; the historical Phase 3.2/3.5 evidence below remains retained for provenance.
+
+- `npm test`: **PASS, 144 passed, 0 failed**. The added `tests/trading-core.test.mjs` covers trusted-time quorum/freshness/conflict, read-only Binance/Kraken normalization, market evidence/`NO_TRADE`, risk/order/fill/accounting, duplicate/concurrent operations, interrupted journal/checkpoint recovery, authorized backup contract behavior, bounded paper-operation verification, paper-only monitoring/analytics and the no-live-execution source boundary.
+- `npm run check`: **PASS**, including all Phase 5 contract modules.
+- `npm run build`: **PASS**, 28 existing deployable shell/module files and synchronized 408-row canon inventory.
+- `npm run requirements`: **PASS**, 408 requirements synchronized.
+- `npm run phase35:package`: **PASS**, 408 reviewed rows and 14 referenced evidence paths.
+- `npm audit --omit=dev --audit-level=high`: **PASS**, 0 vulnerabilities.
+- `git diff --check`: **PASS**.
+- Local paper evidence is automated and synthetic only. No Binance/Kraken response, trusted external timestamp, off-host recovery receipt or continuous external operation is claimed. See `docs/PHASE4B_PROGRESS.md` and `docs/PHASE5_PROGRESS.md`.
+
 ## Automated checks
 
 | Check | Result | Evidence |

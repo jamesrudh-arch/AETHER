@@ -85,6 +85,12 @@ The first Phase 4 task is complete: the local-only schema and deterministic conf
 
 The next Phase 4 workstream requires a separate reviewed decision before implementation: authenticated transport and end-to-end encryption. It remains intentionally out of scope here until its threat model, key-management approach, server retention/deletion contract and external acceptance plan are approved.
 
+## Phase 4B and Phase 5 handoff
+
+Phase 4B is tracked separately in [`PHASE4B_PROGRESS.md`](PHASE4B_PROGRESS.md). The repository investigation found no actual Bandit report/source bundle for the six findings, no authorized Binance/Kraken observation capture, no external trusted-time record, no independently hosted backup receipt and no continuous-operation log. The new public read-only adapter, trusted-time, backup and bounded operation contracts do not close those external requirements.
+
+Phase 5 has started separately with the paper-only contracts in [`PHASE5_PROGRESS.md`](PHASE5_PROGRESS.md): validated market observations, evidence-gated strategy/`NO_TRADE`, risk and order intent, deterministic fill/accounting, durable journal/checkpoint recovery and paper-only monitoring. These are local automated evidence only and must not be promoted to operational or profitable-trading claims.
+
 ## Carry-forward acceptance obligations
 
 The following are not Phase 4 substitutes and remain open until the external register is executed: both named iPhones, Mobile Safari/PWA lifecycle, real microphone-to-transcript-to-response-to-audio interruption, genuine camera/vision analysis, private/quota storage behavior, browser termination during a write, sustained battery/thermal/memory pressure and configured remote inference. The successful desktop WebLLM route is evidence for that route only.
