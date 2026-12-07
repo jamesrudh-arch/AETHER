@@ -12,7 +12,7 @@ External handoff: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`.
 External register: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`.
 Phase 4 handoff: `docs/PHASE4_READINESS.md`.
 Phase 4A ADR: `docs/PHASE4A_SYNC_ADR.md`; verification: `docs/PHASE4A_VERIFICATION.md`.
-PR: #1 open, merge state `UNKNOWN` on current skip-CI metadata head `b96c067`, against `main`; current check rollup is empty
+PR: #1 open, merge state `UNKNOWN` at last inspection on head `8f076bb`, against `main`; current check rollup was empty after the skip-CI handoff push. Runs `47790649821` and `47790663301` were queued for preceding head `5136d20`; neither is treated as acceptance evidence.
 
 ## Current state
 

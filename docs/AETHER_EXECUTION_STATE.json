@@ -16,9 +16,9 @@
     "base": "main",
     "head": "arena/525782f8-aether",
     "merge_state": "UNKNOWN",
-    "latest_recorded_pr_workflow": 47774119008,
-    "status_check_rollup": "empty",
-    "head_sha": "b96c067614d77185464c11284c9476b0b1b76191"
+    "latest_recorded_pr_workflow": 47790663301,
+    "status_check_rollup": "empty on last inspection after skip-CI handoff push; runs 47790649821 and 47790663301 are queued for preceding head 5136d20",
+    "head_sha": "8f076bbf118ebf754a58638dc10e25e6de8b58b8"
   },
   "working_tree": "CLEAN_PHASE5_HANDOFF",
   "execution_status": "PARTIALLY_VERIFIED",
@@ -154,7 +154,8 @@
     "github_webllm_pr_47774119008": "ACTION_REQUIRED: pull_request run for evidence head c2f11cf had no browser job; current skip-CI metadata head b96c067 has an empty check rollup and GitHub mergeStateStatus UNKNOWN.",
     "phase5_contracts": "PASS: 20 Phase 5 fixtures; trusted-time quorum, read-only adapter normalization, provenance, NO_TRADE evidence gate, risk/order/fill/accounting, duplicate/concurrent dispatch, interrupted journal/checkpoint recovery, backup authorization, bounded paper operation, analytics and no-live source boundary.",
     "phase4b_external_boundary": "OPEN: adapter and trusted-time contracts are tested with injected/synthetic inputs only; no Binance/Kraken response, external trusted timestamp, off-host receipt or continuous-operation result is claimed.",
-    "bandit_findings": "BLOCKED: no Bandit report/config, six finding IDs or Python source exists in the repository; no findings were invented or declared remediated."
+    "bandit_findings": "BLOCKED: no Bandit report/config, six finding IDs or Python source exists in the repository; no findings were invented or declared remediated.",
+    "github_webllm_current_push": "QUEUED/NOT ACCEPTANCE EVIDENCE: runs 47790649821 and 47790663301 were queued for preceding head 5136d20; no result is treated as a pass."
   },
   "runtime_evidence": [
     {
