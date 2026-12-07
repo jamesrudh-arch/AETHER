@@ -1,8 +1,8 @@
-# AETHER Phase 3.2 test report
+# AETHER test report and M4 verification addendum
 
 Date: 5 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
-Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
+Scope: Historical Phase 3.2 evidence plus the current M1–M4 local authenticated-sync contracts on top of the working Phase 1–3.1 runtime.
 
 ## Evidence categories
 
@@ -13,11 +13,11 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 
 ## Current authenticated sync and persistent-key addendum
 
-Date: 5 December 2026 (UTC). The M0 design package, M1 pure cryptographic contract, M2 dedicated persistent key-store contract and M3 in-process authenticated session contract are complete for internal review. `src/core/secure-sync.js` uses platform Web Crypto ECDSA P-256 identity proofs, ECDH P-256 ephemeral agreement, HKDF-SHA-256 directional derivation, AES-256-GCM authenticated frames and bounded replay windows. `src/core/secure-key-store.js` uses the separate `aether-secure-keyring-v1` IndexedDB database for non-extractable identity/device keys, public SPKI/fingerprints and redacted lifecycle markers; `src/core/secure-session.js` consumes those outcomes, confirms both roles with encrypted `handshake.finished` messages and enforces an in-process lifecycle without enabling synchronization or repurposing ordinary persistence.
+Date: 5 December 2026 (UTC). The M0 design package, M1 pure cryptographic contract, M2 dedicated persistent key-store contract, M3 in-process authenticated session contract and M4 durable local encrypted-outbox contract are complete at the repository-local contract boundary for internal review. `src/core/secure-sync.js` uses platform Web Crypto ECDSA P-256 identity proofs, ECDH P-256 ephemeral agreement, HKDF-SHA-256 directional derivation, AES-256-GCM authenticated frames and bounded replay windows. `src/core/secure-key-store.js` uses the separate `aether-secure-keyring-v1` IndexedDB database for non-extractable identity/device keys, public SPKI/fingerprints and redacted lifecycle markers; `src/core/secure-session.js` consumes those outcomes, confirms both roles with encrypted `handshake.finished` messages and enforces an in-process lifecycle without enabling synchronization or repurposing ordinary persistence. `src/core/encrypted-outbox.js` uses a separate IndexedDB namespace, M1 AES-GCM encrypted frames, M2-derived non-extractable local keys, authenticated metadata, corruption checks, bounded capacity and explicit local-only states without using M3 session secrets.
 
-- `npm test`: **PASS — 158 passed, 0 failed**.
-- `npm run check`: **PASS**, including `src/core/secure-sync.js`, `src/core/secure-key-store.js` and `src/core/secure-session.js`.
-- `npm run build`: **PASS — 31 deployable shell/module files**, with the secure key-store and in-process session modules included in the deployable-module check.
+- `npm test`: **PASS — 167 passed, 0 failed**.
+- `npm run check`: **PASS**, including `src/core/secure-sync.js`, `src/core/secure-key-store.js`, `src/core/secure-session.js` and `src/core/encrypted-outbox.js`.
+- `npm run build`: **PASS — 32 deployable shell/module files**, with the secure key-store, in-process session and encrypted-outbox modules included in the deployable-module check.
 - `npm run requirements`: **PASS**, 408 canon requirements synchronized.
 - `npm run phase35:package`: **PASS**, 408 reviewed rows; 50 verified, 222 partially verified, 34 externally blocked, 102 not tested, 0 failed.
 - `npm audit --omit=dev --audit-level=high`: **PASS**, 0 vulnerabilities.
@@ -25,7 +25,7 @@ Date: 5 December 2026 (UTC). The M0 design package, M1 pure cryptographic contra
 - `node --test tests/secure-key-store.test.mjs`: **PASS — 13 passed, 0 failed**.
 - `node --test tests/secure-session.test.mjs`: **PASS — 13 passed, 0 failed**.
 
-M2 local evidence covers creation, fake IndexedDB restart/retrieval, non-extractability, fingerprint consistency, v1-to-v2 schema upgrade, missing/corrupt records, transaction/quota/connection/permission failure categories, local generation rotation, invalidation, revocation, deletion tombstones, recovery-required reconciliation, exposure attempts and concurrency. M3 local evidence covers both-role transcript authentication, M2 outcome mapping, explicit authorization, fresh ephemeral agreement, encrypted finished confirmation, sequence/replay ownership, malformed/downgraded/tampered/replayed input, expiration, suspension/resume, invalidation, revocation, failure and redacted snapshots. This is repository-local Node Web Crypto/fake-IndexedDB evidence only. It does not establish target-browser restart/quota/private-mode behavior, hardware-backed security, authenticated protocol rotation/recovery, TLS/WSS transport, enrollment, encrypted outbox, interoperability, deployment security, physical-device behavior or independent cryptographic review. Phase 3.5 external rows remain unchanged.
+M2 local evidence covers creation, fake IndexedDB restart/retrieval, non-extractability, fingerprint consistency, v1-to-v2 schema upgrade, missing/corrupt records, transaction/quota/connection/permission failure categories, local generation rotation, invalidation, revocation, deletion tombstones, recovery-required reconciliation, exposure attempts and concurrency. M3 local evidence covers both-role transcript authentication, M2 outcome mapping, explicit authorization, fresh ephemeral agreement, encrypted finished confirmation, sequence/replay ownership, malformed/downgraded/tampered/replayed input, expiration, suspension/resume, invalidation, revocation, failure and redacted snapshots. M4 local evidence covers encrypted-before-persist, authenticated metadata, ciphertext/AAD and cross-record substitution rejection, M2 key lifecycle closure, duplicate/concurrent IDs, corruption, interrupted-write recovery, resource bounds, guarded local states, restart/reload and idempotent deletion. This is repository-local Node Web Crypto/fake-IndexedDB evidence only. It does not establish target-browser restart/quota/private-mode behavior, browser process termination, hardware-backed security, M5 offline/reconnection recovery, M6 TLS/WSS transport/enrollment/authorization, interoperability, deployment security, physical-device behavior or independent cryptographic review. Phase 3.5 external rows remain unchanged.
 
 ## M2 key-store acceptance matrix
 
@@ -58,14 +58,33 @@ M2 local evidence covers creation, fake IndexedDB restart/retrieval, non-extract
 | Authority separation | PASS | M3 snapshots report `synchronizationReady: false` and `syncEnabled: false`; no Phase 4A consent, conflict, tombstone, correction or export path is changed. |
 | Evidence boundary | PASS locally | Node 22 Web Crypto and fake IndexedDB only; no network, browser/device, hardware-backed, interoperability, deployment or independent-review claim is made. |
 
+## M4 durable local encrypted-outbox acceptance matrix
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Dedicated namespace and schema | PASS | `aether-encrypted-outbox-v1` version 1 creates only the `records` store; ordinary snapshots and fallback backends are not used. |
+| Stable structured records | PASS | Bounded stable IDs, record type, scope, schema version, M2 key ID/generation, timestamps, bounded metadata, state and digest are validated. |
+| Encryption before persistence | PASS | Payload JSON is encrypted with the existing M1 AES-GCM secure-frame primitive before `records.add()`; raw records contain no payload/plaintext field. |
+| Authenticated metadata binding | PASS | M1 additional authenticated data binds record ID/type/scope/schema/key ID/generation/creation time/metadata; modified AAD, metadata and cross-record ciphertext substitution fail closed. |
+| M2 key lifecycle | PASS | Every encrypt/decrypt boundary calls M2 `loadKey()`; missing, invalidated, revoked, recovery-required and deleted-tombstone outcomes do not regenerate or substitute a key. |
+| M3 separation | PASS | M4 imports M1/M2-compatible crypto only; M3 session code/secrets are not persisted or used as storage keys. |
+| State machine | PASS | State history is `created → encrypted → persisted → ready`; guarded reserve, local acknowledgement, failure, retry, release and deleted-tombstone transitions are tested. |
+| Local/remote distinction | PASS | `acknowledged-locally` returns `remoteDelivered: false`; there is no transport, receipt, operation-acceptance or remote-delivery path. |
+| Integrity/corruption | PASS | SHA-256 canonical envelope digest, structural validation, frame authentication and AAD checks detect malformed/corrupt records. |
+| Atomic/interruption-safe writes | PASS at fake-IndexedDB boundary | Encrypted insertion is transactional; an injected interruption leaves only an encrypted `persisted` record, and restart recovery promotes it only after authentication. Browser-killed transactions remain external. |
+| Bounds and exhaustion | PASS | Payload, metadata, active-record and total-byte limits reject exhaustion without local fallback; IndexedDB quota/errors are fail-closed. |
+| Restart/concurrency/idempotency | PASS | New adapter reloads records, concurrent distinct inserts commit safely, duplicate IDs reject, and deletion tombstones are idempotent and prevent reuse. |
+| AetherStore composition | PASS | Explicit delegation methods keep outbox plaintext out of ordinary messages, events, snapshots and exports; Phase 4A authority is unchanged. |
+| Evidence boundary | PASS locally / external unverified | Node Web Crypto and fake IndexedDB only; no browser/device, M5/M6 transport, deployment, interoperability, hardware-backed or production E2EE claim. |
+
 ## Automated checks
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Clean install from lockfile | PASS | `npm ci` added 12 packages and reported 0 vulnerabilities. The lockfile includes WebLLM and the dev-only IndexedDB shim. |
-| Unit/integration/boundary tests | PASS | `npm test`: 158 passed, 0 failed on the latest M3 run. |
-| JavaScript syntax | PASS | Final `npm run check` passed for server, build script, service worker, app, persistence, provider adapters and all core modules. |
-| Production shell check | PASS | Final `npm run build` reported 31 deployable shell/module files present, including `src/core/persistence.js`, `src/core/secure-key-store.js` and `src/core/secure-session.js`. |
+| Unit/integration/boundary tests | PASS | `npm test`: 167 passed, 0 failed on the latest M4 run; `node --test tests/encrypted-outbox.test.mjs`: 9 passed, 0 failed. |
+| JavaScript syntax | PASS | Final `npm run check` passed for server, build script, service worker, app, persistence, provider adapters and all core modules, including `src/core/encrypted-outbox.js`. |
+| Production shell check | PASS | Final `npm run build` reported 32 deployable shell/module files present, including `src/core/persistence.js`, `src/core/secure-key-store.js`, `src/core/secure-session.js` and `src/core/encrypted-outbox.js`. |
 | Whitespace | PASS | Final `git diff --check` passed. |
 | Static HTTP server | PASS | Node server tests start the server, exercise the API health/validation path and confirm security headers/traversal rejection. |
 | Server-managed gateway | PASS | Tests confirm safe health output, invalid request rejection, explicit 503 when unconfigured, bounded OpenAI-compatible response boundary and no frontend credential header. |

@@ -1,6 +1,6 @@
 # AETHER authenticated sync implementation plan
 
-- **Status:** M3 in-process authenticated-handshake/session milestone implemented and locally verified; transport remains next
+- **Status:** M4 durable local encrypted-outbox milestone implemented and locally verified; M5 offline/reconnection and M6 production transport remain next
 - **Date:** 2026-12-05 UTC
 - **Owner boundary:** AETHER only; no DY-TRADES work is in scope
 - **Source of truth:** [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md), [`AUTHENTICATED_SYNC_THREAT_MODEL.md`](AUTHENTICATED_SYNC_THREAT_MODEL.md)
@@ -72,60 +72,42 @@ M2 evidence is local Node Web Crypto plus `fake-indexeddb`. Browser restart, bro
 
 The peer is an in-process function-call harness only. It does not call a production server because none exists for this milestone. M3 evidence is Node Web Crypto plus fake IndexedDB; it is not network authentication, interoperability, browser/device acceptance, hardware-backed protection or a production E2EE claim.
 
-Exit condition: the dedicated M3 fixture file and the full repository suite pass while M4 transport remains disabled.
+Exit condition: the dedicated M3 fixture file and the full repository suite pass while remote transport remains disabled.
 
-### M4 — Transport adapter and loopback fault harness
+### M4 — Durable local AetherStore and encrypted outbox — implemented
 
-Define a narrow transport interface and implement a test-only loopback adapter first. Then separately implement the production same-origin HTTPS/WSS adapter after review.
+`src/core/encrypted-outbox.js`, `tests/encrypted-outbox.test.mjs` and the narrow `AetherStore` composition methods implement the local-only durable record boundary:
 
-Test:
+- a separate versioned IndexedDB database (`aether-encrypted-outbox-v1`, `records`) stores structured envelopes with stable bounded IDs, record type, scope, schema version, key generation, timestamps, bounded non-sensitive metadata, state and a SHA-256 corruption digest;
+- payload JSON is encrypted before persistence with the existing M1 AES-GCM frame primitive, and the canonical record identity, scope, type, schema, M2 key ID/generation, creation time and metadata are additional authenticated data;
+- the local outbox key is derived on demand from the available M2 ECDH device `CryptoKey` generation through domain-separated HKDF. The derived AES key is non-extractable and is never persisted; M3 ephemeral session material is not imported or used;
+- guarded states are explicit: `created`, `encrypted`, `persisted`, `ready`, `reserved`, `acknowledged-locally`, `failed` and `deleted`. A durable deleted tombstone prevents stable-ID reuse and deletion is idempotent;
+- insertion is bounded by payload, metadata, active-record and total-byte limits, duplicate IDs are rejected, writes are transactional and an interruption after the encrypted `persisted` boundary is recoverable without plaintext fallback;
+- unavailable, missing, corrupt, invalidated, revoked, recovery-required and deleted-tombstone M2 outcomes fail closed. Local persistence never implies transport receipt, remote delivery or operation acceptance;
+- `AetherStore` can explicitly compose the adapter without copying encrypted payloads into ordinary snapshots, messages, events or Phase 4A policy state. No network, enrollment, synchronization enablement, WebSocket, fetch delivery or remote acknowledgement path was added.
 
-- TLS/secure-origin policy at the deployment boundary;
-- disconnect, timeout, reconnect and session replacement;
-- duplicate, reorder, drop and delayed frames;
-- receipt versus operation acceptance;
-- bounded frame size/rate limits;
-- no plaintext in transport logs or error objects.
+`node --test tests/encrypted-outbox.test.mjs` provides repository-local Node Web Crypto/fake-IndexedDB evidence for restart/reload, modified ciphertext/AAD, cross-record substitution, duplicate/concurrent insertion, key lifecycle closure, malformed records, interrupted writes, resource bounds, state transitions, idempotent deletion and the no-network boundary. Browser quota/private-mode, browser termination, physical-device persistence, production E2EE and external review remain unverified.
 
-Exit condition: loopback passes all transport threat fixtures; production endpoint remains disabled by default.
+Exit condition: **PASS at the local contract boundary; external browser/device acceptance and any remote delivery remain out of scope.**
 
-### M5 — Sync outbox and Phase 4A integration
+### M5 — Offline/reconnection recovery — not implemented
 
-Adapt existing `sync.js` operations without replacing it:
+M5 may add an approved operation queue policy and authenticated-session reconnection behavior without changing the M4 encryption boundary. It must cover offline edits, new-session resend with stable operation IDs, receipt versus operation acceptance, duplicate receipts, stale revisions, deletion/tombstones, corrections, explicit conflicts and interrupted recovery. M5 must not silently convert local `ready` or `acknowledged-locally` into remote acceptance.
 
-- local approved operation enters encrypted outbox only;
-- outbox stores encrypted envelopes or a separately encrypted local record, never plaintext remote payloads by accident;
-- new session resends with stable operation ID and new sequence;
-- receipt acknowledgement is idempotent;
-- decrypted revision goes through `applySyncOperation`/`mergeSyncRevision`;
-- explicit conflicts remain open until approval-bound resolution;
-- local state remains usable offline.
+### M6 — Production transport and authorization — not implemented
 
-Required tests: offline edits, reconnect, duplicate receipt, stale revision, deletion/tombstone, correction, conflict resolution, interrupted outbox write and recovery.
+M6 is the separately reviewed production HTTPS/WSS transport and server/device authorization milestone. It must define secure-origin/TLS deployment, enrollment, authorization and revocation, frame limits, disconnect/timeout handling, receipt semantics and redacted operational logging. No endpoint is enabled by M4.
 
-### M6 — Key rotation and recovery
+### M7 — Key rotation, recovery and external acceptance — design/future work
 
-Implement the ADR state machine for old-key proof, new-key proof, activation boundary, revocation, existing-session closure and recovery-required behavior. Add abuse tests for unauthorized replacement, replayed rotation, recovery takeover and stale sessions.
-
-No recovery phrase or exportable private-key backup is allowed without a separate design review.
-
-### M7 — External security and device acceptance
-
-Before release:
-
-- independent cryptographic/protocol review;
-- server authorization and deployment review;
-- browser/Web Crypto compatibility matrix;
-- physical-device/browser tests from the existing Phase 3.5 register;
-- penetration/negative testing and redacted evidence package;
-- explicit owner authorization to enable a remote sync endpoint.
+Authenticated protocol rotation/recovery, old-key proof, activation boundaries, session closure, recovery-required behavior and any recovery/export design require a separate review. Independent cryptographic/protocol review, named browser/device acceptance, interoperability, deployment review and penetration testing remain external gates. No recovery phrase or exportable private-key backup is allowed without a separate design review.
 
 ## Measurable acceptance matrix
 
 | Gate | Measurement | Current status |
 | --- | --- | --- |
 | Primitive selection | Only documented Web Crypto primitives are used; no custom cipher/MAC/KDF | PASS for M1/M3 source review |
-| Key non-exportability | Identity/ephemeral private `CryptoKey.extractable === false`; PKCS8 export rejects | PASS in M1/M2/M3 local tests |
+| Key non-exportability | Identity/ephemeral and derived local outbox `CryptoKey.extractable === false`; PKCS8 export rejects | PASS in M1/M2/M3/M4 local tests |
 | Transcript authentication | Tampered transcript, role, fingerprint or signature fails | PASS in M1/M3 local tests |
 | Key agreement | Independent client/server derivation decrypts in both directions | PASS in M1/M3 local tests |
 | Frame confidentiality/integrity | Plaintext absent from frame; header/ciphertext tampering fails | PASS in M1/M3 local tests |
@@ -134,11 +116,13 @@ Before release:
 | M2 key outcome integration | Available, invalidated, revoked, recovery-required, missing, corrupt and deleted-tombstone outcomes fail closed | PASS in M3 local tests |
 | Session lifecycle | Required states, guarded transitions, expiration, suspension/resume, invalidation, revocation and idempotent terminal calls | PASS in M3 local tests |
 | Encrypted finished confirmation | Both roles exchange sequence-zero authenticated confirmation before establishment | PASS in M3 local tests |
-| Network transport | TLS/WSS/HTTPS adapter and secure-origin deployment | NOT IMPLEMENTED |
+| Network transport | TLS/WSS/HTTPS adapter, secure-origin deployment and authorization | NOT IMPLEMENTED; M6 |
 | Persistent key store | Dedicated IndexedDB CryptoKey lifecycle, public-only markers, version-2 upgrade, local rotation/invalidation/deletion behavior, redacted failure behavior and no-regeneration boundary | PASS at Node/fake-IndexedDB contract boundary; browser/device behavior NOT TESTED |
-| Offline/reconnect | Encrypted outbox and explicit receipt/acceptance states | NOT IMPLEMENTED |
-| Conflict preservation | Remote revisions flow through Phase 4A state machine | NOT IMPLEMENTED |
-| Rotation/recovery | Authenticated protocol rotation/recovery, enrollment and session closure | DESIGN ONLY; local key-store rotation/revocation/invalidation/deletion are M2-only primitives |
+| Durable local outbox | Encrypted bounded records, M2 key lifecycle, authenticated metadata, corruption detection and local state machine | PASS at Node/fake-IndexedDB contract boundary; browser/device acceptance NOT TESTED |
+| Local-vs-remote semantics | Local persistence does not imply transport receipt, operation acceptance or remote delivery | PASS in M4 tests; no transport exists |
+| Offline/reconnect | New-session resend, receipts, duplicate acknowledgement and recovery | NOT IMPLEMENTED; M5 |
+| Conflict preservation | Remote revisions flow through Phase 4A state machine | NOT IMPLEMENTED; M5/M6 |
+| Rotation/recovery | Authenticated protocol rotation/recovery, enrollment and session closure | DESIGN ONLY; M2 local lifecycle primitives only; M7/future |
 | Interoperability | Independent peer/reference implementation | NOT TESTED |
 | External security review | Reviewed protocol, code and deployment findings | NOT PERFORMED |
 | Device acceptance | Named browser/device secure-context evidence | NOT TESTED |

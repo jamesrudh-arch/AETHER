@@ -1,10 +1,11 @@
 # ADR: authenticated AETHER synchronization transport
 
-- **Status:** Design milestone accepted for repository implementation; production transport is not implemented or authorized
+- **Status:** M4 local durable encrypted-outbox boundary implemented; production transport is not implemented or authorized
 - **Date:** 2026-12-05 UTC
 - **Scope:** Device-authenticated sessions carrying the existing local synchronization contracts
 - **Related:** [`PHASE4A_SYNC_ADR.md`](PHASE4A_SYNC_ADR.md), [`END_TO_END_ENCRYPTION_ADR.md`](END_TO_END_ENCRYPTION_ADR.md), [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md)
 - **First implementation:** [`src/core/secure-sync.js`](../src/core/secure-sync.js)
+- **M4 local record implementation:** [`src/core/encrypted-outbox.js`](../src/core/encrypted-outbox.js) with [`tests/encrypted-outbox.test.mjs`](../tests/encrypted-outbox.test.mjs)
 - **M3 in-process session implementation:** [`src/core/secure-session.js`](../src/core/secure-session.js) with [`tests/secure-session.test.mjs`](../tests/secure-session.test.mjs)
 
 ## Context
@@ -25,10 +26,10 @@ TLS alone does not provide the second property, and an application signature alo
 - `src/core/sync.js` remains the record, revision, consent, operation and conflict owner.
 - A transport adapter is an optional caller of the local sync boundary; it is not imported into the local ledger.
 - No network request, key creation or remote enrollment occurs on startup.
-- A user-approved, bounded scope and an available key lifecycle are required before an operation can enter an encrypted outbox.
+- M4 provides a local encrypted record boundary but does not authorize operations, enable synchronization or claim delivery. A later M5/M6 integration must require a user-approved bounded scope and an available key lifecycle before an approved operation enters any delivery workflow.
 - Existing `localOnly: true` and `syncEnabled: false` defaults remain unchanged until a separately reviewed integration changes them.
 
-M1 implements the pure Web Crypto contract, M2 adds a separate local IndexedDB key-store adapter and M3 composes them into an in-process authenticated session endpoint. `secure-sync.js` remains a pure module with no network, browser-storage or logging capability; `secure-key-store.js` owns only the dedicated `aether-secure-keyring-v1` keyring and never enables synchronization; `secure-session.js` owns only message validation, authorization-callback orchestration, session lifecycle and frame/replay ownership in memory. The M3 endpoint has no transport, enrollment or Phase 4A policy authority. `describeSecureSyncBoundary()` and `describeAuthenticatedSessionBoundary()` report transport as false and local-contract evidence only. No production transport or E2EE deployment is authorized.
+M1 implements the pure Web Crypto contract, M2 adds a separate local IndexedDB key-store adapter, M3 composes them into an in-process authenticated session endpoint and M4 adds a separate encrypted local outbox. The M4 adapter derives a non-extractable local AES-GCM key from the M2 device generation through domain-separated HKDF, binds record metadata as authenticated data and never imports M3 session material. `secure-sync.js` remains a pure module with no network, browser-storage or logging capability; `secure-key-store.js` owns only the dedicated `aether-secure-keyring-v1` keyring and never enables synchronization; `secure-session.js` owns only message validation, authorization-callback orchestration, session lifecycle and frame/replay ownership in memory. The M3 endpoint has no transport, enrollment or Phase 4A policy authority. `describeSecureSyncBoundary()` and `describeAuthenticatedSessionBoundary()` report transport as false and local-contract evidence only. No production transport or E2EE deployment is authorized.
 
 ### 2. Use a narrow transport adapter
 
@@ -91,6 +92,20 @@ Offline local work remains local. On reconnect:
 
 The relay necessarily sees some metadata: endpoint connection timing, authenticated device identifiers, frame sizes, session identifiers, scope identifiers if not separately encrypted, sequence numbers and delivery outcomes. The protocol minimizes this metadata and does not put record payloads, memory text, credentials, private keys or model context in headers, URLs or logs. A later metadata-hiding design requires separate review; this ADR does not claim traffic-analysis resistance.
 
+## M4 local-only decision boundary
+
+M4 deliberately stops before transport:
+
+- `src/core/encrypted-outbox.js` owns the separate `aether-encrypted-outbox-v1` IndexedDB `records` store. It does not reuse ordinary snapshots, local fallback persistence, `sync.js` authorization or the M3 in-memory session store.
+- A record is a structured envelope with a stable bounded ID, schema version, scope, key ID/generation, timestamps, bounded non-sensitive metadata, an M1 AES-GCM frame and a SHA-256 corruption digest. The payload is not stored as plaintext.
+- The M1 frame additional authenticated data binds record identity, type, scope, schema, M2 key generation, creation time and metadata. Swapping ciphertext or changing those values fails closed.
+- The local key is derived on demand from an available M2 ECDH device key and is never written to IndexedDB. Missing, invalidated, revoked, recovery-required and deletion-tombstone outcomes block encryption/decryption; no alternate key is generated.
+- `created`, `encrypted`, `persisted`, `ready`, `reserved`, `acknowledged-locally`, `failed` and `deleted` are local record states. `acknowledged-locally` explicitly does not mean transport receipt, remote acknowledgement, operation acceptance or delivery.
+- IndexedDB writes are bounded and transactional. An interrupted encrypted write can be recovered from `persisted` only after integrity and authentication checks. Deleted tombstones remain to prevent stable-ID reuse.
+- `AetherStore` exposes explicit delegation methods but does not copy outbox plaintext into ordinary state or exports. No WebSocket, fetch delivery, enrollment, background transmission or synchronization-enable path is introduced.
+
+M5 owns offline/reconnection recovery. M6 owns production transport, enrollment and authorization. This ADR therefore does not claim a production transport, production E2EE or secure browser/device deployment.
+
 ## Rejected alternatives
 
 - **TLS-only synchronization:** authenticates the channel but permits a server endpoint to read plaintext records.
@@ -114,10 +129,10 @@ Costs and limits:
 
 - A server-side authorization/enrollment component, secure deployment configuration and operational key revocation are still required.
 - Browser Web Crypto and secure-context support must be tested on named target devices.
-- Local browser persistence remains unencrypted at rest; E2EE is not a local-storage encryption claim.
+- Ordinary AETHER snapshots remain an existing separate persistence boundary and may contain retained application state; M4 specifically adds encrypted-at-rest payload protection for its dedicated outbox, but this does not make all browser storage encrypted or claim hardware-backed protection.
 - Compromise of an unlocked device or the running AETHER process can expose plaintext before encryption or after decryption.
 - External security review is required before enabling a remote transport or making an end-to-end security claim.
 
 ## Acceptance gate for this ADR
 
-This design is internally consistent enough for the pure crypto contract milestone. It is **not** a production transport acceptance, a server deployment acceptance, an external cryptographic review or a device acceptance. Those remain explicit future gates in [`AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md`](AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md).
+This design is internally consistent enough for the M1/M2/M3 contracts and M4 local encrypted-outbox boundary. It is **not** a production transport acceptance, a server deployment acceptance, an external cryptographic review, an M5 offline/reconnect acceptance or a device acceptance. Those remain explicit future gates in [`AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md`](AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md).

@@ -1,9 +1,9 @@
 # AETHER authenticated synchronization threat model
 
-- **Status:** M3 local contract exercised; not an external security review
+- **Status:** M4 local encrypted-outbox contract exercised; not an external security review
 - **Date:** 2026-12-05 UTC
-- **System:** In-process authenticated session foundation for the existing local-only synchronization ledger; production transport remains disabled
-- **Boundary:** [`AUTHENTICATED_TRANSPORT_ADR.md`](AUTHENTICATED_TRANSPORT_ADR.md), [`END_TO_END_ENCRYPTION_ADR.md`](END_TO_END_ENCRYPTION_ADR.md), [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md), [`../src/core/secure-session.js`](../src/core/secure-session.js)
+- **System:** M1/M2/M3 authenticated-session foundation plus M4 durable local encrypted outbox for the existing local-only synchronization ledger; production transport remains disabled
+- **Boundary:** [`AUTHENTICATED_TRANSPORT_ADR.md`](AUTHENTICATED_TRANSPORT_ADR.md), [`END_TO_END_ENCRYPTION_ADR.md`](END_TO_END_ENCRYPTION_ADR.md), [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md), [`../src/core/secure-session.js`](../src/core/secure-session.js), [`../src/core/encrypted-outbox.js`](../src/core/encrypted-outbox.js), [`M4_TRACEABILITY.md`](M4_TRACEABILITY.md)
 
 ## 1. Security objectives
 
@@ -24,7 +24,8 @@ A future implementation must provide evidence for all of the following before a 
 | Device identity private key | Critical | Critical | Non-extractable platform `CryptoKey` in the dedicated M2 IndexedDB key store; never ordinary AETHER state |
 | Ephemeral session private key | Critical, short-lived | Critical | In-memory session context only |
 | Session AES keys and nonce prefixes | Critical | Critical | In-memory session context only |
-| Sync records, memories, revisions and conflict payloads | High | High | Local AETHER state and encrypted frames |
+| Sync records, memories, revisions and conflict payloads | High | High | Ordinary local state, M4 encrypted outbox and future encrypted frames |
+| M4 outbox envelope metadata/ciphertext | Metadata: medium; ciphertext: high | High | Separate `aether-encrypted-outbox-v1` IndexedDB `records` store; no plaintext payload |
 | Consent, scope and authorization state | High | Critical | Local policy plus server/device registry |
 | Public keys and fingerprints | Low confidentiality | High integrity | Device registry, handshake and redacted local metadata |
 | Sequence/replay state and operation IDs | Medium metadata | High integrity | Session/outbox/ledger state |
@@ -66,30 +67,39 @@ These are assumptions, not current repository evidence.
 | T6 | Public-key substitution | Fingerprint binding, signed transcript and configured server trust | Changed key/fingerprint fails verification | M3 hello/proof binding tested; deployment trust not tested |
 | T7 | Algorithm downgrade | Exact versioned suite is in each transcript and unsupported suites fail closed | No common secure suite means no session | M3 downgrade fixtures pass |
 | T8 | Scope confusion | Scope is negotiated locally and authenticated in frame AAD | Frame for another scope is rejected | M3 scope fixtures pass |
-| T9 | Nonce reuse | Fresh session ephemeral material, fresh hello nonces, direction-specific prefix plus sequence | Reused handshake/frame nonce is rejected | M3 replay and frame fixtures pass; cross-process persistence not implemented |
-| T10 | Key extraction from logs/backups | Non-extractable private keys, separate IndexedDB keyring, public-only diagnostics/markers, non-enumerable handles and no key export | Negative fixtures find no private handle in metadata, snapshots, diagnostics or session state | M2/M3 Node/fake-IndexedDB boundary tested; browser/XSS/security review not tested |
+| T9 | Nonce reuse | Fresh session ephemeral material; M4 generates a fresh per-record nonce prefix and binds the frame to the stable record ID/key generation | Reused or changed nonce cannot release plaintext | PASS in M1/M3/M4 local fixtures; browser/device behavior not tested |
+| T10 | Key or plaintext extraction from logs/backups | Non-extractable M2 private keys, on-demand non-extractable M4 derived AES key, encrypted payload-only outbox records, public-only diagnostics/markers and no key export | Negative fixtures find no private handle or sensitive payload in metadata, snapshots, diagnostics or outbox records | PASS at Node/fake-IndexedDB M2/M4 boundary; browser/XSS/security review not tested |
 | T11 | Lost device remains authorized | M2 revoked/invalidation outcomes close sessions before establishment or on resume; authorization callback remains explicit | Revoked identity cannot establish a new session | M3 local revocation fixtures pass; production registry/service absent |
 | T12 | Recovery account takeover | No ad hoc recovery phrase; recovery-required/missing/corrupt/tombstone outcomes fail closed and cannot silently replace keys | Recovery threat fixtures do not establish a session | M3 local outcomes pass; recovery protocol not implemented |
-| T13 | Relay reads metadata | Minimized headers and no payload/plaintext logging | Logs contain no payload/secret; metadata exposure is documented | Design only |
-| T14 | Relay drops/reorders frames | Acknowledgements distinguish receipt from acceptance; local outbox/retry and conflict ledger | Offline/reconnect test preserves operation IDs and conflicts | Design only |
+| T13 | Relay or local storage reads metadata | M4 stores only bounded non-sensitive envelope metadata; payload and caller message text are encrypted; future relay metadata remains minimized | No payload/plaintext appears in an outbox record or diagnostic; visible metadata is documented | PASS for M4 local record boundary; relay metadata design only |
+| T14 | Interrupted local write or future relay drops/reorders frames | M4 transactional encrypted insertion, persisted-to-ready recovery, stable IDs and explicit local states; M5/M6 must add receipt/acceptance handling | Restart preserves ciphertext and stable IDs; future offline/reconnect preserves conflicts | M4 local interruption/concurrency PASS; relay/offline behavior M5/M6 NOT IMPLEMENTED |
 | T15 | Malicious authenticated peer sends valid stale content | Existing `sync.js` validation and explicit conflict state machine | No automatic winner or stale resurrection | Phase 4A tested; remote integration not implemented |
 | T16 | XSS invokes keys or reads plaintext | Existing CSP/permissions boundary, strict input handling, user approval, short-lived sessions and redacted M3 snapshots | Browser security review and injected-script tests | Existing code boundary; security review required |
 | T17 | Supply-chain/deployment replacement | Locked dependencies, build checks, deployment integrity and external review | Reproducible artifact and deployment verification | Local lock/build evidence only |
 | T18 | Browser/crypto implementation defect | Platform Web Crypto, compatibility matrix and independent review | Named-browser tests and review report | Node Web Crypto only |
-| T19 | Denial of service via high sequence injection | Replay state commits only after successful authentication; M3 terminates on replay/authentication failure | Failed frames cannot advance replay state; resource limits hold | M3 local replay fixture passes; transport rate/size limits not implemented |
-| T20 | Plaintext fallback during outage | Local-only queue and explicit waiting state; no unauthenticated retry | Disconnect test never transmits plaintext | Design only |
+| T19 | Denial of service via high sequence or unbounded local records | Replay state commits only after successful authentication; M4 bounds payload, metadata, active records and total bytes and rejects quota failures | Failed frames cannot advance replay state; local resource bounds hold | PASS for M3 replay and M4 local limits; transport rate limits not implemented |
+| T20 | Plaintext fallback during outage or unavailable key | M4 has no unsafe persistence fallback, derives only from an available M2 device key and leaves records encrypted/local when a key is unavailable; M5 must preserve this on reconnect | Key/storage failures do not release or transmit plaintext | PASS at M4 local boundary; disconnect/reconnect not implemented |
 
-## 5. M3 local evidence and residual boundary
+## 5. M3/M4 local evidence and residual boundary
 
-`tests/secure-session.test.mjs` exercises the in-process endpoint with Node Web Crypto and real M2 fake-IndexedDB key-store outcomes. It covers both-role authentication, exact suite and scope binding, authorization rejection, transcript/proof and encrypted-finished tampering, handshake/frame replay, fresh directional material, application replay ownership, expiration, suspension/resume, invalidation, revocation and redacted state. The endpoint uses no network, IndexedDB, logging, connector or sync-policy capability; storage remains owned by M2.
+`tests/secure-session.test.mjs` exercises the M3 in-process endpoint with Node Web Crypto and real M2 fake-IndexedDB key-store outcomes. `tests/encrypted-outbox.test.mjs` exercises the M4 adapter with the same Web Crypto and fake IndexedDB boundary. M4 covers:
 
-This evidence establishes a local composition contract only. It does not establish a network peer, TLS origin, server authorization/enrollment service, cross-process replay registry, browser/device persistence, hardware-backed protection, interoperability, traffic-analysis resistance, deployment security or independent review. M3 does not implement protocol key rotation/recovery or change Phase 4A consent, authorization, conflict, tombstone, correction or export authority.
+- separate database/schema and structured records with stable bounded IDs, SHA-256 corruption detection and no ordinary-state fallback;
+- M2 device-key loading for every encryption/decryption boundary, domain-separated HKDF derivation of a non-extractable AES-GCM key and no M3 session-secret import;
+- authenticated record identity, scope, schema, key ID/generation, creation time and non-sensitive metadata binding;
+- modified ciphertext/AAD, cross-record substitution, malformed/corrupt records, duplicate IDs, concurrent insertion, key absence/invalidation/revocation/deletion tombstones, bounded quota, interrupted persisted writes, restart/reload and guarded state transitions;
+- local `acknowledged-locally` semantics that explicitly report `remoteDelivered: false`, idempotent deletion tombstones and no network capability.
+
+This is repository-local Node Web Crypto/fake-IndexedDB evidence only. It does not establish browser quota/private-mode behavior, browser-killed IndexedDB transactions, physical-device persistence, hardware-backed protection, a network peer, TLS origin, server authorization/enrollment, cross-process transport, interoperability, traffic-analysis resistance, deployment security, independent review or production E2EE. M4 does not implement M5 offline/reconnect recovery or M6 production transport and authorization, and it does not change Phase 4A consent, authorization, conflict, tombstone, correction or export authority.
 
 ## 6. Security invariants
 
 The implementation must preserve these invariants:
 
-- No private key bytes enter JSON, localStorage, URLs, logs, backups or ordinary AETHER state.
+- No private key bytes or M3 ephemeral session secrets enter JSON, URLs, logs, backups, ordinary AETHER state or the M4 outbox.
+- No M4 outbox record persists a sensitive payload in plaintext; only bounded envelope metadata, authenticated ciphertext and a corruption digest are durable.
+- Every M4 encrypted record is bound to its stable record ID, scope, schema, record type, M2 key ID/generation, creation time and metadata; substitution fails closed.
+- M4 never reports local persistence as remote receipt, operation acceptance or delivery.
 - No frame is accepted without a verified session, peer, direction, scope, sequence and tag.
 - Failed authentication does not advance replay state.
 - A sequence number is never reused with a direction key.

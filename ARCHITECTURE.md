@@ -2,7 +2,7 @@
 
 ## Master Canon alignment
 
-`AETHER_MASTER_CANON.html` defines the product, security, reliability, execution and evidence contract for this repository. This architecture preserves the existing working boundaries and records runtime truth separately from intended capability. `docs/AETHER_REQUIREMENTS.json` is generated from the canon and contains the current requirement-level source, status, test coverage, evidence and next operation fields. `docs/PHASE3_5_REQUIREMENT_MATRIX.json` is the reviewed five-vocabulary acceptance ledger for the 408 canon rows, while `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md` is the reproducible external-test handoff. `docs/AETHER_EXECUTION_STATE.json` and `docs/AETHER_EXECUTION_STATUS.md` checkpoint the current milestone, evidence, blockers and next operation without storing credentials.
+`AETHER_MASTER_CANON.html` defines the product, security, reliability, execution and evidence contract for this repository. This architecture preserves the existing working boundaries and records runtime truth separately from intended capability. `docs/AETHER_REQUIREMENTS.json` is generated from the canon and contains the current requirement-level source, status, test coverage, evidence and next operation fields. `docs/PHASE3_5_REQUIREMENT_MATRIX.json` is the reviewed five-vocabulary acceptance ledger for the 408 canon rows, while `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md` is the reproducible external-test handoff. `docs/AETHER_EXECUTION_STATE.json` and `docs/AETHER_EXECUTION_STATUS.md` checkpoint the current milestone, evidence, blockers and next operation without storing credentials. `docs/M4_TRACEABILITY.md` is the explicit M4 PASS/FAIL/BLOCKED/UNVERIFIED acceptance and blocker register.
 
 ## Design decision
 
@@ -14,7 +14,7 @@ Phase 4A adds `src/core/sync.js` as a pure local contract boundary, not a second
 
 ## Authenticated transport and end-to-end encryption design boundary
 
-The authenticated-sync workstream is documented in `docs/AUTHENTICATED_TRANSPORT_ADR.md`, `docs/END_TO_END_ENCRYPTION_ADR.md`, `docs/AUTHENTICATED_SYNC_PROTOCOL.md`, `docs/AUTHENTICATED_SYNC_THREAT_MODEL.md` and `docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md`. It preserves Phase 4A as the local source of truth and defines an opt-in, device-authenticated transport with transcript-bound Web Crypto sessions, AES-GCM frames, replay protection and explicit reconnect/conflict behavior. `src/core/secure-sync.js` is the pure cryptographic contract, `src/core/secure-key-store.js` is the M2 dedicated IndexedDB key-store adapter and `src/core/secure-session.js` is the M3 in-process authenticated-handshake/session lifecycle boundary. M3 consumes explicit M2 outcomes and an injected authorization callback but does not add network transport, encrypted outbox, enrollment, production deployment or an end-to-end acceptance claim.
+The authenticated-sync workstream is documented in `docs/AUTHENTICATED_TRANSPORT_ADR.md`, `docs/END_TO_END_ENCRYPTION_ADR.md`, `docs/AUTHENTICATED_SYNC_PROTOCOL.md`, `docs/AUTHENTICATED_SYNC_THREAT_MODEL.md` and `docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md`. It preserves Phase 4A as the local source of truth and separates the local M4 encrypted outbox from the future M5/M6 reconnect and production transport work. `src/core/secure-sync.js` is the pure cryptographic contract, `src/core/secure-key-store.js` is the M2 dedicated IndexedDB key-store adapter, `src/core/secure-session.js` is the M3 in-process authenticated-handshake/session lifecycle boundary and `src/core/encrypted-outbox.js` is the M4 dedicated local encrypted record boundary. M4 derives a non-extractable local AES-GCM key from the M2 device-key generation, binds record metadata as authenticated data and composes with `AetherStore` without copying plaintext into ordinary snapshots. M4 does not add network transport, enrollment, synchronization enablement, background transmission or a production E2EE claim.
 
 ## Phase 3.4 evidence boundary
 
@@ -80,11 +80,12 @@ user / browser sensor event
 
 ### `src/core/secure-sync.js`
 
-- Provides the first authenticated-sync crypto contract without opening a transport or owning persistence.
+- Provides the M1 authenticated-sync crypto contract without opening a transport or owning persistence.
 - Uses platform Web Crypto ECDSA P-256 identity keys, ECDH P-256 ephemeral keys, HKDF-SHA-256, AES-256-GCM and SHA-256 fingerprints/transcript hashes; private keys are generated non-extractable and only public SPKI is serialized.
 - Creates and verifies role/session/transcript-bound handshake proofs, derives separate client-to-server and server-to-client session material, authenticates the canonical frame header and enforces sequence-derived nonce/replay behavior.
-- Rejects wrong peers, sessions, directions, scopes, schemas and altered headers before releasing plaintext; failed authentication does not consume replay state.
-- Does not implement network transport, TLS deployment, server enrollment/authorization, outbox integration, protocol rotation/recovery or production E2EE acceptance. Persistent key storage is deliberately owned by `src/core/secure-key-store.js`; its fixtures are in `tests/secure-sync.test.mjs`.
+- Exposes the M4 domain-separated device-bound outbox-key derivation and optional additional authenticated data on the same AES-GCM frame primitive; this does not persist a key or use M3 session material.
+- Rejects wrong peers, sessions, directions, scopes, schemas and altered headers/AAD before releasing plaintext; failed authentication does not consume replay state.
+- Does not implement network transport, TLS deployment, server enrollment/authorization, persistence or production E2EE acceptance. Persistent key storage is deliberately owned by `src/core/secure-key-store.js`; its fixtures are in `tests/secure-sync.test.mjs`. M4 record persistence is deliberately owned by `src/core/encrypted-outbox.js`.
 
 ### `src/core/secure-key-store.js`
 
@@ -101,6 +102,15 @@ user / browser sensor event
 - Enforces `uninitialized`, `initiating`, `authenticating`, `established`, `suspended`, `expired`, `invalidated`, `revoked` and `failed` transitions; owns in-memory directional sequence/replay state, expiration, resume revalidation and redacted snapshots without exposing private handles.
 - Provides an in-process function-call harness only. It does not import `sync.js`, enable synchronization, alter Phase 4A consent/authorization/conflict/tombstone/correction/export authority, open a transport, perform enrollment or implement protocol key rotation/recovery.
 - Its 13 deterministic fixtures are in `tests/secure-session.test.mjs`; Node Web Crypto/fake-IndexedDB evidence does not establish network authentication, interoperability, browser/device behavior, hardware-backed protection or production E2EE readiness.
+
+### `src/core/encrypted-outbox.js`
+
+- Owns M4 `EncryptedAetherOutbox` in the separate `aether-encrypted-outbox-v1` IndexedDB database and never falls back to ordinary snapshots, local fallback backends or memory for sensitive records.
+- Persists structured records with stable bounded IDs, record type, scope, schema version, M2 device key ID/generation, timestamps, bounded non-sensitive metadata, explicit local state and SHA-256 corruption detection. The payload is only inside an M1 AES-GCM encrypted frame.
+- Derives a non-extractable AES-GCM key on demand from the authoritative M2 device `CryptoKey` generation using domain-separated HKDF. It never stores that derived key and never imports M3 ephemeral session secrets.
+- Binds record identity, type, scope, schema, key generation, creation time and metadata as additional authenticated data; modified ciphertext/AAD and cross-record substitution fail closed before payload release.
+- Guards `created`, `encrypted`, `persisted`, `ready`, `reserved`, `acknowledged-locally`, `failed` and `deleted` states, rejects duplicate IDs, enforces payload/metadata/record/byte limits, retains deletion tombstones and recovers an interrupted encrypted `persisted` record only after validation.
+- Exposes local-only delegation through `AetherStore` without copying payload plaintext into ordinary messages, events, snapshots or exports. `acknowledged-locally` has `remoteDelivered: false`; there is no transport, enrollment, background transmission, sync enablement or remote-delivery claim. Fixtures are in `tests/encrypted-outbox.test.mjs`.
 
 ### `src/core/memory.js`
 

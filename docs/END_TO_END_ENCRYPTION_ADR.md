@@ -1,12 +1,13 @@
 # ADR: AETHER end-to-end encryption and key lifecycle
 
-- **Status:** Design milestone accepted for primitive-contract implementation; production E2EE is not yet claimed
+- **Status:** M4 local encrypted-at-rest outbox contract implemented; production E2EE is not yet claimed
 - **Date:** 2026-12-05 UTC
 - **Scope:** Identity keys, ephemeral session agreement, authenticated encryption, replay state, rotation and recovery requirements
 - **Related:** [`AUTHENTICATED_TRANSPORT_ADR.md`](AUTHENTICATED_TRANSPORT_ADR.md), [`AUTHENTICATED_SYNC_PROTOCOL.md`](AUTHENTICATED_SYNC_PROTOCOL.md), [`AUTHENTICATED_SYNC_THREAT_MODEL.md`](AUTHENTICATED_SYNC_THREAT_MODEL.md)
 - **First implementation:** [`src/core/secure-sync.js`](../src/core/secure-sync.js)
 - **M2 persistent key store:** [`src/core/secure-key-store.js`](../src/core/secure-key-store.js), [`tests/secure-key-store.test.mjs`](../tests/secure-key-store.test.mjs)
 - **M3 in-process session:** [`src/core/secure-session.js`](../src/core/secure-session.js), [`tests/secure-session.test.mjs`](../tests/secure-session.test.mjs)
+- **M4 local encrypted outbox:** [`src/core/encrypted-outbox.js`](../src/core/encrypted-outbox.js), [`tests/encrypted-outbox.test.mjs`](../tests/encrypted-outbox.test.mjs)
 
 ## Decision
 
@@ -87,6 +88,20 @@ M2 is repository-local evidence using Node Web Crypto and `fake-indexeddb`. It d
 
 M3 tests are local Node Web Crypto/fake-IndexedDB evidence. They establish neither network authentication nor production E2EE readiness, hardware-backed protection, browser/device behavior, server enrollment, authenticated key rotation/recovery, interoperability or independent review. A later transport must preserve the M3 messages and preconditions rather than bypassing them.
 
+## M4 local encrypted-at-rest outbox boundary
+
+M4 adds local encrypted payload protection without extending the production E2EE or transport claim:
+
+- `EncryptedAetherOutbox` owns the separate `aether-encrypted-outbox-v1` IndexedDB database and never uses ordinary AETHER snapshots or unsafe fallback backends.
+- Each durable record has a stable bounded ID, record type, scope, schema version, M2 device key ID/generation, timestamps, bounded non-sensitive metadata, authenticated M1 frame, SHA-256 corruption digest and an explicit local state.
+- The payload is canonical JSON inside the M1 AES-GCM frame. The frame's additional authenticated data binds record ID, type, scope, schema, M2 key generation, creation time and metadata, preventing ciphertext or metadata substitution between records.
+- The local AES-GCM key is derived on demand from the available M2 non-extractable ECDH device key using a domain-separated HKDF context. It is non-extractable and never persisted. M3 ephemeral session keys are not used as storage keys.
+- The state history is `created → encrypted → persisted → ready`; guarded reservation, local acknowledgement, failure and deletion/tombstone transitions follow. `acknowledged-locally` is not remote receipt, operation acceptance or delivery.
+- Key absence, invalidation, revocation, recovery-required state, deleted-key tombstones, malformed/corrupt records, duplicate IDs, interruption and resource exhaustion fail closed. Transactional writes and restart recovery never write payload plaintext.
+- The narrow `AetherStore` methods delegate to the outbox without putting its plaintext into ordinary messages, events, snapshots or exports. No transport, enrollment, background transmission or authorization policy is added.
+
+This is at-rest protection for this one M4 outbox boundary, not a claim that all AETHER browser storage, ordinary snapshots, backups or a compromised endpoint are encrypted or safe.
+
 ## Rotation
 
 Rotation is an authenticated state transition, not an overwrite:
@@ -115,7 +130,7 @@ Until recovery is complete, the key lifecycle is `recovery-required` and synchro
 - Encryption does not make a compromised or unlocked device safe.
 - AES-GCM does not hide timing, frame size, endpoint, device or delivery metadata.
 - The relay can drop, delay, reorder or refuse frames; the client must surface these outcomes.
-- Local browser snapshots and user-created backups remain outside this E2EE boundary unless a separate at-rest encryption design is approved.
+- Ordinary local browser snapshots and user-created backups remain outside the M4 outbox boundary unless a separate at-rest encryption design is approved; M4 does not retrofit encryption into existing application persistence.
 - A passing Web Crypto unit test does not establish interoperability, secure deployment, browser support on target devices or resistance to implementation misuse.
 
 ## Required external review

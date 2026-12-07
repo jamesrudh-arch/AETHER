@@ -1,9 +1,10 @@
 # AETHER authenticated sync design and crypto verification
 
-- **Verification scope:** M0 design, M1 pure cryptographic contract, M2 persistent key-store contract and M3 in-process authenticated session contract
+- **Verification scope:** M0 design, M1 pure cryptographic contract, M2 persistent key-store contract, M3 in-process authenticated session contract and M4 durable local encrypted-outbox contract
 - **Date:** 2026-12-05 UTC
-- **Implementations:** [`src/core/secure-sync.js`](../src/core/secure-sync.js), [`src/core/secure-key-store.js`](../src/core/secure-key-store.js), [`src/core/secure-session.js`](../src/core/secure-session.js)
-- **Fixtures:** [`tests/secure-sync.test.mjs`](../tests/secure-sync.test.mjs), [`tests/secure-key-store.test.mjs`](../tests/secure-key-store.test.mjs), [`tests/secure-session.test.mjs`](../tests/secure-session.test.mjs)
+- **Implementations:** [`src/core/secure-sync.js`](../src/core/secure-sync.js), [`src/core/secure-key-store.js`](../src/core/secure-key-store.js), [`src/core/secure-session.js`](../src/core/secure-session.js), [`src/core/encrypted-outbox.js`](../src/core/encrypted-outbox.js)
+- **Fixtures:** [`tests/secure-sync.test.mjs`](../tests/secure-sync.test.mjs), [`tests/secure-key-store.test.mjs`](../tests/secure-key-store.test.mjs), [`tests/secure-session.test.mjs`](../tests/secure-session.test.mjs), [`tests/encrypted-outbox.test.mjs`](../tests/encrypted-outbox.test.mjs)
+- **Traceability/blockers:** [`M4_TRACEABILITY.md`](M4_TRACEABILITY.md)
 
 ## Evidence policy
 
@@ -34,7 +35,7 @@ Command:
 node --test tests/secure-sync.test.mjs
 ```
 
-Expected M1 result: **8 passed, 0 failed**. The M2 adapter fixture file adds **13 passed, 0 failed**; the M3 endpoint fixture file adds **13 passed, 0 failed**; the full repository suite is reported in `TEST_REPORT.md`.
+Expected M1 result: **8 passed, 0 failed**. The M2 adapter fixture file adds **13 passed, 0 failed**; the M3 endpoint fixture file adds **13 passed, 0 failed**; the M4 encrypted-outbox fixture file adds **9 passed, 0 failed**; the full repository suite is reported in `TEST_REPORT.md`.
 
 ## M3 in-process authenticated session results
 
@@ -72,6 +73,20 @@ This is an in-process Node contract only. It does not establish network authenti
 
 The M2 adapter does not use `persistence.js`, localStorage, memory fallback, ordinary AETHER state, backup envelopes, logs, diagnostics or URLs for private keys. It does not downgrade to extractable keys or assert hardware-backed storage. These are source/test boundary claims, not browser security-review findings.
 
+## M4 durable local encrypted-outbox results
+
+`node --test tests/encrypted-outbox.test.mjs` passed **9/9** deterministic fixtures using Node Web Crypto and `fake-indexeddb`:
+
+- durable records use the separate version-1 `aether-encrypted-outbox-v1` database and `records` store; ordinary `persistence.js` snapshots, local fallback backends and Phase 4A policy state are not used for the outbox;
+- payloads are encrypted before the IndexedDB write with the existing M1 AES-GCM frame primitive; raw records contain no payload/plaintext field, and the M1 frame plus SHA-256 record digest provide authenticated and corruption-detection checks;
+- additional authenticated data binds record ID, type, scope, schema, M2 device key ID/generation, creation time and bounded non-sensitive metadata, so modified AAD, metadata substitution and ciphertext substitution fail closed;
+- the storage key is derived on demand from the available M2 non-extractable ECDH device key through domain-separated HKDF and imported as a non-extractable AES-GCM key; no M3 session object or ephemeral session secret is persisted;
+- `created → encrypted → persisted → ready` is returned as an explicit state history, with guarded `reserved`, `acknowledged-locally`, `failed` and `deleted` transitions; local acknowledgement explicitly returns `remoteDelivered: false`;
+- missing, invalidated, revoked, recovery-required and deleted-tombstone key outcomes fail closed; duplicate stable IDs, malformed records, corrupted digests, interrupted persisted writes, concurrent insertion, payload/metadata limits, capacity exhaustion, restart/reload and idempotent deletion are covered;
+- the AetherStore composition surface delegates encrypted records without copying their plaintext into ordinary messages, events, snapshots or exports; the module has no fetch, WebSocket, session lifecycle or synchronization-enable path.
+
+This is local contract evidence only. It does not establish browser private-mode/quota behavior, browser process termination, physical-device IndexedDB behavior, hardware-backed protection, M5 offline/reconnection recovery, M6 production transport/authorization, interoperability, traffic-analysis protection, independent review or a production E2EE claim.
+
 ## Security claims deliberately not made
 
 The following remain incomplete and are not marked verified:
@@ -79,7 +94,7 @@ The following remain incomplete and are not marked verified:
 - production HTTPS/TLS/WSS transport;
 - server identity provisioning or device authorization;
 - browser/physical-device acceptance of the M2 IndexedDB key store (the local contract is implemented and tested);
-- encrypted outbox and `AetherStore`/`sync.js` integration;
+- M5 offline/reconnection delivery, receipt and `sync.js` integration; M4 local `AetherStore`/encrypted-outbox composition is implemented and locally verified;
 - authenticated `handshake.finished` network exchange and production transport;
 - disconnect/reconnect interoperability;
 - authenticated protocol rotation and remote recovery implementation (M2 local generation rotation, invalidation, revocation, deletion and recovery-required handling plus M3 session closure are tested in-process);
@@ -91,4 +106,4 @@ The following remain incomplete and are not marked verified:
 
 ## Regression gate
 
-The complete repository regression suite, syntax/build/requirements/package checks, dependency audit and documentation diff check must pass before this milestone is committed. Phase 3.5 evidence remains unchanged and no externally blocked row is promoted by this design.
+The complete repository regression suite, syntax/build/requirements/package checks, dependency audit and documentation diff check must pass before this milestone is committed. The M4 local evidence is recorded separately from M5/M6 transport and from browser/device acceptance. Phase 3.5 evidence remains unchanged and no externally blocked row is promoted by this design.

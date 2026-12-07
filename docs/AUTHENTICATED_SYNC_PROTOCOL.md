@@ -183,7 +183,7 @@ Record payloads, memory text and private context stay inside ciphertext. Operati
 
 ## 8. Offline and reconnect behavior
 
-The local runtime remains usable while disconnected. A future outbox adapter stores only encrypted envelopes after an operation has passed the existing local approval boundary. If a key/session is unavailable, the operation remains local and reports `awaiting-authenticated-session`; it is not sent plaintext.
+The local runtime remains usable while disconnected. M4 provides a local-only outbox adapter that stores only encrypted envelopes after its caller supplies a bounded record; it does not deliver them. If the M2 storage key is unavailable, the record operation fails closed and no plaintext is stored. M5 may add approved operation/reconnection policy; it must preserve this boundary and report `awaiting-authenticated-session` rather than sending plaintext.
 
 On reconnect:
 
@@ -214,6 +214,33 @@ The following are terminal or fail-closed outcomes:
 
 There is no plaintext fallback, unauthenticated retry, automatic key export, automatic conflict winner or hidden remote-provider fallback.
 
+## 9.1 M4 local durable record envelope
+
+M4 uses a separate local record schema and does not change the wire protocol or authorize synchronization. Its durable envelope has this conceptual shape:
+
+```json
+{
+  "schema": "aether.encrypted-outbox.record",
+  "schemaVersion": 1,
+  "recordId": "stable-local-id",
+  "recordType": "message",
+  "scopeId": "local-aether-scope",
+  "keyId": "device-key-id",
+  "keyGeneration": 1,
+  "state": "ready",
+  "createdAt": "2026-12-05T00:00:00.000Z",
+  "updatedAt": "2026-12-05T00:00:00.000Z",
+  "metadata": { "source": "bounded-non-sensitive-label" },
+  "aad": "canonical-envelope-metadata-object",
+  "frame": { "header": "M1-authenticated-frame-header", "nonce": "...", "ciphertext": "..." },
+  "recordDigest": "sha-256-of-canonical-stored-envelope"
+}
+```
+
+The payload is never a field in the stored record. M4 derives a non-extractable AES-GCM key on demand from the M2 ECDH device-key generation using the M1 Web Crypto/HKDF composition. The M3 ephemeral session key and session object are not used as a durable key. The M1 frame's additional authenticated data binds `recordId`, `recordType`, `scopeId`, schema version, M2 `keyId`/generation, `createdAt` and the bounded metadata; changing or substituting those values fails closed. The local state sequence is `created → encrypted → persisted → ready`, followed by guarded `reserved`, `acknowledged-locally`, `failed` and `deleted` transitions. `acknowledged-locally` means only that the local state transition committed; it is not a receipt, remote acknowledgement or delivery claim. Deleted records remain as tombstones so a stable ID cannot be silently reused.
+
+M4 uses a dedicated IndexedDB database and has no localStorage/memory fallback, fetch, WebSocket, enrollment, transport or synchronization-enable path. A transaction interruption can leave only an encrypted `persisted` record, which the restart/recovery path validates before promoting to `ready`. M5 owns offline/reconnection recovery; M6 owns production transport and authorization.
+
 ## 10. Current implementation boundary
 
 Implemented and tested in this repository:
@@ -228,13 +255,14 @@ Implemented and tested in this repository:
 - pure crypto module with no network, browser-storage or logging capability;
 - dedicated local IndexedDB key-store adapter with non-extractable identity/device keys, public-only lifecycle metadata, versioned upgrade migration, local rotation/invalidation/revocation/deletion behavior and explicit failure/recovery boundaries; it does not enable synchronization;
 - in-process M3 endpoint that consumes M2 `loadKey()` outcomes, validates strict hello/proof/finished messages, invokes an explicit peer authorization callback, confirms matching ephemeral session material, owns sequence/replay state and enforces the required session lifecycle;
-- positive and adversarial M3 fixtures for available, invalidated, revoked, recovery-required, missing, corrupted and deleted-tombstone key outcomes, downgrade, malformed/replayed/tampered messages, unauthorized peers, expiration, suspension, invalidation and revocation.
+- M4 dedicated encrypted outbox with M2-derived non-extractable local storage key, authenticated envelope metadata, corruption detection, bounded resource usage, restart recovery, explicit local states and no transport path;
+- positive and adversarial M3/M4 fixtures for available, invalidated, revoked, recovery-required, missing, corrupted and deleted-tombstone key outcomes, downgrade, malformed/replayed/tampered messages, unauthorized peers, expiration, suspension, invalidation, revocation, ciphertext/AAD substitution, duplicate IDs, interruption, concurrency and idempotent deletion.
 
 Not implemented or accepted:
 
 - server enrollment or a production authorization service (M3 only provides an injected local callback boundary);
 - browser/physical-device acceptance beyond the local M2 IndexedDB key-store contract;
-- transport adapter, TLS/WSS deployment or a wire-level network exchange;
-- encrypted outbox and `AetherStore` integration;
+- M6 production transport adapter, TLS/WSS deployment, enrollment and authorization, or a wire-level network exchange;
+- M5 offline/reconnection recovery, remote receipts and `sync.js` operation integration;
 - authenticated protocol key rotation/recovery state machine (the M2 adapter only provides local generation/lifecycle primitives);
 - interoperability, device, penetration or independent cryptographic review.

@@ -19,6 +19,7 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Authenticated sync design plus a pure Web Crypto contract in `src/core/secure-sync.js`: P-256 identity/proof and ephemeral agreement, HKDF-SHA-256 directional keys, AES-256-GCM frames, authenticated headers and bounded replay protection.
 - M2 dedicated persistent key store in `src/core/secure-key-store.js`: separate IndexedDB `keys`/`lifecycle` stores for non-extractable identity/device keys, public SPKI/fingerprints, scoped lifecycle metadata, versioned upgrade migration, local rotation, invalidation, deletion tombstones, fail-closed recovery and no silent regeneration. It does not enable synchronization, encrypt ordinary snapshots or claim hardware-backed security; browser/device acceptance remains unverified. See the authenticated sync ADRs and threat model.
 - M3 in-process authenticated session state in `src/core/secure-session.js`: consumes M2 identity/device outcomes, authenticates client/server roles with existing Web Crypto transcript proofs, confirms fresh ephemeral session material with encrypted `handshake.finished`, enforces the required lifecycle states, authorization boundary, expiration, suspension/resume, replay and failure handling, and keeps `syncEnabled` false. This is local Node/fake-IndexedDB evidence only; it is not network authentication, enrollment, interoperability or production E2EE readiness.
+- M4 durable local encrypted outbox in `src/core/encrypted-outbox.js`: a separate versioned IndexedDB record store encrypts payloads before persistence with the M1 AES-GCM frame primitive, binds stable IDs/scope/schema/M2 key generation/metadata as authenticated data, derives a non-extractable local key from the M2 device generation, detects corruption/substitution, bounds resources and recovers interrupted writes. It exposes guarded `created`, `encrypted`, `persisted`, `ready`, `reserved`, `acknowledged-locally`, `failed` and `deleted` states; local acknowledgement is never remote delivery, and M3 session secrets are never storage keys. `AetherStore` delegates explicitly without copying outbox plaintext into ordinary snapshots. M5 covers offline/reconnection recovery and M6 covers production transport/authorization; neither is enabled here.
 - Bounded typed event trail with timestamp, source, confidence and status.
 - Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser, with explicit rate/volume/error/cancellation, mute, page-lifecycle pause and interruption state. Permission is requested only after the user presses the microphone button; browser/vendor processing and offline behavior remain unverified.
 - Optional camera capture, front/rear switching and image staging after explicit user actions. Frames are bounded and capture-only; no object-detection, scene-understanding or visual-question-answering model is bundled or claimed.
@@ -27,10 +28,10 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Plan drafting that pauses at an approval boundary, then runs a bounded local preparation/verification task after approval without crossing an external side-effect boundary. Task checkpoints, step outputs, cancellation and recovery status are persisted; the runner is capped at 32 steps/30 seconds and reconciles active work after restart.
 - Auditable agency tool registry with read-only, reversible, consequential and irreversible risk classes; every registered tool exposes a purpose, schemas, permissions, declared side effects, timeout, retry and verification contract. Connected tools remain local and preview-safe in this phase. A visible Stop response control cancels active inference and discards stale output instead of appending a fallback response.
 - Evidence-limited Research Centre for explicit source ingestion, reliability heuristics, conflict comparison and insufficient-evidence reports.
-- PWA manifest and service worker for app-shell caching, including the persistence module. Optional model weights are not bundled.
+- PWA manifest and service worker for app-shell caching, including the ordinary persistence, M1/M2 crypto and M4 outbox modules. Optional model weights are not bundled.
 - Diagnostics measurements for startup/hydration, response, model load, inference, storage backend/integrity/usage/quota and session behavior; WebLLM cache accounting is reported when Cache Storage is exposed.
 
-The Diagnostics view and the Intelligence/Agency/Research/Model Settings workspaces are the source of truth for implemented, partial, blocked and unverified capabilities.
+The Diagnostics view and the Intelligence/Agency/Research/Model Settings workspaces are the source of truth for implemented, partial, blocked and unverified capabilities. M4 acceptance rows and blockers are recorded in [`docs/M4_TRACEABILITY.md`](docs/M4_TRACEABILITY.md); local PASS does not promote its browser/device or future transport UNVERIFIED/BLOCKED rows.
 
 ## Run locally
 
@@ -93,6 +94,7 @@ src/core/sync.js            versioned local-only sync contracts and conflict sta
 src/core/secure-sync.js     pure Web Crypto identity, session and encrypted-frame contract
 src/core/secure-key-store.js dedicated IndexedDB non-extractable key/lifecycle adapter
 src/core/secure-session.js   in-process authenticated handshake and session lifecycle boundary
+src/core/encrypted-outbox.js durable local encrypted record/outbox boundary
 src/core/memory.js         weighted retrieval, retention, evidence and deduplication
 src/core/planner.js        inspectable plans, dependencies and recovery
 src/core/research.js       source ingestion, comparison and evidence reports
@@ -134,7 +136,7 @@ docs/END_TO_END_ENCRYPTION_ADR.md     end-to-end encryption and key lifecycle de
 docs/AUTHENTICATED_SYNC_PROTOCOL.md   normative handshake/frame/reconnect protocol
 docs/AUTHENTICATED_SYNC_THREAT_MODEL.md threat model and security acceptance criteria
 docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md milestone sequence and measurable gates
-docs/AUTHENTICATED_SYNC_VERIFICATION.md M0/M1/M2/M3 local evidence boundary
+docs/AUTHENTICATED_SYNC_VERIFICATION.md M0/M1/M2/M3/M4 local evidence boundary
 docs/AETHER_EXECUTION_STATE.json machine-readable execution checkpoint
 docs/AETHER_EXECUTION_STATUS.md human-readable execution checkpoint
 ```
