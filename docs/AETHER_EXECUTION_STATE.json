@@ -20,7 +20,7 @@
     "status_check_rollup": "empty",
     "head_sha": "b96c067614d77185464c11284c9476b0b1b76191"
   },
-  "working_tree": "DIRTY_EXECUTION_LEDGER_UPDATE",
+  "working_tree": "CLEAN_PHASE5_HANDOFF",
   "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "phase5-paper-only-contracts",
   "current_task": "Phase 5 first paper-only contract increment is implemented and tested separately from Phase 4B; external provider, trusted-time, off-host and continuous-operation evidence remains unverified.",
