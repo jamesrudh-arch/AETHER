@@ -5,7 +5,7 @@
 **First contaminated implementation commit:** `e629c25` (`Build first Phase 5 paper-only contracts`)
 **Branch:** `arena/525782f8-aether`
 **Main:** `900e1bb`
-**Cleanup commits:** `89634a8` removed the contaminated slice; `c15e1f5` restored the legitimate AETHER safety boundaries and finalized the audit records.
+**Cleanup commits:** `89634a8` removed the contaminated slice; `c15e1f5` restored the legitimate AETHER safety boundaries; `02afcb5` finalized the execution-ledger metadata.
 **Status:** AETHER-only cleanup; no changes were made to any separate DY-TRADES project
 
 ## 1. Finding

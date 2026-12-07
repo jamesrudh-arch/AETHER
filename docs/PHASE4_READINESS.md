@@ -9,7 +9,7 @@ Cleanup audit: [`AETHER_CONTAMINATION_REMOVAL_REPORT.md`](AETHER_CONTAMINATION_R
 
 ## Decision
 
-**Phase 3.5 engineering implementation is complete.** The restart-recovery harness repair is committed, local gates pass, and repaired push run `47707574234` plus latest push run `47773449283` passed; matching PR run `47773457531` for implementation head `f26443b` also passed. **Full external acceptance is not complete**; PR #1 remains open and unmerged against `main`; the cleanup is complete at `c15e1f5`. Historical browser workflow metadata is retained for provenance only, and the device/provider gates remain external.
+**Phase 3.5 engineering implementation is complete.** The restart-recovery harness repair is committed, local gates pass, and repaired push run `47707574234` plus latest push run `47773449283` passed; matching PR run `47773457531` for implementation head `f26443b` also passed. **Full external acceptance is not complete**; PR #1 remains open and unmerged against `main`; the substantive cleanup is complete at `c15e1f5`, with final execution-ledger metadata at `02afcb5`. Historical browser workflow metadata is retained for provenance only, and the device/provider gates remain external.
 
 **Phase 4A local-only synchronization implementation is now complete for repository-solvable contract work.** The versioned schema/state-machine module is implemented in `src/core/sync.js`, deterministic behavior and negative fixtures are in `tests/sync.test.mjs`, and the ADR/verification record are `docs/PHASE4A_SYNC_ADR.md` and `docs/PHASE4A_VERIFICATION.md`. This does not claim a server, authenticated remote sync, end-to-end encryption, physical-device behavior or external-provider verification.
 
