@@ -233,13 +233,16 @@ function migrate(raw) {
 }
 
 export class AetherStore {
-  constructor(storage, { persistence, coordinator = null, tabId = null } = {}) {
+  constructor(storage, { persistence, coordinator = null, tabId = null, encryptedOutbox = null } = {}) {
     const explicitStorage = arguments.length > 0 && storage !== undefined;
     this.persistence = persistence || createPersistence({
       storage: explicitStorage ? storage : getDefaultStorage(),
       preferIndexedDB: !explicitStorage
     });
     this.listeners = new Set();
+    // The encrypted outbox is a separate durable boundary. It is deliberately
+    // not copied into ordinary snapshots, messages, events or Phase 4A state.
+    this.encryptedOutbox = encryptedOutbox;
     this.writeQueue = Promise.resolve();
     this.storageRecovery = null;
     this.hydrated = false;
@@ -394,6 +397,34 @@ export class AetherStore {
 
   async flush() {
     return this.writeQueue;
+  }
+
+  attachEncryptedOutbox(outbox) {
+    if (!outbox || typeof outbox.enqueue !== 'function') throw new Error('An encrypted outbox adapter is required');
+    this.encryptedOutbox = outbox;
+    return outbox;
+  }
+
+  async enqueueEncryptedRecord(input) {
+    if (!this.encryptedOutbox?.enqueue) throw new Error('Encrypted outbox is not configured');
+    // This composition path intentionally does not call addMessage(), addEvent()
+    // or persistNow(); sensitive payload bytes remain outside ordinary state.
+    return this.encryptedOutbox.enqueue(input);
+  }
+
+  async readEncryptedRecord(recordId) {
+    if (!this.encryptedOutbox?.read) throw new Error('Encrypted outbox is not configured');
+    return this.encryptedOutbox.read(recordId);
+  }
+
+  async listEncryptedRecords(options = {}) {
+    if (!this.encryptedOutbox?.list) throw new Error('Encrypted outbox is not configured');
+    return this.encryptedOutbox.list(options);
+  }
+
+  async deleteEncryptedRecord(recordId) {
+    if (!this.encryptedOutbox?.delete) throw new Error('Encrypted outbox is not configured');
+    return this.encryptedOutbox.delete(recordId);
   }
 
   destroy() {

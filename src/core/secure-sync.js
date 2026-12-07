@@ -451,6 +451,63 @@ export async function deriveSessionKeys({
   });
 }
 
+/**
+ * Derive the durable local outbox key from the authoritative M2 device key.
+ * The ECDH operation never exports the private CryptoKey; HKDF is domain
+ * separated from session derivation and the resulting AES key is non-extractable.
+ * This helper is intentionally independent of M3 session material.
+ */
+export async function deriveDeviceBoundOutboxKey({
+  privateKey,
+  publicKey,
+  keyId,
+  generation,
+  scopeId,
+  cryptoImpl
+} = {}) {
+  const crypto = getCrypto(cryptoImpl);
+  requireCryptoKey(privateKey, 'device private key');
+  requireCryptoKey(publicKey, 'device public key');
+  requireIdentifier(keyId, 'storage key id');
+  requireIdentifier(scopeId, 'storage scope id');
+  if (!Number.isInteger(generation) || generation < 1) {
+    throw new SecureSyncError('storage key generation is invalid', 'SECURE_SYNC_STORAGE_GENERATION_INVALID');
+  }
+  let sharedSecret;
+  try {
+    // ECDH with the device key and its matching public key gives a stable,
+    // generation-bound secret without making the non-extractable private key
+    // serializable or usable as an ordinary storage record.
+    sharedSecret = await crypto.subtle.deriveBits({ name: 'ECDH', public: publicKey }, privateKey, ECDH_BITS);
+  } catch (error) {
+    throw new SecureSyncError(`local storage key agreement failed: ${error.message}`, 'SECURE_SYNC_STORAGE_KEY_AGREEMENT_FAILED');
+  }
+  const hkdfKey = await crypto.subtle.importKey('raw', sharedSecret, { name: 'HKDF' }, false, ['deriveKey']);
+  try {
+    return await crypto.subtle.deriveKey(
+      {
+        name: 'HKDF',
+        hash: 'SHA-256',
+        salt: utf8(`${SECURE_SYNC_PROTOCOL}:local-outbox:v1`),
+        info: canonicalBytes({
+          protocol: SECURE_SYNC_PROTOCOL,
+          version: SECURE_SYNC_VERSION,
+          purpose: 'durable-local-outbox-key',
+          keyId,
+          generation,
+          scopeId
+        })
+      },
+      hkdfKey,
+      { name: 'AES-GCM', length: AES_KEY_BITS },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  } catch (error) {
+    throw new SecureSyncError(`local storage key derivation failed: ${error.message}`, 'SECURE_SYNC_STORAGE_KEY_DERIVATION_FAILED');
+  }
+}
+
 export function deriveFrameNonce(noncePrefix, sequence) {
   const prefix = asBytes(noncePrefix, 'nonce prefix');
   if (prefix.byteLength !== NONCE_PREFIX_BYTES) throw new SecureSyncError('nonce prefix must be four bytes', 'SECURE_SYNC_NONCE_INVALID');
@@ -557,14 +614,30 @@ function frameHeader({ session, sequence, messageId, scopeId, schemaVersion, con
   };
 }
 
-export async function encryptSecureFrame({ session, sequence, messageId, scopeId, schemaVersion = 1, contentType = 'application/octet-stream', plaintext, cryptoImpl } = {}) {
+function frameAuthenticatedBytes(header, additionalAuthenticatedData = null) {
+  return canonicalBytes(additionalAuthenticatedData === null || additionalAuthenticatedData === undefined
+    ? header
+    : { header, additionalAuthenticatedData });
+}
+
+export async function encryptSecureFrame({
+  session,
+  sequence,
+  messageId,
+  scopeId,
+  schemaVersion = 1,
+  contentType = 'application/octet-stream',
+  plaintext,
+  additionalAuthenticatedData = null,
+  cryptoImpl
+} = {}) {
   const crypto = getCrypto(cryptoImpl);
   requireCryptoKey(session?.sendKey, 'session send key');
   const header = frameHeader({ session, sequence, messageId, scopeId, schemaVersion, contentType });
   const nonce = deriveFrameNonce(session.sendNoncePrefix, header.sequence);
   try {
     const ciphertext = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv: nonce, additionalData: canonicalBytes(header), tagLength: AES_TAG_BITS },
+      { name: 'AES-GCM', iv: nonce, additionalData: frameAuthenticatedBytes(header, additionalAuthenticatedData), tagLength: AES_TAG_BITS },
       session.sendKey,
       asBytes(plaintext, 'plaintext')
     );
@@ -574,7 +647,7 @@ export async function encryptSecureFrame({ session, sequence, messageId, scopeId
   }
 }
 
-export async function encryptSecureJsonFrame({ session, sequence, messageId, scopeId, schemaVersion = 1, payload, cryptoImpl } = {}) {
+export async function encryptSecureJsonFrame({ session, sequence, messageId, scopeId, schemaVersion = 1, payload, additionalAuthenticatedData = null, cryptoImpl } = {}) {
   return encryptSecureFrame({
     session,
     sequence,
@@ -583,6 +656,7 @@ export async function encryptSecureJsonFrame({ session, sequence, messageId, sco
     schemaVersion,
     contentType: 'application/json',
     plaintext: canonicalBytes(payload),
+    additionalAuthenticatedData,
     cryptoImpl
   });
 }
@@ -599,7 +673,15 @@ function assertFrameSession(frame, session, { expectedScopeId = null, expectedSc
   return frame;
 }
 
-export async function decryptSecureFrame({ session, frame, replayWindow = createReplayWindow(), expectedScopeId = null, expectedSchemaVersion = null, cryptoImpl } = {}) {
+export async function decryptSecureFrame({
+  session,
+  frame,
+  replayWindow = createReplayWindow(),
+  expectedScopeId = null,
+  expectedSchemaVersion = null,
+  additionalAuthenticatedData = null,
+  cryptoImpl
+} = {}) {
   const crypto = getCrypto(cryptoImpl);
   requireCryptoKey(session?.receiveKey, 'session receive key');
   assertFrameSession(frame, session, { expectedScopeId, expectedSchemaVersion });
@@ -610,7 +692,7 @@ export async function decryptSecureFrame({ session, frame, replayWindow = create
   if (base64UrlEncode(expectedNonce) !== base64UrlEncode(suppliedNonce)) throw new SecureSyncError('frame nonce does not match its sequence', 'SECURE_SYNC_NONCE_INVALID');
   try {
     const plaintext = new Uint8Array(await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: suppliedNonce, additionalData: canonicalBytes(frame.header), tagLength: AES_TAG_BITS },
+      { name: 'AES-GCM', iv: suppliedNonce, additionalData: frameAuthenticatedBytes(frame.header, additionalAuthenticatedData), tagLength: AES_TAG_BITS },
       session.receiveKey,
       base64UrlDecode(frame.ciphertext, 'ciphertext')
     ));

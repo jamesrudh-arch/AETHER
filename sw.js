@@ -1,4 +1,4 @@
-const CACHE = 'aether-shell-v10';
+const CACHE = 'aether-shell-v11';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -10,6 +10,9 @@ const APP_SHELL = [
   '/src/core/coordinator.js',
   '/src/core/model-lease.js',
   '/src/core/persistence.js',
+  '/src/core/secure-sync.js',
+  '/src/core/secure-key-store.js',
+  '/src/core/encrypted-outbox.js',
   '/src/core/engine.js',
   '/src/core/intelligence.js',
   '/src/core/memory.js',
