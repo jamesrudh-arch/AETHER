@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "runDate": "2026-12-05",
+  "runId": "m4-browser-preflight-2026-12-05",
+  "commit": "125bd2456fc199e639e9cb5645f009c562e3fe41",
+  "baseUrl": "http://127.0.0.1:4173",
+  "requestedBrowser": "chromium",
+  "headless": true,
+  "playwright": "1.65.2",
+  "browserInventory": {
+    "chromium": {
+      "executable": "/home/user/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+      "available": false
+    },
+    "firefox": {
+      "executable": "/home/user/.cache/ms-playwright/firefox-1572/firefox/firefox",
+      "available": false
+    },
+    "webkit": {
+      "executable": "/home/user/.cache/ms-playwright/webkit-2388/pw_run.sh",
+      "available": false
+    }
+  },
+  "deviceInventory": {
+    "adbInstalled": false,
+    "adbDevices": null,
+    "xcrunInstalled": false,
+    "iosSimulatorInventory": null,
+    "physicalIphone13Mini": false,
+    "physicalIphone16": false
+  },
+  "generatedBy": "scripts/m4-browser-acceptance.mjs",
+  "cases": {
+    "B1": {
+      "status": "BLOCKED",
+      "reason": "No Playwright chromium executable is installed at /home/user/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome. Install the exact approved browser runtime in the authorized environment; do not substitute fake-indexeddb."
+    },
+    "B2": {
+      "status": "BLOCKED",
+      "reason": "No Playwright chromium executable is installed at /home/user/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome. Install the exact approved browser runtime in the authorized environment; do not substitute fake-indexeddb."
+    },
+    "B3": {
+      "status": "BLOCKED",
+      "reason": "No Playwright chromium executable is installed at /home/user/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome. Install the exact approved browser runtime in the authorized environment; do not substitute fake-indexeddb."
+    },
+    "B4": {
+      "status": "BLOCKED",
+      "reason": "No Playwright chromium executable is installed at /home/user/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome. Install the exact approved browser runtime in the authorized environment; do not substitute fake-indexeddb."
+    },
+    "B5": {
+      "status": "BLOCKED",
+      "reason": "No Playwright chromium executable is installed at /home/user/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome. Install the exact approved browser runtime in the authorized environment; do not substitute fake-indexeddb."
+    },
+    "B6": {
+      "status": "BLOCKED",
+      "reason": "Browser/device evidence was not produced; local regression evidence is not substituted."
+    }
+  }
+}

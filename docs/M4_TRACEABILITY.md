@@ -4,6 +4,8 @@ Date: 5 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
 Implementation: [`../src/core/encrypted-outbox.js`](../src/core/encrypted-outbox.js)
 Fixtures: [`../tests/encrypted-outbox.test.mjs`](../tests/encrypted-outbox.test.mjs)
+Browser evidence: [`M4_BROWSER_ACCEPTANCE_EVIDENCE.md`](M4_BROWSER_ACCEPTANCE_EVIDENCE.md)
+Independent review package: [`M4_INDEPENDENT_REVIEW_PACKAGE.md`](M4_INDEPENDENT_REVIEW_PACKAGE.md)
 Related ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
 
 ## Status vocabulary
@@ -48,9 +50,15 @@ These decisions do not close the separate browser/device or independent-review e
 | M4-19 | No network, WebSocket, fetch delivery, enrollment or background transmission | PASS | M4 source guard and diagnostics report `networkEnabled: false`; no transport code was added. |
 | M4-20 | M5 offline/reconnection recovery, receipts and remote operation acceptance | UNVERIFIED | Intentionally not implemented in M4; assigned to M5. Local `ready`/`acknowledged-locally` must not be interpreted as delivery. |
 | M4-21 | M6 production transport, server authorization, enrollment and secure deployment | UNVERIFIED | Intentionally not implemented in M4; assigned to M6. |
-| M4-22 | Browser private-mode/quota/termination and named-device persistence | BLOCKED | Requires controlled browser/device runs not available here. Node/fake-IndexedDB migration, logical quota and interruption evidence is explicitly not promoted. |
-| M4-23 | Hardware-backed key protection and independent security review | UNVERIFIED | Owner explicitly approved hardware-backed protection as unclaimed and not an M4 acceptance requirement; record `hardwareBacked: not-asserted`. Independent cryptographic/platform review has not occurred. |
+| M4-22 | Browser private-mode/quota/termination and named-device persistence | BLOCKED | `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json` records the 2026-12-05 preflight at commit `125bd2456fc199e639e9cb5645f009c562e3fe41`: Playwright Chromium/Firefox/WebKit executables, ADB, xcrun, iOS simulator and named physical iPhones are unavailable. No local substitute is promoted. |
+| M4-23 | Hardware-backed key protection and independent security review | UNVERIFIED | Owner explicitly approved hardware-backed protection as unclaimed and not an M4 acceptance requirement; code reports `hardwareBacked: not-asserted`. `M4_INDEPENDENT_REVIEW_PACKAGE.md` is prepared, but independent cryptographic/platform review has not occurred. |
 | M4-24 | Production end-to-end encryption claim | UNVERIFIED | Not claimed. M4 proves only the local encrypted-outbox contract boundary. |
+
+## Current external/review evidence
+
+- **B1-B6:** **BLOCKED**. The real-browser harness was executed in preflight mode, found no installed Playwright browser executable, no ADB/xcrun tooling and no named physical iPhones. See `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json`.
+- **C1-C4:** **UNVERIFIED**. The exact-commit review package, source hashes, questions and signed-report format are prepared. No independent reviewer, signature or finding disposition exists. See `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md`.
+- **Hardware:** **NOT ASSERTED**. The owner decision remains that hardware-backed protection is not an M4 requirement; no hardware-backed claim is made.
 
 ## Blockers and disposition
 

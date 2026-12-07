@@ -1,0 +1,63 @@
+# M4 browser/device acceptance evidence
+
+- **Evidence status:** No real browser/device acceptance case completed in this environment
+- **Preflight date:** 5 December 2026 UTC
+- **Implementation commit under test:** `125bd2456fc199e639e9cb5645f009c562e3fe41`
+- **Harness:** [`../scripts/m4-browser-acceptance.mjs`](../scripts/m4-browser-acceptance.mjs)
+- **Preflight artifact:** [`M4_BROWSER_ACCEPTANCE_EVIDENCE.json`](M4_BROWSER_ACCEPTANCE_EVIDENCE.json)
+- **Requested origin:** `http://127.0.0.1:4173`
+
+## Actual preflight result
+
+The harness was built, syntax-checked and executed with:
+
+```text
+M4_RUN_ID=m4-browser-preflight-2026-12-05 \
+M4_RUN_DATE=2026-12-05 \
+M4_EVIDENCE_PATH=docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json \
+node scripts/m4-browser-acceptance.mjs --preflight
+```
+
+Observed infrastructure:
+
+| Dependency | Actual result |
+|---|---|
+| Playwright | `1.65.2` installed |
+| Playwright Chromium | Missing: `/home/user/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome` |
+| Playwright Firefox | Missing: `/home/user/.cache/ms-playwright/firefox-1572/firefox/firefox` |
+| Playwright WebKit | Missing: `/home/user/.cache/ms-playwright/webkit-2388/pw_run.sh` |
+| OS browser executable | None found in `/usr`, `/opt`, `/root` or `/home` |
+| Android Debug Bridge | Not installed |
+| iOS simulator tooling | `xcrun` not installed |
+| `ios-deploy` | Not installed |
+| Physical iPhone 13 mini | Not available |
+| Physical iPhone 16 | Not available |
+
+The preflight artifact records **B1-B6 as BLOCKED**. No fake-IndexedDB, Node Web Crypto or device-emulation result was promoted to browser/device evidence.
+
+## Requirement-by-requirement result
+
+| Requirement | Status | Actual evidence or missing dependency |
+|---|---|---|
+| B1 — reload/restart persistence | **BLOCKED** | Requires an installed real browser executable and a persistent profile. No executable is available. |
+| B2 — private/incognito behavior | **BLOCKED** | Requires a real Chromium/Firefox/WebKit private context and owner-approved expected policy. No executable is available. |
+| B3 — native quota exhaustion | **BLOCKED** | Requires a real browser storage quota/pressure run. Logical M4 limits are not substituted. |
+| B4 — eviction detection | **BLOCKED** | Requires a controlled, attributable browser/OS eviction event. Clearing storage is not accepted as eviction evidence; no device/browser trigger is available. |
+| B5 — real interruption during persistence | **BLOCKED** | Harness includes a real persistent-context close after the `persisted` boundary, but no browser executable is available to run it. |
+| B6 — reproducibility and baseline preservation | **BLOCKED** | No browser/device run manifest exists. The prior 167-test regression baseline and repository-local evidence remain separate and unchanged. |
+
+## Harness execution when infrastructure is supplied
+
+The harness supports:
+
+- B1: persistent-profile creation, page reload, context close/reopen, raw-record redaction scan and key-generation continuity;
+- B2: non-persistent private-context observation, context-close lifetime observation and no-fallback diagnostics;
+- B3: unrelated IndexedDB pressure with `navigator.storage.estimate()` before/after and an outbox attempt; absence of `QuotaExceededError` is not marked PASS;
+- B5: real browser context close after the committed `persisted` boundary using the test-only fault-injection signal, followed by a new persistent-context inspection;
+- B4: explicit BLOCKED disposition unless an external browser/OS eviction event is supplied.
+
+A future run must set `M4_BROWSER`, provide the matching Playwright browser binary, use a stable secure origin, capture browser version/profile/device details and retain the generated JSON artifact. For named iPhone acceptance, a physical device and authorized Safari/PWA access are required; Playwright device profiles are not physical-device evidence.
+
+## Current disposition
+
+No newly completed browser/device acceptance requirement exists. B1-B6 remain **BLOCKED**. This does not alter the approved local migration/deletion PASS results, the 167-test regression baseline, Phase 4A authority, or the explicit non-claim for hardware-backed protection and production E2EE.

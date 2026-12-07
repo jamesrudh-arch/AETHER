@@ -1,0 +1,419 @@
+#!/usr/bin/env node
+
+/**
+ * M4 browser/device acceptance harness.
+ *
+ * This is audit tooling only. It is not imported by the runtime and it never
+ * changes M4 production behavior. A run is a PASS only when a real browser
+ * executes the requested case; a missing browser/device is recorded as
+ * BLOCKED, never substituted with fake-indexeddb or Node Web Crypto.
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { chromium, firefox, webkit } from 'playwright';
+
+const COMMIT = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const BASE_URL = process.env.M4_BASE_URL || 'http://127.0.0.1:4173';
+const OUTPUT = process.env.M4_EVIDENCE_PATH || 'docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json';
+const RUN_ID = process.env.M4_RUN_ID || `m4-browser-${Date.now()}`;
+const RUN_DATE = process.env.M4_RUN_DATE || '2026-12-05';
+const SCOPE_ID = 'local:m4-browser-acceptance';
+const PAYLOAD_SENTINEL = 'm4-browser-acceptance-payload-must-not-be-raw';
+
+const args = new Set(process.argv.slice(2));
+const requestedCase = process.argv.find((value) => value.startsWith('--case='))?.slice('--case='.length) || 'all';
+const requestedBrowser = process.env.M4_BROWSER || 'chromium';
+const headless = process.env.M4_HEADLESS !== 'false';
+
+function commandAvailable(command) {
+  const result = spawnSync(command, ['--version'], { encoding: 'utf8' });
+  return result.status === 0;
+}
+
+function browserInventory() {
+  const launchers = { chromium, firefox, webkit };
+  return Object.fromEntries(Object.entries(launchers).map(([name, launcher]) => {
+    const executable = launcher.executablePath();
+    return [name, { executable, available: existsSync(executable) }];
+  }));
+}
+
+function deviceInventory() {
+  const adb = commandAvailable('adb')
+    ? spawnSync('adb', ['devices'], { encoding: 'utf8' }).stdout.trim()
+    : null;
+  const xcrun = commandAvailable('xcrun')
+    ? spawnSync('xcrun', ['simctl', 'list', 'devices', 'available'], { encoding: 'utf8' }).stdout.trim()
+    : null;
+  return {
+    adbInstalled: adb !== null,
+    adbDevices: adb,
+    xcrunInstalled: xcrun !== null,
+    iosSimulatorInventory: xcrun,
+    physicalIphone13Mini: false,
+    physicalIphone16: false
+  };
+}
+
+function browserBlockReason(inventory) {
+  if (!inventory[requestedBrowser]?.available) {
+    return `No Playwright ${requestedBrowser} executable is installed at ${inventory[requestedBrowser]?.executable || 'an unknown path'}. Install the exact approved browser runtime in the authorized environment; do not substitute fake-indexeddb.`;
+  }
+  return null;
+}
+
+function emptyCase(status, reason, extra = {}) {
+  return { status, reason, ...extra };
+}
+
+function recordSummary(raw, sentinel = PAYLOAD_SENTINEL) {
+  const serialized = JSON.stringify(raw);
+  return {
+    schema: raw?.schema || null,
+    schemaVersion: raw?.schemaVersion || null,
+    recordId: raw?.recordId || null,
+    state: raw?.state || null,
+    keyId: raw?.keyId || null,
+    keyGeneration: raw?.keyGeneration || null,
+    persistedBytes: raw?.persistedBytes || null,
+    recordDigest: raw?.recordDigest || null,
+    hasFrame: Boolean(raw && Object.hasOwn(raw, 'frame')),
+    hasAad: Boolean(raw && Object.hasOwn(raw, 'aad')),
+    containsPayloadField: Boolean(raw && Object.hasOwn(raw, 'payload')),
+    containsPlaintextSentinel: serialized.includes(sentinel),
+    frameHeader: raw?.frame?.header || null
+  };
+}
+
+async function openPage(context) {
+  const page = await context.newPage();
+  await page.goto(BASE_URL, { waitUntil: 'load' });
+  return page;
+}
+
+async function createRecord(page, names, { faultInjector = false } = {}) {
+  return page.evaluate(async ({ names, scopeId, sentinel, faultInjector }) => {
+    const [{ IndexedDBSecureKeyStore }, { EncryptedAetherOutbox }] = await Promise.all([
+      import('/src/core/secure-key-store.js'),
+      import('/src/core/encrypted-outbox.js')
+    ]);
+    const keyStore = new IndexedDBSecureKeyStore({ indexedDB, cryptoImpl: globalThis.crypto, dbName: names.keyDb });
+    const created = await keyStore.createDeviceKey({
+      deviceId: names.deviceId,
+      keyId: names.keyId,
+      scopeId
+    });
+    const outbox = new EncryptedAetherOutbox({
+      keyStore,
+      deviceKeyId: created.metadata.keyId,
+      scopeId,
+      indexedDB,
+      cryptoImpl: globalThis.crypto,
+      dbName: names.outboxDb,
+      faultInjector: faultInjector
+        ? async (point) => {
+          if (point !== 'after-persist') return;
+          globalThis.__m4AfterPersist = true;
+          if (typeof globalThis.__m4AfterPersistSignal === 'function') await globalThis.__m4AfterPersistSignal();
+          await new Promise(() => {});
+        }
+        : null
+    });
+    const result = await outbox.enqueue({
+      recordId: names.recordId,
+      recordType: 'browser-acceptance',
+      payload: { sentinel, browserRun: true },
+      metadata: { harness: 'm4-browser-acceptance', run: names.runId }
+    });
+    const raw = await outbox.inspectStoredRecord(names.recordId);
+    const diagnostics = outbox.diagnostics();
+    outbox.close();
+    keyStore.close();
+    return { result, raw, diagnostics, keyId: created.metadata.keyId };
+  }, { names, scopeId: SCOPE_ID, sentinel: PAYLOAD_SENTINEL, faultInjector });
+}
+
+async function readRecord(page, names, deviceKeyId) {
+  return page.evaluate(async ({ names, scopeId, deviceKeyId }) => {
+    const [{ IndexedDBSecureKeyStore }, { EncryptedAetherOutbox }] = await Promise.all([
+      import('/src/core/secure-key-store.js'),
+      import('/src/core/encrypted-outbox.js')
+    ]);
+    const keyStore = new IndexedDBSecureKeyStore({ indexedDB, cryptoImpl: globalThis.crypto, dbName: names.keyDb });
+    const outbox = new EncryptedAetherOutbox({
+      keyStore,
+      deviceKeyId,
+      scopeId,
+      indexedDB,
+      cryptoImpl: globalThis.crypto,
+      dbName: names.outboxDb
+    });
+    const result = await outbox.read(names.recordId);
+    const raw = await outbox.inspectStoredRecord(names.recordId);
+    const diagnostics = outbox.diagnostics();
+    outbox.close();
+    keyStore.close();
+    return { result, raw, diagnostics };
+  }, { names, scopeId: SCOPE_ID, deviceKeyId });
+}
+
+function namesFor(label) {
+  const safe = `${RUN_ID}-${label}`.replace(/[^A-Za-z0-9._:-]/gu, '-');
+  return {
+    runId: RUN_ID,
+    keyDb: `aether-m4-browser-key-${safe}`,
+    outboxDb: `aether-m4-browser-outbox-${safe}`,
+    deviceId: `m4-browser-${safe}`,
+    keyId: `device:m4-browser-${safe}`,
+    recordId: `m4-browser-record-${safe}`
+  };
+}
+
+async function runB1(launcher) {
+  const profile = join(tmpdir(), `${RUN_ID}-b1-profile`);
+  const context = await launcher.launchPersistentContext(profile, { headless });
+  const browserVersion = context.browser()?.version() || null;
+  const names = namesFor('b1');
+  try {
+    let page = await openPage(context);
+    const created = await createRecord(page, names);
+    const initial = recordSummary(created.raw);
+    await page.reload({ waitUntil: 'load' });
+    const reload = await readRecord(page, names, created.keyId);
+    const reloadSummary = recordSummary(reload.raw);
+    await page.close();
+    await context.close();
+
+    const restarted = await launcher.launchPersistentContext(profile, { headless });
+    const restartedPage = await openPage(restarted);
+    const afterRestart = await readRecord(restartedPage, names, created.keyId);
+    const restartSummary = recordSummary(afterRestart.raw);
+    await restarted.close();
+    const valid = initial.containsPlaintextSentinel === false
+      && reloadSummary.containsPlaintextSentinel === false
+      && restartSummary.containsPlaintextSentinel === false
+      && restartSummary.keyGeneration === initial.keyGeneration
+      && afterRestart.result.payload?.sentinel === PAYLOAD_SENTINEL;
+    return {
+      status: valid ? 'PASS' : 'FAIL',
+      browser: requestedBrowser,
+      browserVersion,
+      profileMode: 'persistent-profile',
+      origin: BASE_URL,
+      recordId: names.recordId,
+      initial: { raw: initial },
+      afterReload: { raw: reloadSummary },
+      afterContextRestart: { raw: restartSummary, payloadRecovered: afterRestart.result.payload?.sentinel === PAYLOAD_SENTINEL }
+    };
+  } catch (error) {
+    try { await context.close(); } catch { /* best effort cleanup */ }
+    return { status: 'FAIL', browser: requestedBrowser, browserVersion, error: String(error?.message || error) };
+  }
+}
+
+async function runB2(launcher) {
+  const browser = await launcher.launch({ headless });
+  const names = namesFor('b2');
+  try {
+    const context = await browser.newContext();
+    const page = await openPage(context);
+    let first;
+    try {
+      first = await createRecord(page, names);
+    } catch (error) {
+      first = { error: String(error?.message || error) };
+    }
+    const firstStorage = await page.evaluate(() => ({ localStorageKeys: Object.keys(localStorage), sessionStorageKeys: Object.keys(sessionStorage) }));
+    await context.close();
+    const second = await browser.newContext();
+    const secondPage = await openPage(second);
+    let afterContextClose;
+    try {
+      afterContextClose = await readRecord(secondPage, names, first?.keyId || names.keyId);
+    } catch (error) {
+      afterContextClose = { error: String(error?.message || error) };
+    }
+    await second.close();
+    return {
+      status: 'UNVERIFIED',
+      browser: requestedBrowser,
+      browserVersion: browser.version(),
+      profileMode: 'non-persistent-incognito-context',
+      origin: BASE_URL,
+      observation: { first, firstStorage, afterContextClose },
+      reason: 'Owner policy must classify private-profile success/ephemeral lifetime or explicit rejection; this harness records behavior without inferring acceptance.'
+    };
+  } finally {
+    await browser.close();
+  }
+}
+
+async function runB3(launcher) {
+  const browser = await launcher.launch({ headless });
+  const context = await browser.newContext();
+  const page = await openPage(context);
+  const names = namesFor('b3');
+  try {
+    const result = await page.evaluate(async ({ names }) => {
+      const before = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
+      const pressureDb = `${names.outboxDb}-pressure`;
+      const targetBytes = Number(globalThis.__m4QuotaTargetBytes || 64 * 1024 * 1024);
+      const chunkBytes = 1024 * 1024;
+      let written = 0;
+      let quotaError = null;
+      const open = await new Promise((resolve, reject) => {
+        const request = indexedDB.open(pressureDb, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('pressure', { keyPath: 'id' });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('quota pressure database open failed'));
+      });
+      try {
+        while (written < targetBytes) {
+          const value = new Uint8Array(Math.min(chunkBytes, targetBytes - written));
+          try {
+            await new Promise((resolve, reject) => {
+              const transaction = open.transaction('pressure', 'readwrite');
+              transaction.objectStore('pressure').put({ id: written, value });
+              transaction.oncomplete = resolve;
+              transaction.onerror = () => reject(transaction.error || new Error('quota pressure write failed'));
+              transaction.onabort = () => reject(transaction.error || new Error('quota pressure transaction aborted'));
+            });
+            written += value.byteLength;
+          } catch (error) {
+            quotaError = { name: error?.name || null, message: String(error?.message || error) };
+            break;
+          }
+        }
+      } finally {
+        open.close();
+      }
+      const afterPressure = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
+      return { before, afterPressure, written, quotaError };
+    }, { names });
+    const outboxAttempt = await page.evaluate(async ({ names, scopeId, sentinel }) => {
+      const [{ IndexedDBSecureKeyStore }, { EncryptedAetherOutbox }] = await Promise.all([
+        import('/src/core/secure-key-store.js'),
+        import('/src/core/encrypted-outbox.js')
+      ]);
+      const keyStore = new IndexedDBSecureKeyStore({ indexedDB, cryptoImpl: globalThis.crypto, dbName: names.keyDb });
+      let result;
+      let raw = null;
+      try {
+        const created = await keyStore.createDeviceKey({ deviceId: names.deviceId, keyId: names.keyId, scopeId });
+        const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: created.metadata.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb });
+        try { result = await outbox.enqueue({ recordId: names.recordId, payload: { sentinel }, metadata: { harness: 'm4-browser-acceptance' } }); } catch (error) { result = { error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } }; }
+        raw = await outbox.inspectStoredRecord(names.recordId);
+        outbox.close();
+      } catch (error) {
+        result = { error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } };
+      }
+      keyStore.close();
+      return { result, raw };
+    }, { names, scopeId: SCOPE_ID, sentinel: PAYLOAD_SENTINEL });
+    return {
+      status: 'UNVERIFIED',
+      browser: requestedBrowser,
+      browserVersion: browser.version(),
+      nativeQuotaObservation: result,
+      outboxAttempt: { result: outboxAttempt.result, raw: outboxAttempt.raw ? recordSummary(outboxAttempt.raw) : null },
+      reason: 'Native quota exhaustion is only acceptance evidence when quota pressure is confirmed by the browser; a large logical fill without QuotaExceededError is not a PASS.'
+    };
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+}
+
+async function runB5(launcher) {
+  const profile = join(tmpdir(), `${RUN_ID}-b5-profile`);
+  const context = await launcher.launchPersistentContext(profile, { headless });
+  const browserVersion = context.browser()?.version() || null;
+  const names = namesFor('b5');
+  try {
+    const page = await openPage(context);
+    await page.exposeFunction('__m4AfterPersistSignal', () => {});
+    await page.evaluate(() => { globalThis.__m4AfterPersistSignal = globalThis.__m4AfterPersistSignal; });
+    const operation = createRecord(page, names, { faultInjector: true });
+    await page.waitForFunction(() => globalThis.__m4AfterPersist === true, null, { timeout: 10_000 });
+    await context.close();
+    const restarted = await launcher.launchPersistentContext(profile, { headless });
+    const restartedPage = await openPage(restarted);
+    const raw = await restartedPage.evaluate(async ({ names, scopeId }) => {
+      const [{ IndexedDBSecureKeyStore }, { EncryptedAetherOutbox }] = await Promise.all([
+        import('/src/core/secure-key-store.js'),
+        import('/src/core/encrypted-outbox.js')
+      ]);
+      const keyStore = new IndexedDBSecureKeyStore({ indexedDB, cryptoImpl: globalThis.crypto, dbName: names.keyDb });
+      const loaded = await keyStore.loadKey(names.keyId);
+      const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: names.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb });
+      const stored = await outbox.inspectStoredRecord(names.recordId);
+      outbox.close();
+      keyStore.close();
+      return { loaded: { ok: loaded?.ok, status: loaded?.status, code: loaded?.code }, stored };
+    }, { names, scopeId: SCOPE_ID });
+    await restarted.close();
+    const stored = recordSummary(raw.stored);
+    const operationOutcome = await operation.catch((error) => ({ error: String(error?.message || error) }));
+    return {
+      status: stored.state === 'persisted' || stored.state === 'ready' ? 'PASS' : 'FAIL',
+      browser: requestedBrowser,
+      browserVersion,
+      profileMode: 'persistent-profile; real context close during persisted-to-ready gap',
+      storedAfterClose: stored,
+      operationOutcome,
+      reason: 'The page/context was closed after the committed persisted boundary; no thrown callback is treated as crash evidence.'
+    };
+  } catch (error) {
+    try { await context.close(); } catch { /* best effort cleanup */ }
+    return { status: 'FAIL', browser: requestedBrowser, browserVersion, error: String(error?.message || error) };
+  }
+}
+
+async function run() {
+  const inventory = browserInventory();
+  const devices = deviceInventory();
+  const preflight = {
+    runDate: RUN_DATE,
+    runId: RUN_ID,
+    commit: COMMIT,
+    baseUrl: BASE_URL,
+    requestedBrowser,
+    headless,
+    playwright: '1.65.2',
+    browserInventory: inventory,
+    deviceInventory: devices,
+    generatedBy: 'scripts/m4-browser-acceptance.mjs'
+  };
+  const blockReason = browserBlockReason(inventory);
+  const result = { schemaVersion: 1, ...preflight, cases: {} };
+
+  if (args.has('--preflight') || blockReason) {
+    result.cases.B1 = emptyCase('BLOCKED', blockReason || 'preflight only');
+    result.cases.B2 = emptyCase('BLOCKED', blockReason || 'preflight only');
+    result.cases.B3 = emptyCase('BLOCKED', blockReason || 'preflight only');
+    result.cases.B4 = emptyCase('BLOCKED', blockReason || 'eviction requires a controlled platform trigger; no trigger is available in this harness run');
+    result.cases.B5 = emptyCase('BLOCKED', blockReason || 'preflight only');
+    result.cases.B6 = emptyCase('BLOCKED', 'Browser/device evidence was not produced; local regression evidence is not substituted.');
+  } else {
+    const launcher = { chromium, firefox, webkit }[requestedBrowser];
+    if (!launcher) throw new Error(`unsupported M4_BROWSER value: ${requestedBrowser}`);
+    if (requestedCase === 'all' || requestedCase === 'B1') result.cases.B1 = await runB1(launcher);
+    if (requestedCase === 'all' || requestedCase === 'B2') result.cases.B2 = await runB2(launcher);
+    if (requestedCase === 'all' || requestedCase === 'B3') result.cases.B3 = await runB3(launcher);
+    if (requestedCase === 'all' || requestedCase === 'B5') result.cases.B5 = await runB5(launcher);
+    result.cases.B4 = emptyCase('BLOCKED', 'Eviction requires an externally controlled browser/OS storage-eviction event; clearing storage is not accepted as eviction evidence.');
+    result.cases.B6 = Object.values(result.cases).every((item) => item.status === 'PASS')
+      ? emptyCase('PASS', 'All requested browser cases completed in the same committed harness run.')
+      : emptyCase('BLOCKED', 'One or more required browser/device cases remain blocked or unverified.');
+  }
+
+  await mkdir(dirname(OUTPUT), { recursive: true });
+  await writeFile(OUTPUT, `${JSON.stringify(result, null, 2)}\n`);
+  console.log(JSON.stringify(result, null, 2));
+  if (result.cases.B1?.status === 'PASS' && result.cases.B5?.status === 'PASS') process.exitCode = 0;
+}
+
+await run();

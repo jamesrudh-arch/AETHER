@@ -20,10 +20,10 @@
     "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
     "head_sha": "205e6247c538e22f4e5ab31c8eb9d1098a4af41d"
   },
-  "working_tree": "M4_FOCUSED_CLOSURE_COMMITTED_LOCAL_EVIDENCE_PENDING_EXTERNAL",
+  "working_tree": "M4_BROWSER_PREFLIGHT_BLOCKED_REVIEW_PACKAGE_PREPARED",
   "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "authenticated-sync-durable-local-outbox",
-  "current_task": "Execute only the owner-approved M4 closure: require supported-installation v1-to-v2 migration, make racing deletion callers both succeed when a deleted tombstone wins, and keep hardware-backed protection explicitly unclaimed. Preserve the 167-test regression baseline, 408 requirements, Phase 4A authority and local-only M4 boundary; do not start M5/M6 or claim production E2EE.",
+  "current_task": "Execute remaining M4 acceptance without changing the approved local implementation: run real browser/device B1-B6 where infrastructure exists, record exact blockers otherwise, and prepare but do not claim independent C1-C4 review. Preserve the 167-test regression baseline, 408 requirements, Phase 4A authority, local-only boundary and explicit hardware non-claim.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -67,7 +67,9 @@
     "Implemented the M0/M1 authenticated sync milestone: documented transport/E2EE architecture, protocol, threat model and implementation plan; added a Web Crypto-only P-256/HKDF/AES-GCM session and replay contract with negative security fixtures. No transport or production E2EE claim was added; M2 owns persistent key storage.",
     "Implemented M2 dedicated IndexedDB cryptographic key storage in src/core/secure-key-store.js with non-extractable ECDSA P-256 identity/ECDH P-256 device keys, public SPKI/fingerprint/scope/generation metadata, version-2 lifecycle-store upgrade migration, local rotation/invalidation/revocation/deletion behavior, fail-closed storage errors, non-enumerable key handles, sync.js lifecycle reconciliation and no silent regeneration; added 13 deterministic fixtures in tests/secure-key-store.test.mjs.",
     "Implemented M3 in-process authenticated session endpoints in src/core/secure-session.js with strict hello/proof/finished validation, M2 identity/device outcome mapping, explicit authorization callbacks, fresh ephemeral agreement, encrypted finished confirmation, lifecycle/replay ownership, redacted snapshots and 13 adversarial/lifecycle fixtures in tests/secure-session.test.mjs.",
-    "Implemented the owner-approved M4 closure in src/core/encrypted-outbox.js: required database-version-2 opening and v1-to-v2 decrypt/re-encrypt migration with atomic completion marker, tombstone/unknown-field handling and fail-closed legacy retention; both-success concurrent deletion semantics; diagnostics for migration/version boundaries; and two closure fixtures while preserving the original 167-test regression baseline."
+    "Implemented the owner-approved M4 closure in src/core/encrypted-outbox.js: required database-version-2 opening and v1-to-v2 decrypt/re-encrypt migration with atomic completion marker, tombstone/unknown-field handling and fail-closed legacy retention; both-success concurrent deletion semantics; diagnostics for migration/version boundaries; and two closure fixtures while preserving the original 167-test regression baseline.",
+    "Built and executed the audit-only M4 browser acceptance harness in scripts/m4-browser-acceptance.mjs; preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 recorded missing Playwright browser binaries, ADB/xcrun and named physical devices, so B1-B6 remain BLOCKED without fake-browser substitution.",
+    "Prepared docs/M4_INDEPENDENT_REVIEW_PACKAGE.md with exact committed source/test hashes, C1-C4 review questions, independence requirements and signed-report format; no reviewer approval or signature was invented."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -185,7 +187,9 @@
     "authenticated_sync_session": "PASS: 13 fixtures cover both-role authenticated handshakes, M2 available/invalidated/revoked/recovery-required/missing/corrupt/deleted outcomes, authorization, downgrade/tamper/replay, encrypted finished confirmation, frame replay, expiration, suspension/resume, invalidation, revocation and redacted snapshots; local in-process only.",
     "authenticated_sync_outbox": "PASS locally: original M4 coverage plus v1-to-v2 migration/tombstone/corruption fixtures and two-adapter both-success concurrent deletion; Node/fake-IndexedDB only; browser/device and independent review remain unverified.",
     "m4_targeted": "PASS: node --test tests/encrypted-outbox.test.mjs returned 11 passed, 0 failed; npm test returned 169 passed, 0 failed, preserving the 167-test regression baseline.",
-    "post_m4_gate_run": "PASS: node --test tests/encrypted-outbox.test.mjs (11/11); npm test (169/169, original 167-test regression baseline green); npm run check; npm run build (32 deployable files); npm run requirements (408 requirements); npm run phase35:package (50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED); npm audit --omit=dev --audit-level=high (0 vulnerabilities); git diff --check."
+    "post_m4_gate_run": "PASS: node --test tests/encrypted-outbox.test.mjs (11/11); npm test (169/169, original 167-test regression baseline green); npm run check; npm run build (32 deployable files); npm run requirements (408 requirements); npm run phase35:package (50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED); npm audit --omit=dev --audit-level=high (0 vulnerabilities); git diff --check.",
+    "m4_browser_preflight": "BLOCKED: scripts/m4-browser-acceptance.mjs --preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 found no installed Playwright Chromium/Firefox/WebKit executable, no adb, no xcrun/iOS simulator and no named physical iPhones; artifact docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json records B1-B6.",
+    "m4_independent_review_package": "PREPARED / NOT PERFORMED: docs/M4_INDEPENDENT_REVIEW_PACKAGE.md fixes the exact commit, SHA-256 review set, C1-C4 scope and report format; reviewer identity, signature and findings are absent."
   },
   "runtime_evidence": [
     {
@@ -398,7 +402,10 @@
     "The selected model licence requires separate review; the installed catalogue exposes no artifact digest, so AETHER reports integrity as declared/unvalidated rather than inventing verification.",
     "Cache Storage byte accounting is partial when response content-length headers are absent.",
     "Quota/private-mode behavior and browser-killed IndexedDB transaction recovery remain external acceptance gates despite deterministic boundary coverage.",
-    "Authenticated sync has no production network transport, enrollment service, M5 offline/reconnection recovery, M6 production authorization, authenticated protocol rotation/recovery implementation or independent security review; M1/M2/M3/M4 are local contracts only. M2/M4 browser/device persistence, private/quota/termination behavior and cross-process/interoperability remain unverified."
+    "Authenticated sync has no production network transport, enrollment service, M5 offline/reconnection recovery, M6 production authorization, authenticated protocol rotation/recovery implementation or independent security review; M1/M2/M3/M4 are local contracts only. M2/M4 browser/device persistence, private/quota/termination behavior and cross-process/interoperability remain unverified.",
+    "No authorized Playwright Chromium/Firefox/WebKit browser executable is installed in the current environment; browser/device B1-B6 cannot run.",
+    "No adb, xcrun/iOS simulator, or physical iPhone 13 mini/iPhone 16 is available for named-device acceptance.",
+    "Independent C1-C4 reviewer is not assigned; the review package is prepared but no approval/signature exists."
   ],
   "external_requirements": [
     "Authorized Chromium-family browser with genuine WebGPU adapter/device and DevTools/network export (already satisfied only by preserved external runs).",
@@ -413,7 +420,12 @@
     "Browser IndexedDB support for non-extractable CryptoKey persistence with quota/private-mode recovery evidence.",
     "Independent cryptographic/protocol/security review before any remote sync endpoint is enabled.",
     "Named browser/device interoperability and secure-context acceptance for Web Crypto primitives.",
-    "Browser/device acceptance of the M4 encrypted outbox, including private-mode/quota behavior and browser termination during the persisted-to-ready recovery boundary."
+    "Browser/device acceptance of the M4 encrypted outbox, including private-mode/quota behavior and browser termination during the persisted-to-ready recovery boundary.",
+    "Installed supported Chromium/Firefox/WebKit runtime or authorized remote browser execution.",
+    "Authorized persistent-profile browser run and private/incognito context for B1/B2.",
+    "Controlled native quota-pressure and attributable browser/OS eviction mechanism for B3/B4.",
+    "Real browser context/process termination capability for B5.",
+    "Independent qualified cryptographic/protocol reviewer with conflict disclosure and signed C1-C4 report."
   ],
   "evidence_references": [
     "PHASE3_5_AUDIT.md",
@@ -459,10 +471,14 @@
     "tests/encrypted-outbox.test.mjs",
     "docs/M4_TRACEABILITY.md",
     "docs/M4_ACCEPTANCE_CLOSURE_PLAN.md",
-    "docs/M4_INDEPENDENT_AUDIT.md"
+    "docs/M4_INDEPENDENT_AUDIT.md",
+    "scripts/m4-browser-acceptance.mjs",
+    "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
+    "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md",
+    "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md"
   ],
   "secrets_present": false,
-  "next_operation": "Push commit 205e6247c538e22f4e5ab31c8eb9d1098a4af41d only to arena/525782f8-aether, verify the remote SHA, and keep M4 unaccepted pending browser/device and independent-review evidence. Do not start M5/M6 or add transport, enrollment, authorization, production E2EE or hardware-backed claims.",
+  "next_operation": "Supply an authorized real browser runtime and supported device access, then run scripts/m4-browser-acceptance.mjs against commit 125bd2456fc199e639e9cb5645f009c562e3fe41. Assign an independent qualified cryptographic/protocol reviewer and obtain a signed C1-C4 report. Do not substitute fake-indexedDB, claim hardware backing or production E2EE, start M5/M6, or merge PR #1.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -584,6 +600,8 @@
     "remote_delivery_claim": false,
     "local_encrypted_outbox_migration": "REQUIRED AND LOCALLY VERIFIED: supported v1 records migrate forward on open; failure leaves legacy records available for retry; browser/device upgrade evidence remains BLOCKED.",
     "local_encrypted_outbox_concurrent_delete": "APPROVED AND LOCALLY VERIFIED: both racing callers receive successful deleted outcomes when the final state is a valid tombstone; no remote-delivery claim.",
-    "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation."
+    "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation.",
+    "browser_device_acceptance": "BLOCKED: preflight artifact docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json; no real browser/device result exists.",
+    "independent_review": "UNVERIFIED: package prepared at docs/M4_INDEPENDENT_REVIEW_PACKAGE.md; no reviewer assigned or signed report."
   }
 }
