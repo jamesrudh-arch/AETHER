@@ -18,10 +18,14 @@ import { deterministicSerialize } from './sync.js';
  * envelope metadata is written to its dedicated IndexedDB database.
  */
 export const AETHER_OUTBOX_DATABASE_NAME = 'aether-encrypted-outbox-v1';
-export const AETHER_OUTBOX_DATABASE_VERSION = 1;
+// Keep the v1 database name so supported installations can upgrade in place.
+export const AETHER_OUTBOX_DATABASE_VERSION = 2;
 export const AETHER_OUTBOX_OBJECT_STORE = 'records';
+export const AETHER_OUTBOX_META_OBJECT_STORE = 'meta';
+export const AETHER_OUTBOX_MIGRATION_KEY = 'schema';
 export const AETHER_OUTBOX_RECORD_SCHEMA = 'aether.encrypted-outbox.record';
-export const AETHER_OUTBOX_RECORD_VERSION = 1;
+export const AETHER_OUTBOX_LEGACY_RECORD_VERSION = 1;
+export const AETHER_OUTBOX_RECORD_VERSION = 2;
 export const AETHER_OUTBOX_STATES = Object.freeze([
   'created',
   'encrypted',
@@ -171,10 +175,10 @@ function sessionIdFor(recordId) {
   return `${OUTBOX_SESSION_PREFIX}${recordId}`;
 }
 
-function authenticatedMetadata(record) {
+function authenticatedMetadata(record, schemaVersion = AETHER_OUTBOX_RECORD_VERSION) {
   return {
     protocol: AETHER_OUTBOX_RECORD_SCHEMA,
-    schemaVersion: AETHER_OUTBOX_RECORD_VERSION,
+    schemaVersion,
     recordId: record.recordId,
     recordType: record.recordType,
     scopeId: record.scopeId,
@@ -279,9 +283,20 @@ function publicRecord(record) {
   return output;
 }
 
-function validateRawShape(record, { allowDeleted = true, checkSize = true } = {}) {
+function isSupportedRecordVersion(version) {
+  return version === AETHER_OUTBOX_LEGACY_RECORD_VERSION || version === AETHER_OUTBOX_RECORD_VERSION;
+}
+
+function validateRawShape(record, {
+  allowDeleted = true,
+  checkSize = true,
+  recordVersion = AETHER_OUTBOX_RECORD_VERSION,
+  aadSchemaVersion = recordVersion,
+  frameSchemaVersion = recordVersion
+} = {}) {
+  if (!isSupportedRecordVersion(recordVersion)) return { valid: false, code: 'OUTBOX_SCHEMA_UNSUPPORTED' };
   if (!record || typeof record !== 'object' || Array.isArray(record)) return { valid: false, code: 'OUTBOX_RECORD_MALFORMED' };
-  if (record.schema !== AETHER_OUTBOX_RECORD_SCHEMA || record.schemaVersion !== AETHER_OUTBOX_RECORD_VERSION) return { valid: false, code: 'OUTBOX_SCHEMA_UNSUPPORTED' };
+  if (record.schema !== AETHER_OUTBOX_RECORD_SCHEMA || record.schemaVersion !== recordVersion) return { valid: false, code: 'OUTBOX_SCHEMA_UNSUPPORTED' };
   if (!isIdentifier(record.recordId, RECORD_ID_MAX_LENGTH)) return { valid: false, code: 'OUTBOX_RECORD_ID_INVALID' };
   if (!isIdentifier(record.recordType, RECORD_TYPE_MAX_LENGTH)) return { valid: false, code: 'OUTBOX_RECORD_TYPE_INVALID' };
   if (!isIdentifier(record.scopeId) || !isIdentifier(record.keyId)) return { valid: false, code: 'OUTBOX_RECORD_SCOPE_OR_KEY_INVALID' };
@@ -303,13 +318,13 @@ function validateRawShape(record, { allowDeleted = true, checkSize = true } = {}
   }
   if (!isPlainObject(record.aad) || !isPlainObject(record.frame)) return { valid: false, code: 'OUTBOX_ENCRYPTED_ENVELOPE_MISSING' };
   if (record.aad.recordId !== record.recordId || record.aad.keyId !== record.keyId || record.aad.keyGeneration !== record.keyGeneration || record.aad.scopeId !== record.scopeId || record.aad.recordType !== record.recordType || record.aad.createdAt !== record.createdAt) return { valid: false, code: 'OUTBOX_AAD_METADATA_MISMATCH' };
-  if (record.aad.schemaVersion !== AETHER_OUTBOX_RECORD_VERSION || record.aad.protocol !== AETHER_OUTBOX_RECORD_SCHEMA) return { valid: false, code: 'OUTBOX_AAD_SCHEMA_INVALID' };
+  if (record.aad.schemaVersion !== aadSchemaVersion || record.aad.protocol !== AETHER_OUTBOX_RECORD_SCHEMA) return { valid: false, code: 'OUTBOX_AAD_SCHEMA_INVALID' };
   try {
     if (deterministicSerialize(record.aad.metadata) !== deterministicSerialize(record.metadata)) return { valid: false, code: 'OUTBOX_AAD_METADATA_MISMATCH' };
   } catch {
     return { valid: false, code: 'OUTBOX_AAD_METADATA_MISMATCH' };
   }
-  if (record.frame.header?.type !== SECURE_SYNC_FRAME_TYPE || record.frame.header?.messageId !== record.recordId || record.frame.header?.scopeId !== record.scopeId || record.frame.header?.schemaVersion !== AETHER_OUTBOX_RECORD_VERSION || record.frame.header?.contentType !== OUTBOX_CONTENT_TYPE) return { valid: false, code: 'OUTBOX_FRAME_METADATA_MISMATCH' };
+  if (record.frame.header?.type !== SECURE_SYNC_FRAME_TYPE || record.frame.header?.messageId !== record.recordId || record.frame.header?.scopeId !== record.scopeId || record.frame.header?.schemaVersion !== frameSchemaVersion || record.frame.header?.contentType !== OUTBOX_CONTENT_TYPE) return { valid: false, code: 'OUTBOX_FRAME_METADATA_MISMATCH' };
   if (record.frame.header?.sessionId !== sessionIdFor(record.recordId) || record.frame.header?.senderDeviceId !== record.keyId || record.frame.header?.direction !== 'client-to-server') return { valid: false, code: 'OUTBOX_FRAME_BINDING_INVALID' };
   try {
     const nonce = base64UrlDecode(record.frame.nonce);
@@ -380,18 +395,34 @@ export class EncryptedAetherOutbox {
     this.openPromise = new Promise((resolve, reject) => {
       let request;
       try {
-        request = this.indexedDB.open(this.dbName, this.dbVersion);
+        // Always request the current schema version so a caller cannot reopen a
+        // supported installation below the version required for migration.
+        request = this.indexedDB.open(this.dbName, Math.max(this.dbVersion, AETHER_OUTBOX_DATABASE_VERSION));
       } catch (error) {
         reject(error);
         return;
       }
-      request.onupgradeneeded = () => {
+      request.onupgradeneeded = (event) => {
         const database = request.result;
+        const oldVersion = event.oldVersion || 0;
+        let records;
         if (!database.objectStoreNames.contains(AETHER_OUTBOX_OBJECT_STORE)) {
-          const store = database.createObjectStore(AETHER_OUTBOX_OBJECT_STORE, { keyPath: 'recordId' });
-          store.createIndex('by-state', 'state', { unique: false });
-          store.createIndex('by-created-at', 'createdAt', { unique: false });
+          records = database.createObjectStore(AETHER_OUTBOX_OBJECT_STORE, { keyPath: 'recordId' });
+        } else {
+          records = event.target.transaction.objectStore(AETHER_OUTBOX_OBJECT_STORE);
         }
+        if (!records.indexNames.contains('by-state')) records.createIndex('by-state', 'state', { unique: false });
+        if (!records.indexNames.contains('by-created-at')) records.createIndex('by-created-at', 'createdAt', { unique: false });
+        const meta = database.objectStoreNames.contains(AETHER_OUTBOX_META_OBJECT_STORE)
+          ? event.target.transaction.objectStore(AETHER_OUTBOX_META_OBJECT_STORE)
+          : database.createObjectStore(AETHER_OUTBOX_META_OBJECT_STORE, { keyPath: 'key' });
+        meta.put({
+          key: AETHER_OUTBOX_MIGRATION_KEY,
+          schema: AETHER_OUTBOX_RECORD_SCHEMA,
+          targetVersion: AETHER_OUTBOX_RECORD_VERSION,
+          state: oldVersion >= 1 ? 'pending' : 'complete',
+          updatedAt: this.clock()
+        });
       };
       request.onsuccess = () => {
         this.db = request.result;
@@ -400,7 +431,11 @@ export class EncryptedAetherOutbox {
           this.db = null;
           this.openPromise = null;
         };
-        resolve(this.db);
+        this.finishMigrations().then(() => resolve(this.db)).catch((error) => {
+          this.db?.close();
+          this.db = null;
+          reject(error);
+        });
       };
       request.onerror = () => reject(request.error || new Error('encrypted outbox database could not be opened'));
       request.onblocked = () => reject(new Error('encrypted outbox database upgrade is blocked'));
@@ -411,6 +446,185 @@ export class EncryptedAetherOutbox {
       throw safe;
     });
     return this.openPromise;
+  }
+
+  async readMigrationMarker() {
+    if (!this.db?.objectStoreNames.contains(AETHER_OUTBOX_META_OBJECT_STORE)) return null;
+    return new Promise((resolve, reject) => {
+      let transaction;
+      try {
+        transaction = this.db.transaction([AETHER_OUTBOX_META_OBJECT_STORE], 'readonly');
+        const request = transaction.objectStore(AETHER_OUTBOX_META_OBJECT_STORE).get(AETHER_OUTBOX_MIGRATION_KEY);
+        let value = null;
+        request.onsuccess = () => { value = request.result || null; };
+        request.onerror = () => reject(request.error || new Error('outbox migration marker read failed'));
+        transaction.oncomplete = () => resolve(value);
+        transaction.onerror = () => reject(transaction.error || new Error('outbox migration marker read failed'));
+        transaction.onabort = () => reject(transaction.error || new Error('outbox migration marker read aborted'));
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  async readAllRawWithoutOpen() {
+    return new Promise((resolve, reject) => {
+      let transaction;
+      try {
+        transaction = this.db.transaction([AETHER_OUTBOX_OBJECT_STORE], 'readonly');
+        const request = transaction.objectStore(AETHER_OUTBOX_OBJECT_STORE).getAll();
+        let value = [];
+        request.onsuccess = () => { value = Array.isArray(request.result) ? request.result : []; };
+        request.onerror = () => reject(request.error || new Error('outbox migration record read failed'));
+        transaction.oncomplete = () => resolve(value);
+        transaction.onerror = () => reject(transaction.error || new Error('outbox migration record read failed'));
+        transaction.onabort = () => reject(transaction.error || new Error('outbox migration record read aborted'));
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  async migrateLegacyRecord(record, keyContext = null) {
+    await this.validateRaw(record, {
+      recordVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION,
+      aadSchemaVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION,
+      frameSchemaVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION
+    });
+    const safeMetadata = validateMetadata(record.metadata, this.maxMetadataBytes);
+    const base = {
+      schema: AETHER_OUTBOX_RECORD_SCHEMA,
+      schemaVersion: AETHER_OUTBOX_RECORD_VERSION,
+      recordId: record.recordId,
+      recordType: record.recordType,
+      scopeId: record.scopeId,
+      keyId: record.keyId,
+      keyGeneration: record.keyGeneration,
+      state: record.state,
+      createdAt: record.createdAt,
+      updatedAt: record.updatedAt,
+      metadata: safeMetadata,
+      attemptCount: record.attemptCount,
+      reservationId: record.reservationId,
+      acknowledgedAt: record.acknowledgedAt || null,
+      failedAt: record.failedAt || null,
+      failureCode: record.failureCode || null,
+      failureCategory: record.failureCategory || null,
+      deletedAt: record.deletedAt || null,
+      persistedBytes: 0
+    };
+    if (record.state === 'deleted') {
+      await finalizeRecord(base, this.crypto);
+      await this.validateRawShapeForWrite(base);
+      return base;
+    }
+    const context = keyContext || await this.loadStorageKey();
+    const payload = await this.decryptRecordPayload(record, context, {
+      recordVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION,
+      aadSchemaVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION,
+      frameSchemaVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION
+    });
+    const safePayload = validatePayload(payload, this.maxPayloadBytes);
+    const noncePrefix = new Uint8Array(4);
+    cryptoFor(this.crypto).getRandomValues(noncePrefix);
+    const aad = authenticatedMetadata(base);
+    const frame = await encryptSecureJsonFrame({
+      session: {
+        protocol: SECURE_SYNC_PROTOCOL,
+        version: SECURE_SYNC_VERSION,
+        sessionId: sessionIdFor(record.recordId),
+        deviceId: context.metadata.keyId,
+        sendDirection: 'client-to-server',
+        sendKey: context.key,
+        sendNoncePrefix: noncePrefix
+      },
+      sequence: '0',
+      messageId: record.recordId,
+      scopeId: record.scopeId,
+      schemaVersion: AETHER_OUTBOX_RECORD_VERSION,
+      payload: safePayload.payload,
+      additionalAuthenticatedData: aad,
+      cryptoImpl: this.crypto
+    });
+    const next = { ...base, aad, frame };
+    await finalizeRecord(next, this.crypto);
+    await this.validateRawShapeForWrite(next);
+    return next;
+  }
+
+  async writeMigration(records, migratedById) {
+    return new Promise((resolve, reject) => {
+      let transaction;
+      let failed = false;
+      const fail = (error) => {
+        if (failed) return;
+        failed = true;
+        try { transaction?.abort(); } catch { /* transaction is already closed */ }
+        reject(error);
+      };
+      try {
+        transaction = this.db.transaction([AETHER_OUTBOX_OBJECT_STORE, AETHER_OUTBOX_META_OBJECT_STORE], 'readwrite');
+        const recordStore = transaction.objectStore(AETHER_OUTBOX_OBJECT_STORE);
+        const metaStore = transaction.objectStore(AETHER_OUTBOX_META_OBJECT_STORE);
+        const request = recordStore.getAll();
+        request.onsuccess = () => {
+          const currentRecords = Array.isArray(request.result) ? request.result : [];
+          for (const current of currentRecords) {
+            const migrated = migratedById.get(current.recordId);
+            if (!migrated || current.schemaVersion !== AETHER_OUTBOX_LEGACY_RECORD_VERSION) continue;
+            const original = records.find((record) => record.recordId === current.recordId);
+            if (!original || current.recordDigest !== original.recordDigest) {
+              fail(new EncryptedOutboxError('outbox migration found a concurrent update', 'OUTBOX_MIGRATION_CONCURRENT_UPDATE', 'concurrency'));
+              return;
+            }
+            const put = recordStore.put(migrated);
+            put.onerror = () => fail(put.error || new Error('outbox migration record write failed'));
+          }
+          const markerPut = metaStore.put({
+            key: AETHER_OUTBOX_MIGRATION_KEY,
+            schema: AETHER_OUTBOX_RECORD_SCHEMA,
+            targetVersion: AETHER_OUTBOX_RECORD_VERSION,
+            state: 'complete',
+            updatedAt: this.clock()
+          });
+          markerPut.onerror = () => fail(markerPut.error || new Error('outbox migration marker write failed'));
+        };
+        request.onerror = () => fail(request.error || new Error('outbox migration record lookup failed'));
+        transaction.oncomplete = () => { if (!failed) resolve(); };
+        transaction.onerror = () => fail(transaction.error || new Error('outbox migration transaction failed'));
+        transaction.onabort = () => fail(transaction.error || new Error('outbox migration transaction aborted'));
+      } catch (error) {
+        fail(error);
+      }
+    });
+  }
+
+  async finishMigrations() {
+    const marker = await this.readMigrationMarker();
+    const records = await this.readAllRawWithoutOpen();
+    const legacyRecords = records.filter((record) => record?.schemaVersion === AETHER_OUTBOX_LEGACY_RECORD_VERSION);
+    const currentRecords = records.filter((record) => record?.schemaVersion === AETHER_OUTBOX_RECORD_VERSION);
+    const unsupported = records.find((record) => !isSupportedRecordVersion(record?.schemaVersion));
+    if (unsupported) throw new EncryptedOutboxError('stored outbox record schema is unsupported', 'OUTBOX_SCHEMA_UNSUPPORTED', 'integrity');
+    for (const record of currentRecords) await this.validateRaw(record);
+    if (!legacyRecords.length && marker?.state === 'complete' && marker.targetVersion === AETHER_OUTBOX_RECORD_VERSION) return;
+    if (!legacyRecords.length) {
+      await this.writeMigration([], new Map());
+      return;
+    }
+    let keyContext = null;
+    const migrated = [];
+    for (const record of legacyRecords) {
+      if (record.state !== 'deleted' && !keyContext) keyContext = await this.loadStorageKey();
+      migrated.push(await this.migrateLegacyRecord(record, keyContext));
+    }
+    const migratedById = new Map(migrated.map((record) => [record.recordId, record]));
+    const allRecords = [...currentRecords, ...migrated];
+    const activeCount = allRecords.filter((record) => record.state !== 'deleted').length;
+    const totalBytes = allRecords.reduce((sum, record) => sum + (Number.isInteger(record.persistedBytes) ? record.persistedBytes : 0), 0);
+    if (activeCount > this.maxRecords) throw new EncryptedOutboxError('outbox migration exceeds the record limit', 'OUTBOX_CAPACITY_EXHAUSTED', 'resource');
+    if (totalBytes > this.maxTotalBytes) throw new EncryptedOutboxError('outbox migration exceeds the byte limit', 'OUTBOX_QUOTA_EXHAUSTED', 'quota');
+    await this.writeMigration(legacyRecords, migratedById);
   }
 
   close() {
@@ -732,8 +946,12 @@ export class EncryptedAetherOutbox {
     return current;
   }
 
-  async decryptRecordPayload(record, keyContext = null) {
-    await this.validateRaw(record, { allowDeleted: false });
+  async decryptRecordPayload(record, keyContext = null, {
+    recordVersion = AETHER_OUTBOX_RECORD_VERSION,
+    aadSchemaVersion = recordVersion,
+    frameSchemaVersion = recordVersion
+  } = {}) {
+    await this.validateRaw(record, { allowDeleted: false, recordVersion, aadSchemaVersion, frameSchemaVersion });
     const { key, metadata } = keyContext && keyContext.key ? keyContext : await this.requireCurrentKeyForRecord(record);
     if (record.keyId !== metadata.keyId || record.keyGeneration !== metadata.generation) throw new EncryptedOutboxError('record key generation is not currently authorized', 'OUTBOX_KEY_GENERATION_UNAVAILABLE', 'key-lifecycle');
     try {
@@ -750,7 +968,7 @@ export class EncryptedAetherOutbox {
         },
         frame: record.frame,
         expectedScopeId: record.scopeId,
-        expectedSchemaVersion: AETHER_OUTBOX_RECORD_VERSION,
+        expectedSchemaVersion: frameSchemaVersion,
         additionalAuthenticatedData: record.aad,
         cryptoImpl: this.crypto
       });
@@ -910,7 +1128,14 @@ export class EncryptedAetherOutbox {
         request.onsuccess = () => {
           const latest = request.result;
           if (!latest) {
-            control.setResult(tombstone);
+            control.setResult(null);
+            return;
+          }
+          // A racing delete is a successful idempotent outcome. The tombstone
+          // is the winning final state, so the loser must not surface a
+          // spurious concurrency failure to its caller.
+          if (latest.state === 'deleted') {
+            control.setResult(latest);
             return;
           }
           if (latest.recordDigest !== existing.recordDigest) {
@@ -923,7 +1148,16 @@ export class EncryptedAetherOutbox {
         };
         request.onerror = () => control.fail(request.error || new Error('outbox deletion lookup failed'));
       });
-      return { ok: true, status: 'deleted', code: 'OUTBOX_RECORD_DELETED', record: publicRecord(next) };
+      if (!next) return { ok: true, status: 'missing', code: 'OUTBOX_RECORD_ALREADY_ABSENT', state: 'deleted', record: null };
+      await this.validateRaw(next);
+      return {
+        ok: true,
+        status: 'deleted',
+        code: next.state === 'deleted' && next.recordDigest !== tombstone.recordDigest
+          ? 'OUTBOX_RECORD_ALREADY_DELETED'
+          : 'OUTBOX_RECORD_DELETED',
+        record: publicRecord(next)
+      };
     } catch (error) {
       throw asOutboxError(error);
     }
@@ -939,7 +1173,11 @@ export class EncryptedAetherOutbox {
       ok: true,
       backend: 'indexeddb',
       databaseName: this.dbName,
+      databaseVersion: AETHER_OUTBOX_DATABASE_VERSION,
       objectStore: AETHER_OUTBOX_OBJECT_STORE,
+      recordVersion: AETHER_OUTBOX_RECORD_VERSION,
+      legacyRecordVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION,
+      migration: 'v1-to-v2-required-on-open',
       encryptedPayloadsOnly: true,
       ordinaryPersistenceFallback: false,
       networkEnabled: false,
@@ -957,8 +1195,10 @@ export function describeEncryptedOutboxBoundary() {
   return Object.freeze({
     schema: AETHER_OUTBOX_RECORD_SCHEMA,
     schemaVersion: AETHER_OUTBOX_RECORD_VERSION,
+    databaseVersion: AETHER_OUTBOX_DATABASE_VERSION,
     database: AETHER_OUTBOX_DATABASE_NAME,
     objectStore: AETHER_OUTBOX_OBJECT_STORE,
+    migration: 'v1-to-v2-required-on-open; decrypt-and-re-encrypt under v2 bindings',
     states: [...AETHER_OUTBOX_STATES],
     encryption: 'M1 AES-GCM secure frame with authenticated envelope metadata',
     keyLifecycle: 'M2 device CryptoKey generation through deriveDeviceBoundOutboxKey; M3 session secrets are never persisted',

@@ -7,6 +7,18 @@
 - **PR:** #1, `OPEN`, targeting `main`, not merged
 - **Audit scope:** M4 durable local encrypted outbox only. M5 offline/reconnection, transport, enrollment, synchronization enablement, M6 authorization and production E2EE readiness were not implemented or treated as evidence.
 
+## Post-approval focused closure update
+
+This addendum is a repository closure record, not a new independent security review. The owner approved the three decisions below:
+
+- require v1-to-v2 migration wherever supported installations may contain v1 records;
+- make both racing deletion callers receive successful idempotent outcomes when a valid deleted tombstone ultimately wins;
+- keep hardware-backed protection explicitly unclaimed (`hardwareBacked: not-asserted`) and outside M4 acceptance.
+
+The focused implementation now upgrades the existing `aether-encrypted-outbox-v1` database to version 2, validates and decrypts active v1 records using the M2-authorized generation, re-encrypts them with v2 AAD/frame bindings, preserves ciphertext-free tombstones, drops unknown fields, and commits migrated records plus a completion marker in one read/write transaction. A failed migration rejects before marking completion and leaves the legacy records available for retry. The deletion path treats a valid winning tombstone as a successful idempotent result for a racing loser. These properties are covered by the new migration/corruption fixtures and the two-adapter concurrent-delete fixture.
+
+The local closure result is not overall M4 acceptance: browser/device persistence, private-mode/native quota/eviction/process termination, cross-browser scheduling and independent cryptographic/platform review remain BLOCKED or UNVERIFIED. Hardware backing is not a PASS and is not claimed.
+
 ## Independence and audit delta
 
 The audited implementation ref was independently checked before any audit edit:
@@ -17,7 +29,7 @@ git ls-remote origin ...                   = bae9fb36bd78f61e64e059bfedfb4781026
 gh pr view 1                               = OPEN; mergedAt null; mergeCommit null
 ```
 
-The M4 source implementation was not changed during the audit. A demonstrated test-coverage gap was closed in `tests/encrypted-outbox.test.mjs` only: direct outbox-key context separation and non-extractability, rotated-generation closure, nonce uniqueness, transaction rollback, digest/schema corruption, total/metadata bounds, concurrent reservation ownership, public listing redaction and service-worker static-shell boundaries. The existing nine M4 subtests remain nine subtests; the full repository count remains 167.
+The M4 source implementation was not changed during that historical audit. A demonstrated test-coverage gap was closed in `tests/encrypted-outbox.test.mjs` only: direct outbox-key context separation and non-extractability, rotated-generation closure, nonce uniqueness, transaction rollback, digest/schema corruption, total/metadata bounds, concurrent reservation ownership, public listing redaction and service-worker static-shell boundaries. The existing nine M4 subtests remain nine subtests; the full repository count remains 167.
 
 ## Status vocabulary and decision
 
@@ -26,9 +38,9 @@ The M4 source implementation was not changed during the audit. A demonstrated te
 - **UNVERIFIED** — the behavior is outside the tested current-version contract or has no qualifying evidence.
 - **FAIL** — a required behavior is known to fail.
 
-No repository-local M4 implementation failure was found. This audit **does not declare overall M4 acceptance or production E2EE readiness**: browser private-mode/quota/process-termination and named-device persistence remain BLOCKED; forward M4 schema migration and concurrent deletion idempotence are not established by the current contract. The local v1 contract is PASS at the Node Web Crypto/fake-IndexedDB boundary only.
+The historical audit found no repository-local M4 implementation failure at its reviewed commit. It did not declare overall M4 acceptance or production E2EE readiness. The current focused closure addendum above supersedes only the migration and concurrent-deletion gaps; browser/device and independent-review limitations remain.
 
-## Requirement-by-requirement matrix
+## Historical pre-approval requirement matrix
 
 | Criterion | Exact implementation evidence | Adversarial/lifecycle evidence | Status and boundary |
 | --- | --- | --- | --- |
@@ -68,9 +80,26 @@ The audit reran the targeted M4 file, the complete suite, syntax checks, build, 
 
 The 408-item inventory and Phase 4A policy/authorization/conflict/tombstone/export authority were not changed. The working branch remains `arena/525782f8-aether`; PR #1 remains open and unmerged.
 
+## Current local closure gate rerun
+
+These results are for the focused closure work, not an independent review or browser/device acceptance:
+
+| Command | Result |
+| --- | --- |
+| `node --test tests/encrypted-outbox.test.mjs` | **PASS: 11/11** |
+| `npm test` | **PASS: 169/169**; original 167-test regression baseline remains green; two closure-only fixtures were added |
+| `npm run check` | **PASS** |
+| `npm run build` | **PASS**; 32 deployable shell files; 408 requirements synchronized |
+| `npm run requirements` | **PASS**; 408 requirements |
+| `npm run phase35:package` | **PASS**; 408 rows, 12 artifacts, `FAILED: 0` with 50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT and 102 NOT TESTED |
+| `npm audit --omit=dev --audit-level=high` | **PASS: 0 vulnerabilities** |
+| `git diff --check` | **PASS** |
+
+The exact implementation/test diff is on the current branch. The owner-approved hardware decision is recorded as `hardwareBacked: not-asserted`; no hardware-backed PASS or production E2EE claim is made.
+
 ## Carry-forward blockers
 
 1. Run named-browser/device M4 acceptance for IndexedDB CryptoKey persistence, private/incognito mode, controlled quota exhaustion, eviction and browser termination during the `persisted` to `ready` boundary.
-2. Define and independently review a future M4 schema migration or explicitly scope migration out of M4 before treating the schema/migration criterion as complete.
-3. Decide whether concurrent delete calls must both be idempotent successes or whether the current explicit `OUTBOX_CONCURRENT_UPDATE` loser is the required race policy.
+2. Run named-browser/device upgrade, restart, private-mode, native quota, eviction and termination evidence for the now-required v1-to-v2 migration and local outbox.
+3. Obtain the independent cryptographic/protocol and platform-security review; hardware backing remains explicitly unclaimed rather than a PASS.
 4. Keep M5 offline/reconnection, receipts and resend semantics, M6 transport/enrollment/authorization and production E2EE claims out of this branch.

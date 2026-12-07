@@ -75,17 +75,17 @@ The M2 adapter does not use `persistence.js`, localStorage, memory fallback, ord
 
 ## M4 durable local encrypted-outbox results
 
-`node --test tests/encrypted-outbox.test.mjs` passed **9/9** deterministic fixtures using Node Web Crypto and `fake-indexeddb`:
+`node --test tests/encrypted-outbox.test.mjs` passed **11/11** deterministic fixtures using Node Web Crypto and `fake-indexeddb`:
 
-- durable records use the separate version-1 `aether-encrypted-outbox-v1` database and `records` store; ordinary `persistence.js` snapshots, local fallback backends and Phase 4A policy state are not used for the outbox;
+- durable records use the separate version-2 `aether-encrypted-outbox-v1` database, with required v1-to-v2 migration and `records` store; ordinary `persistence.js` snapshots, local fallback backends and Phase 4A policy state are not used for the outbox;
 - payloads are encrypted before the IndexedDB write with the existing M1 AES-GCM frame primitive; raw records contain no payload/plaintext field, and the M1 frame plus SHA-256 record digest provide authenticated and corruption-detection checks;
 - additional authenticated data binds record ID, type, scope, schema, M2 device key ID/generation, creation time and bounded non-sensitive metadata, so modified AAD, metadata substitution and ciphertext substitution fail closed;
 - the storage key is derived on demand from the available M2 non-extractable ECDH device key through domain-separated HKDF and imported as a non-extractable AES-GCM key; no M3 session object or ephemeral session secret is persisted;
 - `created → encrypted → persisted → ready` is returned as an explicit state history, with guarded `reserved`, `acknowledged-locally`, `failed` and `deleted` transitions; local acknowledgement explicitly returns `remoteDelivered: false`;
-- missing, invalidated, revoked, recovery-required and deleted-tombstone key outcomes fail closed; duplicate stable IDs, malformed records, corrupted digests, interrupted persisted writes, concurrent insertion, payload/metadata limits, capacity exhaustion, restart/reload and idempotent deletion are covered;
+- missing, invalidated, revoked, recovery-required and deleted-tombstone key outcomes fail closed; duplicate stable IDs, malformed records, corrupted digests, interrupted persisted writes, concurrent insertion, payload/metadata limits, capacity exhaustion, restart/reload and idempotent deletion, both-success concurrent deletion and v1-to-v2 migration/tombstone preservation are covered;
 - the AetherStore composition surface delegates encrypted records without copying their plaintext into ordinary messages, events, snapshots or exports; the module has no fetch, WebSocket, session lifecycle or synchronization-enable path.
 
-This is local contract evidence only. It does not establish browser private-mode/quota behavior, browser process termination, physical-device IndexedDB behavior, hardware-backed protection, M5 offline/reconnection recovery, M6 production transport/authorization, interoperability, traffic-analysis protection, independent review or a production E2EE claim.
+The owner-approved migration and both-success deletion policies are implemented and locally tested. This is still local contract evidence only. It does not establish browser private-mode/quota behavior, browser process termination, physical-device IndexedDB behavior, hardware-backed protection, M5 offline/reconnection recovery, M6 production transport/authorization, interoperability, traffic-analysis protection, independent review or a production E2EE claim.
 
 ## Security claims deliberately not made
 

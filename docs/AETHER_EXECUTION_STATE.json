@@ -20,10 +20,10 @@
     "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
     "head_sha": "784ff3d313945fc87eae6182d8bfeda951339189"
   },
-  "working_tree": "M4_IMPLEMENTATION_COMMITTED_METADATA_PENDING",
+  "working_tree": "M4_FOCUSED_CLOSURE_IMPLEMENTED_LOCAL_EVIDENCE_PENDING_EXTERNAL",
   "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "authenticated-sync-durable-local-outbox",
-  "current_task": "M4 durable local AetherStore composition and encrypted outbox are implemented and locally tested. Preserve the no-network, no-enrollment, no-remote-delivery, no-Phase-4A-authority-change and no-production-E2EE boundaries; M5 owns offline/reconnection recovery and M6 owns production transport/authorization.",
+  "current_task": "Execute only the owner-approved M4 closure: require supported-installation v1-to-v2 migration, make racing deletion callers both succeed when a deleted tombstone wins, and keep hardware-backed protection explicitly unclaimed. Preserve the 167-test regression baseline, 408 requirements, Phase 4A authority and local-only M4 boundary; do not start M5/M6 or claim production E2EE.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -67,7 +67,7 @@
     "Implemented the M0/M1 authenticated sync milestone: documented transport/E2EE architecture, protocol, threat model and implementation plan; added a Web Crypto-only P-256/HKDF/AES-GCM session and replay contract with negative security fixtures. No transport or production E2EE claim was added; M2 owns persistent key storage.",
     "Implemented M2 dedicated IndexedDB cryptographic key storage in src/core/secure-key-store.js with non-extractable ECDSA P-256 identity/ECDH P-256 device keys, public SPKI/fingerprint/scope/generation metadata, version-2 lifecycle-store upgrade migration, local rotation/invalidation/revocation/deletion behavior, fail-closed storage errors, non-enumerable key handles, sync.js lifecycle reconciliation and no silent regeneration; added 13 deterministic fixtures in tests/secure-key-store.test.mjs.",
     "Implemented M3 in-process authenticated session endpoints in src/core/secure-session.js with strict hello/proof/finished validation, M2 identity/device outcome mapping, explicit authorization callbacks, fresh ephemeral agreement, encrypted finished confirmation, lifecycle/replay ownership, redacted snapshots and 13 adversarial/lifecycle fixtures in tests/secure-session.test.mjs.",
-    "Implemented M4 durable local encrypted outbox in src/core/encrypted-outbox.js with a separate versioned IndexedDB records store, stable structured IDs, SHA-256 corruption detection, M1 AES-GCM payload encryption, authenticated metadata binding, M2 device-generation-derived non-extractable storage keys, bounded resources, interruption recovery and explicit local-only state transitions; added 9 adversarial/lifecycle fixtures in tests/encrypted-outbox.test.mjs and narrow AetherStore delegation without plaintext snapshot integration."
+    "Implemented the owner-approved M4 closure in src/core/encrypted-outbox.js: required database-version-2 opening and v1-to-v2 decrypt/re-encrypt migration with atomic completion marker, tombstone/unknown-field handling and fail-closed legacy retention; both-success concurrent deletion semantics; diagnostics for migration/version boundaries; and two closure fixtures while preserving the original 167-test regression baseline."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -109,7 +109,7 @@
         "local-runtime-and-persistence",
         "canon-and-inventory"
       ],
-      "status": "AUTOMATED TESTED \u2014 LOCAL-ONLY CONTRACT COMPLETE"
+      "status": "AUTOMATED TESTED — LOCAL-ONLY CONTRACT COMPLETE"
     },
     "authenticated-sync-design-and-crypto": {
       "depends_on": [
@@ -122,7 +122,7 @@
         "authenticated-sync-design-and-crypto",
         "phase4a-local-sync-contracts"
       ],
-      "status": "AUTOMATED TESTED \u2014 LOCAL NODE/FAKE-INDEXEDDB CONTRACT; BROWSER/DEVICE ACCEPTANCE OPEN"
+      "status": "AUTOMATED TESTED — LOCAL NODE/FAKE-INDEXEDDB CONTRACT; BROWSER/DEVICE ACCEPTANCE OPEN"
     },
     "authenticated-sync-in-process-session": {
       "depends_on": [
@@ -130,7 +130,7 @@
         "authenticated-sync-persistent-key-store",
         "phase4a-local-sync-contracts"
       ],
-      "status": "AUTOMATED TESTED \u2014 LOCAL IN-PROCESS CONTRACT; NETWORK/ENROLLMENT OUT OF SCOPE"
+      "status": "AUTOMATED TESTED — LOCAL IN-PROCESS CONTRACT; NETWORK/ENROLLMENT OUT OF SCOPE"
     },
     "authenticated-sync-durable-local-outbox": {
       "depends_on": [
@@ -139,25 +139,25 @@
         "authenticated-sync-in-process-session",
         "phase4a-local-sync-contracts"
       ],
-      "status": "AUTOMATED TESTED \u2014 LOCAL NODE/FAKE-INDEXEDDB CONTRACT; NO DELIVERY OR AUTHORITY CHANGE"
+      "status": "AUTOMATED TESTED — LOCAL NODE/FAKE-INDEXEDDB CONTRACT; NO DELIVERY OR AUTHORITY CHANGE"
     },
     "authenticated-sync-offline-reconnect": {
       "depends_on": [
         "authenticated-sync-durable-local-outbox"
       ],
-      "status": "NOT IMPLEMENTED \u2014 M5 FUTURE"
+      "status": "NOT IMPLEMENTED — M5 FUTURE"
     },
     "authenticated-sync-production-transport": {
       "depends_on": [
         "authenticated-sync-offline-reconnect"
       ],
-      "status": "NOT IMPLEMENTED \u2014 M6 FUTURE; AUTHORIZATION/DEPLOYMENT REVIEW REQUIRED"
+      "status": "NOT IMPLEMENTED — M6 FUTURE; AUTHORIZATION/DEPLOYMENT REVIEW REQUIRED"
     }
   },
   "automated_evidence": {
     "npm_ci": "PASS: dependency tree installed from package-lock.json; 0 vulnerabilities reported by install audit",
     "npm_audit": "PASS: 0 vulnerabilities",
-    "npm_test": "PASS: 167 passed, 0 failed; includes 8 M1 crypto fixtures, 13 M2 secure key-store fixtures, 13 M3 authenticated-session fixtures and 9 M4 encrypted-outbox fixtures.",
+    "npm_test": "PASS: 169 passed, 0 failed; the original 167-test regression baseline remains green, with 2 focused M4 closure fixtures added; M1/M2/M3 coverage remains unchanged.",
     "npm_run_check": "PASS: syntax checks include src/core/secure-sync.js, src/core/secure-key-store.js, src/core/secure-session.js and src/core/encrypted-outbox.js.",
     "npm_run_build": "PASS: 32 deployable shell/module files; 408 canon requirements synchronized.",
     "npm_run_requirements": "PASS: 408 requirements; canon SHA a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2 synchronized",
@@ -183,9 +183,9 @@
     "authenticated_sync_external": "NOT CLAIMED: no server, TLS deployment, browser/device key-store acceptance, hardware-backed status, interoperability or independent security review.",
     "authenticated_sync_key_store": "PASS: 13 M2 fixtures cover v1-to-v2 upgrade migration, dedicated namespace, identity/device creation and retrieval, restart retrieval, non-extractability, fingerprints, missing/corrupt markers, transaction/quota/connection/permission failures, local rotation, invalidation, deletion tombstones, revocation, recovery lifecycle reconciliation, exposure attempts and concurrent operations.",
     "authenticated_sync_session": "PASS: 13 fixtures cover both-role authenticated handshakes, M2 available/invalidated/revoked/recovery-required/missing/corrupt/deleted outcomes, authorization, downgrade/tamper/replay, encrypted finished confirmation, frame replay, expiration, suspension/resume, invalidation, revocation and redacted snapshots; local in-process only.",
-    "authenticated_sync_outbox": "PASS: 9 M4 fixtures cover encrypted-before-persist, authenticated metadata/ciphertext substitution rejection, M2 key lifecycle closure, duplicate/concurrent insertion, malformed/corrupt records, interrupted persisted-write recovery, bounds/exhaustion, restart/reload, guarded local states, AetherStore separation and idempotent deletion; local Node/fake-IndexedDB only.",
-    "m4_targeted": "PASS: node --test tests/encrypted-outbox.test.mjs returned 9 passed, 0 failed; post-edit npm test returned 167 passed, 0 failed.",
-    "post_m4_gate_run": "PASS: npm run check; npm run build (32 deployable files); npm run requirements (408 requirements); npm run phase35:package (50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED); npm audit --omit=dev --audit-level=high (0 vulnerabilities); git diff --check."
+    "authenticated_sync_outbox": "PASS locally: original M4 coverage plus v1-to-v2 migration/tombstone/corruption fixtures and two-adapter both-success concurrent deletion; Node/fake-IndexedDB only; browser/device and independent review remain unverified.",
+    "m4_targeted": "PASS: node --test tests/encrypted-outbox.test.mjs returned 11 passed, 0 failed; npm test returned 169 passed, 0 failed, preserving the 167-test regression baseline.",
+    "post_m4_gate_run": "PENDING FINAL CLOSURE GATES: focused migration/deletion implementation is locally green; rerun check, build, requirements, Phase 3.5 package, audit and diff checks before committing."
   },
   "runtime_evidence": [
     {
@@ -341,7 +341,7 @@
     },
     {
       "scope": "M2 persistent cryptographic key store",
-      "status": "AUTOMATED TESTED \u2014 LOCAL CONTRACT ONLY",
+      "status": "AUTOMATED TESTED — LOCAL CONTRACT ONLY",
       "implementation": "src/core/secure-key-store.js",
       "fixtures": "tests/secure-key-store.test.mjs",
       "observations": [
@@ -457,10 +457,12 @@
     "tests/secure-session.test.mjs",
     "src/core/encrypted-outbox.js",
     "tests/encrypted-outbox.test.mjs",
-    "docs/M4_TRACEABILITY.md"
+    "docs/M4_TRACEABILITY.md",
+    "docs/M4_ACCEPTANCE_CLOSURE_PLAN.md",
+    "docs/M4_INDEPENDENT_AUDIT.md"
   ],
   "secrets_present": false,
-  "next_operation": "Commit the refreshed M4 verification, traceability and execution metadata, push only arena/525782f8-aether and verify the resulting remote SHA. Keep M5 offline/reconnection and M6 production transport/authorization unimplemented; do not add network delivery, enrollment, Phase 4A policy changes, DY-TRADES or financial capabilities.",
+  "next_operation": "Run all final closure gates, update exact evidence/status matrices, commit only the focused M4 closure work on arena/525782f8-aether, push that branch, and verify remote SHA. Keep M5/M6, transport, enrollment, authorization, production E2EE and hardware-backed claims out of scope.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -503,7 +505,7 @@
     "restart_recovery": true
   },
   "date": "2026-12-05",
-  "latest_verified_implementation_commit": "784ff3d313945fc87eae6182d8bfeda951339189",
+  "latest_verified_implementation_commit": "e40e236e19ed0e917637780597df6690fd0ab741 (pre-closure source baseline; final closure commit pending)",
   "latest_genuine_acceptance_commit": "c2f11cf",
   "phase35_matrix": {
     "path": "docs/PHASE3_5_REQUIREMENT_MATRIX.json",
@@ -564,8 +566,8 @@
     "local_encrypted_outbox_implemented": true,
     "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY",
     "local_encrypted_outbox_database": "aether-encrypted-outbox-v1",
-    "local_encrypted_outbox_database_version": 1,
-    "local_encrypted_outbox_scope": "Structured records in a separate records store; M1 AES-GCM encrypted payloads; authenticated record ID/type/scope/schema/key generation/creation time/metadata; M2-derived non-extractable key on demand; bounded resources; persisted-to-ready interruption recovery; local states only; no transport, receipt or remote delivery.",
+    "local_encrypted_outbox_database_version": 2,
+    "local_encrypted_outbox_scope": "Structured records in a separate records store; database version 2 requires v1-to-v2 migration when legacy records exist; active records are validated/decrypted/re-encrypted under v2 M1 AES-GCM/AAD bindings, tombstones remain ciphertext-free, unknown fields are dropped, migration is atomic/fail-closed; both racing deletion callers succeed when a valid tombstone wins; M2-derived non-extractable key on demand; bounded resources; persisted-to-ready interruption recovery; local states only; no transport, receipt or remote delivery.",
     "local_encrypted_outbox_states": [
       "created",
       "encrypted",
@@ -579,6 +581,9 @@
     "offline_reconnect_implemented": false,
     "production_transport_implemented": false,
     "production_authorization_implemented": false,
-    "remote_delivery_claim": false
+    "remote_delivery_claim": false,
+    "local_encrypted_outbox_migration": "REQUIRED AND LOCALLY VERIFIED: supported v1 records migrate forward on open; failure leaves legacy records available for retry; browser/device upgrade evidence remains BLOCKED.",
+    "local_encrypted_outbox_concurrent_delete": "APPROVED AND LOCALLY VERIFIED: both racing callers receive successful deleted outcomes when the final state is a valid tombstone; no remote-delivery claim.",
+    "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation."
   }
 }

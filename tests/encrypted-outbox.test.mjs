@@ -6,12 +6,21 @@ import { indexedDB } from 'fake-indexeddb';
 
 import {
   AETHER_OUTBOX_DATABASE_NAME,
+  AETHER_OUTBOX_DATABASE_VERSION,
+  AETHER_OUTBOX_LEGACY_RECORD_VERSION,
   AETHER_OUTBOX_OBJECT_STORE,
+  AETHER_OUTBOX_RECORD_SCHEMA,
+  AETHER_OUTBOX_RECORD_VERSION,
   EncryptedAetherOutbox,
   EncryptedOutboxError
 } from '../src/core/encrypted-outbox.js';
 import { deterministicSerialize } from '../src/core/sync.js';
-import { deriveDeviceBoundOutboxKey } from '../src/core/secure-sync.js';
+import {
+  deriveDeviceBoundOutboxKey,
+  encryptSecureJsonFrame,
+  SECURE_SYNC_PROTOCOL,
+  SECURE_SYNC_VERSION
+} from '../src/core/secure-sync.js';
 import {
   IndexedDBSecureKeyStore,
   SECURE_KEY_DATABASE_NAME
@@ -65,6 +74,105 @@ function transaction(database, mode, executor) {
     tx.onerror = () => reject(tx.error || new Error('test outbox transaction failed'));
     tx.onabort = () => reject(tx.error || new Error('test outbox transaction aborted'));
   });
+}
+
+function digestForRecord(record) {
+  const copy = JSON.parse(JSON.stringify(record));
+  delete copy.recordDigest;
+  return webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(deterministicSerialize(copy))).then((digest) => {
+    const bytes = new Uint8Array(digest);
+    let binary = '';
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return Buffer.from(binary, 'binary').toString('base64').replace(/\+/gu, '-').replace(/\//gu, '_').replace(/=+$/u, '');
+  });
+}
+
+async function insertLegacyRecord(outbox, { recordId = 'legacy-record', state = 'ready', payload = { legacy: true }, metadata = { source: 'legacy' }, unknownFields = {} } = {}) {
+  const context = await outbox.loadStorageKey();
+  const createdAt = FIXED_TIME;
+  const base = {
+    schema: AETHER_OUTBOX_RECORD_SCHEMA,
+    schemaVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION,
+    recordId,
+    recordType: 'message',
+    scopeId: outbox.scopeId,
+    keyId: context.metadata.keyId,
+    keyGeneration: context.metadata.generation,
+    state,
+    createdAt,
+    updatedAt: createdAt,
+    metadata,
+    attemptCount: 0,
+    reservationId: null,
+    acknowledgedAt: null,
+    failedAt: null,
+    failureCode: null,
+    failureCategory: null,
+    deletedAt: state === 'deleted' ? createdAt : null
+  };
+  let record = base;
+  if (state !== 'deleted') {
+    const aad = {
+      protocol: AETHER_OUTBOX_RECORD_SCHEMA,
+      schemaVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION,
+      recordId,
+      recordType: base.recordType,
+      scopeId: base.scopeId,
+      keyId: base.keyId,
+      keyGeneration: base.keyGeneration,
+      createdAt,
+      metadata
+    };
+    const noncePrefix = new Uint8Array([1, 2, 3, databaseCounter, 0]);
+    const frame = await encryptSecureJsonFrame({
+      session: {
+        protocol: SECURE_SYNC_PROTOCOL,
+        version: SECURE_SYNC_VERSION,
+        sessionId: `outbox:${recordId}`,
+        deviceId: context.metadata.keyId,
+        sendDirection: 'client-to-server',
+        sendKey: context.key,
+        sendNoncePrefix: noncePrefix.subarray(0, 4)
+      },
+      sequence: '0',
+      messageId: recordId,
+      scopeId: outbox.scopeId,
+      schemaVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION,
+      payload,
+      additionalAuthenticatedData: aad,
+      cryptoImpl: webcrypto
+    });
+    record = { ...base, aad, frame };
+  }
+  record = { ...record, ...unknownFields, persistedBytes: 0, recordDigest: '0'.repeat(43) };
+  let previousBytes = -1;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const bytes = new TextEncoder().encode(deterministicSerialize(record)).byteLength;
+    if (bytes === previousBytes) break;
+    previousBytes = bytes;
+    record.persistedBytes = bytes;
+  }
+  record.recordDigest = await digestForRecord(record);
+  assert.equal(record.persistedBytes, new TextEncoder().encode(deterministicSerialize(record)).byteLength);
+
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.open(outbox.dbName, 1);
+    request.onupgradeneeded = () => {
+      const store = request.result.createObjectStore(AETHER_OUTBOX_OBJECT_STORE, { keyPath: 'recordId' });
+      store.createIndex('by-state', 'state', { unique: false });
+      store.createIndex('by-created-at', 'createdAt', { unique: false });
+    };
+    request.onsuccess = () => {
+      const database = request.result;
+      const tx = database.transaction(AETHER_OUTBOX_OBJECT_STORE, 'readwrite');
+      tx.objectStore(AETHER_OUTBOX_OBJECT_STORE).put(record);
+      tx.oncomplete = () => { database.close(); resolve(); };
+      tx.onerror = () => reject(tx.error || new Error('legacy fixture insert failed'));
+      tx.onabort = () => reject(tx.error || new Error('legacy fixture insert aborted'));
+    };
+    request.onerror = () => reject(request.error || new Error('legacy fixture database open failed'));
+  });
+  return record;
 }
 
 async function mutateRaw(outbox, recordId, mutate, { refreshDigest = false } = {}) {
@@ -162,6 +270,89 @@ test('M4 persists only an authenticated encrypted envelope and reloads through t
   assert.equal(restarted.diagnostics().networkEnabled, false);
   restarted.close();
   restartedKeyStore.close();
+});
+
+test('M4 migrates supported v1 records to v2 atomically, idempotently and without plaintext fallback', async () => {
+  const fixture = await createFixture('migration');
+  await insertLegacyRecord(fixture.outbox, {
+    recordId: 'legacy-ready',
+    payload: { legacy: 'payload', count: 7 },
+    metadata: { source: 'legacy-fixture' },
+    unknownFields: { payload: 'must not migrate', futureField: { version: 1 } }
+  });
+  await insertLegacyRecord(fixture.outbox, {
+    recordId: 'legacy-deleted',
+    state: 'deleted',
+    metadata: { source: 'legacy-tombstone' }
+  });
+
+  const read = await fixture.outbox.read('legacy-ready');
+  assert.deepEqual(read.payload, { legacy: 'payload', count: 7 });
+  assert.equal(read.record.schemaVersion, AETHER_OUTBOX_RECORD_VERSION);
+  const migrated = await fixture.outbox.inspectStoredRecord('legacy-ready');
+  assert.equal(migrated.schemaVersion, AETHER_OUTBOX_RECORD_VERSION);
+  assert.equal(migrated.aad.schemaVersion, AETHER_OUTBOX_RECORD_VERSION);
+  assert.equal(migrated.frame.header.schemaVersion, AETHER_OUTBOX_RECORD_VERSION);
+  assert.equal(JSON.stringify(migrated).includes('"legacy":"payload"'), false);
+  assert.equal(Object.hasOwn(migrated, 'payload'), false);
+  assert.equal(Object.hasOwn(migrated, 'futureField'), false);
+
+  const tombstone = await fixture.outbox.inspectStoredRecord('legacy-deleted');
+  assert.equal(tombstone.schemaVersion, AETHER_OUTBOX_RECORD_VERSION);
+  assert.equal(tombstone.state, 'deleted');
+  assert.equal(Object.hasOwn(tombstone, 'frame'), false);
+  assert.equal(Object.hasOwn(tombstone, 'aad'), false);
+  assert.equal((await fixture.outbox.delete('legacy-deleted')).code, 'OUTBOX_RECORD_ALREADY_DELETED');
+
+  fixture.outbox.close();
+  const restarted = new EncryptedAetherOutbox({
+    keyStore: keyStoreFor(fixture.db.key),
+    deviceKeyId: fixture.deviceKeyId,
+    scopeId: 'local:test',
+    indexedDB,
+    cryptoImpl: webcrypto,
+    dbName: fixture.db.outbox,
+    clock: () => FIXED_TIME
+  });
+  assert.deepEqual((await restarted.read('legacy-ready')).payload, { legacy: 'payload', count: 7 });
+  const database = await restarted.open();
+  assert.equal(database.version, 2);
+  assert.equal(database.objectStoreNames.contains('meta'), true);
+  restarted.close();
+  fixture.keyStore.close();
+});
+
+test('M4 refuses a corrupted v1 record before migration and retains the legacy record for recovery', async () => {
+  const fixture = await createFixture('migration-corrupt');
+  const legacy = await insertLegacyRecord(fixture.outbox, { recordId: 'legacy-corrupt' });
+  legacy.recordDigest = `${legacy.recordDigest.slice(0, -1)}${legacy.recordDigest.endsWith('A') ? 'B' : 'A'}`;
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.open(fixture.db.outbox, 1);
+    request.onsuccess = () => {
+      const database = request.result;
+      const tx = database.transaction(AETHER_OUTBOX_OBJECT_STORE, 'readwrite');
+      tx.objectStore(AETHER_OUTBOX_OBJECT_STORE).put(legacy);
+      tx.oncomplete = () => { database.close(); resolve(); };
+      tx.onerror = () => reject(tx.error || new Error('corrupt legacy fixture update failed'));
+    };
+    request.onerror = () => reject(request.error || new Error('corrupt legacy fixture reopen failed'));
+  });
+  await expectOutboxCode(fixture.outbox.open(), 'OUTBOX_RECORD_DIGEST_MISMATCH');
+
+  const database = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(fixture.db.outbox, AETHER_OUTBOX_DATABASE_VERSION);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('post-failure database reopen failed'));
+  });
+  const retained = await new Promise((resolve, reject) => {
+    const tx = database.transaction(AETHER_OUTBOX_OBJECT_STORE, 'readonly');
+    const request = tx.objectStore(AETHER_OUTBOX_OBJECT_STORE).get('legacy-corrupt');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('retained legacy record read failed'));
+  });
+  assert.equal(retained.schemaVersion, AETHER_OUTBOX_LEGACY_RECORD_VERSION);
+  database.close();
+  fixture.keyStore.close();
 });
 
 test('ciphertext substitution, modified AAD and record metadata substitution fail closed', async () => {
@@ -327,6 +518,29 @@ test('guarded state transitions, local acknowledgement semantics and idempotent 
   const raceRecord = await fixture.outbox.inspectStoredRecord('reservation-race');
   assert.equal(raceRecord.state, 'reserved');
   await fixture.outbox.release('reservation-race', { reservationId: raceRecord.reservationId });
+
+  await fixture.outbox.enqueue({ recordId: 'delete-race', payload: { state: 'delete-race' } });
+  const racingOutbox = new EncryptedAetherOutbox({
+    keyStore: fixture.keyStore,
+    deviceKeyId: fixture.deviceKeyId,
+    scopeId: 'local:test',
+    indexedDB,
+    cryptoImpl: webcrypto,
+    dbName: fixture.db.outbox,
+    clock: () => '2026-12-05T00:00:00.001Z'
+  });
+  const deletionRace = await Promise.allSettled([
+    fixture.outbox.delete('delete-race'),
+    racingOutbox.delete('delete-race')
+  ]);
+  assert.equal(deletionRace.every((result) => result.status === 'fulfilled'), true);
+  assert.equal(deletionRace.every((result) => result.value.ok && result.value.status === 'deleted'), true);
+  assert.equal(deletionRace.every((result) => ['OUTBOX_RECORD_DELETED', 'OUTBOX_RECORD_ALREADY_DELETED'].includes(result.value.code)), true);
+  const deletedRaceRecord = await fixture.outbox.inspectStoredRecord('delete-race');
+  assert.equal(deletedRaceRecord.state, 'deleted');
+  assert.equal(Object.hasOwn(deletedRaceRecord, 'frame'), false);
+  assert.equal(Object.hasOwn(deletedRaceRecord, 'aad'), false);
+  racingOutbox.close();
 
   const deleted = await fixture.outbox.delete('state-record');
   assert.equal(deleted.record.state, 'deleted');

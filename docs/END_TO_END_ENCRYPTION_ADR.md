@@ -92,12 +92,12 @@ M3 tests are local Node Web Crypto/fake-IndexedDB evidence. They establish neith
 
 M4 adds local encrypted payload protection without extending the production E2EE or transport claim:
 
-- `EncryptedAetherOutbox` owns the separate `aether-encrypted-outbox-v1` IndexedDB database and never uses ordinary AETHER snapshots or unsafe fallback backends.
+- `EncryptedAetherOutbox` owns the separate `aether-encrypted-outbox-v1` IndexedDB database at version 2, requires v1-to-v2 migration on open where v1 records may exist, and never uses ordinary AETHER snapshots or unsafe fallback backends.
 - Each durable record has a stable bounded ID, record type, scope, schema version, M2 device key ID/generation, timestamps, bounded non-sensitive metadata, authenticated M1 frame, SHA-256 corruption digest and an explicit local state.
 - The payload is canonical JSON inside the M1 AES-GCM frame. The frame's additional authenticated data binds record ID, type, scope, schema, M2 key generation, creation time and metadata, preventing ciphertext or metadata substitution between records.
 - The local AES-GCM key is derived on demand from the available M2 non-extractable ECDH device key using a domain-separated HKDF context. It is non-extractable and never persisted. M3 ephemeral session keys are not used as storage keys.
 - The state history is `created → encrypted → persisted → ready`; guarded reservation, local acknowledgement, failure and deletion/tombstone transitions follow. `acknowledged-locally` is not remote receipt, operation acceptance or delivery.
-- Key absence, invalidation, revocation, recovery-required state, deleted-key tombstones, malformed/corrupt records, duplicate IDs, interruption and resource exhaustion fail closed. Transactional writes and restart recovery never write payload plaintext.
+- Key absence, invalidation, revocation, recovery-required state, deleted-key tombstones, malformed/corrupt records, duplicate IDs, interruption and resource exhaustion fail closed. Migration decrypts and re-encrypts active v1 records under v2 bindings, preserves tombstones, and leaves failed legacy data available for retry; racing deletion callers both resolve successfully when a valid tombstone wins. Transactional writes and restart recovery never write payload plaintext.
 - The narrow `AetherStore` methods delegate to the outbox without putting its plaintext into ordinary messages, events, snapshots or exports. No transport, enrollment, background transmission or authorization policy is added.
 
 This is at-rest protection for this one M4 outbox boundary, not a claim that all AETHER browser storage, ordinary snapshots, backups or a compromised endpoint are encrypted or safe.

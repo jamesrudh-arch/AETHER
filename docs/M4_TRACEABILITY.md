@@ -15,11 +15,19 @@ Related ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
 
 A local Node/fake-IndexedDB PASS never promotes a BLOCKED or UNVERIFIED external row to production acceptance.
 
+## Approved owner decisions
+
+- **Migration:** require v1-to-v2 migration wherever a supported installation may contain v1 records. The local implementation upgrades the existing database to version 2, validates and decrypts v1 active records through the M2-authorized generation, re-encrypts with v2 bindings, preserves tombstones, drops unknown fields, and commits migration plus its completion marker atomically. Failed migration remains fail-closed and leaves legacy data available for retry.
+- **Concurrent deletion:** both racing callers receive successful idempotent outcomes when the final state is a valid deleted tombstone. The operation never treats a deletion race loser as a concurrency failure solely because another caller won.
+- **Hardware:** hardware-backed protection is explicitly unclaimed and is not an M4 acceptance requirement. Non-extractability is not hardware attestation; no hardware-backed PASS is recorded.
+
+These decisions do not close the separate browser/device or independent-review evidence rows, and M4 is not declared accepted while those rows remain BLOCKED/UNVERIFIED.
+
 ## M4 acceptance matrix
 
 | ID | Mandatory requirement | Status | Evidence / boundary |
 | --- | --- | --- | --- |
-| M4-01 | Dedicated durable local record store, separate from ordinary AetherStore snapshots | PASS | `aether-encrypted-outbox-v1` version 1, `records` object store; source and positive fixture. |
+| M4-01 | Dedicated durable local record store, separate from ordinary AetherStore snapshots | PASS | `aether-encrypted-outbox-v1` remains the dedicated namespace; database version 2 upgrades the existing v1 store and retains the separate `records` object store. |
 | M4-02 | Structured records with stable bounded IDs, metadata, schema version and key generation | PASS | Record validator and restart fixture. |
 | M4-03 | Payload encrypted before persistence with authenticated encryption | PASS | Existing M1 AES-GCM secure-frame primitive is called before `records.add()`. Raw-record assertion contains no payload/plaintext field. |
 | M4-04 | Authenticated metadata binding prevents ciphertext substitution between records | PASS | M1 additional authenticated data binds record ID/type/scope/schema/key ID/generation/creation time/metadata; tampering and cross-record substitution fixtures fail closed. |
@@ -31,17 +39,17 @@ A local Node/fake-IndexedDB PASS never promotes a BLOCKED or UNVERIFIED external
 | M4-10 | Local acknowledgement is not remote delivery or operation acceptance | PASS | `acknowledgeLocally()` returns `remoteDelivered: false`; no transport exists. |
 | M4-11 | Atomic/interruption-safe encrypted writes | PASS at fake-IndexedDB boundary | Transactional insertion and injected post-persist interruption recover an encrypted `persisted` record. Browser-killed transaction behavior is separate. |
 | M4-12 | Bounded resource usage and quota/exhaustion handling | PASS locally | Payload, metadata, active-record and total-byte bounds; capacity/quota failures do not fall back. |
-| M4-13 | Duplicate insertion and concurrent operations are guarded/idempotent | PASS | Stable-ID duplicate and concurrent insertion fixtures; optimistic digest/version retry for state updates. |
+| M4-13 | Duplicate insertion and concurrent operations are guarded/idempotent | PASS | Stable-ID duplicate/concurrent insertion fixtures plus optimistic state updates; approved concurrent deletion policy now returns successful outcomes to both racing callers when a valid tombstone wins. |
 | M4-14 | Malformed/corrupt records fail closed | PASS | Schema/state/AAD/frame/digest corruption fixture. |
-| M4-15 | Restart/reload and schema compatibility at the M4 version boundary | PASS locally | New adapter instance reloads and decrypts; unsupported schema versions fail closed. Browser reload/quota behavior is not claimed. |
-| M4-16 | Idempotent deletion and stable-ID tombstones | PASS | Deleted tombstone is retained, second deletion is idempotent, and insertion with the deleted ID is rejected. |
+| M4-15 | Restart/reload and schema compatibility at the M4 version boundary | PASS | Local fixture migrates v1 active records to v2 by validated decrypt/re-encrypt, preserves tombstones, writes an atomic completion marker, reloads/decrypts after migration, and refuses corrupted v1 input without destroying the legacy record. Browser/device upgrade durability remains BLOCKED. |
+| M4-16 | Idempotent deletion and stable-ID tombstones | PASS | Sequential and two-adapter race fixtures both resolve successfully when deletion wins; final raw state is one ciphertext-free tombstone and stable-ID reuse remains rejected. Cross-browser/tab evidence is BLOCKED. |
 | M4-17 | AetherStore composition does not copy sensitive plaintext into ordinary state/export | PASS | Explicit delegation methods and composition fixture; ordinary snapshot/export does not contain outbox payload. |
 | M4-18 | Phase 4A consent, authorization, conflicts, tombstones and export authority remain unchanged | PASS | No M4 import or mutation of `sync.js` authority; regression suite and source boundary. |
 | M4-19 | No network, WebSocket, fetch delivery, enrollment or background transmission | PASS | M4 source guard and diagnostics report `networkEnabled: false`; no transport code was added. |
 | M4-20 | M5 offline/reconnection recovery, receipts and remote operation acceptance | UNVERIFIED | Intentionally not implemented in M4; assigned to M5. Local `ready`/`acknowledged-locally` must not be interpreted as delivery. |
 | M4-21 | M6 production transport, server authorization, enrollment and secure deployment | UNVERIFIED | Intentionally not implemented in M4; assigned to M6. |
-| M4-22 | Browser private-mode/quota/termination and named-device persistence | BLOCKED | Requires controlled browser/device runs not available in this repository environment. Deterministic failure fixtures are not promoted. |
-| M4-23 | Hardware-backed key protection and independent security review | UNVERIFIED | M2/M4 do not assert hardware backing; review has not been performed. |
+| M4-22 | Browser private-mode/quota/termination and named-device persistence | BLOCKED | Requires controlled browser/device runs not available here. Node/fake-IndexedDB migration, logical quota and interruption evidence is explicitly not promoted. |
+| M4-23 | Hardware-backed key protection and independent security review | UNVERIFIED | Owner explicitly approved hardware-backed protection as unclaimed and not an M4 acceptance requirement; record `hardwareBacked: not-asserted`. Independent cryptographic/platform review has not occurred. |
 | M4-24 | Production end-to-end encryption claim | UNVERIFIED | Not claimed. M4 proves only the local encrypted-outbox contract boundary. |
 
 ## Blockers and disposition
