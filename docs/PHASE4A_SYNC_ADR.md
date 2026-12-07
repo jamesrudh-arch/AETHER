@@ -10,7 +10,7 @@
 
 Phase 4A adds a **pure, local-only synchronization contract module**. It defines versioned records and state transitions that can be used by the existing local runtime without introducing a transport, a connector, a server, browser credential access, or an external side effect.
 
-The module is a policy and merge boundary, not a remote synchronization product. It does not call `fetch`, `WebSocket`, `EventSource`, `XMLHttpRequest`, browser credentials, IndexedDB, localStorage, a broker, a wallet or a payment service. It never transmits a record. Existing persistence and store ownership remains unchanged.
+The module is a policy and merge boundary, not a remote synchronization product. It does not call `fetch`, `WebSocket`, `EventSource`, `XMLHttpRequest`, browser credentials, IndexedDB, localStorage or any external service. It never transmits a record. Existing persistence and store ownership remains unchanged.
 
 Synchronization is not an ambient capability:
 
@@ -53,7 +53,7 @@ The existing repository has three relevant ownership boundaries:
 - Browser credential discovery, token storage, URL-based secret delivery or privileged API keys in a bundle.
 - Production authenticated remote synchronization or a claim of end-to-end encryption. The module defines the consent/key boundary; it does not implement cryptography or key management.
 - Automatic conflict winners, silent overwrite, stale resurrection or deletion bypass.
-- Broker execution, wallets, payments, real funds or any trading path. Paper-trading work, if ever introduced elsewhere, remains synthetic and isolated.
+- External financial execution, payment services, real-funds accounts or domain-specific execution systems. Such concerns remain outside this local synchronization contract.
 - Physical-device, external-provider, mobile Safari or deployment verification. This ADR is repository-local evidence only.
 
 ## Versioned contract family
