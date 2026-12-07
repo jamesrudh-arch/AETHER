@@ -11,6 +11,7 @@ import {
   EncryptedOutboxError
 } from '../src/core/encrypted-outbox.js';
 import { deterministicSerialize } from '../src/core/sync.js';
+import { deriveDeviceBoundOutboxKey } from '../src/core/secure-sync.js';
 import {
   IndexedDBSecureKeyStore,
   SECURE_KEY_DATABASE_NAME
@@ -114,6 +115,35 @@ test('M4 persists only an authenticated encrypted envelope and reloads through t
   assert.equal(raw.frame.header.scopeId, 'local:test');
   assert.equal(raw.persistedBytes, new TextEncoder().encode(deterministicSerialize(raw)).byteLength);
 
+  const loadedKey = await fixture.keyStore.loadKey(fixture.deviceKeyId);
+  const derivedKey = await deriveDeviceBoundOutboxKey({
+    privateKey: loadedKey.privateKey,
+    publicKey: loadedKey.publicKey,
+    keyId: loadedKey.metadata.keyId,
+    generation: loadedKey.metadata.generation,
+    scopeId: loadedKey.metadata.scopeId,
+    cryptoImpl: webcrypto
+  });
+  assert.equal(derivedKey.extractable, false);
+  await assert.rejects(() => webcrypto.subtle.exportKey('raw', derivedKey));
+  const iv = new Uint8Array(12);
+  const plaintext = new TextEncoder().encode('domain-bound probe');
+  const ciphertext = await webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, derivedKey, plaintext);
+  for (const context of [
+    { keyId: loadedKey.metadata.keyId, generation: loadedKey.metadata.generation + 1, scopeId: loadedKey.metadata.scopeId },
+    { keyId: loadedKey.metadata.keyId, generation: loadedKey.metadata.generation, scopeId: 'local:other-scope' },
+    { keyId: `${loadedKey.metadata.keyId}:other`, generation: loadedKey.metadata.generation, scopeId: loadedKey.metadata.scopeId }
+  ]) {
+    const separatedKey = await deriveDeviceBoundOutboxKey({
+      privateKey: loadedKey.privateKey,
+      publicKey: loadedKey.publicKey,
+      ...context,
+      cryptoImpl: webcrypto
+    });
+    assert.equal(separatedKey.extractable, false);
+    await assert.rejects(() => webcrypto.subtle.decrypt({ name: 'AES-GCM', iv }, separatedKey, ciphertext));
+  }
+
   fixture.outbox.close();
   fixture.keyStore.close();
   const restartedKeyStore = keyStoreFor(fixture.db.key);
@@ -138,7 +168,9 @@ test('ciphertext substitution, modified AAD and record metadata substitution fai
   const fixture = await createFixture('tamper');
   await fixture.outbox.enqueue({ recordId: 'tamper-a', payload: { value: 'alpha' }, metadata: { source: 'a' } });
   await fixture.outbox.enqueue({ recordId: 'tamper-b', payload: { value: 'bravo' }, metadata: { source: 'b' } });
+  const first = await fixture.outbox.inspectStoredRecord('tamper-a');
   const second = await fixture.outbox.inspectStoredRecord('tamper-b');
+  assert.notEqual(first.frame.nonce, second.frame.nonce);
 
   await mutateRaw(fixture.outbox, 'tamper-a', (record) => { record.frame.ciphertext = second.frame.ciphertext; }, { refreshDigest: true });
   await expectOutboxCode(fixture.outbox.read('tamper-a'), 'OUTBOX_AUTHENTICATION_FAILED');
@@ -184,13 +216,50 @@ test('missing, invalidated, revoked and deleted-tombstoned M2 keys fail closed',
   await deleted.outbox.enqueue({ recordId: 'deleted-key-record', payload: { x: 1 } });
   await deleted.keyStore.deleteKey(deleted.deviceKeyId);
   await expectOutboxCode(deleted.outbox.read('deleted-key-record'), 'OUTBOX_KEY_RECOVERY_REQUIRED');
+
+  const rotated = await createFixture('rotated-key');
+  await rotated.outbox.enqueue({ recordId: 'generation-one-record', payload: { x: 1 } });
+  const rotation = await rotated.keyStore.rotateKey(rotated.deviceKeyId);
+  assert.equal(rotation.metadata.generation, 2);
+  const generationTwoOutbox = new EncryptedAetherOutbox({
+    keyStore: rotated.keyStore,
+    deviceKeyId: rotation.metadata.keyId,
+    scopeId: 'local:test',
+    indexedDB,
+    cryptoImpl: webcrypto,
+    dbName: rotated.db.outbox,
+    clock: () => FIXED_TIME
+  });
+  await expectOutboxCode(generationTwoOutbox.read('generation-one-record'), 'OUTBOX_KEY_GENERATION_UNAVAILABLE');
+  await generationTwoOutbox.enqueue({ recordId: 'generation-two-record', payload: { x: 2 } });
+  assert.equal((await generationTwoOutbox.inspectStoredRecord('generation-two-record')).keyGeneration, 2);
+  generationTwoOutbox.close();
 });
 
 test('malformed records and interrupted persistence are detected and recoverable without plaintext fallback', async () => {
   const corrupt = await createFixture('corrupt');
   await corrupt.outbox.enqueue({ recordId: 'corrupt-record', payload: { value: 'detect me' } });
+  const beforeAbort = await corrupt.outbox.inspectStoredRecord('corrupt-record');
+  await assert.rejects(
+    corrupt.outbox.withTransaction('readwrite', (store, control) => {
+      const put = store.put({ ...beforeAbort, state: 'deleted' });
+      put.onerror = () => control.fail(put.error || new Error('forced transaction failure'));
+      control.fail(new EncryptedOutboxError('forced transaction abort', 'OUTBOX_TRANSACTION_ABORTED', 'interrupted-write'));
+    }),
+    (error) => error instanceof EncryptedOutboxError && error.code === 'OUTBOX_TRANSACTION_ABORTED'
+  );
+  const afterAbort = await corrupt.outbox.inspectStoredRecord('corrupt-record');
+  assert.equal(afterAbort.state, 'ready');
+  assert.equal(afterAbort.recordDigest, beforeAbort.recordDigest);
   await mutateRaw(corrupt.outbox, 'corrupt-record', (record) => { record.state = 'not-a-state'; });
   await expectOutboxCode(corrupt.outbox.get('corrupt-record'), 'OUTBOX_STATE_INVALID');
+  await mutateRaw(corrupt.outbox, 'corrupt-record', (record) => {
+    record.state = 'ready';
+    record.updatedAt = '2026-12-05T00:00:01.000Z';
+  });
+  await expectOutboxCode(corrupt.outbox.get('corrupt-record'), 'OUTBOX_RECORD_DIGEST_MISMATCH');
+  await mutateRaw(corrupt.outbox, 'corrupt-record', (record) => { record.schemaVersion = 999; });
+  await expectOutboxCode(corrupt.outbox.get('corrupt-record'), 'OUTBOX_SCHEMA_UNSUPPORTED');
 
   const interrupted = await createFixture('interrupted', {
     outbox: {
@@ -223,6 +292,11 @@ test('bounded resource usage rejects exhaustion without an unsafe fallback', asy
   await expectOutboxCode(fixture.outbox.enqueue({ recordId: 'limit-c', payload: { n: 3 } }), 'OUTBOX_CAPACITY_EXHAUSTED');
   await expectOutboxCode(fixture.outbox.enqueue({ recordId: 'limit-large', payload: { long: 'this is larger than twenty bytes' } }), 'OUTBOX_PAYLOAD_TOO_LARGE');
   await expectOutboxCode(fixture.outbox.enqueue({ recordId: 'limit-sensitive-metadata', payload: { n: 4 }, metadata: { token: 'must stay encrypted' } }), 'OUTBOX_METADATA_SENSITIVE');
+
+  const byteLimited = await createFixture('total-byte-limit', { outbox: { maxTotalBytes: 1 } });
+  await expectOutboxCode(byteLimited.outbox.enqueue({ recordId: 'limit-total-bytes', payload: { n: 1 } }), 'OUTBOX_QUOTA_EXHAUSTED');
+  const metadataLimited = await createFixture('metadata-byte-limit', { outbox: { maxMetadataBytes: 8 } });
+  await expectOutboxCode(metadataLimited.outbox.enqueue({ recordId: 'limit-metadata-bytes', payload: { n: 1 }, metadata: { source: 'too large' } }), 'OUTBOX_METADATA_TOO_LARGE');
   assert.equal(fixture.outbox.diagnostics().ordinaryPersistenceFallback, false);
 });
 
@@ -242,8 +316,24 @@ test('guarded state transitions, local acknowledgement semantics and idempotent 
   assert.equal(acknowledged.remoteDelivered, false);
   assert.equal((await fixture.outbox.acknowledgeLocally('state-record')).status, 'acknowledged-locally');
   await expectOutboxCode(fixture.outbox.reserve('state-record', { reservationId: 'lease-2' }), 'OUTBOX_TRANSITION_INVALID');
+
+  await fixture.outbox.enqueue({ recordId: 'reservation-race', payload: { state: 'race' } });
+  const reservationRace = await Promise.allSettled([
+    fixture.outbox.reserve('reservation-race', { reservationId: 'lease-a' }),
+    fixture.outbox.reserve('reservation-race', { reservationId: 'lease-b' })
+  ]);
+  assert.equal(reservationRace.filter((result) => result.status === 'fulfilled').length, 1);
+  assert.equal(reservationRace.filter((result) => result.status === 'rejected')[0].reason.code, 'OUTBOX_TRANSITION_INVALID');
+  const raceRecord = await fixture.outbox.inspectStoredRecord('reservation-race');
+  assert.equal(raceRecord.state, 'reserved');
+  await fixture.outbox.release('reservation-race', { reservationId: raceRecord.reservationId });
+
   const deleted = await fixture.outbox.delete('state-record');
   assert.equal(deleted.record.state, 'deleted');
+  const tombstone = await fixture.outbox.inspectStoredRecord('state-record');
+  assert.equal(tombstone.state, 'deleted');
+  assert.equal(Object.hasOwn(tombstone, 'frame'), false);
+  assert.equal(Object.hasOwn(tombstone, 'aad'), false);
   assert.equal((await fixture.outbox.delete('state-record')).code, 'OUTBOX_RECORD_ALREADY_DELETED');
   await expectOutboxCode(fixture.outbox.enqueue({ recordId: 'state-record', payload: { reused: true } }), 'OUTBOX_DUPLICATE_ID');
 });
@@ -266,15 +356,22 @@ test('concurrent durable records survive reload and remain outside ordinary Aeth
   assert.equal(store.state.messages.some((message) => message.content.includes('not ordinary state')), false);
   const snapshot = JSON.stringify(store.exportSnapshot());
   assert.equal(snapshot.includes('not ordinary state'), false);
+  const listedPublic = JSON.stringify(await store.listEncryptedRecords());
+  assert.equal(listedPublic.includes('not ordinary state'), false);
   const read = await store.readEncryptedRecord('composed-record');
   assert.deepEqual(read.payload, { composed: 'not ordinary state' });
   store.destroy();
 });
 
 test('M4 source boundary has no network, session-secret persistence or Phase 4A authority replacement', async () => {
-  const source = await readFile(new URL('../src/core/encrypted-outbox.js', import.meta.url), 'utf8');
+  const [source, serviceWorker] = await Promise.all([
+    readFile(new URL('../src/core/encrypted-outbox.js', import.meta.url), 'utf8'),
+    readFile(new URL('../sw.js', import.meta.url), 'utf8')
+  ]);
   assert.equal(/fetch\s*\(|WebSocket|secure-session\.js|navigator\.sendBeacon/iu.test(source), false);
-  assert.equal(/localStorage|sessionStorage|ordinary snapshot fallback/iu.test(source), false);
+  assert.equal(/localStorage|sessionStorage|ordinary snapshot fallback|console\.(?:log|error|warn)/iu.test(source), false);
+  assert.match(serviceWorker, /\/src\/core\/encrypted-outbox\.js/iu);
+  assert.equal(/aether-encrypted-outbox-v1|indexedDB|plaintext|payload/iu.test(serviceWorker), false);
   const fixture = await createFixture('boundary');
   const description = fixture.outbox.diagnostics();
   assert.equal(description.networkEnabled, false);
