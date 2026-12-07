@@ -7,6 +7,8 @@ Architecture decision record: [`PHASE5_PAPER_ENGINE_ADR.md`](PHASE5_PAPER_ENGINE
 
 Phase 5 is a separate workstream from Phase 4B. Passing local tests does not mean the paper engine has operated continuously or that Phase 4B external requirements are accepted.
 
+**Current governance hold:** [`PHASE5_GOVERNANCE_ENGINEERING_ACCEPTANCE_REPORT.md`](PHASE5_GOVERNANCE_ENGINEERING_ACCEPTANCE_REPORT.md) is the authoritative cross-phase status. No explicit owner authorization to begin Phase 5 was found. This increment is retained as an isolated paper-only development artifact; no next Phase 5 implementation milestone may begin until authorization and the report's disposition gates are resolved.
+
 ## Implemented in this increment
 
 | Capability | Code | Status |
@@ -54,4 +56,4 @@ The new BDD-style fixtures are in `tests/trading-core.test.mjs` (20 fixtures; fu
 - interrupted atomic write, event-journal replay and truncated-tail recovery;
 - paper-only monitoring, analytics and no-fabricated valuation.
 
-The broader repository regression gate is still required before this increment is committed. The next Phase 5 increment should add explicit event processors for strategy/risk decisions, operational alert policy and a separately authorized continuous paper harness without weakening the paper-only boundary.
+The broader repository regression gate was run and passed after this increment was committed: the full repository suite is 144 passed, with the focused Phase 5 suite at 20 passed. The previously proposed next increment—explicit strategy/risk event processors, operational alert policy and a separately authorized continuous paper harness—is deferred under the governance hold and must not begin until explicit owner authorization is recorded. See the authoritative report for the independent audit findings and acceptance gates.

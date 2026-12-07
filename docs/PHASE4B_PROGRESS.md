@@ -4,6 +4,8 @@ Date: 5 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
 Scope: independent Phase 4B evidence and remediation; this record does not promote unobserved external behavior to acceptance.
 
+**Authoritative cross-phase governance, engineering and acceptance status:** [`PHASE5_GOVERNANCE_ENGINEERING_ACCEPTANCE_REPORT.md`](PHASE5_GOVERNANCE_ENGINEERING_ACCEPTANCE_REPORT.md). Phase 4B remains open; the report is the current source for the authorization hold, artifact reconciliation and exact closure gate.
+
 ## Evidence boundary
 
 The latest repository investigation found no Python source, Bandit configuration, Bandit output, six-finding register, Binance/Kraken observation capture, trusted-time observation capture, off-host backup target, recovery receipt or continuous-operation log in the checkout or reachable repository history. GitHub REST issue/PR-comment checks found only the open PR, no Bandit discussion, and GitHub code search returned zero `Bandit` matches for this repository. The six previously reported Bandit findings therefore cannot be identified or remediated from actual source/report evidence in this repository. No finding IDs, affected lines or closure claims are invented here. The missing report/source bundle remains an explicit blocker.

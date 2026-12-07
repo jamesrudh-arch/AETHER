@@ -5,14 +5,20 @@ Canon: [`AETHER_MASTER_CANON.html`](../AETHER_MASTER_CANON.html)
 Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) — 408 canon-derived requirements
 Branch: `arena/525782f8-aether`
 Base: `900e1bb`
-Latest verified implementation commit: `e629c25` (first Phase 5 paper-only contracts, acquisition/provenance, recovery and deterministic paper engine)
+Latest Phase 5 implementation commit: `e629c25` (first Phase 5 paper-only contracts, acquisition/provenance, recovery and deterministic paper engine)
+Latest handoff/ledger commit: `8eed58a` (`Reconcile PR handoff metadata [skip ci]`)
 Latest genuine acceptance evidence commit: `c2f11cf` (`Record real WebLLM acceptance evidence 47773449283`)
+Authoritative current governance/acceptance report: [`PHASE5_GOVERNANCE_ENGINEERING_ACCEPTANCE_REPORT.md`](PHASE5_GOVERNANCE_ENGINEERING_ACCEPTANCE_REPORT.md)
 Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` — 408 rows; 50 `VERIFIED`, 222 `PARTIALLY VERIFIED`, 34 `BLOCKED BY EXTERNAL REQUIREMENT`, 102 `NOT TESTED`, 0 `FAILED`.
 External handoff: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`.
 External register: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`.
 Phase 4 handoff: `docs/PHASE4_READINESS.md`.
 Phase 4A ADR: `docs/PHASE4A_SYNC_ADR.md`; verification: `docs/PHASE4A_VERIFICATION.md`.
-PR: #1 open, merge state `UNKNOWN` at last inspection on head `8f076bb`, against `main`; current check rollup was empty after the skip-CI handoff push. Runs `47790649821` and `47790663301` were queued for preceding head `5136d20`; neither is treated as acceptance evidence.
+PR: #1 open, head `8eed58a`, base `main` at `900e1bb`; GitHub currently reports `mergeable_state: clean` but the current head has no check runs. Runs `47790649821` and `47790663301` are completed failures for preceding head `5136d20`; neither is acceptance evidence for the current head.
+
+## Current governance and acceptance hold
+
+The authoritative report is [`PHASE5_GOVERNANCE_ENGINEERING_ACCEPTANCE_REPORT.md`](PHASE5_GOVERNANCE_ENGINEERING_ACCEPTANCE_REPORT.md). No explicit owner authorization to begin Phase 5 was found in the available conversation, repository history, reachable refs or GitHub metadata. The ten-module implementation remains an isolated paper-only development artifact; it is not accepted or operational, PR #1 must remain unmerged, and no next Phase 5 implementation milestone may begin. The report also records the independent audit findings, unreconciled 347-versus-144 and nine-versus-six historical reports, artifact retention state and exact Phase 4B closure requirements.
 
 ## Current state
 
@@ -33,7 +39,7 @@ Phase 4B remains independently tracked in [`PHASE4B_PROGRESS.md`](PHASE4B_PROGRE
 - Local static/gateway smoke behavior: **REAL RUNTIME VERIFIED**
 - WebLLM catalogue and prerequisite probe: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
 - Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104`, `47668336301`, `47669683747`, repaired rerun `47707574234` and latest push run `47773449283`
-- Latest completed genuine push result: run `47773449283` **PASS** and committed evidence at `c2f11cf`; matching PR run `47773457531` **PASS** for implementation head `f26443b`. The later PR run `47774119008` for evidence head `c2f11cf` is `action_required` with no browser job. Current skip-CI metadata head `b96c067` leaves PR #1 open with GitHub merge state `UNKNOWN` and an empty check rollup.
+- Latest preserved genuine push result: run `47773449283` **PASS** and committed evidence at `c2f11cf`; matching PR run `47773457531` **PASS** for implementation head `f26443b`. The later PR run `47774119008` for evidence head `c2f11cf` is `action_required` with no browser job. The current PR head is `8eed58a`; GitHub reports it mergeable/clean but exposes no current check runs, so no current PR check is treated as acceptance evidence.
 - Restart recovery: **REAL RUNTIME VERIFIED** in `47707574234` and `47773449283` after the harness waited for durable `task.started`, checked persisted `running`/`verifying` state, reloaded, and observed `task.recovery_required`.
 - Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised desktop single-tab and two-tab paths
 - Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301`, `47669683747` and `47707574234`
@@ -48,7 +54,7 @@ Phase 4B remains independently tracked in [`PHASE4B_PROGRESS.md`](PHASE4B_PROGRE
 
 Phase 3.5 engineering implementation is complete after the browser restart-recovery harness repair; full external acceptance remains open. The current implementation pass closes repository-solvable boundary gaps without converting unavailable external evidence into a pass. IndexedDB now retains a checksummed current and previous snapshot, recovers and repairs a corrupt current record, classifies quota/permission/transaction/connection failures, and exposes storage usage/quota/persisted-state telemetry. WebLLM reports Cache Storage accounting where exposed and explicitly reports when catalogue artifact digests are absent. Agency proposals carry stable idempotency keys. Browser sensors expose microphone mute, speech volume, front/rear camera switching, page-visibility/pagehide cleanup and explicit lifecycle events. The PWA manifest/shell has explicit scope/start URL/iOS metadata, and the avatar has a low-resource mode while documenting that browser speech exposes no visemes.
 
-The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), the actionable register is [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md), the Phase 4 handoff is [`PHASE4_READINESS.md`](PHASE4_READINESS.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for the current repository is 144 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit; the Phase 5 provider/backup/continuous claims remain externally unverified. The latest repaired genuine desktop route is confirmed by push run `47773449283` with evidence commit `c2f11cf`; physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
+The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), the actionable register is [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md), the Phase 4 handoff is [`PHASE4_READINESS.md`](PHASE4_READINESS.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for the current repository is 144 tests, syntax/check/build/requirements/package gates and `npm audit` with zero dependency vulnerabilities; this is not a Bandit or independent source-security sign-off. The Phase 5 provider/backup/continuous claims remain externally unverified, and the independent ten-module audit is recorded in the authoritative report. The latest repaired genuine desktop route is confirmed by push run `47773449283` with evidence commit `c2f11cf`; physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
 
 The Phase 4A local-only sync ADR and conflict-state-machine fixture set is complete. Phase 4B and Phase 5 are tracked separately in [`PHASE4B_PROGRESS.md`](PHASE4B_PROGRESS.md) and [`PHASE5_PROGRESS.md`](PHASE5_PROGRESS.md); no server, connector, credential, live execution or payment path was added here. The external register remains active.
 
