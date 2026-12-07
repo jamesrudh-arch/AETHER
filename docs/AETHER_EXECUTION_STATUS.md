@@ -6,7 +6,7 @@ Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) â€
 Branch: `arena/525782f8-aether`
 Base: `900e1bb`
 Latest genuine AETHER source commit before cleanup: `d6f571c` (Phase 4A contract-helper tidy; milestone implementation at `48cc282`)
-Final AETHER-only cleanup commit: `89634a8` (`Remove non-AETHER trading slice and restore clean baseline`)
+Final AETHER-only cleanup commit: `c15e1f5` (`Preserve AETHER safety boundaries in cleanup records`)
 Latest genuine acceptance evidence commit: `c2f11cf` (`Record real WebLLM acceptance evidence 47773449283`)
 AETHER contamination audit and cleanup report: [`AETHER_CONTAMINATION_REMOVAL_REPORT.md`](AETHER_CONTAMINATION_REMOVAL_REPORT.md)
 Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` â€” 408 rows; 50 `VERIFIED`, 222 `PARTIALLY VERIFIED`, 34 `BLOCKED BY EXTERNAL REQUIREMENT`, 102 `NOT TESTED`, 0 `FAILED`.
