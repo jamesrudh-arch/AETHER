@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "c2f11cf",
+  "latest_verified_commit": "e629c25",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -20,10 +20,10 @@
     "status_check_rollup": "empty",
     "head_sha": "b96c067614d77185464c11284c9476b0b1b76191"
   },
-  "working_tree": "CLEAN_PHASE4A_HANDOFF",
+  "working_tree": "DIRTY_EXECUTION_LEDGER_UPDATE",
   "execution_status": "PARTIALLY_VERIFIED",
-  "active_workstream": "phase4a-local-sync-contracts",
-  "current_task": "Phase 4A local-only synchronization contracts, deterministic conflict state machine, migration/export recovery and negative fixtures are implemented; no external infrastructure was added.",
+  "active_workstream": "phase5-paper-only-contracts",
+  "current_task": "Phase 5 first paper-only contract increment is implemented and tested separately from Phase 4B; external provider, trusted-time, off-host and continuous-operation evidence remains unverified.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -62,7 +62,16 @@
     "Added Phase 4A versioned local-only synchronization contracts for identities, records, revisions, tombstones, corrections, conflicts, consent, key lifecycle, operations, exports and migration metadata.",
     "Added deterministic conflict/merge behavior with matching idempotency, stale/concurrent/deletion/correction conflicts, explicit approved resolution, tombstone resurrection prevention and correction supersession.",
     "Added explicit consent/key lifecycle gates, disabled-by-default authorization, key-free diagnostics/exports, interrupted-operation recovery and migration rollback states.",
-    "Added 14 behavior-driven (124-suite regression) Phase 4A contract fixtures, prohibited-infrastructure guard, ADR, verification record and canon traceability mappings."
+    "Added 14 behavior-driven (124-suite regression) Phase 4A contract fixtures, prohibited-infrastructure guard, ADR, verification record and canon traceability mappings.",
+    "Added a versioned trusted-time contract with independent-source quorum, freshness/skew/spread limits, source de-duplication and monotonic fail-closed behavior.",
+    "Added read-only allowlisted HTTPS Binance and Kraken acquisition adapters with GET-only endpoints, normalization, response-digest provenance, cancellation/timeouts and a dual-source quorum helper; adapter output remains unverified by default.",
+    "Added market evidence assessment and a deterministic strategy layer that emits NO_TRADE for insufficient, stale, conflicting or below-threshold evidence.",
+    "Added separate paper risk and order-intent/lifecycle modules for instrument, cash, position and notional limits with quantity conservation.",
+    "Added a paper-only event engine with serialized dispatch, event/observation idempotency and conflict detection, deterministic top-of-book fills, no shorting and accounting invariants.",
+    "Added a filesystem journal/atomic-checkpoint store with replay after interrupted writes and explicit truncated/tampered journal handling.",
+    "Added explicit recovery acknowledgement, paper-only backup authorization, bounded operation verification and monitoring/analytics without fabricated valuation.",
+    "Added 20 Phase 5 behavior-driven fixtures covering stale/invalid/conflicting data, duplicate identifiers, concurrent operations, interrupted writes, restart recovery, no-live source boundaries and paper-only reporting.",
+    "Added separate Phase 4B and Phase 5 progress records plus the Phase 5 paper-engine ADR; no Phase 4B external acceptance claim was added."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -104,15 +113,28 @@
         "local-runtime-and-persistence",
         "canon-and-inventory"
       ],
-      "status": "AUTOMATED TESTED — LOCAL-ONLY CONTRACT COMPLETE"
+      "status": "AUTOMATED TESTED \u2014 LOCAL-ONLY CONTRACT COMPLETE"
+    },
+    "phase4b-evidence-and-remediation": {
+      "depends_on": [
+        "phase4a-local-sync-contracts"
+      ],
+      "status": "PARTIALLY IMPLEMENTED \u2014 EXTERNAL EVIDENCE OPEN; BANDIT SOURCE/REPORT MISSING"
+    },
+    "phase5-paper-only-contracts": {
+      "depends_on": [
+        "local-runtime-and-persistence",
+        "canon-and-inventory"
+      ],
+      "status": "AUTOMATED TESTED \u2014 FIRST CONTRACT/RECOVERY INCREMENT; NOT OPERATIONALLY COMPLETE"
     }
   },
   "automated_evidence": {
     "npm_ci": "PASS: dependency tree installed from package-lock.json; 0 vulnerabilities reported by install audit",
     "npm_audit": "PASS: 0 vulnerabilities",
-    "npm_test": "PASS: 124 passed, 0 failed",
-    "npm_run_check": "PASS: includes src/core/sync.js",
-    "npm_run_build": "PASS: 28 deployable shell/module files; 408 canon requirements synchronized",
+    "npm_test": "PASS: 144 passed, 0 failed; includes 20 Phase 5 trading-core fixtures.",
+    "npm_run_check": "PASS: syntax checks include trusted-time, market-data, strategy, risk, order, paper-engine, paper-store, backup, monitoring and paper-operation modules.",
+    "npm_run_build": "PASS: 28 deployable shell/module files; 408 canon requirements synchronized.",
     "npm_run_requirements": "PASS: 408 requirements; canon SHA a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2 synchronized",
     "npm_run_phase35_matrix": "PASS: 408 reviewed rows; 50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED",
     "npm_run_phase35_package": "PASS: 408 reviewed rows; 12 required handoff artifacts; 14 referenced evidence paths and 38 mapped source/test paths",
@@ -129,7 +151,10 @@
     "phase4a_boundary": "PASS: source guard found no transport, connector, browser credential, trading, wallet or payment path in src/core/sync.js",
     "github_webllm_push_47773449283": "PASS: push run completed the genuine WebLLM browser job on the authorized macOS arm64 route, persisted raw acceptance evidence and committed docs/real-webllm-evidence/47773449283/evidence.json plus final.png; this remains desktop evidence only.",
     "github_webllm_pr_47773457531": "PASS: matching pull_request run for implementation head f26443b completed the genuine WebLLM browser job.",
-    "github_webllm_pr_47774119008": "ACTION_REQUIRED: pull_request run for evidence head c2f11cf had no browser job; current skip-CI metadata head b96c067 has an empty check rollup and GitHub mergeStateStatus UNKNOWN."
+    "github_webllm_pr_47774119008": "ACTION_REQUIRED: pull_request run for evidence head c2f11cf had no browser job; current skip-CI metadata head b96c067 has an empty check rollup and GitHub mergeStateStatus UNKNOWN.",
+    "phase5_contracts": "PASS: 20 Phase 5 fixtures; trusted-time quorum, read-only adapter normalization, provenance, NO_TRADE evidence gate, risk/order/fill/accounting, duplicate/concurrent dispatch, interrupted journal/checkpoint recovery, backup authorization, bounded paper operation, analytics and no-live source boundary.",
+    "phase4b_external_boundary": "OPEN: adapter and trusted-time contracts are tested with injected/synthetic inputs only; no Binance/Kraken response, external trusted timestamp, off-host receipt or continuous-operation result is claimed.",
+    "bandit_findings": "BLOCKED: no Bandit report/config, six finding IDs or Python source exists in the repository; no findings were invented or declared remediated."
   },
   "runtime_evidence": [
     {
@@ -282,6 +307,33 @@
         "traversal 403"
       ],
       "host": "local Debian Node server on PORT=4174"
+    },
+    {
+      "scope": "Phase 5 paper-only contracts",
+      "status": "AUTOMATED TESTED",
+      "commit": "e629c25",
+      "observations": [
+        "versioned market observations default to unverified and carry provider endpoint/method/response-digest provenance",
+        "trusted-time quorum is required before observations are promoted to trusted-provider quality",
+        "strategy returns NO_TRADE for insufficient, stale or conflicting evidence",
+        "paper engine serializes concurrent dispatch, rejects identifier/payload conflicts, applies deterministic paper fills and verifies accounting invariants",
+        "filesystem journal replay recovers an event after an interrupted atomic checkpoint and surfaces truncated/tampered tails",
+        "backup and bounded operation reports explicitly distinguish automated local evidence from off-host/continuous evidence"
+      ],
+      "limitations": [
+        "no live execution path by design",
+        "synthetic/injected provider responses and local filesystem tests are not external provider or continuous-operation evidence"
+      ]
+    },
+    {
+      "scope": "Phase 4B provider/trusted-time/off-host/continuous acceptance",
+      "status": "NOT EXTERNALLY VERIFIED",
+      "observations": [
+        "repository investigation found no six-finding Bandit source/report bundle",
+        "sandbox did not call Binance or Kraken because those hosts are outside the allowed outbound host list",
+        "no independently hosted backup target or long-duration paper process was run"
+      ],
+      "evidence_reference": "docs/PHASE4B_PROGRESS.md"
     }
   ],
   "environment_findings": {
@@ -324,7 +376,11 @@
     "No remote upstream endpoint, model or credential is configured.",
     "The selected model licence requires separate review; the installed catalogue exposes no artifact digest, so AETHER reports integrity as declared/unvalidated rather than inventing verification.",
     "Cache Storage byte accounting is partial when response content-length headers are absent.",
-    "Quota/private-mode behavior and browser-killed IndexedDB transaction recovery remain external acceptance gates despite deterministic boundary coverage."
+    "Quota/private-mode behavior and browser-killed IndexedDB transaction recovery remain external acceptance gates despite deterministic boundary coverage.",
+    "The six previously reported Bandit findings cannot be identified because no actual Bandit report/config or Python source is present; remediation is blocked rather than guessed.",
+    "Binance/Kraken adapters and trusted-time quorum are code/test boundaries only; no external provider response or timestamp is recorded.",
+    "The off-host backup verifier requires an authorized target; its local/injected round-trip test does not prove host independence.",
+    "The bounded paper-operation verifier returns externalContinuous:false; no long-duration operational result is claimed."
   ],
   "external_requirements": [
     "Authorized Chromium-family browser with genuine WebGPU adapter/device and DevTools/network export (already satisfied only by preserved external runs).",
@@ -334,7 +390,12 @@
     "Authorized visual-capable analyzer/provider for genuine image understanding.",
     "Private/incognito and controlled quota test environments plus a browser-termination/interrupted-write run.",
     "Sustained battery and thermal instrumentation or a documented device method.",
-    "Configured remote provider only if the remote-provider rows are to be exercised."
+    "Configured remote provider only if the remote-provider rows are to be exercised.",
+    "Actual Bandit report, finding IDs and exact Python/source revision for six-finding remediation.",
+    "Authorized network run able to reach api.binance.com and api.kraken.com with preserved response/timestamp provenance.",
+    "Independent trusted-time source observations with source IDs, freshness and skew record.",
+    "Independently hosted backup target identity, authorization and restore/interrupted-write receipts.",
+    "Defined-duration continuous paper-operation run with process/restart and error/skip evidence."
   ],
   "evidence_references": [
     "PHASE3_5_AUDIT.md",
@@ -364,10 +425,24 @@
     "docs/PHASE4A_SYNC_ADR.md",
     "docs/PHASE4A_VERIFICATION.md",
     "docs/real-webllm-evidence/47773449283/evidence.json",
-    "docs/real-webllm-evidence/47773449283/final.png"
+    "docs/real-webllm-evidence/47773449283/final.png",
+    "docs/PHASE4B_PROGRESS.md",
+    "docs/PHASE5_PROGRESS.md",
+    "docs/PHASE5_PAPER_ENGINE_ADR.md",
+    "src/core/trusted-time.js",
+    "src/core/market-data.js",
+    "src/core/strategy.js",
+    "src/core/risk.js",
+    "src/core/order.js",
+    "src/core/paper-engine.js",
+    "src/core/paper-store.js",
+    "src/core/backup.js",
+    "src/core/paper-operation.js",
+    "src/core/monitoring.js",
+    "tests/trading-core.test.mjs"
   ],
   "secrets_present": false,
-  "next_operation": "Review and separately authorize the next Phase 4 workstream: authenticated transport and end-to-end encryption design. Preserve the local-only boundary and the active Phase 3.5 external register; do not add a server or external transmission until that review is complete.",
+  "next_operation": "Push and record the first Phase 5 contract increment, then separately obtain the missing Phase 4B Bandit/source bundle and authorized external evidence. Next Phase 5 increment: explicit strategy/risk event processing, operational alert policy and a separately authorized continuous paper harness; preserve NO_TRADE and paper-only boundaries.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -410,7 +485,7 @@
     "restart_recovery": true
   },
   "date": "2026-12-05",
-  "latest_verified_implementation_commit": "48cc282",
+  "latest_verified_implementation_commit": "e629c25",
   "latest_genuine_acceptance_commit": "c2f11cf",
   "phase35_matrix": {
     "path": "docs/PHASE3_5_REQUIREMENT_MATRIX.json",
@@ -426,9 +501,9 @@
       "FAILED": 0
     }
   },
-  "engineering_status": "COMPLETE",
+  "engineering_status": "PHASE 3.5/4A COMPLETE; PHASE 5 INCREMENTAL PAPER CONTRACTS IMPLEMENTED",
   "external_acceptance_status": "PARTIALLY VERIFIED",
-  "phase35_disposition": "Engineering implementation and repository-solvable acceptance work are complete; physical-device/provider acceptance remains open.",
+  "phase35_disposition": "Phase 3.5 engineering and Phase 4A local contract work remain complete; Phase 5 is incremental paper-only work; physical-device/provider acceptance remains open.",
   "phase4a": {
     "status": "AUTOMATED TESTED",
     "implementation": "src/core/sync.js",
