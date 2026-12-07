@@ -7,6 +7,7 @@ Branch: `arena/525782f8-aether`
 Base: `900e1bb`
 Latest genuine AETHER source commit before cleanup: `d6f571c` (Phase 4A contract-helper tidy; milestone implementation at `48cc282`)
 AETHER-only cleanup commits: `89634a8` removed the contaminated slice; `c15e1f5` restored legitimate safety boundaries; final execution-ledger update: `02afcb5`
+Authenticated sync design/crypto milestone: `aad4be3` (`Add authenticated sync crypto foundation and security design`)
 Latest genuine acceptance evidence commit: `c2f11cf` (`Record real WebLLM acceptance evidence 47773449283`)
 AETHER contamination audit and cleanup report: [`AETHER_CONTAMINATION_REMOVAL_REPORT.md`](AETHER_CONTAMINATION_REMOVAL_REPORT.md)
 Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` — 408 rows; 50 `VERIFIED`, 222 `PARTIALLY VERIFIED`, 34 `BLOCKED BY EXTERNAL REQUIREMENT`, 102 `NOT TESTED`, 0 `FAILED`.

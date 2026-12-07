@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "c15e1f5afcbd637350bdf1e9312c164fc032fb43",
+  "latest_verified_commit": "aad4be3e8ba9f9cef39358d95393cceaf8fbc38a",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -18,7 +18,7 @@
     "merge_state": "OPEN_UNMERGED",
     "latest_recorded_pr_workflow": 47774119008,
     "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
-    "head_sha": "c15e1f5afcbd637350bdf1e9312c164fc032fb43"
+    "head_sha": "aad4be3e8ba9f9cef39358d95393cceaf8fbc38a"
   },
   "working_tree": "CLEAN_AUTHENTICATED_SYNC_CRYPTO_MILESTONE",
   "execution_status": "PARTIALLY_VERIFIED",
