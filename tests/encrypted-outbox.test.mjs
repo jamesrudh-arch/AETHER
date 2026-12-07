@@ -590,4 +590,5 @@ test('M4 source boundary has no network, session-secret persistence or Phase 4A 
   const description = fixture.outbox.diagnostics();
   assert.equal(description.networkEnabled, false);
   assert.equal(description.remoteDeliveryClaim, false);
+  assert.equal(description.hardwareBacked, 'not-asserted');
 });
