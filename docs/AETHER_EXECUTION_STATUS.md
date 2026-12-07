@@ -1,6 +1,6 @@
 # AETHER execution status
 
-Date: 6 December 2026 (UTC)
+Date: 5 December 2026 (UTC)
 Canon: [`AETHER_MASTER_CANON.html`](../AETHER_MASTER_CANON.html)
 Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) — 408 canon-derived requirements
 Branch: `arena/525782f8-aether`
@@ -11,11 +11,14 @@ Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` — 408 rows;
 External handoff: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`.
 External register: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`.
 Phase 4 handoff: `docs/PHASE4_READINESS.md`.
+Phase 4A ADR: `docs/PHASE4A_SYNC_ADR.md`; verification: `docs/PHASE4A_VERIFICATION.md`.
 PR: #1 open, merge state `UNKNOWN` on the current skip-CI handoff head, against `main`
 
 ## Current state
 
 Phase 3.5 engineering implementation is **COMPLETE**: repository-solvable work and the durable restart-recovery harness repair are committed, local gates pass, and the repaired genuine desktop workflow passed. Full external acceptance is **PARTIALLY VERIFIED**, not complete: the successful desktop route does not establish physical iPhone/Safari, real microphone/camera, visual understanding, private/quota, browser-process termination, sustained battery/thermal or configured remote-inference acceptance. The exact candidate `Llama-3.2-1B-Instruct-q4f16_1-MLC` loaded and generated on an authorized macOS 15 arm64 host; the local-first architecture, approval boundary and fallback honesty remain intact.
+
+Phase 4A local-only synchronization contract work is **AUTOMATED TESTED** and repository-solvable complete: `src/core/sync.js` provides versioned schemas and deterministic transitions; `tests/sync.test.mjs` covers consent/key invalidation, unauthorized operations, conflicts, deletion/correction, export, migration and interruption; the module has no transport, connector, credential, trading, wallet or payment path. This is not remote-sync, end-to-end-encryption, physical-device or external-provider evidence.
 
 - Canon requirement inventory: **IMPLEMENTED**
 - Bounded local task execution and recovery: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
@@ -35,14 +38,15 @@ Phase 3.5 engineering implementation is **COMPLETE**: repository-solvable work a
 - Quota/private-mode, browser-killed write, voice/mobile acceptance: **BLOCKED BY EXTERNAL REQUIREMENT** or **NOT TESTED**, depending on the row-level minimum proof
 - Genuine visual understanding: **BLOCKED BY EXTERNAL REQUIREMENT** — no authorized analyzer is installed or configured
 - Reviewed Phase 3.5 matrix: **50 VERIFIED / 222 PARTIALLY VERIFIED / 34 BLOCKED BY EXTERNAL REQUIREMENT / 102 NOT TESTED / 0 FAILED** across 408 rows; every row carries a manual-review basis
+- Phase 4A contract fixtures: **14 passed, 0 failed**; versioned schemas, explicit consent/key gates, deterministic conflict/deletion/correction semantics, export integrity and migration/operation recovery are covered.
 
 ## Current finalization pass
 
 Phase 3.5 engineering implementation is complete after the browser restart-recovery harness repair; full external acceptance remains open. The current implementation pass closes repository-solvable boundary gaps without converting unavailable external evidence into a pass. IndexedDB now retains a checksummed current and previous snapshot, recovers and repairs a corrupt current record, classifies quota/permission/transaction/connection failures, and exposes storage usage/quota/persisted-state telemetry. WebLLM reports Cache Storage accounting where exposed and explicitly reports when catalogue artifact digests are absent. Agency proposals carry stable idempotency keys. Browser sensors expose microphone mute, speech volume, front/rear camera switching, page-visibility/pagehide cleanup and explicit lifecycle events. The PWA manifest/shell has explicit scope/start URL/iOS metadata, and the avatar has a low-resource mode while documenting that browser speech exposes no visemes.
 
-The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), the actionable register is [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md), the Phase 4 handoff is [`PHASE4_READINESS.md`](PHASE4_READINESS.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for this pass is 110 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit. The repaired genuine desktop route is now confirmed by push run `47707574234`; physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
+The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), the actionable register is [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md), the Phase 4 handoff is [`PHASE4_READINESS.md`](PHASE4_READINESS.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for this pass is 124 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit. The repaired genuine desktop route is now confirmed by push run `47707574234`; physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
 
-The exact next implementation task is the independent Phase 4 local-only sync ADR and conflict-state-machine fixture set: define versioned schemas, consent/key/conflict/deletion/export semantics and deterministic local contract tests before adding any server, connector, credential, trading or payment path. The external register remains active while that work proceeds.
+The Phase 4A local-only sync ADR and conflict-state-machine fixture set is complete. The next independent Phase 4 workstream is a separately reviewed authenticated transport/end-to-end-encryption design; no server, connector, credential, trading or payment path was added here. The external register remains active.
 
 ## Earlier implementation milestone (retained for provenance)
 

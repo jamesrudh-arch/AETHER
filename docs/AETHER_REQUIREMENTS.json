@@ -526,6 +526,16 @@
         "tests/phase35-boundaries.test.mjs",
         "tests/server.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "consent-bound local synchronization control",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: configuration, explicit approval, disablement, revocation and key-free diagnostics. Existing UI/store acceptance remains separate."
+      },
       "acceptanceCriteria": "Demonstrate: User control. The user can inspect, correct, export and delete their data and control permissions.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -1047,6 +1057,18 @@
         "tests/phase33.test.mjs",
         "tests/inference.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "versioned local sync record and migration boundary",
+        "implementation": [
+          "src/core/sync.js",
+          "src/core/persistence.js",
+          "src/core/store.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: version rejection, migration state, interruption and rollback. IndexedDB ownership remains in persistence/store."
+      },
       "acceptanceCriteria": "Demonstrate: Persistence layer | Conversation, tasks, memory, settings, events and recovery checkpoints. | Schema versioning, migrations, backup/export and retention policy.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -1622,6 +1644,16 @@
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [],
+      "phase4aTraceability": {
+        "scope": "deterministic revision conflict state machine",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: matching, stale, concurrent, deletion and approved conflict resolution; no automatic winner."
+      },
       "acceptanceCriteria": "Demonstrate: Detect conflicting sources and explain the conflict instead of selecting whichever answer sounds strongest.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -1977,6 +2009,16 @@
         "tests/agency.test.mjs",
         "tests/tasks.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "versioned identity, revision, provenance and supersession contract",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested schema boundary only; this does not claim physical-device or external-provider verification."
+      },
       "acceptanceCriteria": "Demonstrate: Each durable record should include a unique ID, type, content, source/provenance, creation and update times, confidence or verification status, sensitivity classification, retention policy, user-consent basis, scope and links to superseded/corrected records.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2034,6 +2076,16 @@
         "tests/memory.test.mjs",
         "tests/persistence.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "sync opt-in and disabled-by-default policy",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: not-granted/requested/approved/revoked/expired consent and explicit enablement."
+      },
       "acceptanceCriteria": "Demonstrate: Respect opt-in retention; preserve the existing opt-in/off-by-default privacy posture unless the user explicitly changes it.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2104,6 +2156,16 @@
         "tests/memory.test.mjs",
         "tests/persistence.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "correction, export and deletion contract controls",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: corrections, tombstones, deterministic export and explicit conflict resolution."
+      },
       "acceptanceCriteria": "Demonstrate: Allow the user to inspect, search, correct, pin, export and delete memory.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2133,6 +2195,16 @@
         "tests/persistence.test.mjs",
         "tests/inference.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "tombstone and stale-resurrection prevention boundary",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested ledger semantics only; downstream indexes, caches and backups remain owned by existing persistence/store work."
+      },
       "acceptanceCriteria": "Demonstrate: Deletion must propagate to indexes, caches, embeddings, derived summaries and backups according to a disclosed deletion policy.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2152,6 +2224,16 @@
       "dependencies": [],
       "status": "AUTOMATED TESTED",
       "testCoverage": [],
+      "phase4aTraceability": {
+        "scope": "correction supersession and stale-revision rejection",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: correction links superseded revisions and stale writes cannot become the head."
+      },
       "acceptanceCriteria": "Demonstrate: Corrections must supersede stale records and prevent old values from being reintroduced by retrieval.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -2347,6 +2429,16 @@
         "tests/memory.test.mjs",
         "tests/persistence.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "deterministic versioned export package",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: canonical serialization, manifest/checksum integrity, key-free metadata and unsupported-version rejection."
+      },
       "acceptanceCriteria": "Demonstrate: Export memory in a documented machine-readable format.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -6471,6 +6563,16 @@
         "tests/phase35-boundaries.test.mjs",
         "tests/server.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "export/deletion/permission-revocation contract surface",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested local policy and record semantics; no external transmission or provider integration is implemented."
+      },
       "acceptanceCriteria": "Demonstrate: Provide data export, deletion and permission revocation.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -6812,6 +6914,16 @@
         "tests/planner.test.mjs",
         "tests/tasks.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "migration metadata and interrupted-operation recovery",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: prepared/running/interrupted/recovery-required/rolled-back/completed transitions."
+      },
       "acceptanceCriteria": "Demonstrate: Use migrations with backups and rollback plans.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -9081,6 +9193,16 @@
         "tests/memory.test.mjs",
         "tests/persistence.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "correction and deletion conflict behavior",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: correction supersession, tombstones, restore gating and deletion conflicts."
+      },
       "acceptanceCriteria": "Demonstrate: Memory correction and deletion are effective.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -9339,6 +9461,16 @@
         "tests/phase35-boundaries.test.mjs",
         "tests/server.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "consent/key invalidation disables operations",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: disabled policy, consent revocation and key lifecycle invalidation prevent operation authorization."
+      },
       "acceptanceCriteria": "Demonstrate: Permission revocation stops the corresponding capability.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -10514,6 +10646,16 @@
         "tests/memory.test.mjs",
         "tests/persistence.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "consent-aware versioned local sync records",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested local contract only; existing memory/persistence acceptance remains authoritative for durable product behavior."
+      },
       "acceptanceCriteria": "Demonstrate: Persistent memory | Consent-aware cross-session retrieval, correction, export and deletion tests.",
       "runtimeEvidence": [],
       "remainingDefects": [],
@@ -10732,6 +10874,16 @@
         "tests/phase33.test.mjs",
         "tests/phase35-boundaries.test.mjs"
       ],
+      "phase4aTraceability": {
+        "scope": "secret-exclusion and prohibited-infrastructure boundary",
+        "implementation": [
+          "src/core/sync.js"
+        ],
+        "fixtures": [
+          "tests/sync.test.mjs"
+        ],
+        "verification": "Contract-tested: invalid schema/key material, redacted summaries/exports and source guard against transport/credential/trading paths."
+      },
       "acceptanceCriteria": "Demonstrate: Security | Permission, injection, privacy, secret-handling and tool-boundary tests.",
       "runtimeEvidence": [],
       "remainingDefects": [],

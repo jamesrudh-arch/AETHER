@@ -10,6 +10,8 @@ The application uses a vanilla browser shell and one locked WebLLM runtime depen
 
 The application is an event-driven single-page runtime. `AetherStore` is the local source of truth; `SensorController`, `LocalDialogueEngine` and provider adapters are replaceable boundaries; `app.js` composes them and renders the state. A provider is catalogued or ready until an actual inference response succeeds; deterministic local rules remain the truthful fallback.
 
+Phase 4A adds `src/core/sync.js` as a pure local contract boundary, not a second store or a transport. It validates versioned identities, revisions, tombstones, corrections, conflicts, consent, key lifecycle, operations, exports and migrations. It can only authorize a local merge after explicit configuration, scoped approval, available key lifecycle and enablement; it starts disabled and local-only. `store.js` continues to own runtime state and `persistence.js` continues to own IndexedDB/localStorage/memory fallback, checksummed snapshots and recovery. No server, connector, browser credential, trading, wallet or payment path is present in the Phase 4A module. See `docs/PHASE4A_SYNC_ADR.md` and `docs/PHASE4A_VERIFICATION.md`.
+
 ## Phase 3.4 evidence boundary
 
 Phase 3.4 treats capability status as an evidence property, not a visual label. The local rules path and the provider/persistence/privacy boundaries are repeatably tested in Node. WebLLM remains an explicit browser/WebGPU load and inference seam; a catalogue entry or mocked stream cannot make it active. The remote path is a same-origin, server-managed gateway; its boundary can be tested locally, but a real upstream response requires separately configured endpoint/model/credential evidence. Browser speech remains browser/vendor-managed when exposed, and its offline behavior is not inferred. Camera capture and image staging are distinct from visual understanding; no analyzer is registered in this tree.
@@ -62,6 +64,15 @@ user / browser sensor event
 - Owns memory create/update/delete/correction, bounded messages/events, task records and export snapshots.
 - Migrates legacy v1 memory records into the v2 metadata shape without turning malformed records into fatal startup errors.
 - Treats local storage failure as a visible in-memory fallback rather than crashing the app.
+
+### `src/core/sync.js`
+
+- Defines the Phase 4A versioned local-only contract family: identities, records, revisions, tombstones, corrections, conflicts, consent, key lifecycle, policy, operations, exports and migration metadata.
+- Uses canonical serialization and a deterministic local checksum for package integrity; the checksum is not encryption or authentication.
+- Starts sync disabled and rejects authorization until local configuration, scoped consent, an available key lifecycle and explicit enablement exist. Consent/key invalidation disables subsequent operations.
+- Applies only a direct child of the current revision head. Matching replay is idempotent; stale/concurrent/deletion/correction candidates become explicit conflicts. Tombstones block stale resurrection, corrections preserve superseded history and resolution always records an approved decision.
+- Models interrupted operations and migrations as recoverable states. Export packages are sorted, manifest-checked and key-free; unsupported schema versions fail closed.
+- Is deliberately pure: it does not read or write persistence, open a network transport, discover credentials or execute external side effects. The contract and negative fixtures are in `tests/sync.test.mjs`.
 
 ### `src/core/memory.js`
 

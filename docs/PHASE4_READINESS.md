@@ -1,6 +1,6 @@
 # AETHER Phase 4 readiness and engineering handoff
 
-Date: 6 December 2026 (UTC)
+Date: 5 December 2026 (UTC)
 Branch: `arena/525782f8-aether`
 Phase 3.5 matrix: [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json)
 External register: [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md)
@@ -9,6 +9,8 @@ Execution ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
 ## Decision
 
 **Phase 3.5 engineering implementation is complete.** The restart-recovery harness repair is committed, local gates pass, and repaired push run `47707574234` plus matching PR browser run `47707578302` passed. **Full external acceptance is not complete**; PR #1 remains open with GitHub merge state `UNKNOWN` and an empty check rollup at the current skip-CI handoff head; the last non-skip handoff head reported `CLEAN`. Later PR-triggered run `47708548336` is `action_required` with no browser job and the device/provider gates remain external.
+
+**Phase 4A local-only synchronization implementation is now complete for repository-solvable contract work.** The versioned schema/state-machine module is implemented in `src/core/sync.js`, deterministic behavior and negative fixtures are in `tests/sync.test.mjs`, and the ADR/verification record are `docs/PHASE4A_SYNC_ADR.md` and `docs/PHASE4A_VERIFICATION.md`. This does not claim a server, authenticated remote sync, end-to-end encryption, physical-device behavior or external-provider verification.
 
 This distinction is intentional:
 
@@ -77,9 +79,11 @@ Phase 4 engineering can begin when all of the following are true:
 6. A reproducible acceptance manifest and updated execution ledger; no claim of production deployment without a real deployment smoke test.
 7. A paper-trading-only guard if any future project workflow mentions markets: synthetic fixtures only, no real order API, no wallet/payment path and no real funds.
 
-## Exact next implementation task
+## Phase 4A implementation result
 
-Create the Phase 4 sync ADR and contract-test fixture set next. Start with the local-only schema and conflict state machine; do not implement a server, connector, trading adapter or credential path in the first task. Keep the existing Phase 3.5 external register active and update only the rows directly affected by new evidence. The repaired desktop rerun is already preserved at `docs/real-webllm-evidence/47707574234/`; it is confirmation of the desktop gate, not a reason to reopen Phase 3.5 engineering.
+The first Phase 4 task is complete: the local-only schema and deterministic conflict state machine were implemented and tested without a server, connector, trading adapter or credential path. The existing Phase 3.5 external register remains active and no external row was reclassified. The repaired desktop rerun remains preserved at `docs/real-webllm-evidence/47707574234/`; it is confirmation of the desktop gate, not a reason to reopen Phase 3.5 engineering.
+
+The next Phase 4 workstream requires a separate reviewed decision before implementation: authenticated transport and end-to-end encryption. It remains intentionally out of scope here until its threat model, key-management approach, server retention/deletion contract and external acceptance plan are approved.
 
 ## Carry-forward acceptance obligations
 

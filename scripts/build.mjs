@@ -9,6 +9,7 @@ const required = [
   'sw.js',
   'src/app.js',
   'src/core/persistence.js',
+  'src/core/sync.js',
   'src/core/agency.js',
   'src/core/id.js',
   'src/core/store.js',

@@ -146,6 +146,99 @@ const sourceFiles = {
   resume: ['src/core/providers/webllm.js', 'src/core/persistence.js', 'src/core/tasks.js']
 };
 
+const phase4aMappings = {
+  'CANON-2-017-user-control-the-user-can-in': {
+    scope: 'consent-bound local synchronization control',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: configuration, explicit approval, disablement, revocation and key-free diagnostics. Existing UI/store acceptance remains separate.'
+  },
+  'CANON-3-033-persistence-layer-conversati': {
+    scope: 'versioned local sync record and migration boundary',
+    implementation: ['src/core/sync.js', 'src/core/persistence.js', 'src/core/store.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: version rejection, migration state, interruption and rollback. IndexedDB ownership remains in persistence/store.'
+  },
+  'CANON-4-055-detect-conflicting-sources-a': {
+    scope: 'deterministic revision conflict state machine',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: matching, stale, concurrent, deletion and approved conflict resolution; no automatic winner.'
+  },
+  'CANON-5-068-each-durable-record-should-i': {
+    scope: 'versioned identity, revision, provenance and supersession contract',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested schema boundary only; this does not claim physical-device or external-provider verification.'
+  },
+  'CANON-5-070-respect-opt-in-retention-pre': {
+    scope: 'sync opt-in and disabled-by-default policy',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: not-granted/requested/approved/revoked/expired consent and explicit enablement.'
+  },
+  'CANON-5-073-allow-the-user-to-inspect-se': {
+    scope: 'correction, export and deletion contract controls',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: corrections, tombstones, deterministic export and explicit conflict resolution.'
+  },
+  'CANON-5-074-deletion-must-propagate-to-i': {
+    scope: 'tombstone and stale-resurrection prevention boundary',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested ledger semantics only; downstream indexes, caches and backups remain owned by existing persistence/store work.'
+  },
+  'CANON-5-075-corrections-must-supersede-s': {
+    scope: 'correction supersession and stale-revision rejection',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: correction links superseded revisions and stale writes cannot become the head.'
+  },
+  'CANON-5-083-export-memory-in-a-documente': {
+    scope: 'deterministic versioned export package',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: canonical serialization, manifest/checksum integrity, key-free metadata and unsupported-version rejection.'
+  },
+  'CANON-14-242-provide-data-export-deletion': {
+    scope: 'export/deletion/permission-revocation contract surface',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested local policy and record semantics; no external transmission or provider integration is implemented.'
+  },
+  'CANON-15-254-use-migrations-with-backups-': {
+    scope: 'migration metadata and interrupted-operation recovery',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: prepared/running/interrupted/recovery-required/rolled-back/completed transitions.'
+  },
+  'CANON-20-337-memory-correction-and-deleti': {
+    scope: 'correction and deletion conflict behavior',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: correction supersession, tombstones, restore gating and deletion conflicts.'
+  },
+  'CANON-20-346-permission-revocation-stops-': {
+    scope: 'consent/key invalidation disables operations',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: disabled policy, consent revocation and key lifecycle invalidation prevent operation authorization.'
+  },
+  'CANON-23-395-persistent-memory-consent-aw': {
+    scope: 'consent-aware versioned local sync records',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested local contract only; existing memory/persistence acceptance remains authoritative for durable product behavior.'
+  },
+  'CANON-23-402-security-permission-injectio': {
+    scope: 'secret-exclusion and prohibited-infrastructure boundary',
+    implementation: ['src/core/sync.js'],
+    fixtures: ['tests/sync.test.mjs'],
+    verification: 'Contract-tested: invalid schema/key material, redacted summaries/exports and source guard against transport/credential/trading paths.'
+  }
+};
+
 function keywordsFor(text) {
   const lower = text.toLowerCase();
   return Object.keys(sourceFiles).filter((key) => lower.includes(key));
@@ -194,18 +287,24 @@ for (const match of withoutNonContent.matchAll(blockPattern)) {
   const status = statusFor({ section: section.id.replace(/_/g, '.'), text });
   const mappedTests = [...new Set(keys.flatMap((key) => testFiles[key] || []))];
   const mappedSources = [...new Set(keys.flatMap((key) => sourceFiles[key] || []))];
+  const phase4a = phase4aMappings[id] || null;
+  // Keep the canonical inventory's existing Phase 3.5 source/test mapping stable;
+  // Phase 4A evidence is additive and lives in phase4aTraceability below.
+  const testCoverage = mappedTests;
+  const sourceCoverage = mappedSources;
   requirements.push({
     id,
     canonSection: section.title,
     canonSubsection: subsection,
     exactRequirement: text,
     functionalObjective: text,
-    technicalStrategy: mappedSources.length ? `Use the existing ${mappedSources.join(', ')} boundary; extend it only when the requirement is not already covered.` : 'Determine the smallest architecture-compatible implementation without creating a parallel subsystem.',
+    technicalStrategy: sourceCoverage.length ? `Use the existing ${sourceCoverage.join(', ')} boundary; extend it only when the requirement is not already covered.` : 'Determine the smallest architecture-compatible implementation without creating a parallel subsystem.',
     architectureComponents: keys.length ? keys : ['cross-cutting'],
-    sourceFiles: mappedSources,
+    sourceFiles: sourceCoverage,
     dependencies: [],
     status,
-    testCoverage: mappedTests,
+    testCoverage,
+    ...(phase4a ? { phase4aTraceability: phase4a } : {}),
     acceptanceCriteria: `Demonstrate: ${text}`,
     runtimeEvidence: [],
     remainingDefects: status === 'NOT TESTED' ? ['Real environment evidence is absent from the current workspace.'] : status === 'UNAVAILABLE' ? ['Required capability is not present or authorized in the current workspace.'] : [],

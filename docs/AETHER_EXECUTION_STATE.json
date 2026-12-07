@@ -19,10 +19,10 @@
     "latest_recorded_pr_workflow": 47708548336,
     "status_check_rollup": "empty"
   },
-  "working_tree": "CLEAN_PHASE35_ENGINEERING_HANDOFF",
+  "working_tree": "PHASE4A_IMPLEMENTED_PENDING_COMMIT",
   "execution_status": "PARTIALLY_VERIFIED",
-  "active_workstream": "phase4-sync-handoff",
-  "current_task": "Create the Phase 4 local-only sync ADR and conflict-state-machine contract-test fixtures without adding a server, connector, credential, trading or payment path.",
+  "active_workstream": "phase4a-local-sync-contracts",
+  "current_task": "Phase 4A local-only synchronization contracts, deterministic conflict state machine, migration/export recovery and negative fixtures are implemented; no external infrastructure was added.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -57,7 +57,11 @@
     "Added a separate actionable Phase 3.5 external acceptance register covering device, sensor, vision, storage, termination, resource and remote-provider gates.",
     "Added a Phase 4 readiness handoff that preserves canonical workstream dependencies and the paper-trading-only restriction.",
     "Confirmed the repaired genuine WebLLM restart-recovery workflow on push run 47707574234; raw evidence is committed at docs/real-webllm-evidence/47707574234/.",
-    "Formally separated Phase 3.5 engineering completion from full external acceptance and refreshed the external register and Phase 4 readiness handoff."
+    "Formally separated Phase 3.5 engineering completion from full external acceptance and refreshed the external register and Phase 4 readiness handoff.",
+    "Added Phase 4A versioned local-only synchronization contracts for identities, records, revisions, tombstones, corrections, conflicts, consent, key lifecycle, operations, exports and migration metadata.",
+    "Added deterministic conflict/merge behavior with matching idempotency, stale/concurrent/deletion/correction conflicts, explicit approved resolution, tombstone resurrection prevention and correction supersession.",
+    "Added explicit consent/key lifecycle gates, disabled-by-default authorization, key-free diagnostics/exports, interrupted-operation recovery and migration rollback states.",
+    "Added 14 behavior-driven (124-suite regression) Phase 4A contract fixtures, prohibited-infrastructure guard, ADR, verification record and canon traceability mappings."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -93,14 +97,21 @@
         "real-webgpu-model-runtime"
       ],
       "status": "BLOCKED BY EXTERNAL REQUIREMENT / NOT TESTED"
+    },
+    "phase4a-local-sync-contracts": {
+      "depends_on": [
+        "local-runtime-and-persistence",
+        "canon-and-inventory"
+      ],
+      "status": "AUTOMATED TESTED — LOCAL-ONLY CONTRACT COMPLETE"
     }
   },
   "automated_evidence": {
     "npm_ci": "PASS: dependency tree installed from package-lock.json; 0 vulnerabilities reported by install audit",
     "npm_audit": "PASS: 0 vulnerabilities",
-    "npm_test": "PASS: 110 passed, 0 failed",
-    "npm_run_check": "PASS",
-    "npm_run_build": "PASS: 27 deployable shell/module files; 408 canon requirements synchronized",
+    "npm_test": "PASS: 124 passed, 0 failed",
+    "npm_run_check": "PASS: includes src/core/sync.js",
+    "npm_run_build": "PASS: 28 deployable shell/module files; 408 canon requirements synchronized",
     "npm_run_requirements": "PASS: 408 requirements; canon SHA a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2 synchronized",
     "npm_run_phase35_matrix": "PASS: 408 reviewed rows; 50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED",
     "npm_run_phase35_package": "PASS: 408 reviewed rows; 12 required handoff artifacts; 14 referenced evidence paths and 38 mapped source/test paths",
@@ -112,7 +123,9 @@
     "github_webllm_harness_repair": "CONFIRMED: scripts/real-webllm-e2e.mjs waits for task.started, verifies the persisted task is running/verifying before reload, and requires task.recovery_required after reload.",
     "github_webllm_push_47707574234": "PASS: repaired genuine WebLLM browser job completed on authorized macOS 15 arm64 with real WebGPU/model/inference/continuity, durable restart recovery, model reload lifecycle and evidence persistence; committed evidence is docs/real-webllm-evidence/47707574234/evidence.json.",
     "github_webllm_pr_47707578302": "PASS: matching pull_request browser job completed the genuine WebLLM route for merge commit 3d780a7.",
-    "github_webllm_pr_47708548336": "ACTION_REQUIRED: later pull_request-triggered workflow for evidence commit e03589f was not run to a browser job; at the current skip-CI handoff head PR #1 is OPEN, its check rollup is empty and GitHub reports mergeStateStatus UNKNOWN; the last non-skip handoff head reported CLEAN."
+    "github_webllm_pr_47708548336": "ACTION_REQUIRED: later pull_request-triggered workflow for evidence commit e03589f was not run to a browser job; at the current skip-CI handoff head PR #1 is OPEN, its check rollup is empty and GitHub reports mergeStateStatus UNKNOWN; the last non-skip handoff head reported CLEAN.",
+    "phase4a_sync": "PASS: 14 sync contract fixtures; full suite 124 passed; default-disabled policy, explicit consent/key gates, invalid transitions, deterministic merge/conflicts, tombstones, corrections, export integrity, migration/operation recovery and prohibited-path guard",
+    "phase4a_boundary": "PASS: source guard found no transport, connector, browser credential, trading, wallet or payment path in src/core/sync.js"
   },
   "runtime_evidence": [
     {
@@ -341,10 +354,14 @@
     "docs/real-webllm-evidence/47694875517/evidence.json",
     "docs/real-webllm-evidence/47694875517/final.png",
     "docs/real-webllm-evidence/47707574234/evidence.json",
-    "docs/real-webllm-evidence/47707574234/final.png"
+    "docs/real-webllm-evidence/47707574234/final.png",
+    "src/core/sync.js",
+    "tests/sync.test.mjs",
+    "docs/PHASE4A_SYNC_ADR.md",
+    "docs/PHASE4A_VERIFICATION.md"
   ],
   "secrets_present": false,
-  "next_operation": "Create the Phase 4 local-only sync ADR and conflict-state-machine contract-test fixtures. Define versioned schemas, consent/key/conflict/deletion/export semantics and deterministic local tests first; do not add a server, connector, credential, trading or payment path.",
+  "next_operation": "Review and separately authorize the next Phase 4 workstream: authenticated transport and end-to-end encryption design. Preserve the local-only boundary and the active Phase 3.5 external register; do not add a server or external transmission until that review is complete.",
   "genuine_acceptance": {
     "run_id": "47707574234",
     "status": "REAL RUNTIME VERIFIED",
@@ -385,7 +402,7 @@
     },
     "restart_recovery": true
   },
-  "date": "2026-12-06",
+  "date": "2026-12-05",
   "latest_verified_implementation_commit": "23b5845",
   "latest_genuine_acceptance_commit": "e03589f",
   "phase35_matrix": {
@@ -404,5 +421,13 @@
   },
   "engineering_status": "COMPLETE",
   "external_acceptance_status": "PARTIALLY VERIFIED",
-  "phase35_disposition": "Engineering implementation and repository-solvable acceptance work are complete; physical-device/provider acceptance remains open."
+  "phase35_disposition": "Engineering implementation and repository-solvable acceptance work are complete; physical-device/provider acceptance remains open.",
+  "phase4a": {
+    "status": "AUTOMATED TESTED",
+    "implementation": "src/core/sync.js",
+    "fixtures": "tests/sync.test.mjs",
+    "adr": "docs/PHASE4A_SYNC_ADR.md",
+    "verification": "docs/PHASE4A_VERIFICATION.md",
+    "external_verification": "NOT CLAIMED"
+  }
 }

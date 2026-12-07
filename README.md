@@ -15,6 +15,7 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - Opt-in conversation retention. Working, episodic, semantic, procedural, environmental and reflective memory records include evidence class, project ID, provenance, confidence, correction/supersession, retention and access metadata.
 - Weighted relevant-memory retrieval, duplicate detection with one authoritative record, contradiction surfacing, correction, expiration and deletion.
 - Checksummed JSON backup export/import with structural validation; tampered or legacy-unverified imports are blocked rather than silently trusted.
+- Phase 4A local-only synchronization contracts in `src/core/sync.js`: versioned identities/revisions/tombstones/corrections/conflicts, consent and key lifecycle gates, deterministic merge/resolution, interrupted-operation recovery and key-free export/migration fixtures. This is not a sync server or a remote-provider claim.
 - Bounded typed event trail with timestamp, source, confidence and status.
 - Optional browser Speech Recognition and Speech Synthesis integration when exposed by the browser, with explicit rate/volume/error/cancellation, mute, page-lifecycle pause and interruption state. Permission is requested only after the user presses the microphone button; browser/vendor processing and offline behavior remain unverified.
 - Optional camera capture, front/rear switching and image staging after explicit user actions. Frames are bounded and capture-only; no object-detection, scene-understanding or visual-question-answering model is bundled or claimed.
@@ -85,6 +86,7 @@ src/core/id.js             IDs, timestamps and display helpers
 src/core/agency.js         typed tools, risk classes and audit records
 src/core/store.js          hydration, retention, memory lifecycle and backup boundary
 src/core/persistence.js    IndexedDB/localStorage/memory backends and checksums
+src/core/sync.js            versioned local-only sync contracts and conflict state machine
 src/core/memory.js         weighted retrieval, retention, evidence and deduplication
 src/core/planner.js        inspectable plans, dependencies and recovery
 src/core/research.js       source ingestion, comparison and evidence reports
@@ -118,7 +120,9 @@ PHASE3_3_AUDIT.md          Phase 3.3 continuity/capability audit
 PHASE3_4_AUDIT.md          Phase 3.4 real-runtime acceptance/reliability audit
 PHASE3_5_AUDIT.md          current controlled browser/genuine inference audit
 AETHER_MASTER_CANON.html    master product and autonomous execution specification
-docs/AETHER_REQUIREMENTS.json machine-readable inventory synchronized to the canon
+docs/AETHER_REQUIREMENTS.json machine-readable inventory synchronized to the canon, with Phase 4A traceability
+docs/PHASE4A_SYNC_ADR.md       local-only synchronization architecture decision record
+docs/PHASE4A_VERIFICATION.md    deterministic contract fixture and evidence record
 docs/AETHER_EXECUTION_STATE.json machine-readable execution checkpoint
 docs/AETHER_EXECUTION_STATUS.md human-readable execution checkpoint
 ```
@@ -136,6 +140,12 @@ The optional remote provider is a deliberate privacy boundary: selecting it requ
 ## Export / backup
 
 Use Settings → Download JSON backup. The generated file is a versioned `aether-backup` envelope containing the current messages, memories, events, tasks, settings and diagnostics plus a checksum. Import accepts only a valid, checksummed envelope. Keep backups outside the repository if they contain private information.
+
+## Phase 4A local-only synchronization boundary
+
+`src/core/sync.js` is a pure local contract/state-machine module. It does not transmit data or own IndexedDB; `store.js` remains the runtime state owner and `persistence.js` remains the durable snapshot/recovery owner. New synchronization policy is unconfigured and disabled by default. An operation requires explicit local configuration, approved scoped consent, an available key lifecycle and the exact approval identifier. Consent or key invalidation disables future operations.
+
+A revision can advance only from the current head. Stale, concurrent and deletion-related revisions are retained as explicit conflict candidates rather than silently overwriting data. Deletes create tombstones; stale revisions cannot resurrect them. Corrections link to the superseded revision. Resolutions append an approved decision and never erase the losing history. Exports are deterministic, integrity-checked and omit approval/key identifiers and key material. The Phase 4A module does not implement a server, connector, browser credential path, authenticated remote sync or end-to-end encryption; see [the ADR](docs/PHASE4A_SYNC_ADR.md) and [verification record](docs/PHASE4A_VERIFICATION.md).
 
 ## Current boundary and evidence
 
