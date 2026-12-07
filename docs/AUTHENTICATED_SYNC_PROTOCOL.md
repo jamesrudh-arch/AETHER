@@ -1,0 +1,225 @@
+# AETHER authenticated synchronization protocol v1
+
+**Status:** Normative design for the next implementation milestones. The repository currently implements only the pure cryptographic contract in `src/core/secure-sync.js`; it does not implement a network endpoint, enrollment service or persistent key store.
+
+## 1. Protocol constants
+
+```text
+protocol: aether.secure-sync
+version: 1
+identity signature: ECDSA-P256-SHA256
+key agreement: ECDH-P256
+key derivation: HKDF-SHA256
+content encryption: AES-256-GCM
+transcript/frame digest: SHA-256
+```
+
+Unknown versions, algorithms, roles, directions and content types fail closed. There is no downgrade to an unauthenticated or plaintext mode.
+
+## 2. Roles and trust
+
+- **Client device:** an AETHER installation with an approved identity fingerprint and local sync scope.
+- **Sync server:** a TLS-authenticated, authorization-aware relay. It may route opaque frames but is not trusted with synchronization plaintext.
+- **Peer device:** a second authorized AETHER device when multi-device synchronization is enabled. The server mediates enrollment and delivery; the peer still authenticates at the protocol layer.
+
+The server’s TLS identity is validated by the platform. A deployment may additionally configure a server identity public key. An unknown server/device identity is not accepted by first contact alone.
+
+## 3. Handshake messages
+
+The outer transport carries bounded JSON handshake messages. Public keys and nonces use unpadded base64url. No private key, bearer token, application credential or plaintext sync record may appear in a handshake message.
+
+### 3.1 `client.hello`
+
+```json
+{
+  "type": "client.hello",
+  "protocol": "aether.secure-sync",
+  "version": 1,
+  "sessionId": "session-opaque-id",
+  "deviceId": "device-client-id",
+  "nonce": "client-random-nonce",
+  "ephemeralPublicKey": "SPKI-base64url",
+  "algorithms": {
+    "identitySignature": "ECDSA-P256-SHA256",
+    "ephemeralAgreement": "ECDH-P256",
+    "keyDerivation": "HKDF-SHA256",
+    "contentEncryption": "AES-256-GCM",
+    "digest": "SHA-256"
+  },
+  "requestedScope": "local-aether-scope"
+}
+```
+
+`sessionId`, `deviceId` and `requestedScope` are bounded identifiers, not secrets. The session ID must be fresh and generated from a platform CSPRNG-backed identifier.
+
+### 3.2 `server.hello`
+
+The server returns the selected suite and its fresh ephemeral public key. It does not authorize an unknown device merely by replying.
+
+```json
+{
+  "type": "server.hello",
+  "protocol": "aether.secure-sync",
+  "version": 1,
+  "sessionId": "same-session-id",
+  "deviceId": "server-or-peer-id",
+  "nonce": "server-random-nonce",
+  "ephemeralPublicKey": "SPKI-base64url",
+  "algorithms": {
+    "identitySignature": "ECDSA-P256-SHA256",
+    "ephemeralAgreement": "ECDH-P256",
+    "keyDerivation": "HKDF-SHA256",
+    "contentEncryption": "AES-256-GCM",
+    "digest": "SHA-256"
+  },
+  "scope": "approved-scope-or-rejected",
+  "serverIdentityPublicKey": "SPKI-base64url"
+}
+```
+
+The client rejects a changed session ID, unsupported suite, scope mismatch, reused nonce or missing server identity binding.
+
+### 3.3 Signed authentication proofs
+
+Each identity signs a canonical object, including the SHA-256 digest of the complete transcript:
+
+```json
+{
+  "protocol": "aether.secure-sync",
+  "version": 1,
+  "purpose": "handshake-authentication",
+  "role": "client | server",
+  "sessionId": "same-session-id",
+  "transcriptHash": "base64url-sha256",
+  "identityKeyFingerprint": "base64url-sha256-of-spki",
+  "identityPublicKey": "SPKI-base64url",
+  "signature": "WebCrypto-ECDSA-signature-base64url"
+}
+```
+
+The verifier checks the signature, recomputes the public-key fingerprint, checks the expected role and session, and checks authorization against the configured device/scope registry. Proof-of-possession is not authorization.
+
+The client and server both send an authenticated `handshake.finished` message under the derived direction keys before application frames. A finished message is not implemented in the current crypto-only milestone; it is required before a transport adapter can be accepted.
+
+## 4. Key derivation
+
+Both sides compute ECDH over the fresh ephemeral private key and the peer’s ephemeral public key. HKDF-SHA-256 uses the transcript digest as salt and a canonical info structure containing protocol, version, session ID, transcript digest and an explicit direction label.
+
+The two direction labels are exactly:
+
+```text
+client-to-server
+server-to-client
+```
+
+Each label derives 32 bytes of AES key material followed by 4 bytes of nonce-prefix material. The client’s send key must equal the server’s receive key by derivation, but the keys must remain directionally separate. New sessions must never reuse a direction key.
+
+## 5. Encrypted data frame
+
+```json
+{
+  "header": {
+    "protocol": "aether.secure-sync",
+    "version": 1,
+    "type": "sync.frame",
+    "sessionId": "session-opaque-id",
+    "senderDeviceId": "device-client-id",
+    "direction": "client-to-server",
+    "sequence": "0",
+    "messageId": "opaque-message-id",
+    "scopeId": "local-aether-scope",
+    "schemaVersion": 1,
+    "contentType": "application/json"
+  },
+  "nonce": "12-byte-base64url",
+  "ciphertext": "AES-GCM-ciphertext-and-128-bit-tag-base64url"
+}
+```
+
+The canonical serialized header is AES-GCM additional authenticated data. Header changes therefore fail authentication even though the header is visible to the relay. The payload is a canonical JSON serialization of an existing `aether.sync.*` contract or an opaque binary protocol extension.
+
+The nonce is `directionNoncePrefix || uint64(sequence)`. Sequence values are canonical unsigned decimal strings from `0` through `2^64 - 1`. A sender must never reuse a sequence in one session and direction.
+
+## 6. Receiver procedure
+
+For every frame, in order:
+
+1. Validate protocol, version, frame type, bounded identifiers, direction, content type, sequence, nonce and ciphertext shape.
+2. Check the authenticated session, peer device, approved scope and expected schema.
+3. Check the bounded replay window without mutating it.
+4. Recompute the nonce from the receive direction prefix and sequence.
+5. Authenticate/decrypt with AES-GCM and the canonical header as additional data.
+6. Commit the replay-window update only after successful authentication.
+7. Parse the plaintext only according to the authenticated content type.
+8. Validate the resulting AETHER sync contract.
+9. Apply through `src/core/sync.js`; never directly mutate application state.
+
+A failed frame must not release plaintext or consume a replay sequence. A duplicate, stale, wrong-direction, wrong-scope, wrong-peer or wrong-session frame is rejected explicitly.
+
+## 7. Synchronization messages inside frames
+
+The first application payloads are:
+
+- `sync.operation`: an existing prepared `aether.sync.operation` with an operation ID and revision; the server receipt is not operation acceptance.
+- `sync.ack`: encrypted receipt containing message ID, operation ID, receipt status and bounded failure code.
+- `sync.conflict`: encrypted validated conflict information when the receiving local ledger detects a conflict.
+- `sync.resolve`: an explicitly approved conflict resolution; it cannot be synthesized by the relay.
+- `sync.close`: an authenticated session-close reason and final acknowledged sequence.
+
+Record payloads, memory text and private context stay inside ciphertext. Operation IDs support deduplication but are not a substitute for authenticated encryption.
+
+## 8. Offline and reconnect behavior
+
+The local runtime remains usable while disconnected. A future outbox adapter stores only encrypted envelopes after an operation has passed the existing local approval boundary. If a key/session is unavailable, the operation remains local and reports `awaiting-authenticated-session`; it is not sent plaintext.
+
+On reconnect:
+
+1. create a new session and perform the full handshake;
+2. send unacknowledged operations with new session sequence numbers but their original operation IDs;
+3. treat duplicate receipts as idempotent acknowledgements;
+4. pass accepted revisions through the existing merge state machine;
+5. retain and surface explicit conflicts; and
+6. require an approval-bound resolution for any conflict.
+
+The server may reorder or redeliver frames. The client must not infer acceptance from transport delivery alone.
+
+## 9. Failure and downgrade rules
+
+The following are terminal or fail-closed outcomes:
+
+- unsupported protocol/version/algorithm;
+- transcript or proof mismatch;
+- unknown, revoked or unauthorized identity;
+- scope mismatch;
+- invalid key lifecycle or missing key;
+- nonce/sequence mismatch;
+- replay or stale frame;
+- authentication/tag failure;
+- malformed sync contract;
+- server receipt without operation acceptance;
+- reconnect without a new authenticated session.
+
+There is no plaintext fallback, unauthenticated retry, automatic key export, automatic conflict winner or hidden remote-provider fallback.
+
+## 10. Current implementation boundary
+
+Implemented and tested in this repository:
+
+- non-extractable P-256 identity and ephemeral key generation;
+- public-key import/export and SHA-256 fingerprints;
+- transcript-bound ECDSA handshake proofs;
+- P-256 ECDH plus HKDF-SHA-256 directional session material;
+- AES-256-GCM frame encryption/decryption with authenticated headers;
+- sequence-derived nonces and bounded replay windows;
+- explicit peer/session/scope/direction checks;
+- pure crypto module with no network, browser-storage or logging capability.
+
+Not implemented or accepted:
+
+- server enrollment/authorization;
+- persistent IndexedDB key store;
+- transport adapter or TLS deployment;
+- `handshake.finished` wire exchange;
+- encrypted outbox and `AetherStore` integration;
+- key rotation/recovery state machine;
+- interoperability, device, penetration or independent cryptographic review.

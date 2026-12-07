@@ -11,6 +11,20 @@ Scope: Phase 3.2 implementation on top of the working Phase 1–3.1 runtime.
 - **Physical device** means a real iPhone or other target device; none was available.
 - **Unverified** means code exists but this environment did not execute the browser/device path. It is not a pass.
 
+## Current authenticated sync design and crypto addendum
+
+Date: 5 December 2026 (UTC). The M0 design package and M1 pure cryptographic contract are complete for internal review. `src/core/secure-sync.js` uses platform Web Crypto ECDSA P-256 identity proofs, ECDH P-256 ephemeral agreement, HKDF-SHA-256 directional derivation, AES-256-GCM authenticated frames and bounded replay windows. The module has no network, browser-storage or logging capability.
+
+- `npm test`: **PASS — 132 passed, 0 failed**.
+- `npm run check`: **PASS**, including `src/core/secure-sync.js`.
+- `npm run build`: **PASS**, 29 deployable shell/module files.
+- `npm run requirements`: **PASS**, 408 canon requirements synchronized.
+- `npm run phase35:package`: **PASS**, 408 reviewed rows; 50 verified, 222 partially verified, 34 externally blocked, 102 not tested, 0 failed.
+- `npm audit --omit=dev --audit-level=high`: **PASS**, 0 vulnerabilities.
+- `node --test tests/secure-sync.test.mjs`: **PASS — 8 passed, 0 failed**.
+
+This is repository-local contract evidence only. It does not establish TLS/WSS transport, a server authorization registry, persistent key storage, encrypted outbox integration, browser/device interoperability, rotation/recovery, deployment security or independent cryptographic review. Phase 3.5 external rows remain unchanged.
+
 ## Automated checks
 
 | Check | Result | Evidence |

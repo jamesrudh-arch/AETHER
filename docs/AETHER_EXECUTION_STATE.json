@@ -20,10 +20,10 @@
     "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
     "head_sha": "c15e1f5afcbd637350bdf1e9312c164fc032fb43"
   },
-  "working_tree": "CLEAN_AETHER_ONLY_PHASE4A_STOPPING_POINT",
+  "working_tree": "CLEAN_AUTHENTICATED_SYNC_CRYPTO_MILESTONE",
   "execution_status": "PARTIALLY_VERIFIED",
-  "active_workstream": "phase4a-local-sync-stopping-point",
-  "current_task": "AETHER contamination cleanup is complete. Hold at the Phase 4A local-only synchronization milestone while the next authenticated transport/end-to-end-encryption design receives separate review and authorization.",
+  "active_workstream": "authenticated-sync-crypto-contract",
+  "current_task": "Authenticated transport and end-to-end-encryption design is documented; the pure cryptographic contract is implemented and tested without adding network, browser-storage or logging capability. Preserve Phase 4A as the local sync authority.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -63,7 +63,8 @@
     "Added deterministic conflict/merge behavior with matching idempotency, stale/concurrent/deletion/correction conflicts, explicit approved resolution, tombstone resurrection prevention and correction supersession.",
     "Added explicit consent/key lifecycle gates, disabled-by-default authorization, key-free diagnostics/exports, interrupted-operation recovery and migration rollback states.",
     "Added 14 behavior-driven (124-suite regression) Phase 4A contract fixtures, prohibited-infrastructure guard, ADR, verification record and canon traceability mappings.",
-    "Removed the unrelated Phase 5 trading implementation, fixtures, records and contaminated status claims without transferring them into AETHER; preserved the canonical DY-TRADES separation and general paper-only/no-live-financial-execution safety boundaries. See docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md."
+    "Removed the unrelated Phase 5 trading implementation, fixtures, records and contaminated status claims without transferring them into AETHER; preserved the canonical DY-TRADES separation and general paper-only/no-live-financial-execution safety boundaries. See docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md.",
+    "Implemented the M0/M1 authenticated sync milestone: documented transport/E2EE architecture, protocol, threat model and implementation plan; added a Web Crypto-only P-256/HKDF/AES-GCM session and replay contract with negative security fixtures. No transport, persistent key store or production E2EE claim was added."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -106,14 +107,20 @@
         "canon-and-inventory"
       ],
       "status": "AUTOMATED TESTED \u2014 LOCAL-ONLY CONTRACT COMPLETE"
+    },
+    "authenticated-sync-design-and-crypto": {
+      "depends_on": [
+        "phase4a-local-sync-contracts"
+      ],
+      "status": "DESIGN COMPLETE FOR INTERNAL REVIEW + AUTOMATED TESTED CRYPTO CONTRACT; NETWORK OUT OF SCOPE"
     }
   },
   "automated_evidence": {
     "npm_ci": "PASS: dependency tree installed from package-lock.json; 0 vulnerabilities reported by install audit",
     "npm_audit": "PASS: 0 vulnerabilities",
-    "npm_test": "PASS: 124 passed, 0 failed after AETHER-only cleanup.",
-    "npm_run_check": "PASS: syntax checks for the AETHER runtime and current scripts.",
-    "npm_run_build": "PASS: 28 deployable shell/module files; 408 canon requirements synchronized.",
+    "npm_test": "PASS: 132 passed, 0 failed; includes 8 authenticated-sync crypto fixtures.",
+    "npm_run_check": "PASS: syntax checks include src/core/secure-sync.js.",
+    "npm_run_build": "PASS: 29 deployable shell/module files; 408 canon requirements synchronized.",
     "npm_run_requirements": "PASS: 408 requirements; canon SHA a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2 synchronized",
     "npm_run_phase35_matrix": "PASS: 408 reviewed rows; 50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED",
     "npm_run_phase35_package": "PASS: 408 reviewed rows; 12 required handoff artifacts; 14 referenced evidence paths and 38 mapped source/test paths.",
@@ -131,7 +138,10 @@
     "github_webllm_push_47773449283": "PASS: push run completed the genuine WebLLM browser job on the authorized macOS arm64 route, persisted raw acceptance evidence and committed docs/real-webllm-evidence/47773449283/evidence.json plus final.png; this remains desktop evidence only.",
     "github_webllm_pr_47773457531": "PASS: matching pull_request run for implementation head f26443b completed the genuine WebLLM browser job.",
     "github_webllm_pr_47774119008": "ACTION_REQUIRED: historical pull_request run for evidence head c2f11cf had no browser job; it is not current AETHER cleanup acceptance evidence.",
-    "aether_contamination_cleanup": "PASS: removed Phase 5 trading modules, fixtures, records and contaminated status claims; restored last genuine AETHER source baseline at d6f571c. See docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md."
+    "aether_contamination_cleanup": "PASS: removed Phase 5 trading modules, fixtures, records and contaminated status claims; restored last genuine AETHER source baseline at d6f571c. See docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md.",
+    "authenticated_sync_crypto": "PASS: 8 fixtures cover non-extractable keys, transcript proofs, P-256 ECDH, HKDF-SHA-256 direction separation, AES-256-GCM frames, header binding, peer/session checks and replay behavior.",
+    "authenticated_sync_boundary": "PASS: secure-sync source has no network, browser-storage or logging capability; describeSecureSyncBoundary reports transport and persistent key store as not implemented.",
+    "authenticated_sync_external": "NOT CLAIMED: no server, TLS deployment, persistent key store, browser/device interoperability or independent security review."
   },
   "runtime_evidence": [
     {
@@ -326,7 +336,8 @@
     "No remote upstream endpoint, model or credential is configured.",
     "The selected model licence requires separate review; the installed catalogue exposes no artifact digest, so AETHER reports integrity as declared/unvalidated rather than inventing verification.",
     "Cache Storage byte accounting is partial when response content-length headers are absent.",
-    "Quota/private-mode behavior and browser-killed IndexedDB transaction recovery remain external acceptance gates despite deterministic boundary coverage."
+    "Quota/private-mode behavior and browser-killed IndexedDB transaction recovery remain external acceptance gates despite deterministic boundary coverage.",
+    "Authenticated sync currently has no persistent key store, network transport, enrollment service, encrypted outbox, rotation/recovery implementation or independent security review; the crypto contract explicitly reports these boundaries."
   ],
   "external_requirements": [
     "Authorized Chromium-family browser with genuine WebGPU adapter/device and DevTools/network export (already satisfied only by preserved external runs).",
@@ -336,7 +347,11 @@
     "Authorized visual-capable analyzer/provider for genuine image understanding.",
     "Private/incognito and controlled quota test environments plus a browser-termination/interrupted-write run.",
     "Sustained battery and thermal instrumentation or a documented device method.",
-    "Configured remote provider only if the remote-provider rows are to be exercised."
+    "Configured remote provider only if the remote-provider rows are to be exercised.",
+    "Reviewed HTTPS/TLS or WSS deployment and server-side device authorization/receipt relay.",
+    "Browser IndexedDB support for non-extractable CryptoKey persistence with quota/private-mode recovery evidence.",
+    "Independent cryptographic/protocol/security review before any remote sync endpoint is enabled.",
+    "Named browser/device interoperability and secure-context acceptance for Web Crypto primitives."
   ],
   "evidence_references": [
     "PHASE3_5_AUDIT.md",
@@ -367,10 +382,18 @@
     "docs/PHASE4A_VERIFICATION.md",
     "docs/real-webllm-evidence/47773449283/evidence.json",
     "docs/real-webllm-evidence/47773449283/final.png",
-    "docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md"
+    "docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md",
+    "src/core/secure-sync.js",
+    "tests/secure-sync.test.mjs",
+    "docs/AUTHENTICATED_TRANSPORT_ADR.md",
+    "docs/END_TO_END_ENCRYPTION_ADR.md",
+    "docs/AUTHENTICATED_SYNC_PROTOCOL.md",
+    "docs/AUTHENTICATED_SYNC_THREAT_MODEL.md",
+    "docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md",
+    "docs/AUTHENTICATED_SYNC_VERIFICATION.md"
   ],
   "secrets_present": false,
-  "next_operation": "Review and separately authorize the next AETHER workstream: authenticated transport and end-to-end encryption design. Preserve the local-only boundary and the active Phase 3.5 external register; do not add a server or external transmission until that review is complete.",
+  "next_operation": "Implement the dedicated non-exportable IndexedDB key-store adapter with redacted diagnostics, restart/revocation/recovery-required fixtures and no private-key serialization; then implement the in-process handshake state machine before any network adapter.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -429,9 +452,9 @@
       "FAILED": 0
     }
   },
-  "engineering_status": "PHASE 3.5/4A COMPLETE; AETHER-ONLY CLEANUP COMPLETE",
+  "engineering_status": "PHASE 3.5/4A COMPLETE; AUTHENTICATED SYNC DESIGN + CRYPTO CONTRACT COMPLETE",
   "external_acceptance_status": "PARTIALLY VERIFIED",
-  "phase35_disposition": "AETHER engineering and repository-solvable acceptance work are complete through Phase 4A; physical-device/provider acceptance remains open. No trading workstream belongs to this repository.",
+  "phase35_disposition": "AETHER engineering and repository-solvable acceptance work are complete through the Phase 4A local milestone and authenticated-sync crypto contract; physical-device/provider acceptance remains open, and production transport/E2EE remains unapproved pending review.",
   "phase4a": {
     "status": "AUTOMATED TESTED",
     "implementation": "src/core/sync.js",
@@ -439,5 +462,20 @@
     "adr": "docs/PHASE4A_SYNC_ADR.md",
     "verification": "docs/PHASE4A_VERIFICATION.md",
     "external_verification": "NOT CLAIMED"
+  },
+  "authenticated_sync": {
+    "status": "DESIGN COMPLETE FOR INTERNAL REVIEW; CRYPTO CONTRACT AUTOMATED TESTED",
+    "implementation": "src/core/secure-sync.js",
+    "fixtures": "tests/secure-sync.test.mjs",
+    "protocol": "docs/AUTHENTICATED_SYNC_PROTOCOL.md",
+    "transport_adr": "docs/AUTHENTICATED_TRANSPORT_ADR.md",
+    "encryption_adr": "docs/END_TO_END_ENCRYPTION_ADR.md",
+    "threat_model": "docs/AUTHENTICATED_SYNC_THREAT_MODEL.md",
+    "implementation_plan": "docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md",
+    "verification": "docs/AUTHENTICATED_SYNC_VERIFICATION.md",
+    "transport_implemented": false,
+    "persistent_key_store_implemented": false,
+    "production_e2ee_claim": false,
+    "external_security_review": "NOT_PERFORMED"
   }
 }

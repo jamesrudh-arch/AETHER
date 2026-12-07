@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 · 2026-12-05 · Authenticated sync design and crypto contract
+
+- Added authenticated transport and end-to-end-encryption ADRs, a normative protocol, threat model, implementation sequence and evidence boundary.
+- Added a pure Web Crypto contract for non-extractable P-256 identity/ephemeral keys, transcript-bound proofs, HKDF-SHA-256 direction separation, AES-256-GCM frames and bounded replay protection.
+- Added negative fixtures for transcript, identity, scope, peer, session, header, authentication and replay failures.
+- Kept transport, persistent key storage, enrollment, rotation/recovery, encrypted outbox, deployment and independent security review explicitly incomplete.
+- Preserved the Phase 4A local conflict state machine and all existing financial/trading separation safeguards.
+
 ## 0.1.0 · 2026-12-05
 
 - Created the first runnable AETHER local runtime from the supplied independent build blueprint.

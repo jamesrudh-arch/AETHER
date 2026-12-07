@@ -12,6 +12,10 @@ The application is an event-driven single-page runtime. `AetherStore` is the loc
 
 Phase 4A adds `src/core/sync.js` as a pure local contract boundary, not a second store or a transport. It validates versioned identities, revisions, tombstones, corrections, conflicts, consent, key lifecycle, operations, exports and migrations. It can only authorize a local merge after explicit configuration, scoped approval, available key lifecycle and enablement; it starts disabled and local-only. `store.js` continues to own runtime state and `persistence.js` continues to own IndexedDB/localStorage/memory fallback, checksummed snapshots and recovery. No server, connector, browser credential, trading, wallet or payment path is present in the Phase 4A module. See `docs/PHASE4A_SYNC_ADR.md` and `docs/PHASE4A_VERIFICATION.md`.
 
+## Authenticated transport and end-to-end encryption design boundary
+
+The next AETHER workstream is documented in `docs/AUTHENTICATED_TRANSPORT_ADR.md`, `docs/END_TO_END_ENCRYPTION_ADR.md`, `docs/AUTHENTICATED_SYNC_PROTOCOL.md`, `docs/AUTHENTICATED_SYNC_THREAT_MODEL.md` and `docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md`. It preserves Phase 4A as the local source of truth and defines an opt-in, device-authenticated transport with transcript-bound Web Crypto sessions, AES-GCM frames, replay protection and explicit reconnect/conflict behavior. `src/core/secure-sync.js` is the first pure cryptographic contract milestone; it has no network, browser-storage or logging capability. No production server, persistent key store, encrypted outbox, deployment security or end-to-end acceptance is claimed.
+
 ## Phase 3.4 evidence boundary
 
 Phase 3.4 treats capability status as an evidence property, not a visual label. The local rules path and the provider/persistence/privacy boundaries are repeatably tested in Node. WebLLM remains an explicit browser/WebGPU load and inference seam; a catalogue entry or mocked stream cannot make it active. The remote path is a same-origin, server-managed gateway; its boundary can be tested locally, but a real upstream response requires separately configured endpoint/model/credential evidence. Browser speech remains browser/vendor-managed when exposed, and its offline behavior is not inferred. Camera capture and image staging are distinct from visual understanding; no analyzer is registered in this tree.
@@ -73,6 +77,14 @@ user / browser sensor event
 - Applies only a direct child of the current revision head. Matching replay is idempotent; stale/concurrent/deletion/correction candidates become explicit conflicts. Tombstones block stale resurrection, corrections preserve superseded history and resolution always records an approved decision.
 - Models interrupted operations and migrations as recoverable states. Export packages are sorted, manifest-checked and key-free; unsupported schema versions fail closed.
 - Is deliberately pure: it does not read or write persistence, open a network transport, discover credentials or execute external side effects. The contract and negative fixtures are in `tests/sync.test.mjs`.
+
+### `src/core/secure-sync.js`
+
+- Provides the first authenticated-sync crypto contract without opening a transport or owning persistence.
+- Uses platform Web Crypto ECDSA P-256 identity keys, ECDH P-256 ephemeral keys, HKDF-SHA-256, AES-256-GCM and SHA-256 fingerprints/transcript hashes; private keys are generated non-extractable and only public SPKI is serialized.
+- Creates and verifies role/session/transcript-bound handshake proofs, derives separate client-to-server and server-to-client session material, authenticates the canonical frame header and enforces sequence-derived nonce/replay behavior.
+- Rejects wrong peers, sessions, directions, scopes, schemas and altered headers before releasing plaintext; failed authentication does not consume replay state.
+- Does not implement network transport, TLS deployment, server enrollment/authorization, IndexedDB key storage, outbox integration, rotation/recovery or production E2EE acceptance. Its fixtures are in `tests/secure-sync.test.mjs`.
 
 ### `src/core/memory.js`
 

@@ -6,12 +6,17 @@ Phase 3.5 matrix: [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATR
 External register: [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md)
 Execution ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
 Cleanup audit: [`AETHER_CONTAMINATION_REMOVAL_REPORT.md`](AETHER_CONTAMINATION_REMOVAL_REPORT.md)
+Authenticated transport ADR: [`AUTHENTICATED_TRANSPORT_ADR.md`](AUTHENTICATED_TRANSPORT_ADR.md)
+E2EE ADR: [`END_TO_END_ENCRYPTION_ADR.md`](END_TO_END_ENCRYPTION_ADR.md)
+Threat model: [`AUTHENTICATED_SYNC_THREAT_MODEL.md`](AUTHENTICATED_SYNC_THREAT_MODEL.md)
 
 ## Decision
 
 **Phase 3.5 engineering implementation is complete.** The restart-recovery harness repair is committed, local gates pass, and repaired push run `47707574234` plus latest push run `47773449283` passed; matching PR run `47773457531` for implementation head `f26443b` also passed. **Full external acceptance is not complete**; PR #1 remains open and unmerged against `main`; the substantive cleanup is complete at `c15e1f5`, with final execution-ledger metadata at `02afcb5`. Historical browser workflow metadata is retained for provenance only, and the device/provider gates remain external.
 
 **Phase 4A local-only synchronization implementation is now complete for repository-solvable contract work.** The versioned schema/state-machine module is implemented in `src/core/sync.js`, deterministic behavior and negative fixtures are in `tests/sync.test.mjs`, and the ADR/verification record are `docs/PHASE4A_SYNC_ADR.md` and `docs/PHASE4A_VERIFICATION.md`. This does not claim a server, authenticated remote sync, end-to-end encryption, physical-device behavior or external-provider verification.
+
+**The authenticated transport/E2EE design milestone is now documented, and its first pure cryptographic contract is implemented.** `src/core/secure-sync.js` uses established Web Crypto primitives for non-extractable P-256 identity/ephemeral keys, transcript proofs, HKDF-SHA-256 directional keys, AES-256-GCM frames and bounded replay protection. This remains repository-local evidence: no network endpoint, persistent key store, encrypted outbox, deployment security or production E2EE acceptance is claimed.
 
 This distinction is intentional:
 
@@ -84,7 +89,7 @@ Phase 4 engineering can begin when all of the following are true:
 
 The first Phase 4 task is complete: the local-only schema and deterministic conflict state machine were implemented and tested without a server, connector, trading adapter or credential path. The existing Phase 3.5 external register remains active and no external row was reclassified. The repaired desktop rerun remains preserved at `docs/real-webllm-evidence/47707574234/`; it is confirmation of the desktop gate, not a reason to reopen Phase 3.5 engineering.
 
-The next Phase 4 workstream requires a separate reviewed decision before implementation: authenticated transport and end-to-end encryption. It remains intentionally out of scope here until its threat model, key-management approach, server retention/deletion contract and external acceptance plan are approved.
+The next Phase 4 workstream is now constrained by the authenticated transport/E2EE design package. A production transport remains intentionally out of scope until its threat model, key-management approach, server retention/deletion contract, independent security review and external acceptance plan are approved. The pure cryptographic contract is not a production transport or E2EE deployment.
 
 ## Carry-forward acceptance obligations
 
