@@ -6,13 +6,13 @@ Requirement inventory: [`AETHER_REQUIREMENTS.json`](AETHER_REQUIREMENTS.json) â€
 Branch: `arena/525782f8-aether`
 Base: `900e1bb`
 Latest verified implementation commit: `48cc282` (Phase 4A local sync contracts and deterministic conflict state machine)
-Latest genuine acceptance evidence commit: `e03589f` (`Record real WebLLM acceptance evidence 47707574234`)
+Latest genuine acceptance evidence commit: `c2f11cf` (`Record real WebLLM acceptance evidence 47773449283`)
 Reviewed Phase 3.5 matrix: `docs/PHASE3_5_REQUIREMENT_MATRIX.json` â€” 408 rows; 50 `VERIFIED`, 222 `PARTIALLY VERIFIED`, 34 `BLOCKED BY EXTERNAL REQUIREMENT`, 102 `NOT TESTED`, 0 `FAILED`.
 External handoff: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`.
 External register: `docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`.
 Phase 4 handoff: `docs/PHASE4_READINESS.md`.
 Phase 4A ADR: `docs/PHASE4A_SYNC_ADR.md`; verification: `docs/PHASE4A_VERIFICATION.md`.
-PR: #1 open, merge state `UNKNOWN` on the current skip-CI handoff head, against `main`
+PR: #1 open, merge state `UNSTABLE` on the current evidence head `c2f11cf`, against `main`; current check rollup is empty
 
 ## Current state
 
@@ -28,9 +28,9 @@ Phase 4A local-only synchronization contract work is **AUTOMATED TESTED** and re
 - Agency permission, schema, approval, duplicate, timeout, cancellation and recovery boundaries: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
 - Local static/gateway smoke behavior: **REAL RUNTIME VERIFIED**
 - WebLLM catalogue and prerequisite probe: **AUTOMATED TESTED + REAL RUNTIME VERIFIED**
-- Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104`, `47668336301`, `47669683747` and repaired rerun `47707574234`
-- Latest GitHub Actions result: push run `47707574234` **PASS** and committed evidence at `e03589f`; the matching PR run `47707578302` **PASS**. The latest PR-triggered run `47708548336` is `action_required` with no browser job; at the current skip-CI handoff head, PR #1 remains open, its check rollup is empty and GitHub reports merge state `UNKNOWN`; the last non-skip handoff head reported `CLEAN`.
-- Restart recovery: **REAL RUNTIME VERIFIED** in `47707574234` after the harness waited for durable `task.started`, checked persisted `running`/`verifying` state, reloaded, and observed `task.recovery_required`.
+- Genuine WebLLM inference: **REAL RUNTIME VERIFIED** in runs `47662375223`, `47667391104`, `47668336301`, `47669683747`, repaired rerun `47707574234` and latest push run `47773449283`
+- Latest GitHub Actions result: push run `47773449283` **PASS** and committed evidence at `c2f11cf`; the earlier matching PR run `47707578302` **PASS** and repaired push run `47707574234` **PASS** remain preserved. The latest PR-triggered run `47708548336` is `action_required` with no browser job; after the evidence commit PR #1 remains open with GitHub merge state `UNSTABLE` and an empty current check rollup.
+- Restart recovery: **REAL RUNTIME VERIFIED** in `47707574234` and `47773449283` after the harness waited for durable `task.started`, checked persisted `running`/`verifying` state, reloaded, and observed `task.recovery_required`.
 - Browser task/model reload persistence: **REAL RUNTIME VERIFIED** for the exercised desktop single-tab and two-tab paths
 - Controlled load-failure recovery: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301`, `47669683747` and `47707574234`
 - Eight-turn bounded continuity: **REAL RUNTIME VERIFIED** in runs `47667391104`, `47668336301`, `47669683747` and `47707574234`
@@ -44,7 +44,7 @@ Phase 4A local-only synchronization contract work is **AUTOMATED TESTED** and re
 
 Phase 3.5 engineering implementation is complete after the browser restart-recovery harness repair; full external acceptance remains open. The current implementation pass closes repository-solvable boundary gaps without converting unavailable external evidence into a pass. IndexedDB now retains a checksummed current and previous snapshot, recovers and repairs a corrupt current record, classifies quota/permission/transaction/connection failures, and exposes storage usage/quota/persisted-state telemetry. WebLLM reports Cache Storage accounting where exposed and explicitly reports when catalogue artifact digests are absent. Agency proposals carry stable idempotency keys. Browser sensors expose microphone mute, speech volume, front/rear camera switching, page-visibility/pagehide cleanup and explicit lifecycle events. The PWA manifest/shell has explicit scope/start URL/iOS metadata, and the avatar has a low-resource mode while documenting that browser speech exposes no visemes.
 
-The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), the actionable register is [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md), the Phase 4 handoff is [`PHASE4_READINESS.md`](PHASE4_READINESS.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for this pass is 124 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit. The repaired genuine desktop route is now confirmed by push run `47707574234`; physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
+The external handoff is [`PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md), the actionable register is [`PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md`](PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md), the Phase 4 handoff is [`PHASE4_READINESS.md`](PHASE4_READINESS.md), and the row ledger is [`PHASE3_5_REQUIREMENT_MATRIX.json`](PHASE3_5_REQUIREMENT_MATRIX.json). Automated evidence for this pass is 124 tests, syntax/check/build/requirements/package gates and a zero high-severity production audit. The latest repaired genuine desktop route is confirmed by push run `47773449283` with evidence commit `c2f11cf`; physical iPhone/Safari, real interactive voice/camera, visual-analyzer, private/quota/termination, sustained battery/thermal and configured remote-provider gates remain open.
 
 The Phase 4A local-only sync ADR and conflict-state-machine fixture set is complete. The next independent Phase 4 workstream is a separately reviewed authenticated transport/end-to-end-encryption design; no server, connector, credential, trading or payment path was added here. The external register remains active.
 

@@ -8,7 +8,7 @@ Execution ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
 
 ## Decision
 
-**Phase 3.5 engineering implementation is complete.** The restart-recovery harness repair is committed, local gates pass, and repaired push run `47707574234` plus matching PR browser run `47707578302` passed. **Full external acceptance is not complete**; PR #1 remains open with GitHub merge state `UNKNOWN` and an empty check rollup at the current skip-CI handoff head; the last non-skip handoff head reported `CLEAN`. Later PR-triggered run `47708548336` is `action_required` with no browser job and the device/provider gates remain external.
+**Phase 3.5 engineering implementation is complete.** The restart-recovery harness repair is committed, local gates pass, and repaired push run `47707574234` plus latest push run `47773449283` passed; matching PR browser run `47707578302` also passed. **Full external acceptance is not complete**; PR #1 remains open with GitHub merge state `UNSTABLE` and an empty current check rollup on evidence head `c2f11cf`; the historical PR-triggered run `47708548336` is `action_required` with no browser job and the device/provider gates remain external.
 
 **Phase 4A local-only synchronization implementation is now complete for repository-solvable contract work.** The versioned schema/state-machine module is implemented in `src/core/sync.js`, deterministic behavior and negative fixtures are in `tests/sync.test.mjs`, and the ADR/verification record are `docs/PHASE4A_SYNC_ADR.md` and `docs/PHASE4A_VERIFICATION.md`. This does not claim a server, authenticated remote sync, end-to-end encryption, physical-device behavior or external-provider verification.
 
