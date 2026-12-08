@@ -3,8 +3,8 @@
 - **Decision date:** 5 December 2026 UTC
 - **Branch:** `arena/525782f8-aether`
 - **Starting remote HEAD:** `2cb3429829c8a84a17f9e6957cc739b958813b76`
-- **Last implementation commit:** `33b611faa2dc68cebf6b66132943947be1026208`
-- **Latest genuine browser evidence:** run `47964246117`, persisted at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/`
+- **Last implementation commit:** `4c891b73be612cefe878a78d82b4df9e6bd2d295`
+- **Latest genuine browser evidence:** run `47964985424`, persisted at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/`
 - **Pull request:** #1 — open and unmerged
 - **Decision:** **M4 NOT ACCEPTED**
 - **Merge decision:** **Do not merge PR #1**
@@ -24,7 +24,7 @@ The environment has Playwright `1.65.2` and can reach `registry.npmjs.org`. That
 
 **Exact infrastructure dependency:** either provide the matching Playwright Chromium `1255` cache at `/home/user/.cache/ms-playwright/chromium-1255` with its required companion artifacts, or authorize access to `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` in an approved environment. The detailed recorded assessment is in `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json` and `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md`.
 
-The local preflight remains a historical infrastructure record, but an authorized GitHub Actions route subsequently executed genuine Playwright Chromium. Run `47964246117` used the exact committed harness at `33b611faa2dc68cebf6b66132943947be1026208`, Chromium `159.0.8154.6`, origin `http://127.0.0.1:4173`, and persisted checksummed raw artifacts. B1 and B5 passed the recorded harness rules; B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED. No fake browser API, fake IndexedDB, Node-only Web Crypto, device emulation or artificial storage clearing was promoted to acceptance evidence.
+The local preflight remains a historical infrastructure record, but an authorized GitHub Actions route subsequently executed genuine Playwright Chromium. Run `47964985424` used the exact committed harness at `4c891b73be612cefe878a78d82b4df9e6bd2d295`, Chromium `159.0.8154.6`, origin `http://127.0.0.1:4173`, and persisted checksummed raw artifacts. B1 and B5 passed the recorded harness rules; B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED. No fake browser API, fake IndexedDB, Node-only Web Crypto, device emulation or artificial storage clearing was promoted to acceptance evidence.
 
 ## 2. Physical iOS/Safari determination
 
@@ -86,7 +86,7 @@ No reviewer is assigned. No independent report, signature, approval or finding d
 | M4-22 | Browser private-mode, native quota, termination and named-device persistence | BLOCKED | Real browser runtime, native quota/eviction environment and named physical iOS access are unavailable. |
 | M4-23 | Hardware-backed protection and independent security review | UNVERIFIED | Hardware is explicitly unclaimed; independent C1-C4 review has not been performed. |
 | M4-24 | Production end-to-end encryption claim | UNVERIFIED | Not claimed and not authorized by M4. |
-| B1 | Durable keys/ciphertext survive supported-browser reload/restart | PASS | Genuine Chromium `159.0.8154.6` persistent-profile evidence at run `47964246117` recovered encrypted data across reload and context restart; no plaintext sentinel was stored. |
+| B1 | Durable keys/ciphertext survive supported-browser reload/restart | PASS | Genuine Chromium `159.0.8154.6` persistent-profile evidence at run `47964985424` recovered encrypted data across reload and context restart; no plaintext sentinel was stored. |
 | B2 | Private/incognito behavior fails honestly without ordinary-storage fallback | UNVERIFIED | Genuine Chromium observation exists, but owner policy must classify private-profile success/ephemeral lifetime or explicit rejection. |
 | B3 | Native browser quota exhaustion has no plaintext/false-durability failure | UNVERIFIED | Genuine Chromium pressure attempt exists, but browser-confirmed native `QuotaExceededError` was not observed. |
 | B4 | Browser/OS eviction is detected rather than treated as durable success | BLOCKED | Attributable platform eviction event and pre/post storage evidence are still required; clearing storage is not sufficient. |

@@ -26,6 +26,6 @@ Append-only chronological summary. Raw commands and detailed evidence remain in 
 ## 2026-12-05 — genuine remote M4 evidence and B5 harness repair
 
 - **Action:** Repaired per-case evidence persistence and deterministic post-persist interruption handling in `scripts/m4-browser-acceptance.mjs`; corrected newline serialization and forced inclusion of the ignored server log in checksummed remote evidence.
-- **Verification:** Targeted `tests/encrypted-outbox.test.mjs` passed 11/11 and `node --check scripts/m4-browser-acceptance.mjs` passed. GitHub Actions run `47964246117` used real Playwright Chromium `159.0.8154.6` against the committed server and persisted validated raw evidence at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/`.
+- **Verification:** Targeted `tests/encrypted-outbox.test.mjs` passed 11/11 and `node --check scripts/m4-browser-acceptance.mjs` passed. GitHub Actions run `47964985424` used real Playwright Chromium `159.0.8154.6` against the committed server, captured runner metadata and persisted validated raw evidence at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/`.
 - **Disposition:** B1 PASS; B5 PASS within the deterministic harness boundary; B2/B3 UNVERIFIED; B4/B6 BLOCKED. M4 remains NOT ACCEPTED; C1-C4 remain UNVERIFIED; no hardware-backed, production-E2EE or M5/M6 claim was added.
 - **Continuity:** Updated the closure report, browser evidence index, traceability, execution state and handoff records; snapshot/check must be rerun after the final control-record commit.

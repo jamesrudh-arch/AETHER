@@ -104,11 +104,11 @@
     "exactResolution": "Provide the matching Playwright Chromium 1255 browser cache at /home/user/.cache/ms-playwright/chromium-1255 (and required companion artifacts), or authorize access to the exact Playwright download hosts in the approved environment."
   },
   "latestRemoteEvidence": {
-    "runId": "m4-browser-gha-47964246117",
-    "workflowRun": 47964246117,
-    "commit": "33b611faa2dc68cebf6b66132943947be1026208",
-    "evidencePath": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json",
-    "evidenceSha256": "bbbca0ca88e46e34e71bbc8db16afb69333d614bfc3855e29031af4beccfa05d",
+    "runId": "m4-browser-gha-47964985424",
+    "workflowRun": 47964985424,
+    "commit": "4c891b73be612cefe878a78d82b4df9e6bd2d295",
+    "evidencePath": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/evidence.json",
+    "evidenceSha256": "8fc69f36b0d0408f3733aa100d7322628996b6bf2115832c84eb9b70fd4ed3f0",
     "runtime": "GitHub Actions ubuntu-latest with Playwright Chromium 159.0.8154.6",
     "origin": "http://127.0.0.1:4173",
     "cases": {

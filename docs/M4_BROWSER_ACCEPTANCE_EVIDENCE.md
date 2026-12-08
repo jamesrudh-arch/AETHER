@@ -2,11 +2,11 @@
 
 - **Evidence status:** Genuine remote Chromium evidence recorded; M4 remains NOT ACCEPTED
 - **Local preflight date:** 5 December 2026 UTC
-- **Latest genuine implementation commit under test:** `33b611faa2dc68cebf6b66132943947be1026208`
+- **Latest genuine implementation commit under test:** `4c891b73be612cefe878a78d82b4df9e6bd2d295`
 - **Harness:** [`../scripts/m4-browser-acceptance.mjs`](../scripts/m4-browser-acceptance.mjs)
 - **Historical preflight artifact:** [`M4_BROWSER_ACCEPTANCE_EVIDENCE.json`](M4_BROWSER_ACCEPTANCE_EVIDENCE.json)
-- **Latest remote evidence:** [`47964246117/evidence.json`](M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json)
-- **Latest workflow run:** `47964246117` on GitHub Actions `ubuntu-latest`
+- **Latest remote evidence:** [`47964985424/evidence.json`](M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/evidence.json)
+- **Latest workflow run:** `47964985424` on GitHub Actions `ubuntu-latest`
 - **Requested origin:** `http://127.0.0.1:4173`
 
 ## Actual preflight result
@@ -49,7 +49,7 @@ A one-time capability assessment was performed on 5 December 2026 against eviden
 
 **Exact dependency:** provide the matching Playwright Chromium 1255 cache at `/home/user/.cache/ms-playwright/chromium-1255` and companion artifacts, or authorize `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` in the approved environment. This is an infrastructure blocker, not a browser acceptance result.
 
-An authorized external execution route is available as `.github/workflows/m4-browser-acceptance.yml`. It installs the pinned real Chromium runtime on an Ubuntu GitHub runner, starts the committed AETHER server, executes the existing B1/B2/B3/B5 harness cases and persists raw evidence. Run `47964246117` was inspected and bound to commit `33b611faa2dc68cebf6b66132943947be1026208`; its checksums validate all persisted artifacts.
+An authorized external execution route is available as `.github/workflows/m4-browser-acceptance.yml`. It installs the pinned real Chromium runtime on an Ubuntu GitHub runner, starts the committed AETHER server, executes the existing B1/B2/B3/B5 harness cases and persists raw evidence. Run `47964985424` was inspected and bound to commit `4c891b73be612cefe878a78d82b4df9e6bd2d295`; its checksums validate all persisted artifacts.
 
 ## Physical iOS availability
 
