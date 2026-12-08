@@ -10,7 +10,7 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { chromium, firefox, webkit } from 'playwright';
@@ -229,13 +229,17 @@ function filesystemSnapshot(path) {
 function allocateOsPressure(path, before) {
   const configuredCap = Number(process.env.M4_EVICTION_MAX_PRESSURE_BYTES || 240 * 1024 * 1024);
   const reserveBytes = Number(process.env.M4_EVICTION_RESERVE_BYTES || 16 * 1024 * 1024);
+  const targetFreeBytes = Number(process.env.M4_EVICTION_TARGET_FREE_BYTES || 0);
   const availableBytes = Number(before?.availableBytes || 0);
-  const targetBytes = Math.min(configuredCap, Math.max(0, availableBytes - reserveBytes));
+  const pressureBudget = targetFreeBytes > 0
+    ? Math.max(0, availableBytes - targetFreeBytes)
+    : Math.max(0, availableBytes - reserveBytes);
+  const targetBytes = Math.min(configuredCap, pressureBudget);
   if (!before?.ok || targetBytes < 1024 * 1024) {
-    return { ok: false, path, targetBytes, reserveBytes, method: null, before, error: 'controlled filesystem pressure could not reserve a safe allocation' };
+    return { ok: false, path, targetBytes, reserveBytes, targetFreeBytes, method: null, before, error: 'controlled filesystem pressure could not reserve a safe allocation' };
   }
   const fallocate = spawnSync('fallocate', ['-l', String(targetBytes), path], { encoding: 'utf8' });
-  if (fallocate.status === 0) return { ok: true, path, targetBytes, reserveBytes, method: 'fallocate', stderr: String(fallocate.stderr || '') };
+  if (fallocate.status === 0) return { ok: true, path, targetBytes, reserveBytes, targetFreeBytes, method: 'fallocate', stderr: String(fallocate.stderr || '') };
   const count = Math.floor(targetBytes / (1024 * 1024));
   const dd = spawnSync('dd', ['if=/dev/zero', `of=${path}`, 'bs=1M', `count=${count}`, 'conv=fsync'], { encoding: 'utf8' });
   return {
@@ -243,10 +247,52 @@ function allocateOsPressure(path, before) {
     path,
     targetBytes: count * 1024 * 1024,
     reserveBytes,
+    targetFreeBytes,
     method: 'dd-zero-fill',
     stderr: String(dd.stderr || fallocate.stderr || ''),
     error: dd.status === 0 ? null : `fallocate exited ${fallocate.status}; dd exited ${dd.status}`
   };
+}
+
+async function readOptionalFile(path) {
+  try {
+    return await readFile(path, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function classifyEvictionDiagnostic(logText, origin) {
+  const text = String(logText || '');
+  const excerpts = text.match(/[^\n]*(?:evict|eviction|storage pressure|quota manager|quota-manager)[^\n]*/giu) || [];
+  const originMentioned = excerpts.some((line) => line.includes(origin));
+  const attributable = excerpts.some((line) => /evict|eviction/iu.test(line) && /origin|storage|quota|pressure/iu.test(line));
+  return {
+    available: logText !== null,
+    bytes: Buffer.byteLength(text),
+    origin,
+    attributable,
+    originMentioned,
+    excerpts: excerpts.slice(-40)
+  };
+}
+
+async function cdpUsageAndQuota(session, origin) {
+  if (!session) return { available: false, reason: 'CDP session unavailable for requested browser' };
+  try {
+    return { available: true, ...(await session.send('Storage.getUsageAndQuota', { origin })) };
+  } catch (error) {
+    return { available: false, error: String(error?.message || error) };
+  }
+}
+
+async function pageStorageSnapshot(page) {
+  return page.evaluate(async () => {
+    const estimate = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
+    let persisted = null;
+    try { persisted = navigator.storage?.persisted ? await navigator.storage.persisted() : null; } catch { /* optional API */ }
+    return { estimate, persisted };
+  });
 }
 
 async function inspectOutboxWithoutKey(page, names) {
@@ -474,60 +520,121 @@ async function runB4(launcher) {
       reason: 'No controlled native filesystem profile was supplied for an attributable browser/OS eviction trigger; storage clearing is not substituted.'
     };
   }
-  const context = await launcher.launchPersistentContext(evictionProfile, { headless });
-  const browserVersion = context.browser()?.version() || null;
-  const names = namesFor('b4');
-  const pressurePath = join(evictionProfile, '.m4-browser-os-pressure.bin');
+  const pressurePath = process.env.M4_EVICTION_PRESSURE_PATH || join(evictionProfile, '.m4-browser-os-pressure.bin');
+  const browserLogPath = process.env.M4_EVICTION_BROWSER_LOG || join(evictionProfile, 'chrome-debug.log');
+  const launchOptions = { headless };
+  if (requestedBrowser === 'chromium') {
+    launchOptions.args = [
+      '--enable-logging=stderr',
+      '--v=1',
+      `--log-file=${browserLogPath}`
+    ];
+  }
+  let context = null;
+  let recoveryContext = null;
+  let browserVersion = null;
   try {
+    context = await launcher.launchPersistentContext(evictionProfile, launchOptions);
+    browserVersion = context.browser()?.version() || null;
+    const names = namesFor('b4');
     const page = await openPage(context);
+    const origin = new URL(BASE_URL).origin;
+    const cdpSession = requestedBrowser === 'chromium' ? await context.newCDPSession(page) : null;
     const created = await createRecord(page, names);
-    const beforeRecord = recordSummary(created.raw);
-    const storageBefore = await page.evaluate(() => navigator.storage?.estimate ? navigator.storage.estimate() : null);
+    const beforeRecord = recordSummary(created.raw || null);
+    const storageBefore = await pageStorageSnapshot(page);
+    const quotaBefore = await cdpUsageAndQuota(cdpSession, origin);
     const filesystemBefore = filesystemSnapshot(evictionProfile);
     const trigger = allocateOsPressure(pressurePath, filesystemBefore);
     const filesystemUnderPressure = filesystemSnapshot(evictionProfile);
-    const storageUnderPressure = await page.evaluate(() => navigator.storage?.estimate ? navigator.storage.estimate() : null);
-    await page.waitForTimeout(5_000);
+    const storageUnderPressure = await pageStorageSnapshot(page);
+    const quotaDuring = await cdpUsageAndQuota(cdpSession, origin);
+    const observationMs = Number(process.env.M4_EVICTION_OBSERVATION_MS || 5_000);
+    await page.waitForTimeout(observationMs);
+    const browserLogDuringPressure = await readOptionalFile(browserLogPath);
+    const quotaAfterPressure = await cdpUsageAndQuota(cdpSession, origin);
     await unlink(pressurePath).catch(() => {});
     const filesystemAfterCleanup = filesystemSnapshot(evictionProfile);
     await page.reload({ waitUntil: 'load' });
-    const after = await inspectOutboxWithoutKey(page, names);
-    const storageAfter = await page.evaluate(() => navigator.storage?.estimate ? navigator.storage.estimate() : null);
-    const afterRecord = after.raw && !after.raw.inspectionError ? recordSummary(after.raw) : null;
-    const recordMissing = after.raw === null && after.result?.code === 'OUTBOX_RECORD_NOT_FOUND';
-    const attributedEviction = trigger.ok && beforeRecord.containsPlaintextSentinel === false && recordMissing;
+    const afterReload = await inspectOutboxWithoutKey(page, names);
+    const storageAfterReload = await pageStorageSnapshot(page);
+    const quotaAfterReload = await cdpUsageAndQuota(cdpSession, origin);
+    const browserLogAfterReload = await readOptionalFile(browserLogPath);
+    const afterReloadRecord = afterReload.raw && !afterReload.raw.inspectionError ? recordSummary(afterReload.raw) : null;
     await context.close();
+    context = null;
+
+    recoveryContext = await launcher.launchPersistentContext(evictionProfile, launchOptions);
+    const recoveryPage = await openPage(recoveryContext);
+    const recoveryCdpSession = requestedBrowser === 'chromium' ? await recoveryContext.newCDPSession(recoveryPage) : null;
+    const afterRestart = await inspectOutboxWithoutKey(recoveryPage, names);
+    const storageAfterRestart = await pageStorageSnapshot(recoveryPage);
+    const quotaAfterRestart = await cdpUsageAndQuota(recoveryCdpSession, origin);
+    const browserLogAfterRestart = await readOptionalFile(browserLogPath);
+    const afterRestartRecord = afterRestart.raw && !afterRestart.raw.inspectionError ? recordSummary(afterRestart.raw) : null;
+    await recoveryContext.close();
+    recoveryContext = null;
+
+    const recordMissing = afterRestart.raw === null && afterRestart.result?.code === 'OUTBOX_RECORD_NOT_FOUND';
+    const diagnosticLogs = [browserLogDuringPressure, browserLogAfterReload, browserLogAfterRestart]
+      .filter((value) => value !== null);
+    const browserDiagnostic = classifyEvictionDiagnostic(diagnosticLogs.length ? diagnosticLogs.join('\n') : null, origin);
+    const attributedEviction = trigger.ok
+      && beforeRecord.state === 'ready'
+      && beforeRecord.hasFrame
+      && beforeRecord.hasAad
+      && beforeRecord.containsPlaintextSentinel === false
+      && recordMissing
+      && browserDiagnostic.attributable
+      && browserDiagnostic.originMentioned;
     return {
       status: attributedEviction ? 'PASS' : 'BLOCKED',
       browser: requestedBrowser,
       browserVersion,
-      profileMode: 'persistent-profile-on-controlled-native-filesystem-pressure',
+      profileMode: 'persistent-profile-on-disk-backed-native-filesystem-pressure',
       trigger: {
         ...trigger,
+        pressurePath,
         filesystemBefore,
         filesystemUnderPressure,
         filesystemAfterCleanup,
         storageBefore,
         storageUnderPressure,
-        storageAfter
+        storageAfterReload,
+        storageAfterRestart,
+        quotaBefore,
+        quotaDuring,
+        quotaAfterPressure,
+        quotaAfterReload,
+        quotaAfterRestart,
+        observationMs,
+        browserLogPath,
+        browserDiagnostic
       },
       beforeRecord,
-      afterRecord,
-      afterObservation: { result: after.result, raw: after.raw, recordMissing },
+      afterRecord: afterRestartRecord,
+      afterObservation: {
+        reload: { result: afterReload.result, raw: afterReload.raw, record: afterReloadRecord },
+        freshContext: { result: afterRestart.result, raw: afterRestart.raw, record: afterRestartRecord },
+        recordMissing
+      },
       reason: attributedEviction
-        ? 'A real persistent Chromium profile lost the previously committed encrypted record after an externally allocated native filesystem-pressure event; no storage API clear/delete was used, and the post-pressure read reported OUTBOX_RECORD_NOT_FOUND.'
-        : 'A controlled native filesystem-pressure attempt ran without a definitive attributable origin eviction; no storage clearing is substituted and B4 remains BLOCKED.'
+        ? 'A real persistent Chromium profile on a disk-backed filesystem lost the previously committed encrypted record after externally allocated native filesystem pressure, with matching browser/OS diagnostics naming the tested origin; no storage API clear/delete was used, and a fresh browser context reported OUTBOX_RECORD_NOT_FOUND.'
+        : 'A disk-backed native filesystem-pressure attempt ran without a definitive attributable origin eviction and recovery loss; no storage clearing is substituted and B4 remains BLOCKED.'
     };
   } catch (error) {
     try { await unlink(pressurePath); } catch { /* best effort cleanup */ }
-    try { await context.close(); } catch { /* best effort cleanup */ }
+    try { await recoveryContext?.close(); } catch { /* best effort cleanup */ }
+    try { await context?.close(); } catch { /* best effort cleanup */ }
     return {
       status: 'BLOCKED',
       browser: requestedBrowser,
       browserVersion,
-      profileMode: 'persistent-profile-on-controlled-native-filesystem-pressure',
+      profileMode: 'persistent-profile-on-disk-backed-native-filesystem-pressure',
+      pressurePath,
+      browserLogPath,
       error: String(error?.message || error),
-      reason: 'The controlled browser/OS pressure attempt did not produce attributable eviction evidence; storage clearing is not substituted.'
+      reason: 'The disk-backed browser/OS pressure attempt did not produce attributable eviction evidence; storage clearing is not substituted.'
     };
   }
 }
