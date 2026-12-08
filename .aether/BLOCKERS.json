@@ -31,14 +31,15 @@
         "B2"
       ],
       "category": "WAITING_ON_OWNER_DECISION",
-      "observed": "Real Chromium observed private-profile behavior, but the owner has not classified ephemeral success/lifetime as accepted or rejected policy.",
-      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json",
-      "impact": "B2 cannot become PASS without the explicit private-mode policy decision.",
+      "observed": "Real Chromium recorded OUTBOX_RECORD_READY in a non-persistent private context, empty local/session storage keys and no ordinary persistence fallback; after context close the new context returned OUTBOX_RECORD_NOT_FOUND. The owner has not classified this behavior as accepted ephemeral-only use or unsupported durable use.",
+      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/m4-B2.json",
+      "impact": "B2 cannot become PASS without an owner decision and an honest private-mode product policy.",
       "alternatives_attempted": [
-        "genuine Chromium private-context observation"
+        "genuine Chromium private-context observation",
+        "explicit no-fallback diagnostics"
       ],
-      "next_action": "Record the owner policy decision against the exact B2 observation; do not infer acceptance.",
-      "owner": "Project owner"
+      "next_action": "Complete the B2 decision form in docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md: persistent profiles only for durable M4 acceptance is recommended; private profiles must be explicitly ephemeral-only or rejected, never fall back to plaintext/ordinary persistence, and must surface non-durability honestly.",
+      "owner": "Project owner (named person not provided)"
     },
     {
       "id": "B3-NATIVE-QUOTA",
@@ -65,15 +66,16 @@
         "B4"
       ],
       "category": "WAITING_ON_ENVIRONMENT",
-      "observed": "Run 47968405390 allocated native filesystem pressure on a separate 256 MiB tmpfs persistent Chromium profile and captured pre/under/post filesystem and storage evidence, but the encrypted record survived; no attributable browser/OS eviction event was supplied and scripted storage clearing is not accepted.",
-      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json",
-      "impact": "B4 cannot be accepted.",
+      "observed": "Run 47968405390 allocated native filesystem pressure on a separate 256 MiB tmpfs persistent Chromium profile and captured pre/under/post filesystem and storage evidence, but the encrypted record survived; no attributable browser quota-manager/OS eviction event was supplied and scripted storage clearing is not accepted.",
+      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/m4-B4.json",
+      "impact": "B4 cannot be accepted from arbitrary filesystem pressure or a record-missing observation without attribution.",
       "alternatives_attempted": [
         "genuine Chromium run recorded the limitation without substituting storage clearing",
-        "externally allocated native filesystem-pressure trigger on a separate persistent profile"
+        "externally allocated native filesystem-pressure trigger on a separate persistent profile",
+        "CDP/web storage observability and browser-diagnostic procedure prepared"
       ],
-      "next_action": "Provide an attributable browser/OS eviction trigger that actually removes the origin data and capture pre/post storage evidence.",
-      "owner": "Environment owner"
+      "next_action": "Browser/OS acceptance environment owner must authorize the materially different disk-backed Linux Chromium procedure in docs/M4_B4_EVICTION_ANALYSIS.md, capture Storage.getUsageAndQuota plus browser diagnostics, and execute it once; no old tmpfs retry or storage clear.",
+      "owner": "Browser/OS acceptance environment owner (named person not provided)"
     },
     {
       "id": "ENV-PHYSICAL-IOS",
@@ -83,15 +85,16 @@
         "M4-22"
       ],
       "category": "WAITING_ON_ENVIRONMENT",
-      "observed": "No adb, xcrun, ios-deploy, simulator or named physical iPhone is available.",
-      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json",
-      "impact": "Named-device Safari/PWA evidence cannot be produced.",
+      "observed": "No adb, xcrun, ios-deploy, simulator or named physical iPhone is available. The required iPhone 13 mini and iPhone 16 manifests, captures and hashes do not exist.",
+      "evidence": "docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md",
+      "impact": "Named-device Safari/PWA evidence cannot be produced or accepted.",
       "alternatives_attempted": [
         "local device-tool inventory",
-        "desktop Chromium evidence (insufficient for named iOS coverage)"
+        "desktop Chromium evidence (insufficient for named iOS coverage)",
+        "complete physical-device procedure and capture/hash checklist"
       ],
-      "next_action": "Provide an authorized physical iOS/Safari/PWA test environment and capture the required manifest.",
-      "owner": "Device-acceptance owner"
+      "next_action": "Physical-device acceptance owner must assign AETHER-M4-B6-IPHONE13MINI-01 and AETHER-M4-B6-IPHONE16-01 (or record an approved narrower scope), provide iOS/Safari/WebKit builds and execute the signed procedure.",
+      "owner": "Physical-device acceptance owner (named person not provided)"
     },
     {
       "id": "REVIEW-C1-C4",
@@ -103,12 +106,15 @@
         "C4"
       ],
       "category": "WAITING_ON_INDEPENDENT_REVIEW",
-      "observed": "No independent reviewer is appointed and no signed report exists.",
+      "observed": "The exact review target and source/test hashes are prepared, but no named qualified independent reviewer, conflict disclosure, remediation tracker or signed C1-C4 report exists.",
       "evidence": "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
-      "impact": "Cryptographic/protocol acceptance cannot close.",
-      "alternatives_attempted": [],
-      "next_action": "Appoint a qualified independent reviewer, verify hashes, execute C1-C4 and obtain a signed report.",
-      "owner": "Project owner"
+      "impact": "Cryptographic/protocol acceptance cannot close; internal or unsigned review is not acceptance.",
+      "alternatives_attempted": [
+        "exact-commit review package and signed-report template",
+        "requirement-level appointment escalation"
+      ],
+      "next_action": "Project owner must appoint a named reviewer independent of the implementation/acceptance authors; reviewer verifies commit 4b76671a639035fce663cadd86ca8b10a68f741b and hashes, discloses conflicts, signs all C1-C4 sections, and tracks/remediates/retests critical/high findings.",
+      "owner": "Project owner (named person not provided)"
     }
   ]
 }

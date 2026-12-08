@@ -115,7 +115,7 @@
       "reviewer": null
     },
     {
-      "id": "m4-independent-review-package-303a9f4",
+      "id": "m4-independent-review-package-4b76671",
       "requirement_ids": [
         "C1",
         "C2",
@@ -124,14 +124,16 @@
       ],
       "command": null,
       "working_directory": ".",
-      "commit": "303a9f4f42e36038da7699c555a5e96bcdd0ec0c",
+      "commit": "4b76671a639035fce663cadd86ca8b10a68f741b",
       "created_at": "2026-12-05",
       "environment": {
-        "evidence_level": "package-prepared; independent execution absent"
+        "evidence_level": "package-prepared; independent execution absent",
+        "review_target": "4b76671a639035fce663cadd86ca8b10a68f741b",
+        "reviewer": "not assigned"
       },
       "exit_status": null,
       "result": "UNVERIFIED",
-      "summary": "Exact-commit review package and hash list prepared; no independent reviewer or signed report exists.",
+      "summary": "Exact review-target source/test hash set, independence requirements and signed-report format prepared; no named independent reviewer, conflict disclosure or signed report exists.",
       "evidence_path": "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
       "evidence_sha256": null,
       "reviewer": null
