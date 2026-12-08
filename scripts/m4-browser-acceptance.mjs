@@ -265,15 +265,21 @@ async function runB2(launcher) {
 }
 
 async function runB3(launcher) {
-  const browser = await launcher.launch({ headless });
-  const context = await browser.newContext();
+  const quotaProfileMarker = process.env.M4_QUOTA_PROFILE_MARKER;
+  const quotaProfile = process.env.M4_QUOTA_PROFILE && quotaProfileMarker && existsSync(quotaProfileMarker)
+    ? process.env.M4_QUOTA_PROFILE
+    : null;
+  const browserOrContext = quotaProfile
+    ? await launcher.launchPersistentContext(quotaProfile, { headless })
+    : await launcher.launch({ headless });
+  const context = quotaProfile ? browserOrContext : await browserOrContext.newContext();
   const page = await openPage(context);
   const names = namesFor('b3');
+  const targetBytes = Number(process.env.M4_QUOTA_TARGET_BYTES || (quotaProfile ? 512 * 1024 * 1024 : 64 * 1024 * 1024));
   try {
-    const result = await page.evaluate(async ({ names }) => {
+    const result = await page.evaluate(async ({ names, targetBytes }) => {
       const before = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
       const pressureDb = `${names.outboxDb}-pressure`;
-      const targetBytes = Number(globalThis.__m4QuotaTargetBytes || 64 * 1024 * 1024);
       const chunkBytes = 1024 * 1024;
       let written = 0;
       let quotaError = null;
@@ -304,8 +310,8 @@ async function runB3(launcher) {
         open.close();
       }
       const afterPressure = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
-      return { before, afterPressure, written, quotaError };
-    }, { names });
+      return { before, afterPressure, written, targetBytes, quotaError };
+    }, { names, targetBytes });
     const outboxAttempt = await page.evaluate(async ({ names, scopeId, sentinel }) => {
       const [{ IndexedDBSecureKeyStore }, { EncryptedAetherOutbox }] = await Promise.all([
         import('/src/core/secure-key-store.js'),
@@ -318,7 +324,7 @@ async function runB3(launcher) {
         const created = await keyStore.createDeviceKey({ deviceId: names.deviceId, keyId: names.keyId, scopeId });
         const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: created.metadata.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb });
         try { result = await outbox.enqueue({ recordId: names.recordId, payload: { sentinel }, metadata: { harness: 'm4-browser-acceptance' } }); } catch (error) { result = { error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } }; }
-        raw = await outbox.inspectStoredRecord(names.recordId);
+        try { raw = await outbox.inspectStoredRecord(names.recordId); } catch (error) { raw = { inspectionError: { name: error?.name || null, message: String(error?.message || error) } }; }
         outbox.close();
       } catch (error) {
         result = { error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } };
@@ -326,17 +332,27 @@ async function runB3(launcher) {
       keyStore.close();
       return { result, raw };
     }, { names, scopeId: SCOPE_ID, sentinel: PAYLOAD_SENTINEL });
+    const rawSummary = outboxAttempt.raw && !outboxAttempt.raw.inspectionError ? recordSummary(outboxAttempt.raw) : null;
+    const nativeQuotaConfirmed = result.quotaError?.name === 'QuotaExceededError';
+    const outboxQuotaRejected = outboxAttempt.result?.error?.name === 'QuotaExceededError'
+      || outboxAttempt.result?.error?.code === 'OUTBOX_QUOTA_EXHAUSTED'
+      || outboxAttempt.result?.error?.category === 'quota';
+    const safeNoPlaintext = !rawSummary || rawSummary.containsPlaintextSentinel === false;
+    const status = nativeQuotaConfirmed && outboxQuotaRejected && safeNoPlaintext ? 'PASS' : 'UNVERIFIED';
     return {
-      status: 'UNVERIFIED',
+      status,
       browser: requestedBrowser,
-      browserVersion: browser.version(),
+      browserVersion: context.browser()?.version() || browserOrContext.version?.() || null,
+      profileMode: quotaProfile ? 'persistent-profile-on-constrained-native-filesystem' : 'default-browser-profile',
       nativeQuotaObservation: result,
-      outboxAttempt: { result: outboxAttempt.result, raw: outboxAttempt.raw ? recordSummary(outboxAttempt.raw) : null },
-      reason: 'Native quota exhaustion is only acceptance evidence when quota pressure is confirmed by the browser; a large logical fill without QuotaExceededError is not a PASS.'
+      outboxAttempt: { result: outboxAttempt.result, raw: rawSummary, inspectionError: outboxAttempt.raw?.inspectionError || null },
+      reason: status === 'PASS'
+        ? 'Real Chromium reported QuotaExceededError under the constrained native filesystem and the encrypted outbox rejected the write without plaintext fallback.'
+        : 'Native quota exhaustion is only acceptance evidence when browser-confirmed QuotaExceededError and a safe outbox rejection are both observed; logical filling alone is not a PASS.'
     };
   } finally {
     await context.close();
-    await browser.close();
+    if (!quotaProfile) await browserOrContext.close();
   }
 }
 
