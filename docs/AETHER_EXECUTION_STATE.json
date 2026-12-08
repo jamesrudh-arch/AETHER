@@ -23,7 +23,7 @@
   "working_tree": "CANON_IMPLEMENTATION_IN_PROGRESS",
   "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "authenticated-sync-durable-local-outbox-final-closure",
-  "current_task": "Record the disk-backed B4 verification without restarting completed work: preserve bounded B1/B2/B3/B5 PASS, B4 BLOCKED after attributable-event failure, B6 BLOCKED, C1-C4 UNVERIFIED, the hardware non-claim and the M5/M6 boundary.",
+  "current_task": "Advance the three remaining M4 workstreams without restarting completed work: preserve B4 run 48009200106 as BLOCKED, execute the one-time b4-loopback-ext4 route with richer diagnostics when pushed, obtain genuine physical iPhone 13 mini/iPhone 16 B6 bundles, and initiate the independent C1-C4 examination against the exact a593271 implementation manifest.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -69,7 +69,7 @@
     "Implemented M3 in-process authenticated session endpoints in src/core/secure-session.js with strict hello/proof/finished validation, M2 identity/device outcome mapping, explicit authorization callbacks, fresh ephemeral agreement, encrypted finished confirmation, lifecycle/replay ownership, redacted snapshots and 13 adversarial/lifecycle fixtures in tests/secure-session.test.mjs.",
     "Implemented the owner-approved M4 closure in src/core/encrypted-outbox.js: required database-version-2 opening and v1-to-v2 decrypt/re-encrypt migration with atomic completion marker, tombstone/unknown-field handling and fail-closed legacy retention; both-success concurrent deletion semantics; diagnostics for migration/version boundaries; and two closure fixtures while preserving the original 167-test regression baseline.",
     "Built and executed the audit-only M4 browser acceptance harness in scripts/m4-browser-acceptance.mjs; the historical local preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 recorded missing local browser binaries, ADB/xcrun and named physical devices, while the authorized remote run 47968405390 later recorded B1/B3/B5 PASS, B2 UNVERIFIED and B4/B6 BLOCKED without fake-browser substitution.",
-    "Prepared docs/M4_INDEPENDENT_REVIEW_PACKAGE.md with exact review-target source/test hashes for 4b76671a639035fce663cadd86ca8b10a68f741b, C1-C4 review questions, independence requirements and signed-report format; no reviewer approval or signature was invented.",
+    "Prepared docs/M4_INDEPENDENT_REVIEW_PACKAGE.md, docs/M4_INDEPENDENT_REVIEW_MANIFEST.json and scripts/m4-review-package.mjs with exact review-target source/test hashes for a5932715908f658f7619af21f22c65866c87e268, C1-C4 review questions, applicable authentication/enrollment/E2EE/trust-boundary scope, independence requirements and signed-report validation; no reviewer approval or signature was invented.",
     "Prepared docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md, docs/M4_B4_EVICTION_ANALYSIS.md and docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md with requirement-level owner roles, exact missing evidence, execution dependencies, captures, hashes and pass conditions; no external result was invented.",
     "Implemented the owner-authorized persistent-profile-only B2 policy: ephemeral/private and unknown durability modes fail closed before key/record persistence with OUTBOX_DURABILITY_UNAVAILABLE and no plaintext/ordinary-storage fallback; focused tests passed and genuine Chromium run 47996905042 recorded B2 PASS.",
     "Reconciled evidence identity: run 47968405390 remains bound to tested runtime/harness commit 8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0 because the range through closure-control commit 4b76671a639035fce663cadd86ca8b10a68f741b changed no runtime or browser-harness path.",
@@ -77,7 +77,10 @@
     "Recorded the consolidated M4 final acceptance closure in docs/M4_FINAL_ACCEPTANCE_CLOSURE.md: M4 remains not accepted, PR #1 remains open/unmerged, B1/B2/B3/B5 are bounded PASS within the recorded Chromium/policy boundary, B4/B6 are BLOCKED and C1-C4 remain UNVERIFIED.",
     "Implemented a consent-gated remote vision path: bounded image data URLs, no arbitrary remote image URLs, multimodal server request validation, result provenance and UI rendering; real visual inference remains unverified until a configured vision-capable endpoint is exercised.",
     "Implemented the Canon persistent continuity projection under .aether/ with requirement normalization, artifact registry, verification index, blocker register, decisions, execution log, handoff and scripts/aether-continuity.mjs validation.",
-    "Executed genuine disk-backed B4 run 48009200106 at tested commit 950da4561b847f61c50146a91efe930c39f82e2e on ext4 /dev/nvme0n1p1; captured browser/filesystem/web/CDP evidence and fresh-context recovery, observed record survival with no attributable browser diagnostic, and persisted BLOCKED evidence at commit 529d937a20e148e083f65207fed7c9a571a6af24."
+    "Executed genuine disk-backed B4 run 48009200106 at tested commit 950da4561b847f61c50146a91efe930c39f82e2e on ext4 /dev/nvme0n1p1; captured browser/filesystem/web/CDP evidence and fresh-context recovery, observed record survival with no attributable browser diagnostic, and persisted BLOCKED evidence at commit 529d937a20e148e083f65207fed7c9a571a6af24.",
+    "Implemented a materially different B4 loopback-ext4 verification route with a real-disk-backed small ext4 volume, near-low-free-space pressure floor, same-mount verification, Chromium stderr/vmodule capture and CDP storage trace capture; no new B4 result is claimed until the route executes.",
+    "Added scripts/m4-b6-evidence.mjs and docs/M4_B6_EVIDENCE_SCHEMA.json to validate exact-commit, named-device, Safari/PWA, offline-reconnection, capture-hash and operator-signature requirements without manufacturing physical-device evidence.",
+    "Added docs/M4_INDEPENDENT_REVIEW_MANIFEST.json and scripts/m4-review-package.mjs to bind C1-C4 to implementation commit a5932715908f658f7619af21f22c65866c87e268, exact SHA-256 artifacts, applicable authentication/enrollment/E2EE/trust boundaries and signed-report validation; no independent result is claimed."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -379,7 +382,8 @@
         "local browser installation remains blocked by authorized network policy",
         "aggregate genuine Chromium run 47996905042 records B1/B2/B3/B5 PASS and B4/B6 BLOCKED",
         "disk-backed B4 run 48009200106 at tested commit 950da4561b847f61c50146a91efe930c39f82e2e used ext4 and captured web/CDP/filesystem/fresh-context evidence; record survived and no browser diagnostic attributed eviction",
-        "physical iPhone 13 mini/iPhone 16 and independent C1-C4 review remain unverified"
+        "physical iPhone 13 mini/iPhone 16 and independent C1-C4 review remain unverified",
+        "one-time b4-loopback-ext4 route is prepared with richer Chromium/process/CDP diagnostics but has not produced evidence or a PASS"
       ],
       "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
       "evidence_commit": "529d937a20e148e083f65207fed7c9a571a6af24",
@@ -520,10 +524,14 @@
     "docs/M4_B4_EVICTION_ANALYSIS.md",
     "docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md",
     "docs/M4_FINAL_ACCEPTANCE_CLOSURE.md",
-    "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json"
+    "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
+    "docs/M4_B6_EVIDENCE_SCHEMA.json",
+    "scripts/m4-b6-evidence.mjs",
+    "docs/M4_INDEPENDENT_REVIEW_MANIFEST.json",
+    "scripts/m4-review-package.mjs"
   ],
   "secrets_present": false,
-  "next_operation": "Preserve aggregate B1/B2/B3/B5 and disk-backed B4 BLOCKED evidence; execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests, and keep the hardware non-claim and M5/M6 boundaries.",
+  "next_operation": "Push the B4 loopback-ext4 diagnostic route and dispatch it once; preserve BLOCKED unless target-origin diagnostic attribution, encrypted record loss and fresh-context recovery all pass. In parallel, obtain signed hashed bundles from the physical iPhone 13 mini and iPhone 16 operator and appoint the independent reviewer for the a593271 manifest. Do not repeat tmpfs/large-root ext4 or passed browser/local tests.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -647,7 +655,7 @@
     "local_encrypted_outbox_concurrent_delete": "APPROVED AND LOCALLY VERIFIED: both racing callers receive successful deleted outcomes when the final state is a valid tombstone; no remote-delivery claim.",
     "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation.",
     "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: aggregate GitHub Actions run 47996905042 produced genuine Chromium B1, B2, B3 and B5 PASS under the owner-approved persistent-profile-only policy; disk-backed B4 run 48009200106 on ext4 captured filesystem/web/CDP/fresh-context evidence but the record survived and no browser diagnostic attributed eviction, so B4 remains blocked; B6 remains blocked without physical iOS/Safari evidence; no hardware-backed claim or production E2EE claim.",
-    "independent_review": "UNVERIFIED: docs/M4_INDEPENDENT_REVIEW_PACKAGE.md is prepared, but no independent reviewer is assigned and no signed C1-C4 report exists."
+    "independent_review": "UNVERIFIED: docs/M4_INDEPENDENT_REVIEW_MANIFEST.json binds C1-C4 and applicable authentication/enrollment/E2EE/trust-boundary questions to a5932715908f658f7619af21f22c65866c87e268; scripts/m4-review-package.mjs validates a returned signed report, but no reviewer identity, signed report, findings or retest exists."
   },
   "latest_b4_tested_commit": "950da4561b847f61c50146a91efe930c39f82e2e"
 }

@@ -67,16 +67,16 @@
         "B4"
       ],
       "category": "WAITING_ON_ATTRIBUTABLE_EVICTION_EVENT",
-      "observed": "Disk-backed B4 run 48009200106 executed on ext4 /dev/nvme0n1p1 with Chromium 159.0.8154.6, a 10 GiB fallocate pressure allocation, web/CDP usage-quota captures and a fresh-context recovery check. The encrypted record remained ready with the same redacted digest after reload and restart; no browser diagnostic was available and no attributable quota-manager/OS eviction occurred.",
+      "observed": "Disk-backed B4 run 48009200106 executed on ext4 /dev/nvme0n1p1 with Chromium 159.0.8154.6, a 10 GiB fallocate pressure allocation, web/CDP usage-quota captures and a fresh-context recovery check. The encrypted record remained ready with the same redacted digest after reload and restart; the pressure cap left approximately 81 GiB free, no browser diagnostic was available and no attributable quota-manager/OS eviction occurred.",
       "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
       "impact": "B4 cannot be accepted from filesystem pressure, record survival/loss alone or absent browser/OS attribution.",
       "alternatives_attempted": [
         "genuine Chromium tmpfs negative attempts",
-        "genuine Chromium disk-backed ext4 pressure attempt",
+        "genuine Chromium large-root ext4 pressure attempt",
         "CDP Storage.getUsageAndQuota and web storage observability",
         "browser diagnostic capture with no attributable event"
       ],
-      "next_action": "Do not repeat the tmpfs or unchanged ext4 pressure path. B4 requires a materially different supported browser/OS storage-pressure trigger or owner-approved diagnostic trace that identifies target-origin eviction; preserve run 48009200106 as BLOCKED.",
+      "next_action": "Dispatch the new b4-loopback-ext4 route once after it is pushed. Inspect the small real-disk-backed ext4 mount, near-low-free-space trigger, Chromium stderr, storage/quota CDP trace and fresh-context result; preserve BLOCKED unless target-origin attribution and record loss are all present. Do not repeat tmpfs or unchanged large-root ext4.",
       "owner": "Browser/OS acceptance environment owner (existing M4 mandate; individual identity not recorded)"
     },
     {
@@ -95,7 +95,7 @@
         "desktop Chromium evidence (insufficient for named iOS coverage)",
         "complete physical-device procedure and capture/hash checklist"
       ],
-      "next_action": "Physical-device acceptance owner must assign AETHER-M4-B6-IPHONE13MINI-01 and AETHER-M4-B6-IPHONE16-01 (or record an approved narrower scope), provide iOS/Safari/WebKit builds and execute the signed procedure.",
+      "next_action": "Physical-device acceptance owner must assign AETHER-M4-B6-IPHONE13MINI-01 and AETHER-M4-B6-IPHONE16-01 (or record an approved narrower scope), provide iOS/Safari/WebKit builds, execute persistence/restart/private/quota/eviction/interruption/offline-reconnection cases and validate the signed bundles with scripts/m4-b6-evidence.mjs.",
       "owner": "Physical-device acceptance owner (named person not provided)"
     },
     {
@@ -115,7 +115,7 @@
         "exact-commit review package and signed-report template",
         "requirement-level appointment escalation"
       ],
-      "next_action": "Project owner must appoint a named reviewer independent of the implementation/acceptance authors; reviewer verifies commit 4b76671a639035fce663cadd86ca8b10a68f741b and hashes, discloses conflicts, signs all C1-C4 sections, and tracks/remediates/retests critical/high findings.",
+      "next_action": "Project owner must appoint a named reviewer independent of the implementation/acceptance authors; reviewer verifies commit a5932715908f658f7619af21f22c65866c87e268 and docs/M4_INDEPENDENT_REVIEW_MANIFEST.json, discloses conflicts, examines applicable authentication/enrollment/E2EE/trust boundaries, signs all C1-C4 sections, and tracks/remediates/retests critical/high findings.",
       "owner": "Project owner (named person not provided)"
     }
   ]

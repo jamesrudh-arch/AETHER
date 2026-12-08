@@ -115,7 +115,7 @@
       "reviewer": null
     },
     {
-      "id": "m4-independent-review-package-4b76671",
+      "id": "m4-independent-review-package-a593271",
       "requirement_ids": [
         "C1",
         "C2",
@@ -124,16 +124,17 @@
       ],
       "command": null,
       "working_directory": ".",
-      "commit": "4b76671a639035fce663cadd86ca8b10a68f741b",
+      "commit": "a5932715908f658f7619af21f22c65866c87e268",
       "created_at": "2026-12-05",
       "environment": {
         "evidence_level": "package-prepared; independent execution absent",
-        "review_target": "4b76671a639035fce663cadd86ca8b10a68f741b",
+        "review_target": "a5932715908f658f7619af21f22c65866c87e268",
+        "manifest": "docs/M4_INDEPENDENT_REVIEW_MANIFEST.json",
         "reviewer": "not assigned"
       },
       "exit_status": null,
       "result": "UNVERIFIED",
-      "summary": "Exact review-target source/test hash set, independence requirements and signed-report format prepared; no named independent reviewer, conflict disclosure or signed report exists.",
+      "summary": "Exact current implementation commit, machine-readable artifact/hash manifest, applicable authentication/enrollment/E2EE/trust-boundary scope and signed-report validator are prepared; no named independent reviewer, conflict disclosure or signed report exists.",
       "evidence_path": "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
       "evidence_sha256": null,
       "reviewer": null

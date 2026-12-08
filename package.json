@@ -13,6 +13,8 @@
     "phase35:package": "node scripts/phase35-package-check.mjs",
     "continuity:snapshot": "node scripts/aether-continuity.mjs snapshot",
     "continuity:check": "node scripts/aether-continuity.mjs check",
+    "m4:b6:validate": "node scripts/m4-b6-evidence.mjs validate",
+    "m4:review:manifest": "node scripts/m4-review-package.mjs write",
     "test": "node --test tests/*.test.mjs",
     "check": "node --check scripts/aether-continuity.mjs && node --check server.mjs && node --check scripts/build.mjs && node --check scripts/generate-requirements.mjs && node --check sw.js && node --check src/app.js && node --check src/core/store.js && node --check src/core/persistence.js && node --check src/core/sync.js && node --check src/core/secure-sync.js && node --check src/core/secure-key-store.js && node --check src/core/secure-session.js && node --check src/core/encrypted-outbox.js && node --check src/core/agency.js && node --check src/core/context.js && node --check src/core/cognition.js && node --check src/core/engine.js && node --check src/core/intelligence.js && node --check src/core/memory.js && node --check src/core/models.js && node --check src/core/coordinator.js && node --check src/core/model-lease.js && node --check src/core/personality.js && node --check src/core/planner.js && node --check src/core/providers/remote.js && node --check src/core/providers/webllm.js && node --check src/core/research.js && node --check src/core/sensors.js && node --check src/core/voice.js && node --check src/core/vision.js && node --check src/core/runtime.js && node --check src/core/tasks.js && node --check scripts/real-webllm-e2e.mjs"
   },

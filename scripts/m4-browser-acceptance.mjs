@@ -231,15 +231,14 @@ function allocateOsPressure(path, before) {
   const reserveBytes = Number(process.env.M4_EVICTION_RESERVE_BYTES || 16 * 1024 * 1024);
   const targetFreeBytes = Number(process.env.M4_EVICTION_TARGET_FREE_BYTES || 0);
   const availableBytes = Number(before?.availableBytes || 0);
-  const pressureBudget = targetFreeBytes > 0
-    ? Math.max(0, availableBytes - targetFreeBytes)
-    : Math.max(0, availableBytes - reserveBytes);
+  const safetyFloorBytes = Math.max(targetFreeBytes, reserveBytes);
+  const pressureBudget = Math.max(0, availableBytes - safetyFloorBytes);
   const targetBytes = Math.min(configuredCap, pressureBudget);
   if (!before?.ok || targetBytes < 1024 * 1024) {
-    return { ok: false, path, targetBytes, reserveBytes, targetFreeBytes, method: null, before, error: 'controlled filesystem pressure could not reserve a safe allocation' };
+    return { ok: false, path, targetBytes, reserveBytes, targetFreeBytes, safetyFloorBytes, method: null, before, error: 'controlled filesystem pressure could not reserve a safe allocation' };
   }
   const fallocate = spawnSync('fallocate', ['-l', String(targetBytes), path], { encoding: 'utf8' });
-  if (fallocate.status === 0) return { ok: true, path, targetBytes, reserveBytes, targetFreeBytes, method: 'fallocate', stderr: String(fallocate.stderr || '') };
+  if (fallocate.status === 0) return { ok: true, path, targetBytes, reserveBytes, targetFreeBytes, safetyFloorBytes, method: 'fallocate', stderr: String(fallocate.stderr || '') };
   const count = Math.floor(targetBytes / (1024 * 1024));
   const dd = spawnSync('dd', ['if=/dev/zero', `of=${path}`, 'bs=1M', `count=${count}`, 'conv=fsync'], { encoding: 'utf8' });
   return {
@@ -248,6 +247,7 @@ function allocateOsPressure(path, before) {
     targetBytes: count * 1024 * 1024,
     reserveBytes,
     targetFreeBytes,
+    safetyFloorBytes,
     method: 'dd-zero-fill',
     stderr: String(dd.stderr || fallocate.stderr || ''),
     error: dd.status === 0 ? null : `fallocate exited ${fallocate.status}; dd exited ${dd.status}`
@@ -262,18 +262,97 @@ async function readOptionalFile(path) {
   }
 }
 
-function classifyEvictionDiagnostic(logText, origin) {
-  const text = String(logText || '');
-  const excerpts = text.match(/[^\n]*(?:evict|eviction|storage pressure|quota manager|quota-manager)[^\n]*/giu) || [];
-  const originMentioned = excerpts.some((line) => line.includes(origin));
-  const attributable = excerpts.some((line) => /evict|eviction/iu.test(line) && /origin|storage|quota|pressure/iu.test(line));
+function attachBrowserProcessDiagnostics(context) {
+  const chunks = [];
+  const browserProcess = context.browser?.()?.process?.();
+  for (const stream of [browserProcess?.stdout, browserProcess?.stderr]) {
+    if (!stream) continue;
+    stream.on('data', (chunk) => chunks.push(String(chunk)));
+  }
   return {
-    available: logText !== null,
+    available: Boolean(browserProcess?.stdout || browserProcess?.stderr),
+    read: () => chunks.join('')
+  };
+}
+
+async function startCdpTrace(session) {
+  if (!session) return { active: false, reason: 'CDP session unavailable for requested browser' };
+  try {
+    await session.send('Tracing.start', {
+      categories: 'storage,quota,disk_cache,disabled-by-default-storage,disabled-by-default-quota',
+      transferMode: 'ReturnAsStream'
+    });
+    return { active: true, categories: 'storage,quota,disk_cache,disabled-by-default-storage,disabled-by-default-quota' };
+  } catch (error) {
+    return { active: false, reason: String(error?.message || error) };
+  }
+}
+
+async function stopCdpTrace(session, traceState) {
+  if (!session || !traceState?.active) return { text: null, error: traceState?.reason || null };
+  try {
+    const completed = new Promise((resolve) => {
+      session.once('Tracing.tracingComplete', (event) => resolve(event || {}));
+    });
+    await session.send('Tracing.end');
+    const { stream } = await completed;
+    if (!stream) return { text: null, error: 'Tracing completed without a readable stream' };
+    let text = '';
+    let eof = false;
+    while (!eof) {
+      const chunk = await session.send('IO.read', { handle: stream });
+      text += chunk.data || '';
+      eof = Boolean(chunk.eof);
+    }
+    await session.send('IO.close', { handle: stream }).catch(() => {});
+    return { text, error: null };
+  } catch (error) {
+    return { text: null, error: String(error?.message || error) };
+  }
+}
+
+function classifyTraceDiagnostic(traceText, origin) {
+  if (!traceText) return { available: false, bytes: 0, attributable: false, originMentioned: false, excerpts: [] };
+  let events = [];
+  try {
+    const parsed = JSON.parse(traceText);
+    events = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.traceEvents) ? parsed.traceEvents : []);
+  } catch {
+    return { available: true, bytes: Buffer.byteLength(traceText), attributable: false, originMentioned: false, excerpts: [] };
+  }
+  const relevant = events.filter((event) => /evict|eviction|storage pressure|quota manager|quota-manager/iu.test(JSON.stringify(event)));
+  const originEvents = relevant.filter((event) => JSON.stringify(event).includes(origin));
+  const attributable = originEvents.some((event) => {
+    const serialized = JSON.stringify(event);
+    return /evict|eviction/iu.test(serialized) && /origin|storage|quota|pressure/iu.test(serialized);
+  });
+  return {
+    available: true,
+    bytes: Buffer.byteLength(traceText),
+    attributable,
+    originMentioned: originEvents.length > 0,
+    excerpts: relevant.slice(-20).map((event) => JSON.stringify(event))
+  };
+}
+
+function classifyEvictionDiagnostic(logText, origin, traceText = null, processText = '') {
+  const text = [String(logText || ''), String(processText || '')].filter(Boolean).join('\n');
+  const excerpts = text.match(/[^\n]*(?:evict|eviction|storage pressure|quota manager|quota-manager)[^\n]*/giu) || [];
+  const logOriginMentioned = excerpts.some((line) => line.includes(origin));
+  const logAttributable = excerpts.some((line) => /evict|eviction/iu.test(line) && /origin|storage|quota|pressure/iu.test(line));
+  const trace = classifyTraceDiagnostic(traceText, origin);
+  return {
+    available: logText !== null || processText.length > 0 || trace.available,
     bytes: Buffer.byteLength(text),
     origin,
-    attributable,
-    originMentioned,
-    excerpts: excerpts.slice(-40)
+    attributable: logAttributable || trace.attributable,
+    originMentioned: logOriginMentioned || trace.originMentioned,
+    processOutputAvailable: processText.length > 0,
+    traceAvailable: trace.available,
+    traceBytes: trace.bytes,
+    traceAttributable: trace.attributable,
+    traceOriginMentioned: trace.originMentioned,
+    excerpts: [...excerpts.slice(-40), ...trace.excerpts].slice(-60)
   };
 }
 
@@ -522,31 +601,44 @@ async function runB4(launcher) {
   }
   const pressurePath = process.env.M4_EVICTION_PRESSURE_PATH || join(evictionProfile, '.m4-browser-os-pressure.bin');
   const browserLogPath = process.env.M4_EVICTION_BROWSER_LOG || join(evictionProfile, 'chrome-debug.log');
+  const tracePath = process.env.M4_EVICTION_TRACE_PATH || join(evictionProfile, 'chrome-storage-trace.json');
   const launchOptions = { headless };
   if (requestedBrowser === 'chromium') {
     launchOptions.args = [
       '--enable-logging=stderr',
       '--v=1',
+      '--vmodule=quota*=2,storage*=2,storage_partition_impl*=2,disk_cache*=2',
       `--log-file=${browserLogPath}`
     ];
   }
   let context = null;
   let recoveryContext = null;
   let browserVersion = null;
+  let cdpSession = null;
+  let traceState = null;
+  let traceResult = { text: null, error: null };
+  let processDiagnostics = { available: false, read: () => '' };
   try {
     context = await launcher.launchPersistentContext(evictionProfile, launchOptions);
     browserVersion = context.browser()?.version() || null;
+    processDiagnostics = attachBrowserProcessDiagnostics(context);
     const names = namesFor('b4');
     const page = await openPage(context);
     const origin = new URL(BASE_URL).origin;
-    const cdpSession = requestedBrowser === 'chromium' ? await context.newCDPSession(page) : null;
+    cdpSession = requestedBrowser === 'chromium' ? await context.newCDPSession(page) : null;
+    traceState = await startCdpTrace(cdpSession);
     const created = await createRecord(page, names);
     const beforeRecord = recordSummary(created.raw || null);
     const storageBefore = await pageStorageSnapshot(page);
     const quotaBefore = await cdpUsageAndQuota(cdpSession, origin);
     const filesystemBefore = filesystemSnapshot(evictionProfile);
+    const pressureFilesystemBefore = filesystemSnapshot(dirname(pressurePath));
     const trigger = allocateOsPressure(pressurePath, filesystemBefore);
+    trigger.pressureFilesystemBefore = pressureFilesystemBefore;
+    trigger.sameFilesystem = filesystemBefore.filesystem === pressureFilesystemBefore.filesystem
+      && filesystemBefore.mountedOn === pressureFilesystemBefore.mountedOn;
     const filesystemUnderPressure = filesystemSnapshot(evictionProfile);
+    const pressureFilesystemUnderPressure = filesystemSnapshot(pressurePath);
     const storageUnderPressure = await pageStorageSnapshot(page);
     const quotaDuring = await cdpUsageAndQuota(cdpSession, origin);
     const observationMs = Number(process.env.M4_EVICTION_OBSERVATION_MS || 5_000);
@@ -561,6 +653,9 @@ async function runB4(launcher) {
     const quotaAfterReload = await cdpUsageAndQuota(cdpSession, origin);
     const browserLogAfterReload = await readOptionalFile(browserLogPath);
     const afterReloadRecord = afterReload.raw && !afterReload.raw.inspectionError ? recordSummary(afterReload.raw) : null;
+    traceResult = await stopCdpTrace(cdpSession, traceState);
+    if (traceResult.text) await writeFile(tracePath, traceResult.text);
+    const processOutput = processDiagnostics.read();
     await context.close();
     context = null;
 
@@ -578,8 +673,14 @@ async function runB4(launcher) {
     const recordMissing = afterRestart.raw === null && afterRestart.result?.code === 'OUTBOX_RECORD_NOT_FOUND';
     const diagnosticLogs = [browserLogDuringPressure, browserLogAfterReload, browserLogAfterRestart]
       .filter((value) => value !== null);
-    const browserDiagnostic = classifyEvictionDiagnostic(diagnosticLogs.length ? diagnosticLogs.join('\n') : null, origin);
+    const browserDiagnostic = classifyEvictionDiagnostic(
+      diagnosticLogs.length ? diagnosticLogs.join('\n') : null,
+      origin,
+      traceResult.text,
+      processOutput
+    );
     const attributedEviction = trigger.ok
+      && trigger.sameFilesystem
       && beforeRecord.state === 'ready'
       && beforeRecord.hasFrame
       && beforeRecord.hasAad
@@ -596,7 +697,9 @@ async function runB4(launcher) {
         ...trigger,
         pressurePath,
         filesystemBefore,
+        pressureFilesystemBefore,
         filesystemUnderPressure,
+        pressureFilesystemUnderPressure,
         filesystemAfterCleanup,
         storageBefore,
         storageUnderPressure,
@@ -609,6 +712,9 @@ async function runB4(launcher) {
         quotaAfterRestart,
         observationMs,
         browserLogPath,
+        tracePath,
+        traceState,
+        traceError: traceResult.error,
         browserDiagnostic
       },
       beforeRecord,
@@ -623,6 +729,10 @@ async function runB4(launcher) {
         : 'A disk-backed native filesystem-pressure attempt ran without a definitive attributable origin eviction and recovery loss; no storage clearing is substituted and B4 remains BLOCKED.'
     };
   } catch (error) {
+    if (traceState?.active && cdpSession) {
+      traceResult = await stopCdpTrace(cdpSession, traceState);
+      if (traceResult.text) await writeFile(tracePath, traceResult.text).catch(() => {});
+    }
     try { await unlink(pressurePath); } catch { /* best effort cleanup */ }
     try { await recoveryContext?.close(); } catch { /* best effort cleanup */ }
     try { await context?.close(); } catch { /* best effort cleanup */ }
@@ -633,6 +743,10 @@ async function runB4(launcher) {
       profileMode: 'persistent-profile-on-disk-backed-native-filesystem-pressure',
       pressurePath,
       browserLogPath,
+      tracePath,
+      traceState,
+      traceError: traceResult.error,
+      processOutputAvailable: processDiagnostics.available,
       error: String(error?.message || error),
       reason: 'The disk-backed browser/OS pressure attempt did not produce attributable eviction evidence; storage clearing is not substituted.'
     };

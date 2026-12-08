@@ -3,8 +3,8 @@
 - **Status:** PROCEDURE PREPARED; no physical-device result exists
 - **Date:** 5 December 2026 UTC
 - **Branch under test:** `arena/525782f8-aether`
-- **Closure control HEAD:** `4b76671a639035fce663cadd86ca8b10a68f741b`
-- **Historical desktop evidence:** run `47968405390`, tested harness commit `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`
+- **Runtime source commit for the next physical-device run:** `a5932715908f658f7619af21f22c65866c87e268`
+- **Historical desktop evidence:** aggregate run `47996905042`, tested runtime/harness commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329`; B6 remains unverified
 - **Accountable owner:** Physical-device acceptance owner/operator — named person not provided
 
 This procedure is the handoff for an authorized operator with real devices. It is not a device result, and a desktop browser profile or Playwright device emulation cannot satisfy it.
@@ -28,7 +28,8 @@ Before testing, the operator must fill the manifest with:
 - test origin and TLS certificate/build identity;
 - AETHER source/build commit, generated shell/module/service-worker hashes and test-run UTC timestamps;
 - operator name, authorization reference and capture consent; and
-- pre/post repository baseline reference, including the recorded 167-test baseline and the latest available full-suite result without rerunning unchanged tests merely for this procedure.
+- pre/post repository baseline reference, including the recorded 167-test baseline and the latest available full-suite result without rerunning unchanged tests merely for this procedure; and
+- the validator result from `node scripts/m4-b6-evidence.mjs validate <bundle> --expected-commit=a5932715908f658f7619af21f22c65866c87e268`.
 
 Do not record serial numbers, Apple IDs, personal data or authentication secrets in the repository. If an asset identifier is needed for chain of custody, record the approved inventory label or an owner-approved redacted identifier.
 
@@ -50,36 +51,42 @@ Create `b6-manifest.json` beside the raw captures. The following fields are requ
 {
   "schemaVersion": 1,
   "requirement": "B6",
-  "deviceName": "AETHER-M4-B6-IPHONE13MINI-01",
-  "model": "Apple iPhone 13 mini",
-  "assetId": "NOT PROVIDED",
-  "iosVersion": "NOT PROVIDED",
-  "iosBuild": "NOT PROVIDED",
-  "safariVersion": "NOT PROVIDED",
-  "webkitBuild": "NOT PROVIDED",
-  "launchMode": "Safari tab | Home Screen PWA",
+  "bundleId": "m4-b6-iphone13mini-YYYYMMDD",
+  "device": {
+    "slot": "AETHER-M4-B6-IPHONE13MINI-01",
+    "model": "Apple iPhone 13 mini",
+    "assetId": "NOT PROVIDED",
+    "storageCapacity": "NOT PROVIDED",
+    "iosVersion": "NOT PROVIDED",
+    "iosBuild": "NOT PROVIDED",
+    "safariVersion": "NOT PROVIDED",
+    "webkitBuild": "NOT PROVIDED"
+  },
+  "launchMode": "Safari tab",
   "origin": "https://APPROVED-TEST-ORIGIN",
-  "sourceCommitUnderReview": "4b76671a639035fce663cadd86ca8b10a68f741b",
-  "testedDesktopHarnessCommit": "8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
-  "workflowEvidenceRun": "47968405390",
-  "operator": "NOT ASSIGNED",
-  "authorizationReference": "NOT PROVIDED",
+  "sourceCommitUnderReview": "a5932715908f658f7619af21f22c65866c87e268",
+  "testedCommit": "a5932715908f658f7619af21f22c65866c87e268",
+  "operator": {
+    "name": "NOT ASSIGNED",
+    "authorizationReference": "NOT PROVIDED"
+  },
   "startedAtUtc": "NOT RUN",
   "finishedAtUtc": "NOT RUN",
   "captureFiles": [],
-  "captureSha256": [],
   "baseline": {
     "historical167TestBaseline": "recorded; do not alter",
     "latestFullSuiteResult": "recorded evidence only; exact artifact required"
   },
   "caseResults": {
-    "B1": "NOT RUN",
-    "B2": "NOT RUN",
-    "B3": "NOT RUN",
-    "B4": "NOT RUN",
-    "B5": "NOT RUN"
+    "B6-1": { "status": "UNVERIFIED", "summary": "Not run." },
+    "B6-2": { "status": "UNVERIFIED", "summary": "Not run." },
+    "B6-3": { "status": "UNVERIFIED", "summary": "Not run." },
+    "B6-4": { "status": "UNVERIFIED", "summary": "Not run." },
+    "B6-5": { "status": "UNVERIFIED", "summary": "Not run." },
+    "B6-6": { "status": "UNVERIFIED", "summary": "Not run." },
+    "B6-7": { "status": "UNVERIFIED", "summary": "Not run." }
   },
-  "operatorDisposition": "NOT RUN",
+  "overallStatus": "UNVERIFIED",
   "operatorSignature": "ABSENT"
 }
 ```
@@ -88,7 +95,7 @@ For each capture, compute SHA-256 with a trusted local tool after the file is cl
 
 ## 4. Test cases
 
-Run the applicable cases on each named device and in each required launch mode. Record `PASS`, `FAIL` or `BLOCKED` with a one-line reason; do not turn an unavailable capability into a pass.
+Run the applicable cases on each named device and in each required launch mode. Record `PASS`, `FAIL`, `BLOCKED` or `UNVERIFIED` with a one-line reason; do not turn an unavailable capability into a pass.
 
 ### B6-1 — install and origin identity
 
@@ -129,6 +136,13 @@ Run the applicable cases on each named device and in each required launch mode. 
 - Use only an authorized test-only interruption boundary that does not alter production behavior, or a documented operator action with captured timing. Do not claim OS-kill equivalence from a normal page close.
 - Capture the pre-interruption encrypted persistence boundary, the interruption event, a fresh launch and the post-event read.
 - **Pass:** the declared interruption boundary is documented and the fresh launch either recovers the committed encrypted record or reports the specified fail-closed state without plaintext. The result must state whether it is a harness interruption, user close, browser termination or OS kill; do not generalize between them.
+
+### B6-7 — Offline/reconnection and local-only lifecycle boundary
+
+- Create or recover the redacted encrypted record while the device is online, then enable Airplane Mode or use the owner-approved isolated offline network. Capture the device state, origin, service-worker/PWA mode and local record result.
+- Reload or relaunch Safari/PWA while offline, read the stable record, and record any visible network error without exporting payloads or keys. The M4 runtime must not claim remote delivery, receipt, enrollment or synchronization.
+- Restore connectivity and relaunch once. Capture that the record remains local and that no M5/M6 transport behavior is being inferred from the reconnect.
+- **Pass:** local encrypted persistence and fail-closed/no-transport behavior are observed across the declared offline/reconnection boundary, with no remote-delivery claim. Missing device/network observations are `BLOCKED`; M5/M6 synchronization remains outside M4 acceptance.
 
 ## 5. Capture checklist
 

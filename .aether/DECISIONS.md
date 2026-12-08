@@ -89,4 +89,13 @@ This file is an append-only decision record for the machine-readable continuity 
 - **Evidence:** Web storage estimates/persisted state, CDP `Storage.getUsageAndQuota`, filesystem snapshots, browser metadata, fresh-context recovery and SHA-256 manifest persisted in `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/` at evidence commit `529d937a20e148e083f65207fed7c9a571a6af24`; `evidence.json` SHA-256 `d4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36`.
 - **Disposition:** **BLOCKED**. The encrypted record survived reload and fresh-context recovery; `recordMissing` was false and no browser diagnostic was available or attributable. No storage-clearing API or profile deletion was used. This is not a B4 PASS and the old tmpfs experiment will not be repeated.
 
+## DEC-0011 — Advance B4/B6/C1-C4 without promoting unverified evidence
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 remaining external workstreams
+- **Decision:** Preserve B4 run `48009200106` as **BLOCKED**. Implement the one-time `b4-loopback-ext4` route with a small real-disk-backed ext4 volume, near-low-free-space pressure, same-mount verification and richer Chromium/process/CDP diagnostics; execute it only once after push and retain BLOCKED unless exact-origin attribution, encrypted-record loss and fresh-context recovery all exist. In parallel, use the physical-device bundle validator for the required iPhone 13 mini and iPhone 16 Safari/PWA runs, and use the exact-hash C1-C4 review manifest/validator for a genuinely independent signed report.
+- **Evidence boundary:** No physical-device result, reviewer identity, signed report, eviction event or M4 PASS is inferred by this decision. M4 remains **NOT ACCEPTED**.
+- **Authorization:** Existing owner-authorized mandates are reused; no new authorization request is made. No storage-clearing API, device emulation, reviewer substitution, production transport, enrollment, M5/M6 work or production E2EE claim is authorized by this entry.
+- **Control artifacts:** `docs/M4_B4_EVICTION_ANALYSIS.md`, `docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`, `docs/M4_B6_EVIDENCE_SCHEMA.json`, `docs/M4_INDEPENDENT_REVIEW_MANIFEST.json`, `scripts/m4-b6-evidence.mjs`, `scripts/m4-review-package.mjs`.
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

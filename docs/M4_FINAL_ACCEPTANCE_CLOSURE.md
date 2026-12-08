@@ -48,7 +48,7 @@ Desktop Playwright profiles cannot satisfy named-device coverage. The exact depe
 
 ## 3. Independent review readiness
 
-The existing package at `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md` is ready for external execution but is not a review result.
+The existing package at `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md`, exact-hash manifest at `docs/M4_INDEPENDENT_REVIEW_MANIFEST.json` and report validator at `scripts/m4-review-package.mjs` are ready for external execution but are not a review result.
 
 The outstanding owner action is to appoint a named reviewer using the exact request in [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md), who:
 
@@ -56,7 +56,7 @@ The outstanding owner action is to appoint a named reviewer using the exact requ
 2. discloses organizational, financial and prior-review conflicts;
 3. has relevant cryptographic/protocol and Web Crypto/IndexedDB security expertise;
 4. verifies the exact source and test SHA-256 hashes in the package;
-5. reviews exact implementation/review target commit `4b76671a639035fce663cadd86ca8b10a68f741b` rather than an unrecorded working tree, while keeping historical browser evidence bound to `8a1eed3a...` and the latest browser evidence separately bound to tested commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329`;
+5. reviews exact implementation/review target commit `a5932715908f658f7619af21f22c65866c87e268` and the matching machine-readable artifact/hash manifest rather than an unrecorded working tree, while keeping historical browser evidence bound to `8a1eed3a...` and the latest browser evidence separately bound to tested commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329`;
 6. completes C1, C2, C3 and C4, including independent vectors or reference calculations where requested;
 7. records findings, severity, limitations, residual risk, remediation and retest requirements; and
 8. signs and dates the report using the package's required format.

@@ -47,9 +47,17 @@ The authorized operator must capture the following before, during and after pres
 
 No current web-platform API gives the page a portable, authoritative “evicted by the quota manager” reason. `navigator.storage.estimate()` and CDP usage data must therefore be paired with an attributable browser/OS diagnostic and a controlled trigger.
 
-## 4. Materially different authorized test
+## 4. Actual missing proof and next materially different route
 
-The disk-backed procedure below was executed under the existing owner-authorized M4 mandate in run `48009200106`. It produced a properly captured negative result, not an acceptance PASS. Do not request the existing authorization again; any future attempt must use a materially different supported trigger or diagnostic path.
+Run `48009200106` did not reach the declared low-free-space condition on the host volume. Its 10 GiB pressure cap reduced available space from approximately 90 GiB to approximately 81 GiB, while the configured 2 GiB target-free threshold was never approached. The profile and pressure file were on the same root ext4 filesystem, but the host remained far from a meaningful disk-pressure boundary and the browser log supplied no attributable event. The missing proof is therefore not another record read: it is a platform-controlled storage-pressure event that both reaches a defensible low-free-space boundary and emits a diagnostic naming the tested origin, followed by fresh-context record loss and recovery evidence.
+
+The repository now provides a materially different **loopback-ext4** route through the `b4-loopback-ext4` workflow dispatch input. It creates a small ext4 filesystem image backed by the runner's real disk, mounts it, places the persistent Chromium profile and external pressure allocator on that same mount, drives free space toward a 256 MiB threshold while retaining a 512 MiB safety floor, and captures Chromium stderr, quota/storage logs and a CDP storage trace. This is not tmpfs and is not the unchanged large-root-filesystem experiment. The route is an authorized verification attempt, not a predicted PASS; if Chromium still supplies no attributable diagnostic or the record survives, the result remains **BLOCKED**.
+
+The new diagnostic bundle is useful only when it contains all of the following: the loopback filesystem/mount manifest, pressure before/under/after snapshots, browser launch flags and version, raw stderr/log/trace, CDP usage/quota, the encrypted pre-record, a fresh-context `OUTBOX_RECORD_NOT_FOUND`, no clearing/deletion action and a SHA-256 manifest. Human inspection must confirm that any claimed eviction event names the exact origin; the harness continues to gate PASS on that attribution.
+
+## 5. Materially different authorized test
+
+The large-root-filesystem disk-backed procedure below was executed under the existing owner-authorized M4 mandate in run `48009200106`. It produced a properly captured negative result, not an acceptance PASS. Do not request the existing authorization again. The loopback-ext4 route is the next materially different attempt; it must be run once only and must retain the same no-clearing/no-profile-deletion boundary.
 
 ### Required environment
 
@@ -59,10 +67,14 @@ The disk-backed procedure below was executed under the existing owner-authorized
 - Browser stderr/trace logging and CDP access retained for the entire run.
 - No unrelated jobs, automatic cleanup or profile-management service on the volume.
 - A reversible pressure file and a documented stop threshold that leaves enough space for cleanup and log flushing.
+- For the next route, a real-disk-backed ext4 loopback image with the profile and pressure file on the mounted image; the image must be verified as ext4, not tmpfs/ramfs, before Chromium launches.
+- Chromium stderr plus quota/storage log verbosity and a CDP storage trace retained through the pressure and reload phases.
 
-Run `48009200106` was materially different from run `47968405390`: it exercised disk-backed host free-space pressure on ext4, captured browser/CDP/filesystem observability and performed a fresh persistent-context recovery check rather than relying only on a tmpfs directory fill. It still did not produce an attributable eviction event.
+Run `48009200106` was materially different from run `47968405390`: it exercised disk-backed host free-space pressure on ext4, captured browser/CDP/filesystem observability and performed a fresh persistent-context recovery check rather than relying only on a tmpfs directory fill. It still did not produce an attributable eviction event. The new `b4-loopback-ext4` route is materially different again because the browser sees a small dedicated ext4 volume and the harness captures trace/process diagnostics; it has not yet produced evidence and must not be described as a PASS.
 
 ### Procedure
+
+Use the new `b4-loopback-ext4` dispatch route for the next attempt; do not dispatch `b4-disk-backed` again for this purpose. Before Chromium starts, verify `storage_mode=b4-loopback-ext4`, `disk_backed=true`, `filesystem_type=ext4`, a dedicated mount target and the profile/pressure paths on that mount. If any check fails, record **BLOCKED** without running the pressure case.
 
 1. Record host, kernel, filesystem, mount, Chromium, Playwright, Node, origin, profile path and UTC start time. Hash the build manifest and operator script before starting.
 2. Launch the persistent Chromium profile with the approved diagnostic flags. Do not enable a storage quota override and do not call `Storage.clearDataForOrigin`, `Storage.clearDataForStorageKey`, `IndexedDB.deleteDatabase`, DevTools “Clear storage,” profile deletion or equivalent.
@@ -74,7 +86,7 @@ Run `48009200106` was materially different from run `47968405390`: it exercised 
 8. Reload the origin and inspect the stable record. Capture post-pressure web/CDP usage and the full relevant browser/OS diagnostic. Hash all raw captures before cleanup of the dedicated test volume.
 9. Classify the run only using the pass conditions below. If the record survives, if the diagnostic is absent/ambiguous, or if any manual/API clearing or profile deletion occurred, record **BLOCKED** and preserve the negative result; do not repeat the old tmpfs attempt.
 
-## 5. B4 pass, blocked and invalid conditions
+## 6. B4 pass, blocked and invalid conditions
 
 ### PASS requires all of these
 
@@ -100,6 +112,6 @@ Run `48009200106` was materially different from run `47968405390`: it exercised 
 - A test that uses a mocked browser, fake IndexedDB, Node-only Web Crypto or device emulation.
 - A test performed without owner authorization or outside the named environment manifest.
 
-## 6. Current disposition and escalation
+## 7. Current disposition and escalation
 
-The authorized disk-backed B4 verification was executed in run `48009200106` and persisted at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/`. The ext4 environment, Chromium manifest, filesystem pressure, CDP usage/quota, fresh-context recovery and SHA-256 manifest are retained. Because the record survived and no browser diagnostic attributed an eviction, the result is **BLOCKED**, not PASS. Do not repeat the old tmpfs or unchanged ext4 pressure path; B4 needs a materially different supported browser/OS trigger or diagnostic trace. M4 remains **NOT ACCEPTED**.
+The authorized large-root-filesystem B4 verification was executed in run `48009200106` and persisted at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/`. The ext4 environment, Chromium manifest, filesystem pressure, CDP usage/quota, fresh-context recovery and SHA-256 manifest are retained. Because the record survived and no browser diagnostic attributed an eviction, the result is **BLOCKED**, not PASS. The next available action is the new loopback-ext4 route with richer diagnostics; do not repeat the old tmpfs or unchanged large-root ext4 path. M4 remains **NOT ACCEPTED**.

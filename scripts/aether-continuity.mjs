@@ -224,16 +224,16 @@ function verificationRecords() {
       reviewer: null
     },
     {
-      id: 'm4-independent-review-package-4b76671',
+      id: 'm4-independent-review-package-a593271',
       requirement_ids: ['C1', 'C2', 'C3', 'C4'],
       command: null,
       working_directory: '.',
-      commit: '4b76671a639035fce663cadd86ca8b10a68f741b',
+      commit: 'a5932715908f658f7619af21f22c65866c87e268',
       created_at: isoDateOnly(),
-      environment: { evidence_level: 'package-prepared; independent execution absent', review_target: '4b76671a639035fce663cadd86ca8b10a68f741b', reviewer: 'not assigned' },
+      environment: { evidence_level: 'package-prepared; independent execution absent', review_target: 'a5932715908f658f7619af21f22c65866c87e268', manifest: 'docs/M4_INDEPENDENT_REVIEW_MANIFEST.json', reviewer: 'not assigned' },
       exit_status: null,
       result: 'UNVERIFIED',
-      summary: 'Exact review-target source/test hash set, independence requirements and signed-report format prepared; no named independent reviewer, conflict disclosure or signed report exists.',
+      summary: 'Exact current implementation commit, machine-readable artifact/hash manifest, applicable authentication/enrollment/E2EE/trust-boundary scope and signed-report validator are prepared; no named independent reviewer, conflict disclosure or signed report exists.',
       evidence_path: 'docs/M4_INDEPENDENT_REVIEW_PACKAGE.md',
       evidence_sha256: null,
       reviewer: null
@@ -347,11 +347,11 @@ function blockerRecords() {
       status: 'BLOCKED',
       requirement_ids: ['B4'],
       category: 'WAITING_ON_ATTRIBUTABLE_EVICTION_EVENT',
-      observed: 'Disk-backed B4 run 48009200106 executed on ext4 /dev/nvme0n1p1 with Chromium 159.0.8154.6, a 10 GiB fallocate pressure allocation, web/CDP usage-quota captures and a fresh-context recovery check. The encrypted record remained ready with the same redacted digest after reload and restart; no browser diagnostic was available and no attributable quota-manager/OS eviction occurred.',
+      observed: 'Disk-backed B4 run 48009200106 executed on ext4 /dev/nvme0n1p1 with Chromium 159.0.8154.6, a 10 GiB fallocate pressure allocation, web/CDP usage-quota captures and a fresh-context recovery check. The encrypted record remained ready with the same redacted digest after reload and restart; the pressure cap left approximately 81 GiB free, no browser diagnostic was available and no attributable quota-manager/OS eviction occurred.',
       evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json',
       impact: 'B4 cannot be accepted from filesystem pressure, record survival/loss alone or absent browser/OS attribution.',
-      alternatives_attempted: ['genuine Chromium tmpfs negative attempts', 'genuine Chromium disk-backed ext4 pressure attempt', 'CDP Storage.getUsageAndQuota and web storage observability', 'browser diagnostic capture with no attributable event'],
-      next_action: 'Do not repeat the tmpfs or unchanged ext4 pressure path. B4 requires a materially different supported browser/OS storage-pressure trigger or owner-approved diagnostic trace that identifies target-origin eviction; preserve run 48009200106 as BLOCKED.',
+      alternatives_attempted: ['genuine Chromium tmpfs negative attempts', 'genuine Chromium large-root ext4 pressure attempt', 'CDP Storage.getUsageAndQuota and web storage observability', 'browser diagnostic capture with no attributable event'],
+      next_action: 'Dispatch the new b4-loopback-ext4 route once after it is pushed. Inspect the small real-disk-backed ext4 mount, near-low-free-space trigger, Chromium stderr, storage/quota CDP trace and fresh-context result; preserve BLOCKED unless target-origin attribution and record loss are all present. Do not repeat tmpfs or unchanged large-root ext4.',
       owner: 'Browser/OS acceptance environment owner (existing M4 mandate; individual identity not recorded)'
     },
     {
@@ -363,7 +363,7 @@ function blockerRecords() {
       evidence: 'docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md',
       impact: 'Named-device Safari/PWA evidence cannot be produced or accepted.',
       alternatives_attempted: ['local device-tool inventory', 'desktop Chromium evidence (insufficient for named iOS coverage)', 'complete physical-device procedure and capture/hash checklist'],
-      next_action: 'Physical-device acceptance owner must assign AETHER-M4-B6-IPHONE13MINI-01 and AETHER-M4-B6-IPHONE16-01 (or record an approved narrower scope), provide iOS/Safari/WebKit builds and execute the signed procedure.',
+      next_action: 'Physical-device acceptance owner must assign AETHER-M4-B6-IPHONE13MINI-01 and AETHER-M4-B6-IPHONE16-01 (or record an approved narrower scope), provide iOS/Safari/WebKit builds, execute persistence/restart/private/quota/eviction/interruption/offline-reconnection cases and validate the signed bundles with scripts/m4-b6-evidence.mjs.',
       owner: 'Physical-device acceptance owner (named person not provided)'
     },
     {
@@ -375,7 +375,7 @@ function blockerRecords() {
       evidence: 'docs/M4_INDEPENDENT_REVIEW_PACKAGE.md',
       impact: 'Cryptographic/protocol acceptance cannot close; internal or unsigned review is not acceptance.',
       alternatives_attempted: ['exact-commit review package and signed-report template', 'requirement-level appointment escalation'],
-      next_action: 'Project owner must appoint a named reviewer independent of the implementation/acceptance authors; reviewer verifies commit 4b76671a639035fce663cadd86ca8b10a68f741b and hashes, discloses conflicts, signs all C1-C4 sections, and tracks/remediates/retests critical/high findings.',
+      next_action: 'Project owner must appoint a named reviewer independent of the implementation/acceptance authors; reviewer verifies commit a5932715908f658f7619af21f22c65866c87e268 and docs/M4_INDEPENDENT_REVIEW_MANIFEST.json, discloses conflicts, examines applicable authentication/enrollment/E2EE/trust boundaries, signs all C1-C4 sections, and tracks/remediates/retests critical/high findings.',
       owner: 'Project owner (named person not provided)'
     }
   ];
@@ -399,9 +399,9 @@ export async function buildProjection() {
     execution: {
       current_milestone: 'Master Canon implementation continuation',
       current_task_id: 'CANON-CONTINUATION',
-      next_action: 'Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.',
+      next_action: 'Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; execute the one-time b4-loopback-ext4 route, execute B6 on the named physical devices and appoint the independent C1-C4 reviewer against the exact manifest. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.',
       mode: 'IMPLEMENTATION',
-      last_session_summary: 'Genuine disk-backed B4 run 48009200106 on ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
+      last_session_summary: 'Genuine disk-backed B4 run 48009200106 on large-root ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. A one-time loopback-ext4 route with richer diagnostics is prepared but not yet executed. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
     },
     completion: {
       mandatory_requirements_total: canonical.requirement_count,
