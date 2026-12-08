@@ -9,9 +9,9 @@
 - **B4 tested harness/workflow commit:** `950da4561b847f61c50146a91efe930c39f82e2e`
 - **Current M4 decision:** **NOT ACCEPTED**
 - **PR:** #1, open and unmerged
-- **B4 environment-owner engagement:** GitHub issue [#4](https://github.com/jamesrudh-arch/AETHER/issues/4)
-- **B6 external engagement:** GitHub issue [#2](https://github.com/jamesrudh-arch/AETHER/issues/2)
-- **C1-C4 external engagement:** GitHub issue [#3](https://github.com/jamesrudh-arch/AETHER/issues/3)
+- **B4 environment-owner engagement:** GitHub issue [#4](https://github.com/jamesrudh-arch/AETHER/issues/4), escalation [comment](https://github.com/jamesrudh-arch/AETHER/issues/4#issuecomment-7526863972)
+- **B6 external engagement:** GitHub issue [#2](https://github.com/jamesrudh-arch/AETHER/issues/2), escalation [comment](https://github.com/jamesrudh-arch/AETHER/issues/2#issuecomment-7526864048)
+- **C1-C4 external engagement:** GitHub issue [#3](https://github.com/jamesrudh-arch/AETHER/issues/3), escalation [comment](https://github.com/jamesrudh-arch/AETHER/issues/3#issuecomment-7526864087)
 
 This is an executable escalation register, not acceptance evidence. It records the exact missing evidence, accountable owner role, next action and dependency for every B1-B6 and C1-C4 row. The existing owner authorization is the execution mandate for the recorded B2 policy and B4 run; no additional authorization request is made. No physical-device result, browser-eviction PASS, reviewer identity or reviewer signature is being inferred.
 
