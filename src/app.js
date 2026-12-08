@@ -1160,33 +1160,47 @@ async function runTask(id) {
   store.addEvent('task.started', { task_id: id, plan_id: plan.id, action_id: action.id, execution_mode: 'local-plan-runner', external_side_effect: false }, { source: 'task-runner', status: 'started' });
   try {
     const execution = await agency.execute(action.id, { signal: controller.signal, permissions: [] });
-    if (execution.action) store.updateAction(action.id, execution.action);
+    if (execution.action && !(execution.ok && execution.result?.ok)) store.updateAction(action.id, execution.action);
     const taskResult = execution.result || null;
     if (execution.ok && taskResult?.ok) {
       const finishedAt = nowIso();
       const liveTask = store.state.tasks.find((item) => item.id === id);
-      store.updateTask(id, {
-        status: 'completed',
-        completedAt: finishedAt,
-        outputs: taskResult.outputs,
-        verification: taskResult.verification,
-        toolCalls: (liveTask?.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'completed', completedAt: finishedAt } : call),
-        checkpoint: { ...(liveTask?.checkpoint || {}), runId: taskResult.runId, currentStepId: null, outputs: taskResult.outputs, verification: taskResult.verification, updatedAt: finishedAt }
-      });
-      store.updatePlan(plan.id, { status: 'completed', evaluation: { status: 'verified', confidence: 1, warnings: ['The local runner prepared and verified the plan; it did not perform external side effects.'], checkedAt: taskResult.verification?.checkedAt || finishedAt } });
-      store.addEvent('task.completed', { task_id: id, plan_id: plan.id, action_id: action.id, run_id: taskResult.runId, execution_mode: taskResult.executionMode, external_side_effect: false, verification: taskResult.verification }, { source: 'task-runner', status: 'completed', confidence: 1 });
-      await appendTaskResultResponse({ task, plan, taskResult, signal: controller.signal });
+      // Build the result response and completion audit record without notifying
+      // the UI yet. The durable commit below writes the action, task, plan,
+      // response and audit trail together, then exposes the completed state.
+      await appendTaskResultResponse({ task, plan, taskResult, signal: controller.signal, deferNotify: true });
+      await store.commit((state) => {
+        const actionRecord = state.actions.find((item) => item.id === action.id);
+        if (actionRecord && execution.action) Object.assign(actionRecord, execution.action, { updatedAt: execution.action.updatedAt || finishedAt });
+        const taskRecord = state.tasks.find((item) => item.id === id);
+        if (taskRecord) Object.assign(taskRecord, {
+          status: 'completed',
+          completedAt: finishedAt,
+          outputs: taskResult.outputs,
+          verification: taskResult.verification,
+          toolCalls: (liveTask?.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'completed', completedAt: finishedAt } : call),
+          checkpoint: { ...(liveTask?.checkpoint || {}), runId: taskResult.runId, currentStepId: null, outputs: taskResult.outputs, verification: taskResult.verification, updatedAt: finishedAt },
+          updatedAt: finishedAt
+        });
+        const planRecord = state.plans.find((item) => item.id === plan.id);
+        if (planRecord) Object.assign(planRecord, { status: 'completed', evaluation: { status: 'verified', confidence: 1, warnings: ['The local runner prepared and verified the plan; it did not perform external side effects.'], checkedAt: taskResult.verification?.checkedAt || finishedAt }, updatedAt: finishedAt });
+        store.addEvent('task.completed', { task_id: id, plan_id: plan.id, action_id: action.id, run_id: taskResult.runId, execution_mode: taskResult.executionMode, external_side_effect: false, verification: taskResult.verification }, { source: 'task-runner', status: 'completed', confidence: 1, deferNotify: true });
+      }, 'task.completed');
       showToast('Local plan run completed and verified.');
     } else if (execution.cancelled || taskResult?.cancelled) {
       const cancelledAt = nowIso();
       const cancellationReason = execution.error || taskResult?.error || 'cancelled by user';
       const liveTask = store.state.tasks.find((item) => item.id === id);
       store.updateTask(id, {
-        status: 'cancelled',
+        // Keep the cancellation cause, but expose the task as recoverable so
+        // the user can retry the approved local plan without losing its
+        // checkpoint or silently treating an interruption as a terminal run.
+        status: 'needs-recovery',
         cancelledAt,
         failure: cancellationReason,
         failureCategory: 'user-cancellation',
         cancellationReason,
+        recoveryReason: 'retry-or-edit-plan',
         outputs: taskResult?.outputs || liveTask?.outputs || [],
         verification: taskResult?.verification || liveTask?.verification || null,
         toolCalls: (liveTask?.toolCalls || []).map((call) => call.actionId === action.id ? { ...call, status: 'cancelled', cancelledAt, error: cancellationReason } : call)
@@ -1230,8 +1244,10 @@ async function runTask(id) {
   }
 }
 
-async function appendTaskResultResponse({ task, plan, taskResult, signal } = {}) {
+async function appendTaskResultResponse({ task, plan, taskResult, signal, deferNotify = false } = {}) {
   const requestId = `task-result:${task.id}:${taskResult.runId || createId('run')}`;
+  const deferredMessageMeta = deferNotify ? { deferNotify: true } : {};
+  const deferredEventOptions = deferNotify ? { deferNotify: true } : {};
   const providerId = modelRegistry.activeProviderId;
   const provider = modelRegistry.get(providerId);
   const runtime = modelOrchestrator.getProviderState(providerId);
@@ -1249,13 +1265,14 @@ async function appendTaskResultResponse({ task, plan, taskResult, signal } = {})
     store.addMessage('assistant', fallbackText, {
       confidence: 1,
       source: 'task-runner',
-      modelDecision: { providerId, modelId: runtime.modelId, requestId, fallback: false, genuine: false, status: 'not-requested', executionMode: 'local-plan-runner' }
+      modelDecision: { providerId, modelId: runtime.modelId, requestId, fallback: false, genuine: false, status: 'not-requested', executionMode: 'local-plan-runner' },
+      ...deferredMessageMeta
     });
-    store.addEvent('cognition.task_result_response', { task_id: task.id, plan_id: plan.id, request_id: requestId, provider_id: providerId, model_id: runtime.modelId, genuine: false, fallback: false, status: 'not-requested', execution_mode: 'local-plan-runner' }, { source: 'task-runner', status: 'completed', requestId });
+    store.addEvent('cognition.task_result_response', { task_id: task.id, plan_id: plan.id, request_id: requestId, provider_id: providerId, model_id: runtime.modelId, genuine: false, fallback: false, status: 'not-requested', execution_mode: 'local-plan-runner' }, { source: 'task-runner', status: 'completed', requestId, ...deferredEventOptions });
     return;
   }
   const startedAt = nowIso();
-  store.addEvent('cognition.task_result_inference_started', { task_id: task.id, plan_id: plan.id, request_id: requestId, provider_id: providerId, model_id: runtime.modelId, execution_mode: providerId === 'webllm' ? 'browser-webgpu' : provider?.network ? 'remote' : 'browser-local' }, { source: 'model-orchestrator', status: 'started', requestId });
+  store.addEvent('cognition.task_result_inference_started', { task_id: task.id, plan_id: plan.id, request_id: requestId, provider_id: providerId, model_id: runtime.modelId, execution_mode: providerId === 'webllm' ? 'browser-webgpu' : provider?.network ? 'remote' : 'browser-local' }, { source: 'model-orchestrator', status: 'started', requestId, ...deferredEventOptions });
   let generated;
   try {
     generated = await modelOrchestrator.generate({
@@ -1284,9 +1301,10 @@ async function appendTaskResultResponse({ task, plan, taskResult, signal } = {})
   store.addMessage('assistant', text, {
     confidence: genuine ? 0.85 : 1,
     source: genuine ? `model:${resultProviderId}` : generated.fallback ? 'task-runner' : 'provider-error',
-    modelDecision: { providerId, resultProviderId, modelId, requestId, fallback: Boolean(generated.fallback), genuine, status: generated.ok ? (generated.fallback ? 'fallback' : 'observed') : 'failed', executionMode, provenance: generated.result?.provenance || null }
+    modelDecision: { providerId, resultProviderId, modelId, requestId, fallback: Boolean(generated.fallback), genuine, status: generated.ok ? (generated.fallback ? 'fallback' : 'observed') : 'failed', executionMode, provenance: generated.result?.provenance || null },
+    ...deferredMessageMeta
   });
-  store.addEvent('cognition.task_result_response', { task_id: task.id, plan_id: plan.id, request_id: requestId, provider_id: providerId, result_provider_id: resultProviderId, model_id: modelId, genuine, fallback: Boolean(generated.fallback), status: generated.ok ? (generated.fallback ? 'fallback' : 'observed') : 'failed', execution_mode: executionMode, error: generated.error || null, duration_ms: durationMs, external_side_effect: false }, { source: genuine ? 'model-orchestrator' : 'task-runner', status: generated.ok ? 'completed' : 'failed', requestId, durationMs });
+  store.addEvent('cognition.task_result_response', { task_id: task.id, plan_id: plan.id, request_id: requestId, provider_id: providerId, result_provider_id: resultProviderId, model_id: modelId, genuine, fallback: Boolean(generated.fallback), status: generated.ok ? (generated.fallback ? 'fallback' : 'observed') : 'failed', execution_mode: executionMode, error: generated.error || null, duration_ms: durationMs, external_side_effect: false }, { source: genuine ? 'model-orchestrator' : 'task-runner', status: generated.ok ? 'completed' : 'failed', requestId, durationMs, ...deferredEventOptions });
 }
 
 function cancelTask(id) {

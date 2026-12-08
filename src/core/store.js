@@ -353,6 +353,18 @@ export class AetherStore {
     for (const listener of this.listeners) listener(this.state, reason);
   }
 
+  async commit(mutator, reason = 'state.updated', { broadcast = true } = {}) {
+    if (typeof mutator !== 'function') throw new Error('A state commit requires a mutator function');
+    mutator(this.state);
+    const result = await this.persistNow({ broadcast });
+    // Do not expose a durable state transition to UI listeners until the
+    // snapshot containing the complete mutation has been written. This is
+    // important for task completion: a page can be restarted immediately
+    // after the UI reports success.
+    this.emitListeners(reason);
+    return result;
+  }
+
   persistNow({ broadcast = true } = {}) {
     const revision = Number(this.state.diagnostics.storageRevision || 0) + 1;
     const snapshot = this.persistenceSnapshot();
@@ -478,7 +490,7 @@ export class AetherStore {
     };
     this.state.events.push(event);
     if (this.state.events.length > MAX_EVENTS) this.state.events.splice(0, this.state.events.length - MAX_EVENTS);
-    this.notify(`event:${type}`);
+    if (options.deferNotify !== true) this.notify(`event:${type}`);
     return event;
   }
 
@@ -499,7 +511,7 @@ export class AetherStore {
     };
     this.state.messages.push(message);
     if (this.state.messages.length > MAX_MESSAGES) this.state.messages.splice(0, this.state.messages.length - MAX_MESSAGES);
-    this.notify(`message:${role}`);
+    if (meta.deferNotify !== true) this.notify(`message:${role}`);
     return message;
   }
 
