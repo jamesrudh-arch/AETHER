@@ -98,4 +98,12 @@ This file is an append-only decision record for the machine-readable continuity 
 - **Authorization:** Existing owner-authorized mandates are reused; no new authorization request is made. No storage-clearing API, device emulation, reviewer substitution, production transport, enrollment, M5/M6 work or production E2EE claim is authorized by this entry.
 - **Control artifacts:** `docs/M4_B4_EVICTION_ANALYSIS.md`, `docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`, `docs/M4_B6_EVIDENCE_SCHEMA.json`, `docs/M4_INDEPENDENT_REVIEW_MANIFEST.json`, `scripts/m4-b6-evidence.mjs`, `scripts/m4-review-package.mjs`.
 
+## DEC-0012 — Loopback route setup failure is not B4 evidence
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 B4 loopback-ext4 dispatch `48031962525`
+- **Observation:** The workflow failed during environment preparation and raw-evidence persistence before the server or B4 harness ran. Accessible GitHub metadata confirms the pressure case did not execute; the runner log/artifact host was inaccessible from this sandbox, so no failure cause or evidence hash is inferred.
+- **Disposition:** **BLOCKED with no acceptance artifact**. Do not count the run as record survival, record loss or a B4 result. A narrow `losetup` fallback/cleanup correction is prepared for one justified retry; tmpfs and unchanged large-root ext4 paths remain prohibited.
+- **Related engagements:** Physical-device B6 issue #2 and independent C1-C4 review issue #3 are open; no external result is inferred from opening them.
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

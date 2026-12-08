@@ -9,6 +9,8 @@
 - **B4 tested harness/workflow commit:** `950da4561b847f61c50146a91efe930c39f82e2e`
 - **Current M4 decision:** **NOT ACCEPTED**
 - **PR:** #1, open and unmerged
+- **B6 external engagement:** GitHub issue [#2](https://github.com/jamesrudh-arch/AETHER/issues/2)
+- **C1-C4 external engagement:** GitHub issue [#3](https://github.com/jamesrudh-arch/AETHER/issues/3)
 
 This is an executable escalation register, not acceptance evidence. It records the exact missing evidence, accountable owner role, next action and dependency for every B1-B6 and C1-C4 row. The existing owner authorization is the execution mandate for the recorded B2 policy and B4 run; no additional authorization request is made. No physical-device result, browser-eviction PASS, reviewer identity or reviewer signature is being inferred.
 
@@ -83,13 +85,15 @@ Pressure: 10 GiB fallocate target, 2 GiB target-free threshold
 Result: BLOCKED; record survived fresh-context recovery and no browser diagnostic attributed eviction
 ```
 
-Next authorized action: dispatch the existing workflow with `run_mode=b4-loopback-ext4` once after this tooling change is pushed. Inspect and hash `chrome-debug.log`, `chrome-storage-trace.json`, filesystem/mount metadata, CDP observations and the fresh-context result. A green workflow is not a B4 PASS; preserve `BLOCKED` unless every pass condition in the analysis document is met.
+The first loopback dispatch `48031962525` at head `45fcfb486e562a3c6857387dd3272e860772de9c` failed during environment preparation before the server or B4 harness ran; no raw acceptance artifact or hash is available, so it is recorded as BLOCKED with no result. The setup now includes a narrow `losetup` fallback and cleanup correction.
+
+Next authorized action: after pushing this correction, dispatch the existing workflow with `run_mode=b4-loopback-ext4` once. Inspect and hash `chrome-debug.log`, `chrome-storage-trace.json`, filesystem/mount metadata, CDP observations and the fresh-context result. A green workflow is not a B4 PASS; preserve `BLOCKED` unless every pass condition in the analysis document is met.
 
 The operator must use the analysis document's pass conditions. An origin disappearing after `Storage.clearDataForOrigin`, DevTools manual clearing, profile deletion, an OS kill, or an unlogged filesystem failure is not B4 acceptance evidence.
 
 ## B6 device-owner handoff
 
-The required operator is the **physical-device acceptance owner**. The device names are fixed for this procedure, but their asset identifiers and operator are not available here:
+The required operator is the **physical-device acceptance owner**. The external handoff is initiated in [GitHub issue #2](https://github.com/jamesrudh-arch/AETHER/issues/2). The device names are fixed for this procedure, but their asset identifiers and operator are not available here:
 
 - `AETHER-M4-B6-IPHONE13MINI-01` — Apple iPhone 13 mini; asset/UDID: **NOT PROVIDED**;
 - `AETHER-M4-B6-IPHONE16-01` — Apple iPhone 16; asset/UDID: **NOT PROVIDED**.
@@ -98,7 +102,7 @@ The operator must either run both devices or record an owner-approved reason for
 
 ## C1-C4 reviewer appointment request
 
-The accountable owner is the **Project owner**. The reviewer must be a named external person with demonstrated cryptography/protocol and Web Crypto/IndexedDB security competence, no author/contributor conflict, a completed conflict disclosure, exact-hash verification and a signed dated report. Current state:
+The accountable owner is the **Project owner**. The external appointment request is initiated in [GitHub issue #3](https://github.com/jamesrudh-arch/AETHER/issues/3). The reviewer must be a named external person with demonstrated cryptography/protocol and Web Crypto/IndexedDB security competence, no author/contributor conflict, a completed conflict disclosure, exact-hash verification and a signed dated report. Current state:
 
 ```text
 Reviewer name: NOT ASSIGNED

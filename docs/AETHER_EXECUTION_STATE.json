@@ -383,7 +383,8 @@
         "aggregate genuine Chromium run 47996905042 records B1/B2/B3/B5 PASS and B4/B6 BLOCKED",
         "disk-backed B4 run 48009200106 at tested commit 950da4561b847f61c50146a91efe930c39f82e2e used ext4 and captured web/CDP/filesystem/fresh-context evidence; record survived and no browser diagnostic attributed eviction",
         "physical iPhone 13 mini/iPhone 16 and independent C1-C4 review remain unverified",
-        "one-time b4-loopback-ext4 route is prepared with richer Chromium/process/CDP diagnostics but has not produced evidence or a PASS"
+        "one-time b4-loopback-ext4 route is prepared with richer Chromium/process/CDP diagnostics but has not produced evidence or a PASS",
+        "loopback-ext4 dispatch 48031962525 failed during environment preparation/persistence before the server or B4 harness ran; no acceptance artifact or hash exists"
       ],
       "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
       "evidence_commit": "529d937a20e148e083f65207fed7c9a571a6af24",
@@ -531,7 +532,7 @@
     "scripts/m4-review-package.mjs"
   ],
   "secrets_present": false,
-  "next_operation": "Push the B4 loopback-ext4 diagnostic route and dispatch it once; preserve BLOCKED unless target-origin diagnostic attribution, encrypted record loss and fresh-context recovery all pass. In parallel, obtain signed hashed bundles from the physical iPhone 13 mini and iPhone 16 operator and appoint the independent reviewer for the a593271 manifest. Do not repeat tmpfs/large-root ext4 or passed browser/local tests.",
+  "next_operation": "Push the narrow loopback-ext4 setup correction and dispatch it once more because run 48031962525 did not execute the pressure case; preserve BLOCKED unless target-origin diagnostic attribution, encrypted record loss and fresh-context recovery all pass. Physical-device engagement is initiated at GitHub issue #2; independent C1-C4 engagement is initiated at issue #3. Do not repeat tmpfs/large-root ext4 or passed browser/local tests.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -654,8 +655,8 @@
     "local_encrypted_outbox_migration": "REQUIRED AND LOCALLY VERIFIED: supported v1 records migrate forward on open; failure leaves legacy records available for retry; browser/device upgrade evidence remains BLOCKED.",
     "local_encrypted_outbox_concurrent_delete": "APPROVED AND LOCALLY VERIFIED: both racing callers receive successful deleted outcomes when the final state is a valid tombstone; no remote-delivery claim.",
     "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation.",
-    "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: aggregate GitHub Actions run 47996905042 produced genuine Chromium B1, B2, B3 and B5 PASS under the owner-approved persistent-profile-only policy; disk-backed B4 run 48009200106 on ext4 captured filesystem/web/CDP/fresh-context evidence but the record survived and no browser diagnostic attributed eviction, so B4 remains blocked; B6 remains blocked without physical iOS/Safari evidence; no hardware-backed claim or production E2EE claim.",
-    "independent_review": "UNVERIFIED: docs/M4_INDEPENDENT_REVIEW_MANIFEST.json binds C1-C4 and applicable authentication/enrollment/E2EE/trust-boundary questions to a5932715908f658f7619af21f22c65866c87e268; scripts/m4-review-package.mjs validates a returned signed report, but no reviewer identity, signed report, findings or retest exists."
+    "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: aggregate run 47996905042 provides genuine Chromium B1/B2/B3/B5 PASS within the owner-approved persistent-profile policy; run 48009200106 is a genuine large-root ext4 B4 BLOCKED negative result; loopback-ext4 run 48031962525 failed before the server/harness and produced no acceptance artifact; B6 remains BLOCKED pending physical-device bundles from issue #2.",
+    "independent_review": "UNVERIFIED: exact target a5932715908f658f7619af21f22c65866c87e268 is bound by docs/M4_INDEPENDENT_REVIEW_MANIFEST.json and scripts/m4-review-package.mjs; reviewer appointment is initiated at issue #3, but no identity, signed report, findings or retest exists."
   },
   "latest_b4_tested_commit": "950da4561b847f61c50146a91efe930c39f82e2e"
 }

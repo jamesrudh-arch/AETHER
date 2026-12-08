@@ -262,6 +262,7 @@ jobs:
           root=""
           mountpoint=""
           loopback_image=""
+          loop_device=""
           effective_max_pressure="$M4_EVICTION_MAX_PRESSURE_BYTES"
           effective_target_free="$M4_EVICTION_TARGET_FREE_BYTES"
           effective_reserve="$M4_EVICTION_RESERVE_BYTES"
@@ -273,7 +274,10 @@ jobs:
             mkdir -p "$mountpoint"
             truncate -s 4G "$loopback_image"
             mkfs.ext4 -F -q "$loopback_image"
-            sudo mount -o loop "$loopback_image" "$mountpoint"
+            if ! sudo mount -t ext4 -o loop "$loopback_image" "$mountpoint"; then
+              loop_device="$(sudo losetup --find --show "$loopback_image")"
+              sudo mount -t ext4 "$loop_device" "$mountpoint"
+            fi
             root="$mountpoint"
             # This route is materially different from the prior root-filesystem
             # attempt: Chromium and the pressure allocator share a small real
@@ -347,6 +351,7 @@ jobs:
             echo "M4_B4_STORAGE_MODE=$storage_mode"
             echo "M4_B4_MOUNTPOINT=$mountpoint"
             echo "M4_B4_LOOPBACK_IMAGE=$loopback_image"
+            echo "M4_B4_LOOP_DEVICE=$loop_device"
           } >> "$GITHUB_ENV"
 
       - name: Start the AETHER server
@@ -476,6 +481,9 @@ jobs:
           set +e
           if [[ -n "${M4_B4_MOUNTPOINT:-}" ]] && mountpoint -q "$M4_B4_MOUNTPOINT"; then
             sudo umount "$M4_B4_MOUNTPOINT"
+          fi
+          if [[ -n "${M4_B4_LOOP_DEVICE:-}" ]]; then
+            sudo losetup --detach "$M4_B4_LOOP_DEVICE"
           fi
           if [[ -n "${M4_B4_LOOPBACK_IMAGE:-}" ]]; then
             rm -f "$M4_B4_LOOPBACK_IMAGE"

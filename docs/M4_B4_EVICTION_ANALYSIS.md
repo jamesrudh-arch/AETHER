@@ -55,6 +55,8 @@ The repository now provides a materially different **loopback-ext4** route throu
 
 The new diagnostic bundle is useful only when it contains all of the following: the loopback filesystem/mount manifest, pressure before/under/after snapshots, browser launch flags and version, raw stderr/log/trace, CDP usage/quota, the encrypted pre-record, a fresh-context `OUTBOX_RECORD_NOT_FOUND`, no clearing/deletion action and a SHA-256 manifest. Human inspection must confirm that any claimed eviction event names the exact origin; the harness continues to gate PASS on that attribution.
 
+The first dispatch of this route, GitHub Actions run `48031962525` at head `45fcfb486e562a3c6857387dd3272e860772de9c`, failed during environment preparation and the raw-evidence persistence step before the server or B4 harness ran. GitHub's accessible run metadata confirms no pressure case executed; the runner log/artifact host was not accessible from this sandbox, so no failure cause or evidence hash is inferred. This run is **BLOCKED with no acceptance artifact**, not a B4 result and not a reason to promote or repeat the old pressure paths. The loopback setup now includes an explicit `losetup` fallback and cleanup for a narrowly justified retry after this tooling correction.
+
 ## 5. Materially different authorized test
 
 The large-root-filesystem disk-backed procedure below was executed under the existing owner-authorized M4 mandate in run `48009200106`. It produced a properly captured negative result, not an acceptance PASS. Do not request the existing authorization again. The loopback-ext4 route is the next materially different attempt; it must be run once only and must retain the same no-clearing/no-profile-deletion boundary.

@@ -72,3 +72,10 @@ Append-only chronological summary. Raw commands and detailed evidence remain in 
 - **C1-C4 implementation:** Added `docs/M4_INDEPENDENT_REVIEW_MANIFEST.json` and `scripts/m4-review-package.mjs`, refreshed the package to exact target commit `a5932715908f658f7619af21f22c65866c87e268`, added applicable authentication/enrollment/E2EE/trust-boundary scope and a signed-report/hash validator. No independent reviewer, findings or signed report exists.
 - **Focused verification:** New B6/review validator tests passed 4/4; changed JavaScript parsed successfully. B4/B6/C1-C4 statuses remain BLOCKED/UNVERIFIED and M4 remains NOT ACCEPTED.
 - **Scope guard:** No completed B1/B2/B3/B5 tests, tmpfs pressure path, unchanged large-root ext4 path, device emulation, internal-review substitution or M5/M6 work was repeated or promoted.
+
+## 2026-12-05 — External engagements and loopback route checkpoint
+
+- **External engagements:** Opened GitHub issue #2 for the authorized physical iPhone 13 mini/iPhone 16 Safari/PWA B6 bundles and GitHub issue #3 for the authorized independent C1-C4 examination against the exact `a5932715908f658f7619af21f22c65866c87e268` manifest.
+- **B4 execution:** Dispatched loopback-ext4 run `48031962525` at head `45fcfb486e562a3c6857387dd3272e860772de9c`. Accessible GitHub metadata shows environment preparation and evidence persistence failed before the AETHER server or B4 harness ran; no acceptance artifact or hash is available. It is recorded as BLOCKED with no result, not a PASS or a pressure observation.
+- **Correction:** Added a narrow `losetup` fallback and cleanup to the loopback setup. A justified one-time retry may occur only after this correction because the first dispatch did not execute the pressure case; the old tmpfs and unchanged large-root ext4 paths remain prohibited.
+- **Disposition:** B4 remains BLOCKED, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.

@@ -74,9 +74,10 @@
         "genuine Chromium tmpfs negative attempts",
         "genuine Chromium large-root ext4 pressure attempt",
         "CDP Storage.getUsageAndQuota and web storage observability",
-        "browser diagnostic capture with no attributable event"
+        "browser diagnostic capture with no attributable event",
+        "loopback-ext4 dispatch 48031962525 failed before harness execution with no acceptance artifact"
       ],
-      "next_action": "Dispatch the new b4-loopback-ext4 route once after it is pushed. Inspect the small real-disk-backed ext4 mount, near-low-free-space trigger, Chromium stderr, storage/quota CDP trace and fresh-context result; preserve BLOCKED unless target-origin attribution and record loss are all present. Do not repeat tmpfs or unchanged large-root ext4.",
+      "next_action": "After the narrow loop-device setup correction, dispatch b4-loopback-ext4 once more because run 48031962525 did not execute the pressure case. Inspect the small real-disk-backed ext4 mount, near-low-free-space trigger, Chromium stderr, storage/quota CDP trace and fresh-context result; preserve BLOCKED unless target-origin attribution and record loss are all present. Do not repeat tmpfs or unchanged large-root ext4.",
       "owner": "Browser/OS acceptance environment owner (existing M4 mandate; individual identity not recorded)"
     },
     {
