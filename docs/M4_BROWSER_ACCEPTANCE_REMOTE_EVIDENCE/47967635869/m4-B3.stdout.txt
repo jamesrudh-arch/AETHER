@@ -1,0 +1,95 @@
+=== B3 ===
+{
+  "schemaVersion": 1,
+  "runDate": "2026-12-05",
+  "runId": "m4-browser-gha-47967635869-B3",
+  "commit": "d67aa2c62437530a35fd7127614b35d7909c542b",
+  "baseUrl": "http://127.0.0.1:4173",
+  "requestedBrowser": "chromium",
+  "headless": true,
+  "playwright": "1.65.2",
+  "browserInventory": {
+    "chromium": {
+      "executable": "/home/runner/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+      "available": true
+    },
+    "firefox": {
+      "executable": "/home/runner/.cache/ms-playwright/firefox-1572/firefox/firefox",
+      "available": false
+    },
+    "webkit": {
+      "executable": "/home/runner/.cache/ms-playwright/webkit-2388/pw_run.sh",
+      "available": false
+    }
+  },
+  "deviceInventory": {
+    "adbInstalled": false,
+    "adbDevices": null,
+    "xcrunInstalled": false,
+    "iosSimulatorInventory": null,
+    "physicalIphone13Mini": false,
+    "physicalIphone16": false
+  },
+  "generatedBy": "scripts/m4-browser-acceptance.mjs",
+  "cases": {
+    "B3": {
+      "status": "PASS",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "persistent-profile-on-constrained-native-filesystem",
+      "keySetup": {
+        "ok": true,
+        "keyId": "device:m4-browser-m4-browser-gha-47967635869-B3-b3",
+        "generation": 1
+      },
+      "nativeQuotaObservation": {
+        "before": {
+          "quota": 1073803122,
+          "usage": 61298,
+          "usageDetails": {
+            "indexedDB": 61298
+          }
+        },
+        "afterPressure": {
+          "quota": 1235061164,
+          "usage": 161319340,
+          "usageDetails": {
+            "caches": 708352,
+            "indexedDB": 160609206,
+            "serviceWorkerRegistrations": 1782
+          }
+        },
+        "written": 160432128,
+        "targetBytes": 1610612736,
+        "quotaError": {
+          "name": "QuotaExceededError",
+          "message": "QuotaExceededError"
+        }
+      },
+      "outboxAttempt": {
+        "result": {
+          "error": {
+            "name": "EncryptedOutboxError",
+            "code": "OUTBOX_TRANSACTION_ABORTED",
+            "category": "interrupted-write",
+            "message": "encrypted outbox operation failed"
+          }
+        },
+        "raw": null,
+        "inspectionError": {
+          "name": "EncryptedOutboxError",
+          "message": "encrypted outbox operation failed"
+        }
+      },
+      "reason": "Real Chromium reported QuotaExceededError under the constrained native filesystem and the encrypted outbox failed closed at the transactional write boundary without plaintext fallback or a stored record."
+    },
+    "B4": {
+      "status": "BLOCKED",
+      "reason": "Eviction requires an externally controlled browser/OS storage-eviction event; clearing storage is not accepted as eviction evidence."
+    },
+    "B6": {
+      "status": "BLOCKED",
+      "reason": "One or more required browser/device cases remain blocked or unverified."
+    }
+  }
+}

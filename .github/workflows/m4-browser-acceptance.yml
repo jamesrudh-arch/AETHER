@@ -1,0 +1,499 @@
+name: M4 real browser acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: 'Acceptance route to execute'
+        required: false
+        default: standard
+        type: choice
+        options:
+          - standard
+          - b4-disk-backed
+          - b4-loopback-ext4
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'scripts/m4-browser-acceptance.mjs'
+      - 'src/core/**'
+      - 'src/app.js'
+      - 'server.mjs'
+      - 'index.html'
+      - 'styles.css'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/m4-browser-acceptance.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: m4-browser-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  browser-acceptance:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_mode == 'standard' }}
+    name: Genuine Playwright Chromium M4 cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      M4_BROWSER: chromium
+      M4_HEADLESS: 'true'
+      M4_BASE_URL: http://127.0.0.1:4173
+      M4_EVIDENCE_PATH: ${{ github.workspace }}/artifacts/m4-browser-acceptance.json
+      M4_RUN_ID: m4-browser-gha-${{ github.run_id }}
+      M4_RUN_DATE: ${{ github.run_started_at }}
+      M4_QUOTA_TARGET_BYTES: '1610612736'
+    steps:
+      - name: Check out the exact acceptance commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install the pinned real Chromium runtime
+        run: npx playwright install --with-deps chromium
+
+      - name: Prepare constrained native quota-pressure profile
+        shell: bash
+        run: |
+          set +e
+          mkdir -p artifacts
+          quota_root="$RUNNER_TEMP/m4-quota"
+          quota_profile="$quota_root/profile"
+          quota_marker="$quota_root/.mounted"
+          eviction_root="$RUNNER_TEMP/m4-eviction"
+          eviction_profile="$eviction_root/profile"
+          eviction_marker="$eviction_root/.mounted"
+          echo "M4_QUOTA_PROFILE=$quota_profile" >> "$GITHUB_ENV"
+          echo "M4_QUOTA_PROFILE_MARKER=$quota_marker" >> "$GITHUB_ENV"
+          echo "M4_EVICTION_PROFILE=$eviction_profile" >> "$GITHUB_ENV"
+          echo "M4_EVICTION_PROFILE_MARKER=$eviction_marker" >> "$GITHUB_ENV"
+          mkdir -p "$quota_root" "$eviction_root"
+          rm -f "$quota_marker" "$eviction_marker"
+          sudo mount -t tmpfs -o size=256M,mode=0777 tmpfs "$quota_root" >/tmp/m4-quota-mount.log 2>&1
+          quota_mount_status=$?
+          sudo mount -t tmpfs -o size=256M,mode=0777 tmpfs "$eviction_root" >/tmp/m4-eviction-mount.log 2>&1
+          eviction_mount_status=$?
+          {
+            echo "quota_root=$quota_root"
+            echo "quota_target_bytes=$M4_QUOTA_TARGET_BYTES"
+            echo "quota_mount_status=$quota_mount_status"
+            if [ "$quota_mount_status" -eq 0 ]; then
+              mkdir -p "$quota_profile"
+              touch "$quota_marker"
+              echo "quota_mounted=true"
+              df -h "$quota_root"
+            else
+              echo "quota_mounted=false"
+              cat /tmp/m4-quota-mount.log
+            fi
+            echo "eviction_root=$eviction_root"
+            echo "eviction_mount_status=$eviction_mount_status"
+            if [ "$eviction_mount_status" -eq 0 ]; then
+              mkdir -p "$eviction_profile"
+              touch "$eviction_marker"
+              echo "eviction_mounted=true"
+              df -h "$eviction_root"
+            else
+              echo "eviction_mounted=false"
+              cat /tmp/m4-eviction-mount.log
+            fi
+          } | tee artifacts/quota-profile-setup.txt
+          exit 0
+
+      - name: Start the AETHER server
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          npm run dev > artifacts/aether-server.log 2>&1 &
+          echo $! > artifacts/aether-server.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "$M4_BASE_URL/" >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat artifacts/aether-server.log
+          exit 1
+
+      - name: Execute B1, B2, B3, B4 and B5 in real Chromium
+        shell: bash
+        run: |
+          set +e
+          overall=0
+          for case_id in B1 B2 B3 B4 B5; do
+            echo "=== $case_id ===" | tee "artifacts/m4-${case_id}.stdout.txt"
+            M4_CASE_OUTPUT="$GITHUB_WORKSPACE/artifacts/m4-${case_id}.json"
+            M4_RUN_ID="${M4_RUN_ID}-${case_id}" M4_EVIDENCE_PATH="$M4_CASE_OUTPUT" \
+              node scripts/m4-browser-acceptance.mjs --case="$case_id" 2>&1 | tee -a "artifacts/m4-${case_id}.stdout.txt"
+            case_status=${PIPESTATUS[0]}
+            if [ "$case_status" -ne 0 ]; then overall=1; fi
+          done
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const cases = {};
+          for (const id of ['B1', 'B2', 'B3', 'B4', 'B5']) {
+            const path = `artifacts/m4-${id}.json`;
+            try {
+              const result = JSON.parse(readFileSync(path, 'utf8'));
+              cases[id] = result.cases?.[id] || { status: result.status || 'HARNESS_FAILURE', error: result.error || 'missing case result' };
+            } catch (error) {
+              cases[id] = { status: 'HARNESS_FAILURE', error: String(error?.message || error) };
+            }
+          }
+          cases.B4 = { status: 'BLOCKED', reason: 'Attributable browser/OS eviction requires an external platform trigger; storage clearing is not substituted.' };
+          cases.B6 = { status: 'BLOCKED', reason: 'Named physical-device evidence is not produced by desktop Chromium.' };
+          writeFileSync('artifacts/m4-browser-acceptance.json', JSON.stringify({ schemaVersion: 1, runId: process.env.M4_RUN_ID, commit: process.env.GITHUB_SHA, baseUrl: process.env.M4_BASE_URL, requestedBrowser: process.env.M4_BROWSER, cases }, null, 2) + '\n');
+          NODE
+          exit "$overall"
+
+      - name: Capture runner and browser metadata
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          browser_path="$(node --input-type=module -e "import { chromium } from 'playwright'; process.stdout.write(chromium.executablePath())" 2>/dev/null)"
+          playwright_version="$(node -p "require('./node_modules/playwright/package.json').version" 2>/dev/null)"
+          {
+            echo "runner_os=$RUNNER_OS"
+            echo "runner_arch=$RUNNER_ARCH"
+            echo "runner_name=$RUNNER_NAME"
+            echo "node=$(node --version 2>/dev/null)"
+            echo "npm=$(npm --version 2>/dev/null)"
+            echo "playwright=$playwright_version"
+            echo "browser_path=$browser_path"
+            if [ -n "$browser_path" ] && [ -x "$browser_path" ]; then
+              "$browser_path" --version || true
+            else
+              echo "browser_version=unavailable"
+            fi
+            echo "commit=$(git rev-parse HEAD 2>/dev/null)"
+            echo "origin=$M4_BASE_URL"
+            date -u +%FT%TZ
+          } > artifacts/runner-metadata.txt 2>&1
+          cat artifacts/runner-metadata.txt || true
+          exit 0
+
+      - name: Persist raw acceptance evidence on the acceptance branch
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence_dir="docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/${GITHUB_RUN_ID}"
+          mkdir -p "$evidence_dir"
+          if [ -f artifacts/m4-browser-acceptance.json ]; then
+            cp artifacts/m4-browser-acceptance.json "$evidence_dir/evidence.json"
+          else
+            node --input-type=module -e "import { writeFileSync } from 'node:fs'; writeFileSync('$evidence_dir/evidence.json', JSON.stringify({ schemaVersion: 1, runId: process.env.M4_RUN_ID, commit: process.env.GITHUB_SHA, status: 'runner-failed-before-evidence', limitation: 'The acceptance harness did not produce its JSON artifact; inspect workflow logs and runner metadata.', cases: {} }, null, 2) + '\n')"
+          fi
+          cp artifacts/m4-browser-acceptance.stdout.json "$evidence_dir/stdout.json" 2>/dev/null || true
+          cp artifacts/m4-*.stdout.txt "$evidence_dir/" 2>/dev/null || true
+          cp artifacts/m4-*.json "$evidence_dir/" 2>/dev/null || true
+          cp artifacts/quota-profile-setup.txt "$evidence_dir/quota-profile-setup.txt" 2>/dev/null || true
+          cp artifacts/runner-metadata.txt "$evidence_dir/runner-metadata.txt" 2>/dev/null || true
+          cp artifacts/aether-server.log "$evidence_dir/aether-server.log" 2>/dev/null || true
+          (cd "$evidence_dir" && sha256sum -- * > SHA256SUMS) 2>/dev/null || true
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$evidence_dir"
+          git add -f "$evidence_dir/aether-server.log" 2>/dev/null || true
+          git commit -m "Record M4 browser evidence $GITHUB_RUN_ID"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Upload raw browser acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m4-browser-acceptance-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
+
+  b4-disk-backed:
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.run_mode == 'b4-disk-backed' || inputs.run_mode == 'b4-loopback-ext4') }}
+    name: Genuine Chromium B4 disk-backed eviction case
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      M4_BROWSER: chromium
+      M4_HEADLESS: 'true'
+      M4_BASE_URL: http://127.0.0.1:4173
+      M4_RUN_ID: m4-b4-${{ inputs.run_mode }}-gha-${{ github.run_id }}
+      M4_RUN_DATE: ${{ github.run_started_at }}
+      M4_B4_STORAGE_MODE: ${{ inputs.run_mode }}
+      M4_EVICTION_MAX_PRESSURE_BYTES: '10737418240'
+      M4_EVICTION_TARGET_FREE_BYTES: '2147483648'
+      M4_EVICTION_RESERVE_BYTES: '536870912'
+      M4_EVICTION_OBSERVATION_MS: '15000'
+
+    steps:
+      - name: Check out the exact verification commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install the pinned real Chromium runtime
+        run: npx playwright install --with-deps chromium
+
+      - name: Prepare and verify the disk-backed storage environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          storage_mode="${M4_B4_STORAGE_MODE:-b4-disk-backed}"
+          root=""
+          mountpoint=""
+          loopback_image=""
+          loop_device=""
+          effective_max_pressure="$M4_EVICTION_MAX_PRESSURE_BYTES"
+          effective_target_free="$M4_EVICTION_TARGET_FREE_BYTES"
+          effective_reserve="$M4_EVICTION_RESERVE_BYTES"
+          effective_observation="$M4_EVICTION_OBSERVATION_MS"
+          if [[ "$storage_mode" == "b4-loopback-ext4" ]]; then
+            loopback_image="$RUNNER_TEMP/m4-b4-loopback.ext4"
+            mountpoint="$RUNNER_TEMP/m4-b4-loopback"
+            rm -f "$loopback_image"
+            mkdir -p "$mountpoint"
+            truncate -s 4G "$loopback_image"
+            mkfs.ext4 -F -q "$loopback_image"
+            if ! sudo mount -t ext4 -o loop "$loopback_image" "$mountpoint"; then
+              loop_device="$(sudo losetup --find --show "$loopback_image")"
+              sudo mount -t ext4 "$loop_device" "$mountpoint"
+            fi
+            root="$mountpoint"
+            # This route is materially different from the prior root-filesystem
+            # attempt: Chromium and the pressure allocator share a small real
+            # disk-backed ext4 volume whose free space can reach its threshold.
+            effective_max_pressure="8589934592"
+            effective_target_free="268435456"
+            effective_reserve="536870912"
+            effective_observation="30000"
+            echo "M4_EVICTION_MAX_PRESSURE_BYTES=$effective_max_pressure" >> "$GITHUB_ENV"
+            echo "M4_EVICTION_TARGET_FREE_BYTES=$effective_target_free" >> "$GITHUB_ENV"
+            echo "M4_EVICTION_RESERVE_BYTES=$effective_reserve" >> "$GITHUB_ENV"
+            echo "M4_EVICTION_OBSERVATION_MS=$effective_observation" >> "$GITHUB_ENV"
+          else
+            root="$RUNNER_TEMP/m4-b4-disk"
+            mkdir -p "$root"
+          fi
+          profile="$root/profile"
+          marker="$root/.disk-backed-profile"
+          pressure="$root/pressure.bin"
+          browser_log="$root/chrome-debug.log"
+          trace="$root/chrome-storage-trace.json"
+          rm -rf "$profile"
+          mkdir -p "$profile"
+          rm -f "$marker" "$pressure" "$browser_log" "$trace"
+          filesystem_type="$(findmnt -T "$root" -no FSTYPE 2>/dev/null || true)"
+          filesystem_source="$(findmnt -T "$root" -no SOURCE 2>/dev/null || true)"
+          mounted_on="$(findmnt -T "$root" -no TARGET 2>/dev/null || true)"
+          if [[ "$filesystem_type" == "tmpfs" || "$filesystem_type" == "ramfs" ]]; then
+            disk_backed=false
+          elif [[ "$storage_mode" == "b4-loopback-ext4" && "$filesystem_type" != "ext4" ]]; then
+            disk_backed=false
+          else
+            disk_backed=true
+            touch "$marker"
+          fi
+          {
+            echo "storage_mode=$storage_mode"
+            echo "disk_backed=$disk_backed"
+            echo "filesystem_type=$filesystem_type"
+            echo "filesystem_source=$filesystem_source"
+            echo "mounted_on=$mounted_on"
+            echo "loopback_image=$loopback_image"
+            echo "profile=$profile"
+            echo "pressure_path=$pressure"
+            echo "browser_log=$browser_log"
+            echo "trace_path=$trace"
+            echo "M4_EVICTION_MAX_PRESSURE_BYTES=$effective_max_pressure"
+            echo "M4_EVICTION_TARGET_FREE_BYTES=$effective_target_free"
+            echo "M4_EVICTION_RESERVE_BYTES=$effective_reserve"
+            echo "M4_EVICTION_OBSERVATION_MS=$effective_observation"
+            echo "--- /etc/os-release ---"
+            cat /etc/os-release
+            echo "--- uname ---"
+            uname -a
+            echo "--- df -T ---"
+            df -T "$root"
+            echo "--- findmnt ---"
+            findmnt -T "$root" || true
+            echo "--- mountinfo ---"
+            findmnt -T "$root" -o TARGET,SOURCE,FSTYPE,OPTIONS || true
+            echo "--- free ---"
+            free -h || true
+          } | tee artifacts/storage-environment.txt
+          {
+            echo "M4_B4_ENVIRONMENT_VALID=$disk_backed"
+            echo "M4_EVICTION_PROFILE=$profile"
+            echo "M4_EVICTION_PROFILE_MARKER=$marker"
+            echo "M4_EVICTION_PRESSURE_PATH=$pressure"
+            echo "M4_EVICTION_BROWSER_LOG=$browser_log"
+            echo "M4_EVICTION_TRACE_PATH=$trace"
+            echo "M4_B4_STORAGE_MODE=$storage_mode"
+            echo "M4_B4_MOUNTPOINT=$mountpoint"
+            echo "M4_B4_LOOPBACK_IMAGE=$loopback_image"
+            echo "M4_B4_LOOP_DEVICE=$loop_device"
+          } >> "$GITHUB_ENV"
+
+      - name: Start the AETHER server
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run dev > artifacts/aether-server.log 2>&1 &
+          echo $! > artifacts/aether-server.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "$M4_BASE_URL/" >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat artifacts/aether-server.log
+          exit 1
+
+      - name: Execute only the B4 eviction harness case
+        shell: bash
+        run: |
+          set +e
+          if [[ "${M4_B4_ENVIRONMENT_VALID:-false}" != "true" ]]; then
+            printf '%s\n' '{"schemaVersion":1,"status":"BLOCKED","reason":"The runner storage filesystem was tmpfs/ramfs; no disk-backed B4 attempt was made."}' > artifacts/m4-B4.json
+            cp artifacts/m4-B4.json artifacts/m4-B4.stdout.txt
+            exit 0
+          fi
+          M4_EVIDENCE_PATH="$GITHUB_WORKSPACE/artifacts/m4-B4.json" \
+            node scripts/m4-browser-acceptance.mjs --case=B4 > artifacts/m4-B4.stdout.txt 2>&1
+          harness_exit=$?
+          if [[ ! -f artifacts/m4-B4.json ]]; then
+            printf '{"schemaVersion":1,"status":"HARNESS_FAILURE","error":"B4 harness did not write its JSON artifact","harnessExit":%s}\n' "$harness_exit" > artifacts/m4-B4.json
+          fi
+          exit 0
+
+      - name: Capture runner, browser and storage metadata
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          browser_path="$(node --input-type=module -e "import { chromium } from 'playwright'; process.stdout.write(chromium.executablePath())" 2>/dev/null)"
+          playwright_version="$(node -p "require('./node_modules/playwright/package.json').version" 2>/dev/null)"
+          {
+            echo "runner_os=$RUNNER_OS"
+            echo "runner_arch=$RUNNER_ARCH"
+            echo "runner_name=$RUNNER_NAME"
+            echo "node=$(node --version 2>/dev/null)"
+            echo "npm=$(npm --version 2>/dev/null)"
+            echo "playwright=$playwright_version"
+            echo "browser_path=$browser_path"
+            if [ -n "$browser_path" ] && [ -x "$browser_path" ]; then
+              "$browser_path" --version || true
+            else
+              echo "browser_version=unavailable"
+            fi
+            echo "commit=$(git rev-parse HEAD 2>/dev/null)"
+            echo "origin=$M4_BASE_URL"
+            date -u +%FT%TZ
+          } > artifacts/runner-metadata.txt 2>&1
+          cat artifacts/runner-metadata.txt || true
+          if [ -f "$M4_EVICTION_BROWSER_LOG" ]; then
+            cp "$M4_EVICTION_BROWSER_LOG" artifacts/chrome-debug.log
+          fi
+
+      - name: Assemble B4 evidence manifest
+        if: always()
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const readJson = (path) => {
+            try { return JSON.parse(readFileSync(path, 'utf8')); }
+            catch (error) { return { status: 'HARNESS_FAILURE', error: String(error?.message || error) }; }
+          };
+          const b4 = readJson('artifacts/m4-B4.json');
+          const caseEvidence = b4.cases?.B4 || b4;
+          const text = (path) => {
+            try { return readFileSync(path, 'utf8'); }
+            catch { return null; }
+          };
+          writeFileSync('artifacts/evidence.json', JSON.stringify({
+            schemaVersion: 1,
+            runId: process.env.M4_RUN_ID,
+            testedCommit: b4.commit || process.env.GITHUB_SHA,
+            baseUrl: process.env.M4_BASE_URL,
+            requestedBrowser: process.env.M4_BROWSER,
+            case: 'B4',
+            status: caseEvidence.status || 'HARNESS_FAILURE',
+            caseEvidence,
+            environment: {
+              storageEnvironment: text('artifacts/storage-environment.txt'),
+              runnerMetadata: text('artifacts/runner-metadata.txt'),
+              browserDiagnosticCaptured: Boolean(text('artifacts/chrome-debug.log'))
+            },
+            limitations: [
+              'B4 PASS requires a fresh-context record loss plus attributable browser/OS diagnostics naming the tested origin.',
+              'Filesystem pressure, missing records without attribution, storage clearing and profile deletion are not promoted to PASS.'
+            ]
+          }, null, 2) + '\n');
+          NODE
+
+      - name: Persist raw B4 evidence on the acceptance branch
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence_dir="docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/${GITHUB_RUN_ID}"
+          mkdir -p "$evidence_dir"
+          cp artifacts/evidence.json "$evidence_dir/evidence.json"
+          cp artifacts/m4-B4.json "$evidence_dir/m4-B4.json"
+          cp artifacts/m4-B4.stdout.txt "$evidence_dir/m4-B4.stdout.txt"
+          cp artifacts/storage-environment.txt "$evidence_dir/storage-environment.txt"
+          cp artifacts/runner-metadata.txt "$evidence_dir/runner-metadata.txt"
+          cp artifacts/aether-server.log "$evidence_dir/aether-server.log" 2>/dev/null || true
+          cp artifacts/chrome-debug.log "$evidence_dir/chrome-debug.log" 2>/dev/null || true
+          cp artifacts/chrome-storage-trace.json "$evidence_dir/chrome-storage-trace.json" 2>/dev/null || true
+          (cd "$evidence_dir" && sha256sum -- * > SHA256SUMS)
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$evidence_dir"
+          git commit -m "Record M4 B4 disk-backed evidence $GITHUB_RUN_ID"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Clean up loopback test volume
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          if [[ -n "${M4_B4_MOUNTPOINT:-}" ]] && mountpoint -q "$M4_B4_MOUNTPOINT"; then
+            sudo umount "$M4_B4_MOUNTPOINT"
+          fi
+          if [[ -n "${M4_B4_LOOP_DEVICE:-}" ]]; then
+            sudo losetup --detach "$M4_B4_LOOP_DEVICE"
+          fi
+          if [[ -n "${M4_B4_LOOPBACK_IMAGE:-}" ]]; then
+            rm -f "$M4_B4_LOOPBACK_IMAGE"
+          fi
+
+      - name: Upload raw B4 evidence artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m4-b4-disk-backed-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30

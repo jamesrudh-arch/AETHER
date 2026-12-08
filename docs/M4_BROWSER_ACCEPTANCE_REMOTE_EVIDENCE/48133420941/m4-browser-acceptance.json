@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "runId": "m4-browser-gha-48133420941",
+  "commit": "697f7e5f150964f64e64bb916bb451ccd7d39d9d",
+  "baseUrl": "http://127.0.0.1:4173",
+  "requestedBrowser": "chromium",
+  "cases": {
+    "B1": {
+      "status": "PASS",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "persistent-profile",
+      "origin": "http://127.0.0.1:4173",
+      "recordId": "m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+      "initial": {
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-browser-gha-48133420941-B1-b1",
+          "keyGeneration": 1,
+          "persistedBytes": 1684,
+          "recordDigest": "3YlZ8nwvlhIDLq_pgsHli9nNb3q3_S5fYhsJwdSF0ck",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+            "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B1-b1",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        }
+      },
+      "afterReload": {
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-browser-gha-48133420941-B1-b1",
+          "keyGeneration": 1,
+          "persistedBytes": 1684,
+          "recordDigest": "3YlZ8nwvlhIDLq_pgsHli9nNb3q3_S5fYhsJwdSF0ck",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+            "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B1-b1",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        }
+      },
+      "afterContextRestart": {
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-browser-gha-48133420941-B1-b1",
+          "keyGeneration": 1,
+          "persistedBytes": 1684,
+          "recordDigest": "3YlZ8nwvlhIDLq_pgsHli9nNb3q3_S5fYhsJwdSF0ck",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+            "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B1-b1",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-browser-gha-48133420941-B1-b1",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        },
+        "payloadRecovered": true
+      }
+    },
+    "B2": {
+      "status": "PASS",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "non-persistent-incognito-context",
+      "durabilityPolicy": "persistent-profiles-only; ephemeral-only private mode is rejected before key/record persistence",
+      "origin": "http://127.0.0.1:4173",
+      "observation": {
+        "first": {
+          "result": null,
+          "raw": null,
+          "diagnostics": {
+            "ok": true,
+            "backend": "indexeddb",
+            "databaseName": "aether-m4-browser-outbox-m4-browser-gha-48133420941-B2-b2",
+            "databaseVersion": 2,
+            "objectStore": "records",
+            "recordVersion": 2,
+            "legacyRecordVersion": 1,
+            "migration": "v1-to-v2-required-on-open",
+            "durabilityPolicy": "persistent-profiles-only",
+            "durabilityMode": "ephemeral-only",
+            "durableStorageAvailable": false,
+            "hardwareBacked": "not-asserted",
+            "encryptedPayloadsOnly": true,
+            "ordinaryPersistenceFallback": false,
+            "networkEnabled": false,
+            "remoteDeliveryClaim": false,
+            "maxRecords": 256,
+            "maxPayloadBytes": 262144,
+            "maxMetadataBytes": 16384,
+            "maxTotalBytes": 8388608,
+            "lastFailure": null
+          },
+          "keyId": null,
+          "error": {
+            "name": "EncryptedOutboxError",
+            "code": "OUTBOX_DURABILITY_UNAVAILABLE",
+            "category": "durability",
+            "message": "private or ephemeral profiles are unsupported for durable M4 outbox use; no plaintext or ordinary-storage fallback is available"
+          }
+        },
+        "firstStorage": {
+          "localStorageKeys": [],
+          "sessionStorageKeys": []
+        },
+        "afterContextClose": {
+          "result": null,
+          "raw": null,
+          "diagnostics": {
+            "ok": true,
+            "backend": "indexeddb",
+            "databaseName": "aether-m4-browser-outbox-m4-browser-gha-48133420941-B2-b2",
+            "databaseVersion": 2,
+            "objectStore": "records",
+            "recordVersion": 2,
+            "legacyRecordVersion": 1,
+            "migration": "v1-to-v2-required-on-open",
+            "durabilityPolicy": "persistent-profiles-only",
+            "durabilityMode": "ephemeral-only",
+            "durableStorageAvailable": false,
+            "hardwareBacked": "not-asserted",
+            "encryptedPayloadsOnly": true,
+            "ordinaryPersistenceFallback": false,
+            "networkEnabled": false,
+            "remoteDeliveryClaim": false,
+            "maxRecords": 256,
+            "maxPayloadBytes": 262144,
+            "maxMetadataBytes": 16384,
+            "maxTotalBytes": 8388608,
+            "lastFailure": null
+          },
+          "error": {
+            "name": "EncryptedOutboxError",
+            "code": "OUTBOX_DURABILITY_UNAVAILABLE",
+            "category": "durability",
+            "message": "private or ephemeral profiles are unsupported for durable M4 outbox use; no plaintext or ordinary-storage fallback is available"
+          }
+        }
+      },
+      "reason": "The explicit persistent-profile-only policy rejected private/ephemeral outbox use before any key or record write; no ordinary persistence fallback was used and non-durability was surfaced as OUTBOX_DURABILITY_UNAVAILABLE."
+    },
+    "B3": {
+      "status": "PASS",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "persistent-profile-on-constrained-native-filesystem",
+      "keySetup": {
+        "ok": true,
+        "keyId": "device:m4-browser-m4-browser-gha-48133420941-B3-b3",
+        "generation": 1
+      },
+      "nativeQuotaObservation": {
+        "before": {
+          "quota": 1073790331,
+          "usage": 48507,
+          "usageDetails": {
+            "indexedDB": 48507
+          }
+        },
+        "afterPressure": {
+          "quota": 1235064740,
+          "usage": 161322916,
+          "usageDetails": {
+            "caches": 711936,
+            "indexedDB": 160609198,
+            "serviceWorkerRegistrations": 1782
+          }
+        },
+        "written": 160432128,
+        "targetBytes": 1610612736,
+        "quotaError": {
+          "name": "QuotaExceededError",
+          "message": "QuotaExceededError"
+        }
+      },
+      "outboxAttempt": {
+        "result": {
+          "error": {
+            "name": "EncryptedOutboxError",
+            "code": "OUTBOX_TRANSACTION_ABORTED",
+            "category": "interrupted-write",
+            "message": "encrypted outbox operation failed"
+          }
+        },
+        "raw": null,
+        "inspectionError": {
+          "name": "EncryptedOutboxError",
+          "message": "encrypted outbox operation failed"
+        }
+      },
+      "reason": "Real Chromium reported QuotaExceededError under the constrained native filesystem and the encrypted outbox failed closed at the transactional write boundary without plaintext fallback or a stored record."
+    },
+    "B4": {
+      "status": "BLOCKED",
+      "reason": "Attributable browser/OS eviction requires an external platform trigger; storage clearing is not substituted."
+    },
+    "B5": {
+      "status": "PASS",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "persistent-profile; real context close during persisted-to-ready gap",
+      "storedAfterClose": {
+        "schema": "aether.encrypted-outbox.record",
+        "schemaVersion": 2,
+        "recordId": "m4-browser-record-m4-browser-gha-48133420941-B5-b5",
+        "state": "ready",
+        "keyId": "device:m4-browser-m4-browser-gha-48133420941-B5-b5",
+        "keyGeneration": 1,
+        "persistedBytes": 1684,
+        "recordDigest": "p43fUz4DgzXmAC1Gbe1HBMM7EDorudp39E3bZnTpuEU",
+        "hasFrame": true,
+        "hasAad": true,
+        "containsPayloadField": false,
+        "containsPlaintextSentinel": false,
+        "frameHeader": {
+          "protocol": "aether.secure-sync",
+          "version": 1,
+          "type": "sync.frame",
+          "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B5-b5",
+          "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B5-b5",
+          "direction": "client-to-server",
+          "sequence": "0",
+          "messageId": "m4-browser-record-m4-browser-gha-48133420941-B5-b5",
+          "scopeId": "local:m4-browser-acceptance",
+          "schemaVersion": 2,
+          "contentType": "application/json"
+        }
+      },
+      "operationOutcome": {
+        "error": "page.evaluate: EncryptedOutboxError: encrypted outbox operation failed\n    at asOutboxError (http://127.0.0.1:4173/src/core/encrypted-outbox.js:147:10)\n    at EncryptedAetherOutbox.enqueue (http://127.0.0.1:4173/src/core/encrypted-outbox.js:929:20)\n    at async eval (eval at evaluate (:370:30), <anonymous>:43:20)\n    at async <anonymous>:381:23"
+      },
+      "reason": "A deterministic interruption was injected immediately after the committed persisted boundary; the persistent context was then closed and reopened before recovery."
+    },
+    "B6": {
+      "status": "BLOCKED",
+      "reason": "Named physical-device evidence is not produced by desktop Chromium."
+    }
+  }
+}

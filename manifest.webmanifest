@@ -1,0 +1,13 @@
+{
+  "name": "AETHER Local Runtime",
+  "short_name": "AETHER",
+  "description": "A local-first multimodal interaction workspace.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090d17",
+  "theme_color": "#090d17",
+  "orientation": "portrait-primary",
+  "icons": []
+}

@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "targetModel": "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+  "baseUrl": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-06T13:34:09.096Z",
+  "status": "probe-passed",
+  "environment": {
+    "ci": true,
+    "browserExecutable": "/Users/runner/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "useSwiftShader": false,
+    "node": "v22.23.5",
+    "platform": "darwin",
+    "arch": "arm64",
+    "probeOnly": true
+  },
+  "hostGpuEvidence": "Browser: /Users/runner/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\nDarwin sat12-bq151-29355dc8-7c9e-49c0-a24e-3049b13f1e9b-1AD2875BE660.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64\nProductName:\t\tmacOS\nProductVersion:\t\t15.8.2\nBuildVersion:\t\t24H232\nHardware:\n\n    Hardware Overview:\n\n      Model Name: Apple Virtual Machine 1\n      Model Identifier: VirtualMac2,1\n      Model Number: VM0001LL/A\n      Chip: Apple M1 (Virtual)\n      Total Number of Cores: 3\n      Memory: 7 GB\n      System Firmware Version: mBoot-20457.41.3\n      OS Loader Version: 11881.140.96.703.5\n      Serial Number (system): Z6J579GWXC\n      Hardware UUID: 2F321EEA-AFDA-5365-837D-B42E4C830F23\n      Provisioning UDID: bf9c1a91e0eb9d0cd7b22dd21df25bb50d143a43\n      Activation Lock Status: Disabled\n\n7516192768\n3\n",
+  "browser": {
+    "version": "159.0.8154.6",
+    "executablePath": "/Users/runner/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "launchArgs": [
+      "--enable-unsafe-webgpu",
+      "--ignore-gpu-blocklist",
+      "--enable-features=Vulkan,UseSkiaRenderer"
+    ],
+    "pageUrl": "http://127.0.0.1:4173/#conversation",
+    "resourcesBeforeLoad": {
+      "secureContext": true,
+      "deviceMemoryGB": 8,
+      "jsHeapUsedBytes": 2060950,
+      "jsHeapLimitBytes": 3858759680,
+      "visibility": "visible",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+    }
+  },
+  "gpuProbe": {
+    "api": true,
+    "adapter": {
+      "name": null,
+      "info": {},
+      "isFallbackAdapter": false,
+      "features": [
+        "bgra8unorm-storage",
+        "chromium-experimental-sampling-resource-table",
+        "clip-distances",
+        "core-features-and-limits",
+        "depth-clip-control",
+        "depth32float-stencil8",
+        "dual-source-blending",
+        "float32-blendable",
+        "float32-filterable",
+        "indirect-first-instance",
+        "rg11b10ufloat-renderable",
+        "shader-f16",
+        "subgroup-size-control",
+        "subgroups",
+        "texture-component-swizzle",
+        "texture-compression-astc",
+        "texture-compression-astc-sliced-3d",
+        "texture-compression-bc",
+        "texture-compression-bc-sliced-3d",
+        "texture-compression-etc2",
+        "texture-compression-unaligned",
+        "texture-formats-tier1",
+        "texture-formats-tier2"
+      ],
+      "limits": {
+        "maxBufferSize": 2147483648,
+        "maxStorageBufferBindingSize": 2147483644,
+        "maxComputeWorkgroupsPerDimension": 65535
+      }
+    },
+    "device": true,
+    "error": null
+  },
+  "modelLoad": null,
+  "inference": null,
+  "agency": null,
+  "cancellation": null,
+  "unloadReload": null,
+  "network": [],
+  "console": [],
+  "pageErrors": [],
+  "failure": null,
+  "finalState": {
+    "backend": "indexeddb",
+    "state": {
+      "schemaVersion": 2,
+      "identity": {
+        "name": "AETHER",
+        "userName": "there",
+        "personality": "calm, precise, curious",
+        "projectId": "aether",
+        "autoSpeak": false,
+        "lowResource": false,
+        "saveConversation": false,
+        "voiceName": "",
+        "speechRate": 0.98,
+        "sharePrivateContext": false,
+        "activeProviderId": "local-rules",
+        "activeModelId": "rules-v1",
+        "networkAllowed": false,
+        "fallbackAllowed": true,
+        "theme": "dark"
+      },
+      "session": {
+        "id": "session_80de552d-deee-4432-a4f5-c65008409065",
+        "startedAt": "2026-12-06T13:34:13.230Z",
+        "state": "IDLE",
+        "currentTopic": "first contact",
+        "activeGoal": "Be useful without overstating capability",
+        "interrupted": false,
+        "lastResponseAt": "2026-12-06T13:34:13.230Z"
+      },
+      "messages": [
+        {
+          "id": "msg_b925efe2-cc6d-4e01-9c69-357ddbe0d872",
+          "role": "assistant",
+          "content": "I’m online in local mode. I can hold a conversation, keep user-approved memories, expose my event trail, and use browser sensors when you explicitly enable them. What should we explore first?",
+          "createdAt": "2026-12-06T13:34:13.230Z",
+          "confidence": 0.98,
+          "source": "local-runtime"
+        }
+      ],
+      "memories": [],
+      "events": [],
+      "tasks": [],
+      "plans": [],
+      "research": {
+        "sources": [],
+        "reports": []
+      },
+      "actions": [],
+      "metrics": {
+        "turns": 0,
+        "responseLatencies": [],
+        "inferenceLatencies": [],
+        "modelLoadLatencies": [],
+        "startupMs": 2862,
+        "hydrationMs": 2790,
+        "memoryRetrievals": 0,
+        "cameraSamples": 0,
+        "speechSessions": 0,
+        "resourceSamples": [
+          {
+            "at": "2026-12-06T13:34:16.038Z",
+            "reason": "startup",
+            "deviceMemoryGB": 8,
+            "jsHeapUsedBytes": 2255555,
+            "jsHeapLimitBytes": 3858759680,
+            "visibility": "visible",
+            "sessionAgeMs": 2809,
+            "viewport": {
+              "width": 1440,
+              "height": 1200
+            }
+          }
+        ]
+      },
+      "diagnostics": {
+        "lastExportAt": null,
+        "lastImportAt": null,
+        "lastResetAt": null,
+        "cameraPermission": "not-requested",
+        "microphonePermission": "not-requested",
+        "visionStatus": "capture-only",
+        "lastVisionTask": null,
+        "storageBackend": "indexeddb",
+        "storageStatus": "saved",
+        "storageIntegrity": "verified",
+        "storageError": null,
+        "storageRecovery": null,
+        "storageLastSavedAt": "2026-12-06T13:34:16.037Z"
+      }
+    }
+  },
+  "finishedAt": "2026-12-06T13:34:19.886Z"
+}
