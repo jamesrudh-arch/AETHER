@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "scripts/aether-continuity.mjs",
-  "captured_commit": "e7edbafd6bb36cb3be503365d077e4879f4c74c5",
+  "captured_commit": "c313dce72788220da12649ef31ee4bc1e4a42ceb",
   "artifacts": [
     {
       "artifact_id": "path:.github/workflows/m4-browser-acceptance.yml",
