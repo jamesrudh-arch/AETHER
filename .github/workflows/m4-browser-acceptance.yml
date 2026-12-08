@@ -35,7 +35,7 @@ jobs:
       M4_EVIDENCE_PATH: ${{ github.workspace }}/artifacts/m4-browser-acceptance.json
       M4_RUN_ID: m4-browser-gha-${{ github.run_id }}
       M4_RUN_DATE: ${{ github.run_started_at }}
-      M4_QUOTA_TARGET_BYTES: '536870912'
+      M4_QUOTA_TARGET_BYTES: '1610612736'
     steps:
       - name: Check out the exact acceptance commit
         uses: actions/checkout@v4
@@ -56,6 +56,7 @@ jobs:
         shell: bash
         run: |
           set +e
+          mkdir -p artifacts
           quota_root="$RUNNER_TEMP/m4-quota"
           quota_profile="$quota_root/profile"
           quota_marker="$quota_root/.mounted"
@@ -65,15 +66,20 @@ jobs:
           rm -f "$quota_marker"
           sudo mount -t tmpfs -o size=256M,mode=0777 tmpfs "$quota_root" >/tmp/m4-quota-mount.log 2>&1
           mount_status=$?
-          if [ "$mount_status" -eq 0 ]; then
-            mkdir -p "$quota_profile"
-            touch "$quota_marker"
-            echo "mounted=true"
-            df -h "$quota_root"
-          else
-            echo "mounted=false"
-            cat /tmp/m4-quota-mount.log
-          fi
+          {
+            echo "quota_root=$quota_root"
+            echo "quota_target_bytes=$M4_QUOTA_TARGET_BYTES"
+            echo "mount_status=$mount_status"
+            if [ "$mount_status" -eq 0 ]; then
+              mkdir -p "$quota_profile"
+              touch "$quota_marker"
+              echo "mounted=true"
+              df -h "$quota_root"
+            else
+              echo "mounted=false"
+              cat /tmp/m4-quota-mount.log
+            fi
+          } | tee artifacts/quota-profile-setup.txt
           exit 0
 
       - name: Start the AETHER server
