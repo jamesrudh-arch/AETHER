@@ -113,4 +113,11 @@ This file is an append-only decision record for the machine-readable continuity 
 - **Observation:** After the explicit `losetup` fallback/cleanup correction, the workflow again failed during environment preparation and raw-evidence persistence before the server or B4 harness ran. Accessible metadata confirms no pressure case, record observation, acceptance artifact or evidence hash; the runner log/artifact host was inaccessible, so no cause is inferred.
 - **Disposition:** **BLOCKED with no acceptance artifact**. Do not dispatch another B4 route from this checkpoint. The Browser/OS acceptance environment owner must obtain setup logs/root cause or provide a materially different approved environment before any further attempt. This does not alter the genuine negative evidence or status of run `48009200106`; tmpfs and unchanged large-root ext4 paths remain prohibited.
 
+## DEC-0014 — Close only the local regression requirement with exact evidence
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** `CANON-20-361-all-existing-tests-must-be-r`
+- **Evidence:** Exact commit `e7baf5947c94bb67983c9fb462fc1c5bb08a074b`; `npm test`; 24 test files; 179 passed, 0 failed, 0 cancelled and 0 skipped; evidence SHA-256 `d240a7249a0a3083a2b356b272d17822a5f7dbea4b832cd115be71109b5ec35a`.
+- **Disposition:** The local regression criterion is **PASS**. This does not imply browser/device acceptance, B4 eviction attribution, B6 physical-device evidence or independent C1-C4 review. External statuses remain unchanged.
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

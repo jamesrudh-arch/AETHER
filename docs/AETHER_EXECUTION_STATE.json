@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "529d937a20e148e083f65207fed7c9a571a6af24",
+  "latest_verified_commit": "e7baf5947c94bb67983c9fb462fc1c5bb08a074b",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -18,12 +18,12 @@
     "merge_state": "OPEN_UNMERGED",
     "latest_recorded_pr_workflow": 47774119008,
     "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
-    "head_sha": "097f38f7f19ae023c19178ef35ba92db747f5981"
+    "head_sha": "e7baf5947c94bb67983c9fb462fc1c5bb08a074b"
   },
   "working_tree": "CANON_IMPLEMENTATION_IN_PROGRESS",
   "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "authenticated-sync-durable-local-outbox-final-closure",
-  "current_task": "Advance the three remaining M4 workstreams without restarting completed work: preserve B4 run 48009200106 as BLOCKED, record loopback-ext4 setup runs 48031962525 and 48032519696 as BLOCKED with no acceptance artifact, obtain genuine physical iPhone 13 mini/iPhone 16 B6 bundles, and continue the independent C1-C4 examination against the exact a593271 implementation manifest.",
+  "current_task": "Advance the three remaining M4 workstreams without restarting completed work: preserve B4 run 48009200106 as BLOCKED, maintain the Browser/OS environment-owner diagnostic request for failed loopback-ext4 runs 48031962525 and 48032519696, obtain genuine physical iPhone 13 mini/iPhone 16 B6 bundles, continue the independent C1-C4 examination against the exact a593271 implementation manifest, and preserve the newly closed local regression criterion.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -389,6 +389,20 @@
       "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
       "evidence_commit": "529d937a20e148e083f65207fed7c9a571a6af24",
       "evidence_sha256": "d4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36"
+    },
+    {
+      "scope": "CANON-20-361 local regression gate",
+      "status": "PASS",
+      "tested_commit": "e7baf5947c94bb67983c9fb462fc1c5bb08a074b",
+      "evidence_path": "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json",
+      "evidence_sha256": "d240a7249a0a3083a2b356b272d17822a5f7dbea4b832cd115be71109b5ec35a",
+      "observations": [
+        "npm test executed all 24 tests/*.test.mjs files",
+        "179 passed, 0 failed, 0 cancelled, 0 skipped"
+      ],
+      "limitations": [
+        "This closes only the repository regression criterion; it does not establish browser/device, B4, B6 or independent C1-C4 acceptance."
+      ]
     }
   ],
   "environment_findings": {
@@ -529,10 +543,11 @@
     "docs/M4_B6_EVIDENCE_SCHEMA.json",
     "scripts/m4-b6-evidence.mjs",
     "docs/M4_INDEPENDENT_REVIEW_MANIFEST.json",
-    "scripts/m4-review-package.mjs"
+    "scripts/m4-review-package.mjs",
+    "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json"
   ],
   "secrets_present": false,
-  "next_operation": "Do not dispatch another B4 route from this checkpoint. The Browser/OS acceptance environment owner must obtain setup logs/root cause for loopback-ext4 runs 48031962525 and 48032519696 or provide a materially different approved environment before deciding on any further exact procedure attempt; preserve BLOCKED unless target-origin diagnostic attribution, encrypted record loss and fresh-context recovery all pass. Physical-device engagement is initiated at GitHub issue #2; independent C1-C4 engagement is initiated at issue #3. Do not repeat tmpfs/large-root ext4 or passed browser/local tests.",
+  "next_operation": "Await the Browser/OS environment-owner response in GitHub issue #4; do not dispatch B4 again without complete setup/persistence diagnostics or a materially different approved environment. Obtain the two signed physical-device bundles through issue #2 and a qualified independent reviewer/report through issue #3. Preserve CANON-20-361 PASS and do not promote any external requirement from absence or structural validator output.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",

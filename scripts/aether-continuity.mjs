@@ -194,6 +194,21 @@ function verificationRecords() {
       reviewer: null
     },
     {
+      id: 'canon-20-361-full-regression-e7baf59',
+      requirement_ids: ['CANON-20-361-all-existing-tests-must-be-r'],
+      command: 'npm test',
+      working_directory: '.',
+      commit: 'e7baf5947c94bb67983c9fb462fc1c5bb08a074b',
+      created_at: isoDateOnly(),
+      environment: { runtime: 'Node.js v22.22.3; npm 10.9.8; 24 test files', evidence_level: 'repository-regression' },
+      exit_status: 0,
+      result: 'PASS',
+      summary: 'The complete node --test tests/*.test.mjs suite passed 179/179 tests with zero failures, cancellations or skips at the exact verified checkpoint commit. This closes the local regression requirement only; external browser/device/reviewer gates remain separate.',
+      evidence_path: 'docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json',
+      evidence_sha256: 'd240a7249a0a3083a2b356b272d17822a5f7dbea4b832cd115be71109b5ec35a',
+      reviewer: null
+    },
+    {
       id: 'm4-browser-preflight-125bd24',
       requirement_ids: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'],
       command: 'M4_RUN_ID=m4-browser-preflight-2026-12-05 node scripts/m4-browser-acceptance.mjs --preflight',
@@ -439,9 +454,9 @@ export async function buildProjection() {
     execution: {
       current_milestone: 'Master Canon implementation continuation',
       current_task_id: 'CANON-CONTINUATION',
-      next_action: 'Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; do not dispatch another B4 route from this checkpoint. The Browser/OS acceptance environment owner must obtain setup logs/root cause for loopback-ext4 runs 48031962525 and 48032519696 and decide whether a materially different approved environment can execute the harness. Execute B6 on the named physical devices and appoint the independent C1-C4 reviewer against the exact manifest. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.',
+      next_action: 'Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; preserve CANON-20-361 PASS from exact-commit 179/179 regression evidence; await the Browser/OS environment-owner response in issue #4 and do not dispatch another B4 route without complete setup/persistence diagnostics or a materially different approved environment. Execute B6 on the named physical devices through issue #2 and appoint the independent C1-C4 reviewer through issue #3. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.',
       mode: 'IMPLEMENTATION',
-      last_session_summary: 'Genuine disk-backed B4 run 48009200106 on large-root ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. Loopback-ext4 runs 48031962525 and 48032519696 both failed before the server/harness and produced no acceptance artifact; no failure cause is inferred because runner logs were inaccessible. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
+      last_session_summary: 'Genuine disk-backed B4 run 48009200106 on large-root ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. Loopback-ext4 runs 48031962525 and 48032519696 both failed before the server/harness and produced no acceptance artifact; no failure cause is inferred because runner logs were inaccessible. The local regression criterion CANON-20-361 is now PASS from npm test 179/179 at e7baf5947c94bb67983c9fb462fc1c5bb08a074b. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
     },
     completion: {
       mandatory_requirements_total: canonical.requirement_count,

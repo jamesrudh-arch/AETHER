@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_from": "docs/AETHER_REQUIREMENTS.json",
-  "source_sha256": "117e39a6edf600d3168fdea850a31e538828eada21418352e2d04ef630ec4fb0",
+  "source_sha256": "51270b71a71de8535816a5606bb76ff08dc7c6dc80b4098e1e5f9a8581a471d8",
   "source_schema_version": 1,
   "requirement_count": 408,
   "status_vocabulary": [
@@ -11961,8 +11961,8 @@
       },
       "mandatory": true,
       "acceptance_criteria": "Demonstrate: All existing tests must be run and regressions fixed.",
-      "status": "UNVERIFIED",
-      "source_status": "PARTIALLY VERIFIED",
+      "status": "PASS",
+      "source_status": "AUTOMATED TESTED",
       "implementation_paths": [],
       "change_commits": [],
       "verification_ids": [],
@@ -11972,9 +11972,13 @@
       "notes": {
         "functionalObjective": "All existing tests must be run and regressions fixed.",
         "technicalStrategy": "Determine the smallest architecture-compatible implementation without creating a parallel subsystem.",
-        "testCoverage": [],
-        "runtimeEvidence": [],
-        "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+        "testCoverage": [
+          "npm test"
+        ],
+        "runtimeEvidence": [
+          "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json; SHA-256 d240a7249a0a3083a2b356b272d17822a5f7dbea4b832cd115be71109b5ec35a; npm test passed 179/179 at exact commit e7baf5947c94bb67983c9fb462fc1c5bb08a074b."
+        ],
+        "nextOperation": "Preserve the full-suite evidence and rerun the complete suite only after a material source/test change."
       }
     },
     {

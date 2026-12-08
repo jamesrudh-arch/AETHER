@@ -63,6 +63,26 @@
       "reviewer": null
     },
     {
+      "id": "canon-20-361-full-regression-e7baf59",
+      "requirement_ids": [
+        "CANON-20-361-all-existing-tests-must-be-r"
+      ],
+      "command": "npm test",
+      "working_directory": ".",
+      "commit": "e7baf5947c94bb67983c9fb462fc1c5bb08a074b",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Node.js v22.22.3; npm 10.9.8; 24 test files",
+        "evidence_level": "repository-regression"
+      },
+      "exit_status": 0,
+      "result": "PASS",
+      "summary": "The complete node --test tests/*.test.mjs suite passed 179/179 tests with zero failures, cancellations or skips at the exact verified checkpoint commit. This closes the local regression requirement only; external browser/device/reviewer gates remain separate.",
+      "evidence_path": "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json",
+      "evidence_sha256": "d240a7249a0a3083a2b356b272d17822a5f7dbea4b832cd115be71109b5ec35a",
+      "reviewer": null
+    },
+    {
       "id": "m4-browser-preflight-125bd24",
       "requirement_ids": [
         "B1",

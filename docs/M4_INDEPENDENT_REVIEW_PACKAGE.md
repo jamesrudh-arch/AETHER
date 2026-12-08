@@ -31,6 +31,18 @@ The reviewer must:
 
 A browser test, local regression run, model-generated explanation or owner approval is not an independent review.
 
+## Finding severity and disposition rules
+
+Every C1-C4 finding must use exactly one severity and include reproducible evidence, affected requirement/file/line or vector reference, remediation and retest disposition:
+
+- **NONE:** no finding, or an informational limitation that does not weaken an accepted boundary;
+- **LOW:** localized weakness with no material impact on the reviewed security or correctness boundary;
+- **MEDIUM:** material weakness requiring tracked remediation before relying on the affected claim;
+- **HIGH:** serious security or correctness weakness that blocks the affected acceptance claim until remediated and independently retested;
+- **CRITICAL:** exploitable or fundamental boundary failure requiring immediate containment/remediation and blocking release or acceptance.
+
+A C1-C4 report cannot produce an overall PASS while any critical or high finding remains unresolved. The reviewer must state whether each remediation was applied to the exact review target or a later explicitly identified commit, and the retest must be bound to the corresponding artifact hashes. The validator rejects unsigned, unbound, placeholder or incomplete reports; a validator result is structural validation, not independent approval. Reviewer appointment is being requested through [GitHub issue #3](https://github.com/jamesrudh-arch/AETHER/issues/3).
+
 ## Exact review set
 
 The reviewer must obtain the exact target commit and verify every entry in the machine-readable manifest before examining the implementation. The manifest is generated from Git objects, not from the working tree. The review target is deliberately fixed at the latest verified implementation commit `a5932715908f658f7619af21f22c65866c87e268`; later evidence/control-only commits must not be silently substituted.
