@@ -19,7 +19,9 @@ export function validateImageInput(input, { maxBytes = MAX_VISION_IMAGE_BYTES } 
 }
 
 export function isVisualAnalyzer(analyzer) {
+  const available = typeof analyzer?.isAvailable === 'function' ? analyzer.isAvailable() : true;
   return Boolean(analyzer
+    && available
     && typeof analyzer.analyze === 'function'
     && (analyzer.modality === 'vision' || analyzer.inputModality === 'image' || analyzer.inputModalities?.includes?.('image')));
 }
@@ -96,7 +98,9 @@ export class VisionController {
     }
     if (!isVisualAnalyzer(this.analyzer)) {
       this.status = 'unavailable';
-      this.lastError = this.analyzer ? 'registered analyzer does not declare image input' : 'no real visual analyzer is installed';
+      this.lastError = this.analyzer && typeof this.analyzer.isAvailable === 'function' && !this.analyzer.isAvailable()
+        ? 'visual analyzer is unavailable under the current permission or network policy'
+        : this.analyzer ? 'registered analyzer does not declare image input' : 'no real visual analyzer is installed';
       emitEvent(this.onEvent, 'vision.analysis_unavailable', { task, reason: this.lastError, text_only_inference_blocked: true }, { source: 'vision', status: 'unavailable' });
       return { ok: false, status: this.status, error: this.lastError, visualUnderstanding: false };
     }

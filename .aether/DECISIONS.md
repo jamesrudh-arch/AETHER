@@ -1,0 +1,42 @@
+# AETHER project decisions
+
+This file is an append-only decision record for the machine-readable continuity projection. The canonical implementation and acceptance documents remain under `docs/`.
+
+## DEC-0001 — M4 forward migration
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 encrypted local outbox
+- **Decision:** Supported installations that may contain v1 outbox records must migrate forward to v2 on open. Migration validates, decrypts through the authorized M2 generation, re-encrypts under v2 bindings, preserves tombstones, commits atomically and fails closed while retaining legacy data for retry.
+- **Owner status:** Approved and locally verified.
+- **Evidence:** `docs/M4_ACCEPTANCE_CLOSURE_PLAN.md`, `src/core/encrypted-outbox.js`, `tests/encrypted-outbox.test.mjs`
+
+## DEC-0002 — M4 concurrent deletion
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 encrypted local outbox
+- **Decision:** When concurrent deletion ends in one valid tombstone, both local callers may resolve successfully. Stable IDs remain tombstoned and cannot be reused.
+- **Owner status:** Approved and locally verified.
+- **Evidence:** `docs/M4_ACCEPTANCE_CLOSURE_PLAN.md`, `tests/encrypted-outbox.test.mjs`
+
+## DEC-0003 — Hardware-backed protection
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 security claims
+- **Decision:** Hardware-backed protection is explicitly not asserted and is not an M4 acceptance requirement. Non-extractability must not be described as hardware attestation.
+- **Owner status:** Approved; no hardware-backed claim is authorized.
+- **Evidence:** `docs/M4_TRACEABILITY.md`, `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`
+
+## DEC-0004 — M4 external acceptance remains open
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** B1-B6 and C1-C4
+- **Decision:** Do not mark M4 accepted or merge PR #1 while genuine browser/device evidence is blocked or independent C1-C4 review is unverified. Do not substitute fake IndexedDB, Node-only Web Crypto, device emulation, artificial storage clearing or internal review.
+- **Owner status:** Active acceptance gate.
+- **Evidence:** `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`, `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json`, `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md`
+
+## Pending owner decisions
+
+- B2 private/incognito behavior policy after a genuine browser observation.
+- Appointment of an independent qualified cryptographic/protocol reviewer, including conflict disclosure and signed C1-C4 report.
+
+No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

@@ -1,0 +1,417 @@
+#!/usr/bin/env node
+
+/**
+ * AETHER persistent project-memory and self-verification utility.
+ *
+ * The repository's docs/ files remain the human-facing source of truth. The
+ * .aether/ directory is a machine-readable, derived continuity projection so
+ * the next authorized agent can resume without relying on chat history.
+ * This utility never invents PASS results and never stores secrets.
+ */
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const CONTROL_DIR = join(ROOT, '.aether');
+export const REQUIREMENTS_SOURCE = join(ROOT, 'docs/AETHER_REQUIREMENTS.json');
+export const ALLOWED_STATUSES = Object.freeze(['PASS', 'FAIL', 'BLOCKED', 'UNVERIFIED']);
+
+const CONTROL_FILES = Object.freeze({
+  project: join(CONTROL_DIR, 'PROJECT_STATE.json'),
+  requirements: join(CONTROL_DIR, 'REQUIREMENTS.json'),
+  decisions: join(CONTROL_DIR, 'DECISIONS.md'),
+  log: join(CONTROL_DIR, 'EXECUTION_LOG.md'),
+  artifacts: join(CONTROL_DIR, 'ARTIFACT_REGISTRY.json'),
+  verification: join(CONTROL_DIR, 'VERIFICATION.json'),
+  blockers: join(CONTROL_DIR, 'BLOCKERS.json'),
+  handoff: join(CONTROL_DIR, 'HANDOFF.md'),
+  evidenceReadme: join(CONTROL_DIR, 'evidence/README.md')
+});
+
+const SOURCE_STATUS_MAP = Object.freeze({
+  PASS: 'PASS',
+  FAIL: 'FAIL',
+  BLOCKED: 'BLOCKED',
+  UNVERIFIED: 'UNVERIFIED',
+  'AUTOMATED TESTED': 'PASS',
+  'PARTIALLY VERIFIED': 'UNVERIFIED',
+  UNAVAILABLE: 'BLOCKED',
+  'NOT TESTED': 'UNVERIFIED',
+  'DEFERRED / OUT OF SCOPE': 'UNVERIFIED'
+});
+
+function git(args, { allowFailure = false } = {}) {
+  try {
+    return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+  } catch (error) {
+    if (allowFailure) return '';
+    throw new Error(`git ${args.join(' ')} failed: ${error?.message || error}`);
+  }
+}
+
+export function sha256(value) {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+export async function sha256File(path) {
+  return sha256(await readFile(path));
+}
+
+async function readJson(path) {
+  return JSON.parse(await readFile(path, 'utf8'));
+}
+
+async function writeJson(path, value) {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+function normalizeStatus(status) {
+  const normalized = SOURCE_STATUS_MAP[String(status || '').trim().toUpperCase()];
+  return normalized || 'UNVERIFIED';
+}
+
+function sourceRequirementRecord(requirement) {
+  return {
+    id: requirement.id,
+    canonical_text: requirement.exactRequirement,
+    source_document: 'docs/AETHER_REQUIREMENTS.json',
+    source_location: {
+      canonSection: requirement.canonSection || null,
+      canonSubsection: requirement.canonSubsection || null
+    },
+    mandatory: true,
+    acceptance_criteria: requirement.acceptanceCriteria || null,
+    status: normalizeStatus(requirement.status),
+    source_status: requirement.status || null,
+    implementation_paths: requirement.sourceFiles || [],
+    change_commits: [],
+    verification_ids: [],
+    last_verified_commit: null,
+    last_verified_utc: null,
+    known_gaps: requirement.remainingDefects || [],
+    notes: {
+      functionalObjective: requirement.functionalObjective || null,
+      technicalStrategy: requirement.technicalStrategy || null,
+      testCoverage: requirement.testCoverage || [],
+      runtimeEvidence: requirement.runtimeEvidence || [],
+      nextOperation: requirement.nextOperation || null
+    }
+  };
+}
+
+export async function loadCanonicalRequirements() {
+  const source = await readJson(REQUIREMENTS_SOURCE);
+  if (!Array.isArray(source.requirements)) throw new Error('canonical requirement register has no requirements array');
+  const ids = new Set();
+  const requirements = source.requirements.map((requirement) => {
+    if (!requirement?.id || ids.has(requirement.id)) throw new Error(`duplicate or missing canonical requirement ID: ${requirement?.id || '(missing)'}`);
+    ids.add(requirement.id);
+    return sourceRequirementRecord(requirement);
+  });
+  return {
+    schema_version: 1,
+    generated_from: 'docs/AETHER_REQUIREMENTS.json',
+    source_sha256: await sha256File(REQUIREMENTS_SOURCE),
+    source_schema_version: source.schemaVersion || null,
+    requirement_count: requirements.length,
+    status_vocabulary: [...ALLOWED_STATUSES],
+    status_mapping: SOURCE_STATUS_MAP,
+    generated_by: 'scripts/aether-continuity.mjs',
+    requirements
+  };
+}
+
+function summarizeRequirements(requirements) {
+  const counts = Object.fromEntries(ALLOWED_STATUSES.map((status) => [status, 0]));
+  for (const requirement of requirements) counts[requirement.status] += 1;
+  return counts;
+}
+
+function environmentSnapshot() {
+  return {
+    node: process.version,
+    platform: process.platform,
+    arch: process.arch,
+    cwd: ROOT
+  };
+}
+
+function repositorySnapshot() {
+  const statusLines = git(['status', '--porcelain'], { allowFailure: true }).split('\n').filter(Boolean);
+  return {
+    remote_identity: git(['remote', 'get-url', 'origin'], { allowFailure: true }) || null,
+    branch: git(['branch', '--show-current'], { allowFailure: true }) || null,
+    head_commit: git(['rev-parse', 'HEAD'], { allowFailure: true }) || null,
+    base_commit: git(['merge-base', 'HEAD', 'main'], { allowFailure: true }) || null,
+    working_tree: statusLines.length ? 'DIRTY' : 'CLEAN',
+    untracked_files: statusLines.filter((line) => line.startsWith('?? ')).map((line) => line.slice(3)),
+    submodules: git(['submodule', 'status'], { allowFailure: true }).split('\n').filter(Boolean),
+    status_entries: statusLines
+  };
+}
+
+function isoDateOnly() {
+  // The canonical project date is supplied by the project ledger. We avoid
+  // fabricating a wall-clock timestamp when the environment clock disagrees.
+  return '2026-12-05';
+}
+
+function verificationRecords() {
+  return [
+    {
+      id: 'm4-local-focused-125bd24',
+      requirement_ids: ['M4-01', 'M4-02', 'M4-03', 'M4-04', 'M4-05', 'M4-06', 'M4-07', 'M4-08', 'M4-09', 'M4-10', 'M4-11', 'M4-12', 'M4-13', 'M4-14', 'M4-15', 'M4-16', 'M4-17', 'M4-18', 'M4-19'],
+      command: 'node --test tests/encrypted-outbox.test.mjs',
+      working_directory: '.',
+      commit: '125bd2456fc199e639e9cb5645f009c562e3fe41',
+      created_at: isoDateOnly(),
+      environment: { runtime: 'Node.js', storage: 'fake-indexeddb', evidence_level: 'local-contract-only' },
+      exit_status: 0,
+      result: 'PASS',
+      summary: '11 focused encrypted-outbox fixtures passed; this does not establish browser/device acceptance.',
+      evidence_path: 'docs/M4_TRACEABILITY.md',
+      evidence_sha256: null,
+      reviewer: null
+    },
+    {
+      id: 'm4-regression-125bd24',
+      requirement_ids: ['M4-01', 'M4-19'],
+      command: 'npm test',
+      working_directory: '.',
+      commit: '125bd2456fc199e639e9cb5645f009c562e3fe41',
+      created_at: isoDateOnly(),
+      environment: { runtime: 'Node.js', evidence_level: 'repository-regression' },
+      exit_status: 0,
+      result: 'PASS',
+      summary: '169 tests passed; the original 167-test regression baseline remained green.',
+      evidence_path: 'docs/AETHER_EXECUTION_STATUS.md',
+      evidence_sha256: null,
+      reviewer: null
+    },
+    {
+      id: 'm4-browser-preflight-125bd24',
+      requirement_ids: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'],
+      command: 'M4_RUN_ID=m4-browser-preflight-2026-12-05 node scripts/m4-browser-acceptance.mjs --preflight',
+      working_directory: '.',
+      commit: '125bd2456fc199e639e9cb5645f009c562e3fe41',
+      created_at: isoDateOnly(),
+      environment: { runtime: 'Playwright 1.65.2 package', browser: 'no executable installed', device: 'no named physical iOS device' },
+      exit_status: null,
+      result: 'BLOCKED',
+      summary: 'No approved Playwright browser executable, device bridge or named physical device was available.',
+      evidence_path: 'docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json',
+      evidence_sha256: null,
+      reviewer: null
+    },
+    {
+      id: 'm4-browser-installability-2cb3429',
+      requirement_ids: ['B1', 'B2', 'B3', 'B5'],
+      command: './node_modules/.bin/playwright install --dry-run chromium',
+      working_directory: '.',
+      commit: '2cb3429829c8a84a17f9e6957cc739b958813b76',
+      created_at: isoDateOnly(),
+      environment: { npm_registry: 'reachable', required_download_hosts: ['cdn.playwright.dev', 'playwright.download.prss.microsoft.com'] },
+      exit_status: null,
+      result: 'BLOCKED',
+      summary: 'Browser artifacts require hosts outside the authorized outbound allowlist; no disallowed-host download was attempted.',
+      evidence_path: 'docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json',
+      evidence_sha256: null,
+      reviewer: null
+    },
+    {
+      id: 'm4-independent-review-package-303a9f4',
+      requirement_ids: ['C1', 'C2', 'C3', 'C4'],
+      command: null,
+      working_directory: '.',
+      commit: '303a9f4f42e36038da7699c555a5e96bcdd0ec0c',
+      created_at: isoDateOnly(),
+      environment: { evidence_level: 'package-prepared; independent execution absent' },
+      exit_status: null,
+      result: 'UNVERIFIED',
+      summary: 'Exact-commit review package and hash list prepared; no independent reviewer or signed report exists.',
+      evidence_path: 'docs/M4_INDEPENDENT_REVIEW_PACKAGE.md',
+      evidence_sha256: null,
+      reviewer: null
+    }
+  ];
+}
+
+function blockerRecords() {
+  return [
+    {
+      id: 'ENV-PLAYWRIGHT-DOWNLOAD-HOST',
+      status: 'BLOCKED',
+      requirement_ids: ['B1', 'B2', 'B3', 'B5'],
+      category: 'WAITING_ON_ENVIRONMENT',
+      observed: 'Playwright package is installed but the pinned browser artifacts resolve to unauthorized download hosts.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json',
+      impact: 'Real browser acceptance cannot run.',
+      alternatives_attempted: ['npm registry package inspection', 'Playwright install dry-run', 'local/system browser inventory'],
+      next_action: 'Provide the matching Chromium 1255 cache or authorize the exact Playwright download hosts.',
+      owner: 'Environment owner'
+    },
+    {
+      id: 'ENV-PHYSICAL-IOS',
+      status: 'BLOCKED',
+      requirement_ids: ['B6', 'M4-22'],
+      category: 'WAITING_ON_ENVIRONMENT',
+      observed: 'No adb, xcrun, ios-deploy, simulator or named physical iPhone is available.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json',
+      impact: 'Named-device Safari/PWA evidence cannot be produced.',
+      alternatives_attempted: ['local device-tool inventory'],
+      next_action: 'Provide an authorized physical iOS/Safari/PWA test environment and capture the required manifest.',
+      owner: 'Device-acceptance owner'
+    },
+    {
+      id: 'REVIEW-C1-C4',
+      status: 'UNVERIFIED',
+      requirement_ids: ['C1', 'C2', 'C3', 'C4'],
+      category: 'WAITING_ON_INDEPENDENT_REVIEW',
+      observed: 'No independent reviewer is appointed and no signed report exists.',
+      evidence: 'docs/M4_INDEPENDENT_REVIEW_PACKAGE.md',
+      impact: 'Cryptographic/protocol acceptance cannot close.',
+      alternatives_attempted: [],
+      next_action: 'Appoint a qualified independent reviewer, verify hashes, execute C1-C4 and obtain a signed report.',
+      owner: 'Project owner'
+    }
+  ];
+}
+
+export async function buildProjection() {
+  const canonical = await loadCanonicalRequirements();
+  const repository = repositorySnapshot();
+  const verification = { schema_version: 1, generated_by: 'scripts/aether-continuity.mjs', records: verificationRecords() };
+  const blockers = { schema_version: 1, generated_by: 'scripts/aether-continuity.mjs', blockers: blockerRecords() };
+  const requirementsDigest = sha256(JSON.stringify(canonical));
+  const verificationDigest = sha256(JSON.stringify(verification));
+  const blockerDigest = sha256(JSON.stringify(blockers));
+  const counts = summarizeRequirements(canonical.requirements);
+  const project = {
+    schema_version: 1,
+    project: 'AETHER',
+    last_updated_utc: null,
+    generated_by: 'scripts/aether-continuity.mjs',
+    repository,
+    execution: {
+      current_milestone: 'Master Canon implementation continuation',
+      current_task_id: 'CANON-CONTINUATION',
+      next_action: 'Continue repository-solvable Canon work while preserving M4 external blockers; do not repeat unchanged preflight or passed local tests.',
+      mode: 'IMPLEMENTATION',
+      last_session_summary: 'Added the persistent continuity projection and a consent-gated remote vision path; M4 B1-B6 remain BLOCKED and C1-C4 remain UNVERIFIED.'
+    },
+    completion: {
+      mandatory_requirements_total: canonical.requirement_count,
+      pass: counts.PASS,
+      fail: counts.FAIL,
+      blocked: counts.BLOCKED,
+      unverified: counts.UNVERIFIED,
+      owner_decisions_pending: ['B2 private-mode acceptance policy', 'independent C1-C4 reviewer appointment'],
+      release_authorized: false
+    },
+    integrity: {
+      requirements_register_sha256: requirementsDigest,
+      source_requirements_sha256: canonical.source_sha256,
+      verification_index_sha256: verificationDigest,
+      blocker_register_sha256: blockerDigest,
+      last_consistency_check_utc: null
+    },
+    evidence_level: 'derived-project-memory; not acceptance evidence'
+  };
+  return { canonical, project, verification, blockers };
+}
+
+async function trackedArtifactRegistry() {
+  const files = git(['ls-files'], { allowFailure: true }).split('\n').filter(Boolean)
+    .filter((path) => !path.startsWith('.aether/'));
+  const artifacts = [];
+  for (const path of files) {
+    const absolute = join(ROOT, path);
+    if (!existsSync(absolute)) continue;
+    const stat = await import('node:fs/promises').then(({ stat }) => stat(absolute));
+    if (!stat.isFile()) continue;
+    artifacts.push({
+      artifact_id: `path:${path}`,
+      path,
+      type: path.startsWith('tests/') ? 'test' : path.startsWith('docs/') ? 'documentation-or-evidence' : path.startsWith('src/') ? 'source' : path.startsWith('scripts/') ? 'tooling' : 'repository',
+      provenance: 'PRE_EXISTING',
+      first_seen_commit: null,
+      change_commits: [],
+      current_sha256: await sha256File(absolute),
+      related_requirement_ids: [],
+      verification_ids: [],
+      generator: null,
+      generation_command: null
+    });
+  }
+  return { schema_version: 1, generated_by: 'scripts/aether-continuity.mjs', captured_commit: git(['rev-parse', 'HEAD'], { allowFailure: true }) || null, artifacts };
+}
+
+export async function snapshot() {
+  const projection = await buildProjection();
+  const registry = await trackedArtifactRegistry();
+  await mkdir(join(CONTROL_DIR, 'evidence'), { recursive: true });
+  await writeJson(CONTROL_FILES.requirements, projection.canonical);
+  await writeJson(CONTROL_FILES.project, projection.project);
+  await writeJson(CONTROL_FILES.verification, projection.verification);
+  await writeJson(CONTROL_FILES.blockers, projection.blockers);
+  await writeJson(CONTROL_FILES.artifacts, registry);
+  return projection.project;
+}
+
+function requiredFiles() {
+  return Object.values(CONTROL_FILES);
+}
+
+export async function check() {
+  const missing = requiredFiles().filter((path) => !existsSync(path));
+  if (missing.length) throw new Error(`missing continuity files: ${missing.map((path) => relative(ROOT, path)).join(', ')}`);
+  const project = await readJson(CONTROL_FILES.project);
+  const requirements = await readJson(CONTROL_FILES.requirements);
+  const verification = await readJson(CONTROL_FILES.verification);
+  const blockers = await readJson(CONTROL_FILES.blockers);
+  const artifacts = await readJson(CONTROL_FILES.artifacts);
+  const canonical = await loadCanonicalRequirements();
+  const errors = [];
+  if (requirements.requirement_count !== canonical.requirement_count) errors.push('continuity requirement count does not match canonical register');
+  if (requirements.source_sha256 !== canonical.source_sha256) errors.push('continuity requirement source hash is stale');
+  if (new Set(requirements.requirements.map((item) => item.id)).size !== requirements.requirements.length) errors.push('continuity requirement IDs are not unique');
+  for (const item of requirements.requirements) if (!ALLOWED_STATUSES.includes(item.status)) errors.push(`invalid requirement status ${item.id}: ${item.status}`);
+  for (const item of verification.records || []) if (!ALLOWED_STATUSES.includes(item.result)) errors.push(`invalid verification result ${item.id}: ${item.result}`);
+  for (const item of blockers.blockers || []) if (!['BLOCKED', 'UNVERIFIED', 'PASS', 'FAIL'].includes(item.status)) errors.push(`invalid blocker status ${item.id}: ${item.status}`);
+  if (project.project !== 'AETHER') errors.push('project state is not for AETHER');
+  if (project.completion?.mandatory_requirements_total !== requirements.requirement_count) errors.push('project completion count does not match requirements');
+  const counts = summarizeRequirements(requirements.requirements);
+  for (const status of ALLOWED_STATUSES) if (project.completion?.[status.toLowerCase()] !== counts[status]) errors.push(`project count mismatch for ${status}`);
+  const result = { ok: errors.length === 0, errors, currentRepository: repositorySnapshot(), recordedRepository: project.repository, requirementCount: requirements.requirement_count, completion: project.completion };
+  if (!result.ok) throw Object.assign(new Error('continuity check failed'), { details: result });
+  return result;
+}
+
+function usage() {
+  console.error('Usage: node scripts/aether-continuity.mjs <snapshot|check>');
+}
+
+async function main() {
+  const command = process.argv[2] || 'check';
+  if (command === 'snapshot') {
+    const project = await snapshot();
+    console.log(JSON.stringify({ ok: true, command, project }, null, 2));
+    return;
+  }
+  if (command === 'check') {
+    const result = await check();
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+  usage();
+  process.exitCode = 2;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
+  await main();
+}

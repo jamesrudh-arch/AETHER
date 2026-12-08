@@ -9,6 +9,45 @@ function assertHttps(url) {
 }
 
 export const DEFAULT_REMOTE_TIMEOUT_MS = 30_000;
+export const MAX_REMOTE_IMAGE_BYTES = 1_000_000;
+
+const REMOTE_VISION_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+
+function bytesToBase64(bytes) {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
+  }
+  if (typeof globalThis.btoa === 'function') return globalThis.btoa(binary);
+  if (typeof Buffer !== 'undefined') return Buffer.from(bytes).toString('base64');
+  throw new Error('base64 encoding is unavailable in this runtime');
+}
+
+async function imageDataUrl(input) {
+  const mimeType = String(input?.type || input?.mimeType || '').toLowerCase();
+  if (!REMOTE_VISION_MIME_TYPES.has(mimeType)) throw new Error('remote vision accepts only JPEG, PNG, WebP or GIF input');
+  if (typeof input?.dataUrl === 'string') {
+    if (!input.dataUrl.startsWith(`data:${mimeType};base64,`)) throw new Error('image data URL does not match the declared image type');
+    if (input.dataUrl.length > 1_400_000) throw new Error('remote vision image data URL exceeds the bounded request limit');
+    return input.dataUrl;
+  }
+  if (typeof input?.arrayBuffer !== 'function') throw new Error('remote vision requires a Blob or File image input');
+  const bytes = new Uint8Array(await input.arrayBuffer());
+  if (!bytes.byteLength || bytes.byteLength > MAX_REMOTE_IMAGE_BYTES) throw new Error(`remote vision image must be between 1 byte and ${MAX_REMOTE_IMAGE_BYTES} bytes`);
+  return `data:${mimeType};base64,${bytesToBase64(bytes)}`;
+}
+
+function visionInstruction(task) {
+  const labels = {
+    'image-description': 'Describe the visible image accurately and distinguish observation from uncertainty.',
+    'screenshot-understanding': 'Explain the visible interface, text and actionable state without inventing hidden content.',
+    'object-recognition': 'Identify visible objects and describe confidence and ambiguity.',
+    'scene-recognition': 'Describe the visible scene, layout and environmental context with uncertainty.',
+    'visual-question-answering': 'Answer the user\'s visual question using only visible evidence and state when it cannot be determined.'
+  };
+  return labels[task] || labels['image-description'];
+}
 
 export function createRemoteOpenAIImplementation({ endpoint, fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_REMOTE_TIMEOUT_MS } = {}) {
   let configuredEndpoint = endpoint ? validateEndpoint(endpoint).replace(/\/$/, '') : '';
@@ -101,6 +140,31 @@ export function createRemoteOpenAIImplementation({ endpoint, fetchImpl = globalT
         clearTimeout(timer);
         signal?.removeEventListener('abort', abort);
       }
+    },
+    async analyze(input, { task = 'image-description', signal } = {}) {
+      const dataUrl = await imageDataUrl(input);
+      const result = await this.generate({
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'text', text: visionInstruction(task) },
+            { type: 'image_url', image_url: { url: dataUrl } }
+          ]
+        }],
+        temperature: 0.2,
+        maxTokens: 512
+      }, { signal });
+      return {
+        ...result,
+        providerId: result.provider || 'remote-openai-compatible',
+        inputModality: 'image',
+        modality: 'vision',
+        visualUnderstanding: true,
+        genuine: true,
+        fallback: false,
+        executionMode: 'remote',
+        task
+      };
     }
   };
 }

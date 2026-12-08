@@ -35,6 +35,13 @@ test('server-managed gateway exposes configuration without credentials and valid
   const unavailable = await fetch(`${base}/api/inference`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: 'hello' }] }) });
   assert.equal(unavailable.status, 503);
   assert.equal((await unavailable.json()).auth, 'server-managed');
+
+  const multimodal = await fetch(`${base}/api/inference`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: [{ type: 'text', text: 'Describe this.' }, { type: 'image_url', image_url: { url: 'data:image/png;base64,AQID' } }] }] }) });
+  assert.equal(multimodal.status, 503);
+  assert.equal((await multimodal.json()).auth, 'server-managed');
+
+  const remoteImage = await fetch(`${base}/api/inference`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: 'https://example.invalid/image.png' } }] }] }) });
+  assert.equal(remoteImage.status, 400);
 });
 
 test('static server denies traversal and retains security headers', async () => {

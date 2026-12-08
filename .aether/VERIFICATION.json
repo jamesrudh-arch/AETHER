@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/aether-continuity.mjs",
+  "records": [
+    {
+      "id": "m4-local-focused-125bd24",
+      "requirement_ids": [
+        "M4-01",
+        "M4-02",
+        "M4-03",
+        "M4-04",
+        "M4-05",
+        "M4-06",
+        "M4-07",
+        "M4-08",
+        "M4-09",
+        "M4-10",
+        "M4-11",
+        "M4-12",
+        "M4-13",
+        "M4-14",
+        "M4-15",
+        "M4-16",
+        "M4-17",
+        "M4-18",
+        "M4-19"
+      ],
+      "command": "node --test tests/encrypted-outbox.test.mjs",
+      "working_directory": ".",
+      "commit": "125bd2456fc199e639e9cb5645f009c562e3fe41",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Node.js",
+        "storage": "fake-indexeddb",
+        "evidence_level": "local-contract-only"
+      },
+      "exit_status": 0,
+      "result": "PASS",
+      "summary": "11 focused encrypted-outbox fixtures passed; this does not establish browser/device acceptance.",
+      "evidence_path": "docs/M4_TRACEABILITY.md",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "m4-regression-125bd24",
+      "requirement_ids": [
+        "M4-01",
+        "M4-19"
+      ],
+      "command": "npm test",
+      "working_directory": ".",
+      "commit": "125bd2456fc199e639e9cb5645f009c562e3fe41",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Node.js",
+        "evidence_level": "repository-regression"
+      },
+      "exit_status": 0,
+      "result": "PASS",
+      "summary": "169 tests passed; the original 167-test regression baseline remained green.",
+      "evidence_path": "docs/AETHER_EXECUTION_STATUS.md",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "m4-browser-preflight-125bd24",
+      "requirement_ids": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "command": "M4_RUN_ID=m4-browser-preflight-2026-12-05 node scripts/m4-browser-acceptance.mjs --preflight",
+      "working_directory": ".",
+      "commit": "125bd2456fc199e639e9cb5645f009c562e3fe41",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Playwright 1.65.2 package",
+        "browser": "no executable installed",
+        "device": "no named physical iOS device"
+      },
+      "exit_status": null,
+      "result": "BLOCKED",
+      "summary": "No approved Playwright browser executable, device bridge or named physical device was available.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "m4-browser-installability-2cb3429",
+      "requirement_ids": [
+        "B1",
+        "B2",
+        "B3",
+        "B5"
+      ],
+      "command": "./node_modules/.bin/playwright install --dry-run chromium",
+      "working_directory": ".",
+      "commit": "2cb3429829c8a84a17f9e6957cc739b958813b76",
+      "created_at": "2026-12-05",
+      "environment": {
+        "npm_registry": "reachable",
+        "required_download_hosts": [
+          "cdn.playwright.dev",
+          "playwright.download.prss.microsoft.com"
+        ]
+      },
+      "exit_status": null,
+      "result": "BLOCKED",
+      "summary": "Browser artifacts require hosts outside the authorized outbound allowlist; no disallowed-host download was attempted.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "m4-independent-review-package-303a9f4",
+      "requirement_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "command": null,
+      "working_directory": ".",
+      "commit": "303a9f4f42e36038da7699c555a5e96bcdd0ec0c",
+      "created_at": "2026-12-05",
+      "environment": {
+        "evidence_level": "package-prepared; independent execution absent"
+      },
+      "exit_status": null,
+      "result": "UNVERIFIED",
+      "summary": "Exact-commit review package and hash list prepared; no independent reviewer or signed report exists.",
+      "evidence_path": "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
+      "evidence_sha256": null,
+      "reviewer": null
+    }
+  ]
+}

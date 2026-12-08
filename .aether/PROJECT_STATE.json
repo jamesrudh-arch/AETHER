@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "project": "AETHER",
+  "last_updated_utc": null,
+  "generated_by": "scripts/aether-continuity.mjs",
+  "repository": {
+    "remote_identity": "https://github.com/jamesrudh-arch/AETHER.git",
+    "branch": "arena/525782f8-aether",
+    "head_commit": "303a9f4f42e36038da7699c555a5e96bcdd0ec0c",
+    "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
+    "working_tree": "DIRTY",
+    "untracked_files": [
+      ".aether/",
+      "scripts/aether-continuity.mjs",
+      "tests/continuity.test.mjs"
+    ],
+    "submodules": [],
+    "status_entries": [
+      "M README.md",
+      " M docs/AETHER_EXECUTION_STATE.json",
+      " M index.html",
+      " M package.json",
+      " M server.mjs",
+      " M src/app.js",
+      " M src/core/providers/remote.js",
+      " M src/core/vision.js",
+      " M styles.css",
+      " M tests/provider-boundary.test.mjs",
+      " M tests/server.test.mjs",
+      "?? .aether/",
+      "?? scripts/aether-continuity.mjs",
+      "?? tests/continuity.test.mjs"
+    ]
+  },
+  "execution": {
+    "current_milestone": "Master Canon implementation continuation",
+    "current_task_id": "CANON-CONTINUATION",
+    "next_action": "Continue repository-solvable Canon work while preserving M4 external blockers; do not repeat unchanged preflight or passed local tests.",
+    "mode": "IMPLEMENTATION",
+    "last_session_summary": "Added the persistent continuity projection and a consent-gated remote vision path; M4 B1-B6 remain BLOCKED and C1-C4 remain UNVERIFIED."
+  },
+  "completion": {
+    "mandatory_requirements_total": 408,
+    "pass": 83,
+    "fail": 0,
+    "blocked": 7,
+    "unverified": 318,
+    "owner_decisions_pending": [
+      "B2 private-mode acceptance policy",
+      "independent C1-C4 reviewer appointment"
+    ],
+    "release_authorized": false
+  },
+  "integrity": {
+    "requirements_register_sha256": "f8a2cba61b5f110f6c1ee12b1a868ecc11f5592349e73ac51ce2d071a6e42723",
+    "source_requirements_sha256": "117e39a6edf600d3168fdea850a31e538828eada21418352e2d04ef630ec4fb0",
+    "verification_index_sha256": "5d9dc8bb3a4d229687472f76f154bdc283f30c25faf8e3f5a7cbe5f47033dde8",
+    "blocker_register_sha256": "079e29c3284079a4a7fa0a23e5733ce8749d26c68e8f3f2790c71c99d465cbe3",
+    "last_consistency_check_utc": null
+  },
+  "evidence_level": "derived-project-memory; not acceptance evidence"
+}

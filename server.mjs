@@ -109,6 +109,36 @@ async function readBody(request) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw Object.assign(new Error('request body must be valid JSON'), { statusCode: 400 }); }
 }
 
+const DATA_IMAGE_PATTERN = /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const MAX_INLINE_IMAGE_URL_LENGTH = 1_400_000;
+
+function validateMessageContent(content, index) {
+  if (typeof content === 'string') return { valid: Boolean(content.trim()), characters: content.length, errors: [] };
+  if (!Array.isArray(content) || !content.length) return { valid: false, characters: 0, errors: [`messages[${index}] has an invalid role or content`] };
+  const errors = [];
+  let characters = 0;
+  for (const [partIndex, part] of content.entries()) {
+    if (!part || typeof part !== 'object' || typeof part.type !== 'string') {
+      errors.push(`messages[${index}].content[${partIndex}] is malformed`);
+      continue;
+    }
+    if (part.type === 'text') {
+      if (typeof part.text !== 'string' || !part.text.trim()) errors.push(`messages[${index}].content[${partIndex}] text is invalid`);
+      else characters += part.text.length;
+      continue;
+    }
+    if (part.type === 'image_url') {
+      const url = part.image_url?.url;
+      if (typeof url !== 'string' || url.length > MAX_INLINE_IMAGE_URL_LENGTH || !DATA_IMAGE_PATTERN.test(url)) {
+        errors.push(`messages[${index}].content[${partIndex}] must be a bounded base64 data image URL`);
+      }
+      continue;
+    }
+    errors.push(`messages[${index}].content[${partIndex}] type is not supported`);
+  }
+  return { valid: errors.length === 0 && (characters > 0 || content.some((part) => part?.type === 'image_url')), characters, errors };
+}
+
 function validateInferenceRequest(body) {
   const errors = [];
   if (!body || typeof body !== 'object') errors.push('body must be an object');
@@ -116,8 +146,13 @@ function validateInferenceRequest(body) {
   if (!Array.isArray(messages) || !messages.length || messages.length > MAX_MESSAGES) errors.push(`messages must contain 1-${MAX_MESSAGES} items`);
   let characters = 0;
   for (const [index, message] of (messages || []).entries()) {
-    if (!message || !['system', 'user', 'assistant'].includes(message.role) || typeof message.content !== 'string' || !message.content.trim()) errors.push(`messages[${index}] has an invalid role or content`);
-    characters += String(message?.content || '').length;
+    if (!message || !['system', 'user', 'assistant'].includes(message.role)) {
+      errors.push(`messages[${index}] has an invalid role or content`);
+      continue;
+    }
+    const content = validateMessageContent(message.content, index);
+    if (!content.valid) errors.push(...content.errors);
+    characters += content.characters;
   }
   if (characters > MAX_CONTEXT_CHARACTERS) errors.push(`context exceeds ${MAX_CONTEXT_CHARACTERS} characters`);
   if (body?.model !== undefined && (typeof body.model !== 'string' || body.model.length > 160)) errors.push('model is invalid');

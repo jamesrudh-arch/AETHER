@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/aether-continuity.mjs",
+  "blockers": [
+    {
+      "id": "ENV-PLAYWRIGHT-DOWNLOAD-HOST",
+      "status": "BLOCKED",
+      "requirement_ids": [
+        "B1",
+        "B2",
+        "B3",
+        "B5"
+      ],
+      "category": "WAITING_ON_ENVIRONMENT",
+      "observed": "Playwright package is installed but the pinned browser artifacts resolve to unauthorized download hosts.",
+      "evidence": "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
+      "impact": "Real browser acceptance cannot run.",
+      "alternatives_attempted": [
+        "npm registry package inspection",
+        "Playwright install dry-run",
+        "local/system browser inventory"
+      ],
+      "next_action": "Provide the matching Chromium 1255 cache or authorize the exact Playwright download hosts.",
+      "owner": "Environment owner"
+    },
+    {
+      "id": "ENV-PHYSICAL-IOS",
+      "status": "BLOCKED",
+      "requirement_ids": [
+        "B6",
+        "M4-22"
+      ],
+      "category": "WAITING_ON_ENVIRONMENT",
+      "observed": "No adb, xcrun, ios-deploy, simulator or named physical iPhone is available.",
+      "evidence": "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
+      "impact": "Named-device Safari/PWA evidence cannot be produced.",
+      "alternatives_attempted": [
+        "local device-tool inventory"
+      ],
+      "next_action": "Provide an authorized physical iOS/Safari/PWA test environment and capture the required manifest.",
+      "owner": "Device-acceptance owner"
+    },
+    {
+      "id": "REVIEW-C1-C4",
+      "status": "UNVERIFIED",
+      "requirement_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "category": "WAITING_ON_INDEPENDENT_REVIEW",
+      "observed": "No independent reviewer is appointed and no signed report exists.",
+      "evidence": "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
+      "impact": "Cryptographic/protocol acceptance cannot close.",
+      "alternatives_attempted": [],
+      "next_action": "Appoint a qualified independent reviewer, verify hashes, execute C1-C4 and obtain a signed report.",
+      "owner": "Project owner"
+    }
+  ]
+}

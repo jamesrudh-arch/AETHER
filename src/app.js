@@ -36,7 +36,8 @@ const modelRegistry = new ModelRegistry({ activeProviderId: store.state.identity
 const modelOrchestrator = new ModelOrchestrator({ registry: modelRegistry });
 modelOrchestrator.registerImplementation('local-rules', createLocalRulesImplementation(engine));
 modelOrchestrator.registerImplementation('webllm', createWebLLMImplementation());
-modelOrchestrator.registerImplementation('remote-openai-compatible', createRemoteOpenAIImplementation({ endpoint: '/api/inference' }));
+const remoteImplementation = createRemoteOpenAIImplementation({ endpoint: '/api/inference' });
+modelOrchestrator.registerImplementation('remote-openai-compatible', remoteImplementation);
 const agency = new AgencyEngine({ tools: [
   ...createLocalAgencyTools({ store }),
   {
@@ -500,8 +501,14 @@ function renderVisionControls() {
   if (clearButton) clearButton.disabled = !staged;
   setText('#visionStatus', vision.status.replaceAll('-', ' ').toUpperCase());
   setText('#visionFootnote', staged
-    ? `${staged.name} staged (${Math.ceil(staged.size / 1024)} KB). ${capabilities.analyzer ? 'A real analyzer is registered but remains unverified until it returns a result.' : 'No visual analyzer is installed; this is not image understanding.'}`
+    ? `${staged.name} staged (${Math.ceil(staged.size / 1024)} KB). ${capabilities.analyzer ? 'A consent-gated analyzer is available; its returned provenance will be recorded.' : 'No enabled visual analyzer is available; this is not image understanding.'}`
     : 'No image staged.');
+  const resultElement = $('#visionResult');
+  const resultText = vision.lastResult?.text || vision.lastResult?.result?.text || '';
+  if (resultElement) {
+    resultElement.hidden = !resultText;
+    resultElement.textContent = resultText ? `Observed visual result: ${resultText}` : '';
+  }
 }
 
 function renderDiagnostics() {
@@ -980,7 +987,7 @@ async function captureCamera() {
   }
   const staged = vision.stage(blob, { source: 'camera-capture' });
   if (staged.ok) recordResourceSample('camera-capture', { width: result.width, height: result.height });
-  if (staged.ok) showToast(`Frame captured at ${result.width} × ${result.height}. It is staged only; no object model was run.`);
+  if (staged.ok) showToast(`Frame captured at ${result.width} × ${result.height}. It is staged only until a consent-gated vision analyzer is enabled.`);
   else showToast(staged.error, { error: true });
   render();
 }
@@ -989,7 +996,7 @@ function handleImageInput(event) {
   const file = event.target.files?.[0];
   if (!file) return;
   const staged = vision.stage(file, { source: 'user-selected-image' });
-  if (staged.ok) showToast(`Image staged: ${file.name}. AETHER will not claim to understand it without a real analyzer.`);
+  if (staged.ok) showToast(`Image staged: ${file.name}. AETHER will not claim to understand it without an enabled, configured vision analyzer.`);
   else showToast(staged.error, { error: true });
   event.target.value = '';
   render();
@@ -1007,7 +1014,7 @@ async function analyzeImage() {
     showToast('A visual result was returned and recorded as observed.');
   } else if (result.status === 'unavailable') {
     setRuntimeState('UNAVAILABLE', 'no visual analyzer registered');
-    showToast('Image understanding is not installed. The image remains capture-only.', { error: true });
+    showToast('Vision analysis is unavailable. Enable both network providers and bounded private-context sharing, then configure a vision-capable endpoint.', { error: true });
   } else if (result.status !== 'cancelled') {
     setRuntimeState('ERROR', 'image analysis failed');
     showToast(`Image analysis failed: ${result.error}`, { error: true });
@@ -1686,7 +1693,18 @@ function handleKeydown(event) {
   if (event.key === 'Escape' && !$('#modalBackdrop').hidden) closeConfirmation();
 }
 
-const vision = new VisionController({ onEvent: handleRuntimeEvent });
+const remoteVisionAnalyzer = {
+  modality: 'vision',
+  inputModality: 'image',
+  isAvailable: () => modelRegistry.networkAllowed && store.state.identity.sharePrivateContext === true,
+  analyze: async (input, options = {}) => {
+    if (!modelRegistry.networkAllowed || store.state.identity.sharePrivateContext !== true) {
+      throw new Error('remote vision requires both network providers and bounded private-context sharing to be enabled');
+    }
+    return remoteImplementation.analyze(input, options);
+  }
+};
+const vision = new VisionController({ analyzer: remoteVisionAnalyzer, onEvent: handleRuntimeEvent });
 const sensors = new SensorController({
   onEvent: handleRuntimeEvent,
   onTranscript: (text) => submitText(text, 'voice'),
