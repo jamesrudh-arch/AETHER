@@ -55,4 +55,12 @@ This file is an append-only decision record for the machine-readable continuity 
 - **Owner status:** Evidence disposition recorded; B2 policy, B4/B6 environment access and C1-C4 review decisions remain pending.
 - **Evidence:** `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json`, `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/SHA256SUMS`, `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`
 
+## DEC-0007 — Genuine browser/OS pressure attempt disposition
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 browser evidence run `47968405390`
+- **Decision:** Preserve the exact evidence: B1, B3 and B5 PASS within the genuine Chromium/persistent-profile boundary; B2 remains UNVERIFIED; B4 remains BLOCKED because a separate persistent Chromium profile was subjected to externally allocated native filesystem pressure on a 256 MiB tmpfs, but the encrypted record survived and no attributable eviction event was observed; B6 remains BLOCKED. M4 remains NOT ACCEPTED.
+- **Owner status:** Evidence disposition recorded; no storage API clearing was used and no eviction PASS was inferred.
+- **Evidence:** `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json`, `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/SHA256SUMS`, `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

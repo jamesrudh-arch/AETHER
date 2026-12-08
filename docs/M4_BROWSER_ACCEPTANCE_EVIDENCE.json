@@ -104,11 +104,11 @@
     "exactResolution": "Provide the matching Playwright Chromium 1255 browser cache at /home/user/.cache/ms-playwright/chromium-1255 (and required companion artifacts), or authorize access to the exact Playwright download hosts in the approved environment."
   },
   "latestRemoteEvidence": {
-    "runId": "m4-browser-gha-47967635869",
-    "workflowRun": 47967635869,
-    "commit": "d67aa2c62437530a35fd7127614b35d7909c542b",
-    "evidencePath": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json",
-    "evidenceSha256": "c2fce06fa2321f2b1736348754dc501d050424b9c65fbf865854f0e80ad86a31",
+    "runId": "m4-browser-gha-47968405390",
+    "workflowRun": 47968405390,
+    "commit": "8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
+    "evidencePath": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json",
+    "evidenceSha256": "9bc070cde119ecefa4dd2bbadcef824259e8d2200850761e8ffecd7d292cac3d",
     "runtime": "GitHub Actions ubuntu-latest with Playwright Chromium 159.0.8154.6",
     "origin": "http://127.0.0.1:4173",
     "cases": {
@@ -122,8 +122,7 @@
     "aggregateDisposition": "M4 NOT ACCEPTED; B2 remains unverified, B4/B6 remain blocked and C1-C4 remain unverified.",
     "limitations": [
       "B2 requires an owner policy decision for private-profile success/ephemeral lifetime or rejection.",
-      "B3 observed browser-confirmed native QuotaExceededError and an encrypted outbox transactional abort with no stored plaintext or record.",
-      "B4 requires an attributable browser/OS eviction event; scripted clearing is not substituted.",
+      "B4 attempted an externally allocated native filesystem-pressure trigger on a persistent Chromium profile but the encrypted record survived; no attributable browser/OS eviction event was observed and storage clearing is not substituted.",
       "B6 requires named physical iPhone/Safari evidence; desktop Chromium is insufficient."
     ]
   }

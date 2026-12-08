@@ -239,11 +239,11 @@ function verificationRecords() {
       reviewer: null
     },
     {
-      id: 'm4-browser-gha-47967635869',
+      id: 'm4-browser-gha-47968405390',
       requirement_ids: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'],
-      command: 'gh run 47967635869; GitHub Actions workflow m4-browser-acceptance.yml',
+      command: 'gh run 47968405390; GitHub Actions workflow m4-browser-acceptance.yml',
       working_directory: '.',
-      commit: 'd67aa2c62437530a35fd7127614b35d7909c542b',
+      commit: '8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0',
       created_at: isoDateOnly(),
       environment: {
         runtime: 'GitHub Actions ubuntu-latest',
@@ -253,9 +253,9 @@ function verificationRecords() {
       },
       exit_status: 1,
       result: 'UNVERIFIED',
-      summary: 'B1, B3 and B5 PASS in genuine Chromium; B2 remains UNVERIFIED; B4 and B6 remain BLOCKED. Aggregate M4 acceptance remains open.',
-      evidence_path: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json',
-      evidence_sha256: 'c2fce06fa2321f2b1736348754dc501d050424b9c65fbf865854f0e80ad86a31',
+      summary: 'B1, B3 and B5 PASS in genuine Chromium; B2 remains UNVERIFIED; the separate B4 native filesystem-pressure attempt did not evict the record and B4/B6 remain BLOCKED. Aggregate M4 acceptance remains open.',
+      evidence_path: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
+      evidence_sha256: '9bc070cde119ecefa4dd2bbadcef824259e8d2200850761e8ffecd7d292cac3d',
       reviewer: null
     }
   ];
@@ -268,9 +268,9 @@ function blockerRecords() {
       status: 'PASS',
       requirement_ids: ['B1', 'B5'],
       category: 'RESOLVED_BY_APPROVED_REMOTE_ENVIRONMENT',
-      observed: 'The local sandbox still cannot download the pinned browser artifacts, but the authorized GitHub Actions route supplied real Playwright Chromium and produced inspectable B1/B3/B5 evidence.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json',
-      impact: 'No local browser is available; this no longer blocks the approved remote B1/B3/B5 run.',
+      observed: 'The local sandbox still cannot download the pinned browser artifacts, but the authorized GitHub Actions route supplied real Playwright Chromium and produced inspectable B1/B3/B4-attempt/B5 evidence.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
+      impact: 'No local browser is available; this no longer blocks the approved remote B1/B3/B4-attempt/B5 run.',
       alternatives_attempted: ['npm registry package inspection', 'Playwright install dry-run', 'local/system browser inventory', 'authorized GitHub Actions Chromium run'],
       next_action: 'Use the approved remote route for any subsequent genuine browser case; do not treat local absence as a browser PASS.',
       owner: 'Environment owner'
@@ -281,7 +281,7 @@ function blockerRecords() {
       requirement_ids: ['B2'],
       category: 'WAITING_ON_OWNER_DECISION',
       observed: 'Real Chromium observed private-profile behavior, but the owner has not classified ephemeral success/lifetime as accepted or rejected policy.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
       impact: 'B2 cannot become PASS without the explicit private-mode policy decision.',
       alternatives_attempted: ['genuine Chromium private-context observation'],
       next_action: 'Record the owner policy decision against the exact B2 observation; do not infer acceptance.',
@@ -293,7 +293,7 @@ function blockerRecords() {
       requirement_ids: ['B3'],
       category: 'RESOLVED_BY_APPROVED_REMOTE_ENVIRONMENT',
       observed: 'Real Chromium on a constrained native tmpfs profile reported QuotaExceededError with noncompressible IndexedDB pressure; the pre-created encrypted outbox key remained available and the outbox transaction failed closed without a stored record or plaintext.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
       impact: 'B3 native quota-pressure behavior is verified for the recorded Chromium/profile boundary; other browsers/devices remain unverified.',
       alternatives_attempted: ['genuine Chromium IndexedDB pressure attempt with storage estimate capture', 'constrained native tmpfs profile', 'pre-created M2 key and post-pressure outbox write'],
       next_action: 'Preserve the exact evidence and do not generalize beyond the recorded browser/profile boundary.',
@@ -304,11 +304,11 @@ function blockerRecords() {
       status: 'BLOCKED',
       requirement_ids: ['B4'],
       category: 'WAITING_ON_ENVIRONMENT',
-      observed: 'No attributable browser/OS eviction event was supplied; scripted storage clearing is not accepted.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json',
+      observed: 'Run 47968405390 allocated native filesystem pressure on a separate 256 MiB tmpfs persistent Chromium profile and captured pre/under/post filesystem and storage evidence, but the encrypted record survived; no attributable browser/OS eviction event was supplied and scripted storage clearing is not accepted.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
       impact: 'B4 cannot be accepted.',
-      alternatives_attempted: ['genuine Chromium run recorded the limitation without substituting storage clearing'],
-      next_action: 'Provide an attributable browser/OS eviction trigger and pre/post storage evidence.',
+      alternatives_attempted: ['genuine Chromium run recorded the limitation without substituting storage clearing', 'externally allocated native filesystem-pressure trigger on a separate persistent profile'],
+      next_action: 'Provide an attributable browser/OS eviction trigger that actually removes the origin data and capture pre/post storage evidence.',
       owner: 'Environment owner'
     },
     {
@@ -317,7 +317,7 @@ function blockerRecords() {
       requirement_ids: ['B6', 'M4-22'],
       category: 'WAITING_ON_ENVIRONMENT',
       observed: 'No adb, xcrun, ios-deploy, simulator or named physical iPhone is available.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
       impact: 'Named-device Safari/PWA evidence cannot be produced.',
       alternatives_attempted: ['local device-tool inventory', 'desktop Chromium evidence (insufficient for named iOS coverage)'],
       next_action: 'Provide an authorized physical iOS/Safari/PWA test environment and capture the required manifest.',
@@ -356,9 +356,9 @@ export async function buildProjection() {
     execution: {
       current_milestone: 'Master Canon implementation continuation',
       current_task_id: 'CANON-CONTINUATION',
-      next_action: 'Reconcile the genuine Chromium evidence into the M4 closure records; preserve B1/B3/B5 PASS for the recorded boundary, B2 UNVERIFIED, B4/B6 BLOCKED, C1-C4 UNVERIFIED and the M5/M6 boundary; do not repeat unchanged browser cases or passed local tests.',
+      next_action: 'Preserve the genuine Chromium B1/B3/B5 evidence and the attempted B4 pressure evidence in the M4 closure; keep B2 UNVERIFIED, B4/B6 BLOCKED, C1-C4 UNVERIFIED and the M5/M6 boundary; do not repeat unchanged browser cases or passed local tests.',
       mode: 'IMPLEMENTATION',
-      last_session_summary: 'Repaired per-case browser evidence capture and native quota-pressure coverage. Genuine Chromium run 47967635869 recorded B1/B3/B5 PASS; B2 remains UNVERIFIED, B4/B6 remain BLOCKED and M4 remains NOT ACCEPTED.'
+      last_session_summary: 'Repaired per-case browser evidence, native quota-pressure coverage and attempted attributable filesystem-pressure eviction coverage. Genuine Chromium run 47968405390 recorded B1/B3/B5 PASS; B2 remains UNVERIFIED, B4/B6 remain BLOCKED and M4 remains NOT ACCEPTED.'
     },
     completion: {
       mandatory_requirements_total: canonical.requirement_count,

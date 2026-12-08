@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "d67aa2c62437530a35fd7127614b35d7909c542b",
+  "latest_verified_commit": "8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -68,7 +68,7 @@
     "Implemented M2 dedicated IndexedDB cryptographic key storage in src/core/secure-key-store.js with non-extractable ECDSA P-256 identity/ECDH P-256 device keys, public SPKI/fingerprint/scope/generation metadata, version-2 lifecycle-store upgrade migration, local rotation/invalidation/revocation/deletion behavior, fail-closed storage errors, non-enumerable key handles, sync.js lifecycle reconciliation and no silent regeneration; added 13 deterministic fixtures in tests/secure-key-store.test.mjs.",
     "Implemented M3 in-process authenticated session endpoints in src/core/secure-session.js with strict hello/proof/finished validation, M2 identity/device outcome mapping, explicit authorization callbacks, fresh ephemeral agreement, encrypted finished confirmation, lifecycle/replay ownership, redacted snapshots and 13 adversarial/lifecycle fixtures in tests/secure-session.test.mjs.",
     "Implemented the owner-approved M4 closure in src/core/encrypted-outbox.js: required database-version-2 opening and v1-to-v2 decrypt/re-encrypt migration with atomic completion marker, tombstone/unknown-field handling and fail-closed legacy retention; both-success concurrent deletion semantics; diagnostics for migration/version boundaries; and two closure fixtures while preserving the original 167-test regression baseline.",
-    "Built and executed the audit-only M4 browser acceptance harness in scripts/m4-browser-acceptance.mjs; the historical local preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 recorded missing local browser binaries, ADB/xcrun and named physical devices, while the authorized remote run 47967635869 later recorded B1/B3/B5 PASS, B2 UNVERIFIED and B4/B6 BLOCKED without fake-browser substitution.",
+    "Built and executed the audit-only M4 browser acceptance harness in scripts/m4-browser-acceptance.mjs; the historical local preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 recorded missing local browser binaries, ADB/xcrun and named physical devices, while the authorized remote run 47968405390 later recorded B1/B3/B5 PASS, B2 UNVERIFIED and B4/B6 BLOCKED without fake-browser substitution.",
     "Prepared docs/M4_INDEPENDENT_REVIEW_PACKAGE.md with exact committed source/test hashes, C1-C4 review questions, independence requirements and signed-report format; no reviewer approval or signature was invented.",
     "Performed the one-time browser installability assessment at evidence commit 2cb3429829c8a84a17f9e6957cc739b958813b76: npm registry access works, but Playwright Chromium 1255 and companion artifacts resolve to unauthorized download hosts; no disallowed-host download or repeated preflight was performed.",
     "Recorded the consolidated M4 final acceptance closure in docs/M4_FINAL_ACCEPTANCE_CLOSURE.md: M4 remains not accepted, PR #1 remains open/unmerged, B1/B3/B5 are PASS within the recorded Chromium boundary, B2 is UNVERIFIED and B4/B6 are BLOCKED and C1-C4 remain UNVERIFIED.",
@@ -192,7 +192,7 @@
     "authenticated_sync_outbox": "PASS locally: original M4 coverage plus v1-to-v2 migration/tombstone/corruption fixtures and two-adapter both-success concurrent deletion; Node/fake-IndexedDB only; browser/device and independent review remain unverified.",
     "m4_targeted": "PASS: node --test tests/encrypted-outbox.test.mjs returned 11 passed, 0 failed; npm test returned 169 passed, 0 failed, preserving the 167-test regression baseline.",
     "post_m4_gate_run": "PASS: node --test tests/encrypted-outbox.test.mjs (11/11); npm test (169/169, original 167-test regression baseline green); npm run check; npm run build (32 deployable files); npm run requirements (408 requirements); npm run phase35:package (50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED); npm audit --omit=dev --audit-level=high (0 vulnerabilities); git diff --check.",
-    "m4_browser_preflight": "HISTORICAL LOCAL BLOCKED: scripts/m4-browser-acceptance.mjs --preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 found no local Playwright browser/device executable; an authorized GitHub Actions run 47967635869 at commit d67aa2c62437530a35fd7127614b35d7909c542b produced genuine Chromium evidence with B1/B3/B5 PASS, B2 UNVERIFIED and B4/B6 BLOCKED at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json.",
+    "m4_browser_preflight": "HISTORICAL LOCAL BLOCKED: scripts/m4-browser-acceptance.mjs --preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 found no local Playwright browser/device executable; an authorized GitHub Actions run 47968405390 at commit 8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0 produced genuine Chromium evidence with B1/B3/B5 PASS, B2 UNVERIFIED and B4/B6 BLOCKED at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json.",
     "m4_independent_review_package": "PREPARED / NOT PERFORMED: docs/M4_INDEPENDENT_REVIEW_PACKAGE.md fixes the exact commit, SHA-256 review set, C1-C4 scope and report format; reviewer identity, signature and findings are absent.",
     "m4_browser_installability": "BLOCKED_BY_AUTHORIZED_NETWORK_POLICY: Playwright 1.65.2 dry-run requires cdn.playwright.dev and playwright.download.prss.microsoft.com; @playwright/browser-chromium@1.65.2 from registry.npmjs.org is only a 15,615-byte installer wrapper and contains no browser binary. No disallowed-host download or repeated preflight was performed.",
     "m4_final_acceptance_closure": "NOT ACCEPTED: docs/M4_FINAL_ACCEPTANCE_CLOSURE.md records the final requirement-level matrix, exact external dependencies, independent-review appointment requirements and no-merge decision.",
@@ -553,7 +553,7 @@
     "restart_recovery": true
   },
   "date": "2026-12-05",
-  "latest_verified_implementation_commit": "d67aa2c62437530a35fd7127614b35d7909c542b",
+  "latest_verified_implementation_commit": "8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
   "latest_genuine_acceptance_commit": "c2f11cf",
   "phase35_matrix": {
     "path": "docs/PHASE3_5_REQUIREMENT_MATRIX.json",
@@ -612,7 +612,7 @@
     "in_process_session_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_IN_PROCESS_CONTRACT_ONLY",
     "in_process_session_scope": "Two function-call endpoints consume M2 loadKey outcomes, authenticate both roles with existing Web Crypto proofs, derive fresh ephemeral material, exchange encrypted handshake.finished confirmations, enforce session lifecycle/replay/failure state and keep synchronization disabled; no network, enrollment or Phase 4A policy mutation.",
     "local_encrypted_outbox_implemented": true,
-    "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY; genuine Chromium B1/B3/B5 evidence additionally recorded at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json; closure implementation commit d67aa2c62437530a35fd7127614b35d7909c542b",
+    "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY; genuine Chromium B1/B3/B5 evidence additionally recorded at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json; closure implementation commit d67aa2c62437530a35fd7127614b35d7909c542b; latest B4 harness commit 8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
     "local_encrypted_outbox_database": "aether-encrypted-outbox-v1",
     "local_encrypted_outbox_database_version": 2,
     "local_encrypted_outbox_scope": "Structured records in a separate records store; database version 2 requires v1-to-v2 migration when legacy records exist; active records are validated/decrypted/re-encrypted under v2 M1 AES-GCM/AAD bindings, tombstones remain ciphertext-free, unknown fields are dropped, migration is atomic/fail-closed; both racing deletion callers succeed when a valid tombstone wins; M2-derived non-extractable key on demand; bounded resources; persisted-to-ready interruption recovery; local states only; no transport, receipt or remote delivery.",
@@ -633,7 +633,7 @@
     "local_encrypted_outbox_migration": "REQUIRED AND LOCALLY VERIFIED: supported v1 records migrate forward on open; failure leaves legacy records available for retry; browser/device upgrade evidence remains BLOCKED.",
     "local_encrypted_outbox_concurrent_delete": "APPROVED AND LOCALLY VERIFIED: both racing callers receive successful deleted outcomes when the final state is a valid tombstone; no remote-delivery claim.",
     "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation.",
-    "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: authorized GitHub Actions run 47967635869 produced genuine Chromium B1, B3 and B5 PASS; B2 remains UNVERIFIED, B4/B6 remain BLOCKED; no physical iOS/Safari evidence, hardware-backed claim or production E2EE claim.",
+    "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: authorized GitHub Actions run 47968405390 produced genuine Chromium B1, B3 and B5 PASS; its separate B4 filesystem-pressure attempt did not evict the record, so B2 remains UNVERIFIED and B4/B6 remain BLOCKED; no physical iOS/Safari evidence, hardware-backed claim or production E2EE claim.",
     "independent_review": "UNVERIFIED: docs/M4_INDEPENDENT_REVIEW_PACKAGE.md is prepared, but no independent reviewer is assigned and no signed C1-C4 report exists."
   }
 }
