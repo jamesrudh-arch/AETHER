@@ -277,6 +277,18 @@ async function runB3(launcher) {
   const names = namesFor('b3');
   const targetBytes = Number(process.env.M4_QUOTA_TARGET_BYTES || (quotaProfile ? 512 * 1024 * 1024 : 64 * 1024 * 1024));
   try {
+    const keySetup = await page.evaluate(async ({ names, scopeId }) => {
+      const { IndexedDBSecureKeyStore } = await import('/src/core/secure-key-store.js');
+      const keyStore = new IndexedDBSecureKeyStore({ indexedDB, cryptoImpl: globalThis.crypto, dbName: names.keyDb });
+      try {
+        const created = await keyStore.createDeviceKey({ deviceId: names.deviceId, keyId: names.keyId, scopeId });
+        return { ok: true, keyId: created.metadata.keyId, generation: created.metadata.generation };
+      } catch (error) {
+        return { ok: false, error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } };
+      } finally {
+        keyStore.close();
+      }
+    }, { names, scopeId: SCOPE_ID });
     const result = await page.evaluate(async ({ names, targetBytes }) => {
       const before = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
       const pressureDb = `${names.outboxDb}-pressure`;
@@ -292,6 +304,9 @@ async function runB3(launcher) {
       try {
         while (written < targetBytes) {
           const value = new Uint8Array(Math.min(chunkBytes, targetBytes - written));
+          for (let offset = 0; offset < value.byteLength; offset += 65_536) {
+            crypto.getRandomValues(value.subarray(offset, Math.min(offset + 65_536, value.byteLength)));
+          }
           try {
             await new Promise((resolve, reject) => {
               const transaction = open.transaction('pressure', 'readwrite');
@@ -321,11 +336,15 @@ async function runB3(launcher) {
       let result;
       let raw = null;
       try {
-        const created = await keyStore.createDeviceKey({ deviceId: names.deviceId, keyId: names.keyId, scopeId });
-        const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: created.metadata.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb });
-        try { result = await outbox.enqueue({ recordId: names.recordId, payload: { sentinel }, metadata: { harness: 'm4-browser-acceptance' } }); } catch (error) { result = { error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } }; }
-        try { raw = await outbox.inspectStoredRecord(names.recordId); } catch (error) { raw = { inspectionError: { name: error?.name || null, message: String(error?.message || error) } }; }
-        outbox.close();
+        const loaded = await keyStore.loadKey(names.keyId);
+        if (!loaded?.ok || loaded.status !== 'available') {
+          result = { error: { name: null, code: loaded?.code || 'OUTBOX_KEY_UNAVAILABLE', category: 'key-lifecycle', message: 'pre-created browser key was not available after quota pressure' } };
+        } else {
+          const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: names.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb });
+          try { result = await outbox.enqueue({ recordId: names.recordId, payload: { sentinel }, metadata: { harness: 'm4-browser-acceptance' } }); } catch (error) { result = { error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } }; }
+          try { raw = await outbox.inspectStoredRecord(names.recordId); } catch (error) { raw = { inspectionError: { name: error?.name || null, message: String(error?.message || error) } }; }
+          outbox.close();
+        }
       } catch (error) {
         result = { error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } };
       }
@@ -338,12 +357,13 @@ async function runB3(launcher) {
       || outboxAttempt.result?.error?.code === 'OUTBOX_QUOTA_EXHAUSTED'
       || outboxAttempt.result?.error?.category === 'quota';
     const safeNoPlaintext = !rawSummary || rawSummary.containsPlaintextSentinel === false;
-    const status = nativeQuotaConfirmed && outboxQuotaRejected && safeNoPlaintext ? 'PASS' : 'UNVERIFIED';
+    const status = keySetup.ok && nativeQuotaConfirmed && outboxQuotaRejected && safeNoPlaintext ? 'PASS' : 'UNVERIFIED';
     return {
       status,
       browser: requestedBrowser,
       browserVersion: context.browser()?.version() || browserOrContext.version?.() || null,
       profileMode: quotaProfile ? 'persistent-profile-on-constrained-native-filesystem' : 'default-browser-profile',
+      keySetup,
       nativeQuotaObservation: result,
       outboxAttempt: { result: outboxAttempt.result, raw: rawSummary, inspectionError: outboxAttempt.raw?.inspectionError || null },
       reason: status === 'PASS'

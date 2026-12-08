@@ -169,6 +169,7 @@ jobs:
           cp artifacts/m4-browser-acceptance.stdout.json "$evidence_dir/stdout.json" 2>/dev/null || true
           cp artifacts/m4-*.stdout.txt "$evidence_dir/" 2>/dev/null || true
           cp artifacts/m4-*.json "$evidence_dir/" 2>/dev/null || true
+          cp artifacts/quota-profile-setup.txt "$evidence_dir/quota-profile-setup.txt" 2>/dev/null || true
           cp artifacts/runner-metadata.txt "$evidence_dir/runner-metadata.txt" 2>/dev/null || true
           cp artifacts/aether-server.log "$evidence_dir/aether-server.log" 2>/dev/null || true
           (cd "$evidence_dir" && sha256sum -- * > SHA256SUMS) 2>/dev/null || true
