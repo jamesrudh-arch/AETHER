@@ -39,12 +39,20 @@ This file is an append-only decision record for the machine-readable continuity 
 - B2 private/incognito behavior policy after a genuine browser observation.
 - Appointment of an independent qualified cryptographic/protocol reviewer, including conflict disclosure and signed C1-C4 report.
 
-## DEC-0005 — Genuine remote Chromium evidence disposition
+## DEC-0005 — Historical genuine remote Chromium evidence disposition
 
 - **Date:** 5 December 2026 UTC
-- **Scope:** M4 browser evidence run `47964985424`
-- **Decision:** Accept only the evidence actually recorded by the exact run: B1 PASS and B5 PASS within the committed harness boundary; B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED. M4 remains NOT ACCEPTED.
-- **Owner status:** Evidence disposition recorded; B2 policy and C1-C4 review decisions remain pending.
-- **Evidence:** `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/evidence.json`, `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/SHA256SUMS`, `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`
+- **Scope:** Superseded M4 browser evidence run `47964985424`
+- **Decision:** Preserve the exact historical disposition: B1 PASS and B5 PASS within that run's committed harness boundary; B2/B3 remained UNVERIFIED and B4/B6 remained BLOCKED. It is retained for comparison only.
+- **Owner status:** Historical evidence; superseded by DEC-0006 for current closure.
+- **Evidence:** `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/evidence.json`, `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/SHA256SUMS`
+
+## DEC-0006 — Genuine native-quota evidence disposition
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 browser evidence run `47967635869`
+- **Decision:** Accept only the evidence actually recorded by the exact run: B1, B3 and B5 PASS within the recorded genuine Chromium/persistent-profile boundary; B2 remains UNVERIFIED; B4 and B6 remain BLOCKED. B3 PASS is supported by browser-reported `QuotaExceededError`, noncompressible native IndexedDB pressure on a 256 MiB tmpfs profile, a pre-created available M2 key and an encrypted-outbox transactional failure with no stored record or plaintext fallback. M4 remains NOT ACCEPTED.
+- **Owner status:** Evidence disposition recorded; B2 policy, B4/B6 environment access and C1-C4 review decisions remain pending.
+- **Evidence:** `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json`, `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/SHA256SUMS`, `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`
 
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

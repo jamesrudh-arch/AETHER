@@ -2,11 +2,11 @@
 
 - **Evidence status:** Genuine remote Chromium evidence recorded; M4 remains NOT ACCEPTED
 - **Local preflight date:** 5 December 2026 UTC
-- **Latest genuine implementation commit under test:** `4c891b73be612cefe878a78d82b4df9e6bd2d295`
+- **Latest genuine implementation commit under test:** `d67aa2c62437530a35fd7127614b35d7909c542b`
 - **Harness:** [`../scripts/m4-browser-acceptance.mjs`](../scripts/m4-browser-acceptance.mjs)
 - **Historical preflight artifact:** [`M4_BROWSER_ACCEPTANCE_EVIDENCE.json`](M4_BROWSER_ACCEPTANCE_EVIDENCE.json)
-- **Latest remote evidence:** [`47964985424/evidence.json`](M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/evidence.json)
-- **Latest workflow run:** `47964985424` on GitHub Actions `ubuntu-latest`
+- **Latest remote evidence:** [`47967635869/evidence.json`](M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json)
+- **Latest workflow run:** `47967635869` on GitHub Actions `ubuntu-latest`
 - **Requested origin:** `http://127.0.0.1:4173`
 
 ## Actual preflight result
@@ -49,7 +49,7 @@ A one-time capability assessment was performed on 5 December 2026 against eviden
 
 **Exact dependency:** provide the matching Playwright Chromium 1255 cache at `/home/user/.cache/ms-playwright/chromium-1255` and companion artifacts, or authorize `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` in the approved environment. This is an infrastructure blocker, not a browser acceptance result.
 
-An authorized external execution route is available as `.github/workflows/m4-browser-acceptance.yml`. It installs the pinned real Chromium runtime on an Ubuntu GitHub runner, starts the committed AETHER server, executes the existing B1/B2/B3/B5 harness cases and persists raw evidence. Run `47964985424` was inspected and bound to commit `4c891b73be612cefe878a78d82b4df9e6bd2d295`; its checksums validate all persisted artifacts.
+An authorized external execution route is available as `.github/workflows/m4-browser-acceptance.yml`. It installs the pinned real Chromium runtime on an Ubuntu GitHub runner, starts the committed AETHER server, executes the existing B1/B2/B3/B5 harness cases and persists raw evidence. Run `47967635869` was inspected and bound to commit `d67aa2c62437530a35fd7127614b35d7909c542b`; its checksums validate all persisted artifacts.
 
 ## Physical iOS availability
 
@@ -61,7 +61,7 @@ No genuine physical iOS/Safari environment is available in this workspace. The r
 |---|---|---|
 | B1 — reload/restart persistence | **PASS** | Genuine Chromium `159.0.8154.6` persistent-profile run persisted encrypted IndexedDB data across reload and context restart; raw record had ciphertext/frame/AAD and no plaintext sentinel. |
 | B2 — private/incognito behavior | **UNVERIFIED** | Genuine Chromium observed private-profile behavior, but owner policy has not classified ephemeral success/lifetime as accepted or rejected. |
-| B3 — native quota exhaustion | **UNVERIFIED** | Genuine Chromium ran the pressure attempt, but browser-confirmed native `QuotaExceededError` was not observed; logical filling is not promoted. |
+| B3 — native quota exhaustion | **PASS** | Genuine Chromium on the constrained native tmpfs profile observed browser-confirmed `QuotaExceededError`; the pre-created encrypted outbox write failed closed transactionally with no stored record or plaintext fallback. |
 | B4 — eviction detection | **BLOCKED** | Requires a controlled, attributable browser/OS eviction event. Clearing storage is not accepted as eviction evidence; none was supplied. |
 | B5 — real interruption during persistence | **PASS** | Genuine Chromium persistent profile recorded the encrypted `persisted` boundary, injected a deterministic post-persist interruption, closed/reopened the context and recovered the payload to `ready` without plaintext storage. |
 | B6 — reproducibility and baseline preservation | **BLOCKED** | Desktop Chromium manifest exists, but named physical iPhone/Safari/PWA evidence is still absent; desktop evidence cannot establish named-device coverage. |
@@ -72,7 +72,7 @@ The harness supports:
 
 - B1: persistent-profile creation, page reload, context close/reopen, raw-record redaction scan and key-generation continuity;
 - B2: non-persistent private-context observation, context-close lifetime observation and no-fallback diagnostics;
-- B3: unrelated IndexedDB pressure with `navigator.storage.estimate()` before/after and an outbox attempt; absence of `QuotaExceededError` is not marked PASS;
+- B3: noncompressible IndexedDB pressure on the constrained persistent profile with `navigator.storage.estimate()` before/after, browser-native `QuotaExceededError`, and a pre-created-key encrypted-outbox attempt; PASS requires fail-closed outbox behavior with no stored plaintext or record;
 - B5: real browser context close after the committed `persisted` boundary using the test-only fault-injection signal, followed by a new persistent-context inspection;
 - B4: explicit BLOCKED disposition unless an external browser/OS eviction event is supplied.
 
@@ -80,4 +80,4 @@ A future run must set `M4_BROWSER`, provide the matching Playwright browser bina
 
 ## Current disposition
 
-The latest genuine remote run adds **B1 PASS** and **B5 PASS** only. **B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED.** M4 remains **NOT ACCEPTED**, and C1-C4 remain UNVERIFIED. This does not alter the approved local migration/deletion PASS results, the 167-test regression baseline, Phase 4A authority, or the explicit non-claim for hardware-backed protection and production E2EE.
+The latest genuine remote run adds **B1 PASS**, **B3 PASS**, and **B5 PASS**. **B2 remains UNVERIFIED; B4 and B6 remain BLOCKED.** M4 remains **NOT ACCEPTED**, and C1-C4 remain UNVERIFIED. This does not alter the approved local migration/deletion PASS results, the 167-test regression baseline, Phase 4A authority, or the explicit non-claim for hardware-backed protection and production E2EE.

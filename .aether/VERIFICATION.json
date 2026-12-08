@@ -137,7 +137,7 @@
       "reviewer": null
     },
     {
-      "id": "m4-browser-gha-47964985424",
+      "id": "m4-browser-gha-47967635869",
       "requirement_ids": [
         "B1",
         "B2",
@@ -146,9 +146,9 @@
         "B5",
         "B6"
       ],
-      "command": "gh run 47964985424; GitHub Actions workflow m4-browser-acceptance.yml",
+      "command": "gh run 47967635869; GitHub Actions workflow m4-browser-acceptance.yml",
       "working_directory": ".",
-      "commit": "4c891b73be612cefe878a78d82b4df9e6bd2d295",
+      "commit": "d67aa2c62437530a35fd7127614b35d7909c542b",
       "created_at": "2026-12-05",
       "environment": {
         "runtime": "GitHub Actions ubuntu-latest",
@@ -158,9 +158,9 @@
       },
       "exit_status": 1,
       "result": "UNVERIFIED",
-      "summary": "B1 PASS and B5 PASS in genuine Chromium; B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED. Aggregate M4 acceptance remains open.",
-      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/evidence.json",
-      "evidence_sha256": "8fc69f36b0d0408f3733aa100d7322628996b6bf2115832c84eb9b70fd4ed3f0",
+      "summary": "B1, B3 and B5 PASS in genuine Chromium; B2 remains UNVERIFIED; B4 and B6 remain BLOCKED. Aggregate M4 acceptance remains open.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json",
+      "evidence_sha256": "c2fce06fa2321f2b1736348754dc501d050424b9c65fbf865854f0e80ad86a31",
       "reviewer": null
     }
   ]

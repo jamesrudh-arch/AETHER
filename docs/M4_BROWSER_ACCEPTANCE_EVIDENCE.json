@@ -104,25 +104,25 @@
     "exactResolution": "Provide the matching Playwright Chromium 1255 browser cache at /home/user/.cache/ms-playwright/chromium-1255 (and required companion artifacts), or authorize access to the exact Playwright download hosts in the approved environment."
   },
   "latestRemoteEvidence": {
-    "runId": "m4-browser-gha-47964985424",
-    "workflowRun": 47964985424,
-    "commit": "4c891b73be612cefe878a78d82b4df9e6bd2d295",
-    "evidencePath": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964985424/evidence.json",
-    "evidenceSha256": "8fc69f36b0d0408f3733aa100d7322628996b6bf2115832c84eb9b70fd4ed3f0",
+    "runId": "m4-browser-gha-47967635869",
+    "workflowRun": 47967635869,
+    "commit": "d67aa2c62437530a35fd7127614b35d7909c542b",
+    "evidencePath": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47967635869/evidence.json",
+    "evidenceSha256": "c2fce06fa2321f2b1736348754dc501d050424b9c65fbf865854f0e80ad86a31",
     "runtime": "GitHub Actions ubuntu-latest with Playwright Chromium 159.0.8154.6",
     "origin": "http://127.0.0.1:4173",
     "cases": {
       "B1": "PASS",
       "B2": "UNVERIFIED",
-      "B3": "UNVERIFIED",
+      "B3": "PASS",
       "B4": "BLOCKED",
       "B5": "PASS",
       "B6": "BLOCKED"
     },
-    "aggregateDisposition": "M4 NOT ACCEPTED; B2/B3 remain unverified, B4/B6 remain blocked and C1-C4 remain unverified.",
+    "aggregateDisposition": "M4 NOT ACCEPTED; B2 remains unverified, B4/B6 remain blocked and C1-C4 remain unverified.",
     "limitations": [
       "B2 requires an owner policy decision for private-profile success/ephemeral lifetime or rejection.",
-      "B3 did not observe browser-confirmed native QuotaExceededError.",
+      "B3 observed browser-confirmed native QuotaExceededError and an encrypted outbox transactional abort with no stored plaintext or record.",
       "B4 requires an attributable browser/OS eviction event; scripted clearing is not substituted.",
       "B6 requires named physical iPhone/Safari evidence; desktop Chromium is insufficient."
     ]

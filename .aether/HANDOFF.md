@@ -2,29 +2,34 @@
 
 - **Project:** AETHER
 - **Branch:** `arena/525782f8-aether`
-- **Starting commit for this continuity update:** `303a9f4f42e36038da7699c555a5e96bcdd0ec0c`
+- **Base commit:** `900e1bb278b16aa384db806afad481ee2ab7fbb6`
 - **Current M4 decision:** NOT ACCEPTED; PR #1 remains open and unmerged.
-- **Current Canon work:** The persistent continuity projection, consent-gated remote vision path and authorized browser-evidence route are implemented. Genuine GitHub Actions run `47964985424` was inspected and persisted with checksums plus runner metadata: B1 and B5 PASS within the harness boundary; B2/B3 UNVERIFIED; B4/B6 BLOCKED.
-- **Runtime implementation boundary:** Local M4 encrypted outbox is preserved and locally verified. No transport, enrollment, authorization, M5/M6 semantics, hardware-backed claim or production E2EE claim is authorized.
+- **Current Canon work:** The persistent continuity projection, consent-gated remote vision path and authorized browser-evidence route are implemented. Genuine GitHub Actions run `47967635869` was inspected and persisted with checksums plus runner metadata: B1, B3 and B5 PASS within the recorded Chromium boundary; B2 UNVERIFIED; B4/B6 BLOCKED.
+- **Runtime implementation boundary:** Local M4 encrypted outbox is preserved and locally verified. No production transport, enrollment, authorization, M5/M6 synchronization, hardware-backed claim or production E2EE claim is authorized or asserted.
 
 ## Verified state to preserve
 
 - M4 local migration/deletion implementation and prior regression evidence remain valid historical evidence.
-- B1 and B5 are PASS only for the exact genuine Chromium run `47964985424` and its recorded test-hook boundary. B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED because policy, attributable eviction and named physical-device evidence are absent.
-- C1-C4 remain UNVERIFIED because no independent reviewer or signed report exists.
-- Do not repeat the local browser preflight, full regression suite or completed browser cases without a material environment/source change. Preserve the exact remote evidence and do not promote B2-B6 beyond their recorded statuses.
+- B1, B3 and B5 are PASS only for the exact genuine Chromium run `47967635869` and its recorded persistent-profile/test-hook boundary. B3 specifically records browser-native `QuotaExceededError` under a 256 MiB tmpfs profile and a fail-closed encrypted-outbox transaction with no stored record or plaintext fallback.
+- B2 remains UNVERIFIED pending an explicit owner policy classification of private-profile ephemeral success/lifetime or rejection.
+- B4 remains BLOCKED because no attributable browser/OS eviction event exists; scripted storage clearing is not acceptable.
+- B6 remains BLOCKED because no named physical iPhone/Safari/PWA evidence exists; desktop Chromium is insufficient.
+- C1-C4 remain UNVERIFIED because no qualified independent reviewer, conflict disclosure, signed report, remediation and retest exist.
+- Do not repeat the local browser preflight, unchanged full regression suite or completed browser cases without a material environment/source change. Preserve exact remote evidence and do not promote B2/B4/B6/C1-C4 beyond their recorded statuses.
 
 ## Exact next action
 
-1. Commit the continuity and closure-record updates that bind run `47964985424` to commit `4c891b73be612cefe878a78d82b4df9e6bd2d295`, then push only this branch.
-2. Run `node scripts/aether-continuity.mjs snapshot` and `node scripts/aether-continuity.mjs check` after the control-record commit; a clean recorded tree is required.
-3. Continue repository-solvable work from the canonical AETHER specification, preserving existing source boundaries and evidence labels; do not add M5/M6 transport, enrollment, authorization or production E2EE.
-4. If physical device access, the owner B2 policy decision, native quota/eviction infrastructure or an independent reviewer becomes available, use the existing packages; do not self-sign or infer approval.
+1. Preserve run `47967635869` and reconcile its checksummed B1/B3/B5 evidence into all closure, traceability and continuity records.
+2. Run focused harness syntax checks, full repository regression/security checks as needed for the coherent change, then `node scripts/aether-continuity.mjs snapshot` and `node scripts/aether-continuity.mjs check`.
+3. Commit and push only this branch with the reconciled evidence and control records. Keep PR #1 open and unmerged.
+4. Continue repository-solvable Master Canon work without weakening acceptance criteria. For B2, B4, B6 and C1-C4, use the existing packages only when the owner policy, attributable platform trigger, authorized physical devices or independent reviewer genuinely becomes available; never self-sign or infer approval.
+5. Independently advance production-grade M5/M6 implementation only with explicit authorization and real operational/deployment evidence; do not represent local contracts as production transport, enrollment, authorization, synchronization or E2EE.
 
 ## External dependencies
 
-- Matching Playwright Chromium 1255 cache or authorized Playwright download hosts.
-- Authorized physical iOS/Safari/PWA test environment for named-device coverage.
-- Independent qualified C1-C4 reviewer with source-hash verification, conflict disclosure and signed report.
+- Matching Playwright Chromium cache or authorized Playwright download hosts for local reproduction.
+- Authorized physical iOS/Safari/PWA test environment for named-device coverage and attributable mobile storage/eviction evidence.
+- Independent qualified C1-C4 reviewer with exact source-hash verification, conflict disclosure, signed findings, remediation and retest.
+- Authorized production infrastructure, enrollment authority, key-management/hardware-backed protection and deployment access for M5/M6 claims.
 
 Before acting, reconcile live HEAD and working-tree state with this handoff. Never discard user changes or treat this handoff as stronger than the repository.
