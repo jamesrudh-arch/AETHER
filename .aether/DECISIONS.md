@@ -106,4 +106,11 @@ This file is an append-only decision record for the machine-readable continuity 
 - **Disposition:** **BLOCKED with no acceptance artifact**. Do not count the run as record survival, record loss or a B4 result. A narrow `losetup` fallback/cleanup correction is prepared for one justified retry; tmpfs and unchanged large-root ext4 paths remain prohibited.
 - **Related engagements:** Physical-device B6 issue #2 and independent C1-C4 review issue #3 are open; no external result is inferred from opening them.
 
+## DEC-0013 — Stop B4 dispatches after the corrected route fails before the harness
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 B4 loopback-ext4 dispatch `48032519696` at head `de9986514e06911e4f7a97bd8fa8fa5fa4eba50b`
+- **Observation:** After the explicit `losetup` fallback/cleanup correction, the workflow again failed during environment preparation and raw-evidence persistence before the server or B4 harness ran. Accessible metadata confirms no pressure case, record observation, acceptance artifact or evidence hash; the runner log/artifact host was inaccessible, so no cause is inferred.
+- **Disposition:** **BLOCKED with no acceptance artifact**. Do not dispatch another B4 route from this checkpoint. The Browser/OS acceptance environment owner must obtain setup logs/root cause or provide a materially different approved environment before any further attempt. This does not alter the genuine negative evidence or status of run `48009200106`; tmpfs and unchanged large-root ext4 paths remain prohibited.
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

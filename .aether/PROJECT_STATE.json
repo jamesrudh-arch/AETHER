@@ -6,32 +6,30 @@
   "repository": {
     "remote_identity": "https://github.com/jamesrudh-arch/AETHER.git",
     "branch": "arena/525782f8-aether",
-    "head_commit": "45fcfb486e562a3c6857387dd3272e860772de9c",
+    "head_commit": "de9986514e06911e4f7a97bd8fa8fa5fa4eba50b",
     "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
     "working_tree": "DIRTY",
     "untracked_files": [],
     "submodules": [],
     "status_entries": [
-      "M .aether/ARTIFACT_REGISTRY.json",
-      " M .aether/BLOCKERS.json",
-      " M .aether/DECISIONS.md",
+      "M .aether/DECISIONS.md",
       " M .aether/EXECUTION_LOG.md",
       " M .aether/HANDOFF.md",
-      " M .aether/PROJECT_STATE.json",
-      " M .aether/VERIFICATION.json",
-      " M .github/workflows/m4-browser-acceptance.yml",
       " M docs/AETHER_EXECUTION_STATE.json",
+      " M docs/AETHER_EXECUTION_STATUS.md",
+      " M docs/M4_ACCEPTANCE_CLOSURE_PLAN.md",
       " M docs/M4_B4_EVICTION_ANALYSIS.md",
       " M docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md",
+      " M docs/M4_TRACEABILITY.md",
       " M scripts/aether-continuity.mjs"
     ]
   },
   "execution": {
     "current_milestone": "Master Canon implementation continuation",
     "current_task_id": "CANON-CONTINUATION",
-    "next_action": "Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; apply the narrow loopback-ext4 setup correction and dispatch it once more because run 48031962525 failed before the pressure case, execute B6 on the named physical devices and appoint the independent C1-C4 reviewer against the exact manifest. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.",
+    "next_action": "Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; do not dispatch another B4 route from this checkpoint. The Browser/OS acceptance environment owner must obtain setup logs/root cause for loopback-ext4 runs 48031962525 and 48032519696 and decide whether a materially different approved environment can execute the harness. Execute B6 on the named physical devices and appoint the independent C1-C4 reviewer against the exact manifest. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.",
     "mode": "IMPLEMENTATION",
-    "last_session_summary": "Genuine disk-backed B4 run 48009200106 on large-root ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. Loopback-ext4 dispatch 48031962525 failed before the server/harness, so a narrow losetup correction is prepared for one justified retry. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED."
+    "last_session_summary": "Genuine disk-backed B4 run 48009200106 on large-root ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. Loopback-ext4 runs 48031962525 and 48032519696 both failed before the server/harness and produced no acceptance artifact; no failure cause is inferred because runner logs were inaccessible. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED."
   },
   "completion": {
     "mandatory_requirements_total": 408,
@@ -47,8 +45,8 @@
   "integrity": {
     "requirements_register_sha256": "f8a2cba61b5f110f6c1ee12b1a868ecc11f5592349e73ac51ce2d071a6e42723",
     "source_requirements_sha256": "117e39a6edf600d3168fdea850a31e538828eada21418352e2d04ef630ec4fb0",
-    "verification_index_sha256": "eebe17eae11339ae0e760d3ff07b43c98699e6233f4b1214c4c69a5f188cb711",
-    "blocker_register_sha256": "efa17c5f0f8567d6d32f7fba6b1c6bfe5896c1da9c2c44760044ef4c9e4532e9",
+    "verification_index_sha256": "6d2494351637469710bc933cff14f8ad8262f855b220ac6315bf6b20b88e6932",
+    "blocker_register_sha256": "9398298f5f213f99875d3dedb9efea64820cc1a41b93509b80348c2b5556e6b0",
     "last_consistency_check_utc": null
   },
   "evidence_level": "derived-project-memory; not acceptance evidence"

@@ -239,6 +239,28 @@
       "evidence_path": "docs/M4_B4_EVICTION_ANALYSIS.md",
       "evidence_sha256": null,
       "reviewer": null
+    },
+    {
+      "id": "m4-b4-loopback-setup-gha-48032519696",
+      "requirement_ids": [
+        "B4"
+      ],
+      "command": "gh run 48032519696; GitHub Actions workflow_dispatch run_mode=b4-loopback-ext4",
+      "working_directory": ".",
+      "commit": "de9986514e06911e4f7a97bd8fa8fa5fa4eba50b",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "GitHub Actions ubuntu-latest; loopback-ext4 setup route after explicit losetup fallback correction",
+        "evidence_level": "genuine-browser-route-setup-failed-before-harness",
+        "route": "b4-loopback-ext4",
+        "no_acceptance_artifact": true
+      },
+      "exit_status": 1,
+      "result": "BLOCKED",
+      "summary": "The corrected loopback-ext4 workflow again failed during environment preparation and raw-evidence persistence before the server or B4 harness ran; no pressure case, record observation or evidence hash exists. No failure cause is inferred because the runner log host was inaccessible.",
+      "evidence_path": "docs/M4_B4_EVICTION_ANALYSIS.md",
+      "evidence_sha256": null,
+      "reviewer": null
     }
   ]
 }

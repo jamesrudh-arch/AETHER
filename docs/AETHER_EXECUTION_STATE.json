@@ -23,7 +23,7 @@
   "working_tree": "CANON_IMPLEMENTATION_IN_PROGRESS",
   "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "authenticated-sync-durable-local-outbox-final-closure",
-  "current_task": "Advance the three remaining M4 workstreams without restarting completed work: preserve B4 run 48009200106 as BLOCKED, execute the one-time b4-loopback-ext4 route with richer diagnostics when pushed, obtain genuine physical iPhone 13 mini/iPhone 16 B6 bundles, and initiate the independent C1-C4 examination against the exact a593271 implementation manifest.",
+  "current_task": "Advance the three remaining M4 workstreams without restarting completed work: preserve B4 run 48009200106 as BLOCKED, record loopback-ext4 setup runs 48031962525 and 48032519696 as BLOCKED with no acceptance artifact, obtain genuine physical iPhone 13 mini/iPhone 16 B6 bundles, and continue the independent C1-C4 examination against the exact a593271 implementation manifest.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -383,8 +383,8 @@
         "aggregate genuine Chromium run 47996905042 records B1/B2/B3/B5 PASS and B4/B6 BLOCKED",
         "disk-backed B4 run 48009200106 at tested commit 950da4561b847f61c50146a91efe930c39f82e2e used ext4 and captured web/CDP/filesystem/fresh-context evidence; record survived and no browser diagnostic attributed eviction",
         "physical iPhone 13 mini/iPhone 16 and independent C1-C4 review remain unverified",
-        "one-time b4-loopback-ext4 route is prepared with richer Chromium/process/CDP diagnostics but has not produced evidence or a PASS",
-        "loopback-ext4 dispatch 48031962525 failed during environment preparation/persistence before the server or B4 harness ran; no acceptance artifact or hash exists"
+        "loopback-ext4 dispatch 48031962525 failed during environment preparation/persistence before the server or B4 harness ran; no acceptance artifact or hash exists",
+        "after the explicit losetup fallback correction, loopback-ext4 dispatch 48032519696 again failed during environment preparation/persistence before the server or B4 harness ran; no acceptance artifact or hash exists and no cause is inferred because runner logs were inaccessible"
       ],
       "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
       "evidence_commit": "529d937a20e148e083f65207fed7c9a571a6af24",
@@ -532,7 +532,7 @@
     "scripts/m4-review-package.mjs"
   ],
   "secrets_present": false,
-  "next_operation": "Push the narrow loopback-ext4 setup correction and dispatch it once more because run 48031962525 did not execute the pressure case; preserve BLOCKED unless target-origin diagnostic attribution, encrypted record loss and fresh-context recovery all pass. Physical-device engagement is initiated at GitHub issue #2; independent C1-C4 engagement is initiated at issue #3. Do not repeat tmpfs/large-root ext4 or passed browser/local tests.",
+  "next_operation": "Do not dispatch another B4 route from this checkpoint. The Browser/OS acceptance environment owner must obtain setup logs/root cause for loopback-ext4 runs 48031962525 and 48032519696 or provide a materially different approved environment before deciding on any further exact procedure attempt; preserve BLOCKED unless target-origin diagnostic attribution, encrypted record loss and fresh-context recovery all pass. Physical-device engagement is initiated at GitHub issue #2; independent C1-C4 engagement is initiated at issue #3. Do not repeat tmpfs/large-root ext4 or passed browser/local tests.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -655,7 +655,7 @@
     "local_encrypted_outbox_migration": "REQUIRED AND LOCALLY VERIFIED: supported v1 records migrate forward on open; failure leaves legacy records available for retry; browser/device upgrade evidence remains BLOCKED.",
     "local_encrypted_outbox_concurrent_delete": "APPROVED AND LOCALLY VERIFIED: both racing callers receive successful deleted outcomes when the final state is a valid tombstone; no remote-delivery claim.",
     "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation.",
-    "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: aggregate run 47996905042 provides genuine Chromium B1/B2/B3/B5 PASS within the owner-approved persistent-profile policy; run 48009200106 is a genuine large-root ext4 B4 BLOCKED negative result; loopback-ext4 run 48031962525 failed before the server/harness and produced no acceptance artifact; B6 remains BLOCKED pending physical-device bundles from issue #2.",
+    "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: aggregate run 47996905042 provides genuine Chromium B1/B2/B3/B5 PASS within the owner-approved persistent-profile policy; run 48009200106 is a genuine large-root ext4 B4 BLOCKED negative result; loopback-ext4 runs 48031962525 and 48032519696 both failed before the server/harness and produced no acceptance artifact; B6 remains BLOCKED pending physical-device bundles from issue #2.",
     "independent_review": "UNVERIFIED: exact target a5932715908f658f7619af21f22c65866c87e268 is bound by docs/M4_INDEPENDENT_REVIEW_MANIFEST.json and scripts/m4-review-package.mjs; reviewer appointment is initiated at issue #3, but no identity, signed report, findings or retest exists."
   },
   "latest_b4_tested_commit": "950da4561b847f61c50146a91efe930c39f82e2e"

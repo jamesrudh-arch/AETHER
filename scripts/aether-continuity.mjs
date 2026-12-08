@@ -320,6 +320,26 @@ function verificationRecords() {
       evidence_path: 'docs/M4_B4_EVICTION_ANALYSIS.md',
       evidence_sha256: null,
       reviewer: null
+    },
+    {
+      id: 'm4-b4-loopback-setup-gha-48032519696',
+      requirement_ids: ['B4'],
+      command: 'gh run 48032519696; GitHub Actions workflow_dispatch run_mode=b4-loopback-ext4',
+      working_directory: '.',
+      commit: 'de9986514e06911e4f7a97bd8fa8fa5fa4eba50b',
+      created_at: isoDateOnly(),
+      environment: {
+        runtime: 'GitHub Actions ubuntu-latest; loopback-ext4 setup route after explicit losetup fallback correction',
+        evidence_level: 'genuine-browser-route-setup-failed-before-harness',
+        route: 'b4-loopback-ext4',
+        no_acceptance_artifact: true
+      },
+      exit_status: 1,
+      result: 'BLOCKED',
+      summary: 'The corrected loopback-ext4 workflow again failed during environment preparation and raw-evidence persistence before the server or B4 harness ran; no pressure case, record observation or evidence hash exists. No failure cause is inferred because the runner log host was inaccessible.',
+      evidence_path: 'docs/M4_B4_EVICTION_ANALYSIS.md',
+      evidence_sha256: null,
+      reviewer: null
     }
   ];
 }
@@ -370,8 +390,8 @@ function blockerRecords() {
       observed: 'Disk-backed B4 run 48009200106 executed on ext4 /dev/nvme0n1p1 with Chromium 159.0.8154.6, a 10 GiB fallocate pressure allocation, web/CDP usage-quota captures and a fresh-context recovery check. The encrypted record remained ready with the same redacted digest after reload and restart; the pressure cap left approximately 81 GiB free, no browser diagnostic was available and no attributable quota-manager/OS eviction occurred.',
       evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json',
       impact: 'B4 cannot be accepted from filesystem pressure, record survival/loss alone or absent browser/OS attribution.',
-      alternatives_attempted: ['genuine Chromium tmpfs negative attempts', 'genuine Chromium large-root ext4 pressure attempt', 'CDP Storage.getUsageAndQuota and web storage observability', 'browser diagnostic capture with no attributable event', 'loopback-ext4 dispatch 48031962525 failed before harness execution with no acceptance artifact'],
-      next_action: 'After the narrow loop-device setup correction, dispatch b4-loopback-ext4 once more because run 48031962525 did not execute the pressure case. Inspect the small real-disk-backed ext4 mount, near-low-free-space trigger, Chromium stderr, storage/quota CDP trace and fresh-context result; preserve BLOCKED unless target-origin attribution and record loss are all present. Do not repeat tmpfs or unchanged large-root ext4.',
+      alternatives_attempted: ['genuine Chromium tmpfs negative attempts', 'genuine Chromium large-root ext4 pressure attempt', 'CDP Storage.getUsageAndQuota and web storage observability', 'browser diagnostic capture with no attributable event', 'loopback-ext4 dispatch 48031962525 failed before harness execution with no acceptance artifact', 'corrected loopback-ext4 dispatch 48032519696 again failed before harness execution with no acceptance artifact'],
+      next_action: 'Do not dispatch another B4 route from this checkpoint. The Browser/OS acceptance environment owner must obtain the runner setup logs/root cause for 48031962525 and 48032519696 and, only if a materially different approved environment can execute the harness, decide whether to run the same no-clearing/no-profile-deletion procedure. Any future result must include the exact-origin diagnostic, encrypted-record loss and fresh-context recovery; otherwise retain BLOCKED. Do not repeat tmpfs or unchanged large-root ext4.',
       owner: 'Browser/OS acceptance environment owner (existing M4 mandate; individual identity not recorded)'
     },
     {
@@ -419,9 +439,9 @@ export async function buildProjection() {
     execution: {
       current_milestone: 'Master Canon implementation continuation',
       current_task_id: 'CANON-CONTINUATION',
-      next_action: 'Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; apply the narrow loopback-ext4 setup correction and dispatch it once more because run 48031962525 failed before the pressure case, execute B6 on the named physical devices and appoint the independent C1-C4 reviewer against the exact manifest. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.',
+      next_action: 'Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; do not dispatch another B4 route from this checkpoint. The Browser/OS acceptance environment owner must obtain setup logs/root cause for loopback-ext4 runs 48031962525 and 48032519696 and decide whether a materially different approved environment can execute the harness. Execute B6 on the named physical devices and appoint the independent C1-C4 reviewer against the exact manifest. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.',
       mode: 'IMPLEMENTATION',
-      last_session_summary: 'Genuine disk-backed B4 run 48009200106 on large-root ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. Loopback-ext4 dispatch 48031962525 failed before the server/harness, so a narrow losetup correction is prepared for one justified retry. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
+      last_session_summary: 'Genuine disk-backed B4 run 48009200106 on large-root ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. Loopback-ext4 runs 48031962525 and 48032519696 both failed before the server/harness and produced no acceptance artifact; no failure cause is inferred because runner logs were inaccessible. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
     },
     completion: {
       mandatory_requirements_total: canonical.requirement_count,
