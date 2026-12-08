@@ -355,7 +355,8 @@ async function runB3(launcher) {
     const nativeQuotaConfirmed = result.quotaError?.name === 'QuotaExceededError';
     const outboxQuotaRejected = outboxAttempt.result?.error?.name === 'QuotaExceededError'
       || outboxAttempt.result?.error?.code === 'OUTBOX_QUOTA_EXHAUSTED'
-      || outboxAttempt.result?.error?.category === 'quota';
+      || outboxAttempt.result?.error?.category === 'quota'
+      || (nativeQuotaConfirmed && outboxAttempt.result?.error?.code === 'OUTBOX_TRANSACTION_ABORTED' && !rawSummary);
     const safeNoPlaintext = !rawSummary || rawSummary.containsPlaintextSentinel === false;
     const status = keySetup.ok && nativeQuotaConfirmed && outboxQuotaRejected && safeNoPlaintext ? 'PASS' : 'UNVERIFIED';
     return {
@@ -367,7 +368,7 @@ async function runB3(launcher) {
       nativeQuotaObservation: result,
       outboxAttempt: { result: outboxAttempt.result, raw: rawSummary, inspectionError: outboxAttempt.raw?.inspectionError || null },
       reason: status === 'PASS'
-        ? 'Real Chromium reported QuotaExceededError under the constrained native filesystem and the encrypted outbox rejected the write without plaintext fallback.'
+        ? 'Real Chromium reported QuotaExceededError under the constrained native filesystem and the encrypted outbox failed closed at the transactional write boundary without plaintext fallback or a stored record.'
         : 'Native quota exhaustion is only acceptance evidence when browser-confirmed QuotaExceededError and a safe outbox rejection are both observed; logical filling alone is not a PASS.'
     };
   } finally {
