@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "scripts/aether-continuity.mjs",
-  "captured_commit": "4e0a033e33863396f06db07471dfc6bc946b17b3",
+  "captured_commit": "c39b935716845f6b4a91ec13e7010651dc861376",
   "artifacts": [
     {
       "artifact_id": "path:.github/workflows/m4-browser-acceptance.yml",
@@ -2208,6 +2208,19 @@
       "first_seen_commit": null,
       "change_commits": [],
       "current_sha256": "2e8a83df0da17228e347680288af99026266cf1d96fc972cb397c851b177b20e",
+      "related_requirement_ids": [],
+      "verification_ids": [],
+      "generator": null,
+      "generation_command": null
+    },
+    {
+      "artifact_id": "path:docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json",
+      "path": "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json",
+      "type": "documentation-or-evidence",
+      "provenance": "PRE_EXISTING",
+      "first_seen_commit": null,
+      "change_commits": [],
+      "current_sha256": "7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642",
       "related_requirement_ids": [],
       "verification_ids": [],
       "generator": null,
