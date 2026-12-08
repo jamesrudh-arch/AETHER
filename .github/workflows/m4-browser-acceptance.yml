@@ -126,9 +126,11 @@ jobs:
             node --input-type=module -e "import { writeFileSync } from 'node:fs'; writeFileSync('$evidence_dir/evidence.json', JSON.stringify({ schemaVersion: 1, runId: process.env.M4_RUN_ID, commit: process.env.GITHUB_SHA, status: 'runner-failed-before-evidence', limitation: 'The acceptance harness did not produce its JSON artifact; inspect workflow logs and runner metadata.', cases: {} }, null, 2) + '\n')"
           fi
           cp artifacts/m4-browser-acceptance.stdout.json "$evidence_dir/stdout.json" 2>/dev/null || true
+          cp artifacts/m4-*.stdout.txt "$evidence_dir/" 2>/dev/null || true
+          cp artifacts/m4-*.json "$evidence_dir/" 2>/dev/null || true
           cp artifacts/runner-metadata.txt "$evidence_dir/runner-metadata.txt" 2>/dev/null || true
           cp artifacts/aether-server.log "$evidence_dir/aether-server.log" 2>/dev/null || true
-          sha256sum "$evidence_dir"/* > "$evidence_dir/SHA256SUMS" 2>/dev/null || true
+          (cd "$evidence_dir" && sha256sum -- * > SHA256SUMS) 2>/dev/null || true
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$evidence_dir"
