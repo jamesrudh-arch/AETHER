@@ -209,6 +209,27 @@ function verificationRecords() {
       reviewer: null
     },
     {
+      id: 'agency-acceptance-boundaries-4e0a033',
+      requirement_ids: [
+        'CANON-6-104-classify-risk-and-side-effec',
+        'CANON-13-214-build-a-modular-registry-rat',
+        'CANON-13-217-tool-results-are-untrusted-d',
+        'CANON-13-218-use-idempotency-keys-for-ope',
+        'CANON-14-244-require-a-human-approval-gat'
+      ],
+      command: 'node --test tests/agency-acceptance-boundaries.test.mjs',
+      working_directory: '.',
+      commit: '4e0a033e33863396f06db07471dfc6bc946b17b3',
+      created_at: isoDateOnly(),
+      environment: { runtime: 'Node.js v22.22.3; focused repository boundary suite', evidence_level: 'repository-software-acceptance' },
+      exit_status: 0,
+      result: 'PASS',
+      summary: 'Focused agency boundary tests passed 5/5: modular tool registry, risk/side-effect classification, untrusted output validation, idempotency propagation/deduplication and exact human approval gating. These are repository-local criteria only.',
+      evidence_path: 'docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json',
+      evidence_sha256: '7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642',
+      reviewer: null
+    },
+    {
       id: 'm4-browser-preflight-125bd24',
       requirement_ids: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'],
       command: 'M4_RUN_ID=m4-browser-preflight-2026-12-05 node scripts/m4-browser-acceptance.mjs --preflight',
@@ -454,9 +475,9 @@ export async function buildProjection() {
     execution: {
       current_milestone: 'Master Canon implementation continuation',
       current_task_id: 'CANON-CONTINUATION',
-      next_action: 'Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; preserve CANON-20-361 PASS from exact-commit 179/179 regression evidence; await the Browser/OS environment-owner response in issue #4 and do not dispatch another B4 route without complete setup/persistence diagnostics or a materially different approved environment. Execute B6 on the named physical devices through issue #2 and appoint the independent C1-C4 reviewer through issue #3. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.',
+      next_action: 'Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; preserve CANON-20-361 and the five focused agency boundary requirements as repository-local PASS evidence; await the Browser/OS environment-owner response in issue #4 and do not dispatch another B4 route without complete setup/persistence diagnostics or a materially different approved environment. Execute B6 on the named physical devices through issue #2 and appoint the independent C1-C4 reviewer through issue #3. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.',
       mode: 'IMPLEMENTATION',
-      last_session_summary: 'Genuine disk-backed B4 run 48009200106 on large-root ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. Loopback-ext4 runs 48031962525 and 48032519696 both failed before the server/harness and produced no acceptance artifact; no failure cause is inferred because runner logs were inaccessible. The local regression criterion CANON-20-361 is now PASS from npm test 179/179 at e7baf5947c94bb67983c9fb462fc1c5bb08a074b. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
+      last_session_summary: 'Genuine disk-backed B4 run 48009200106 on large-root ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. Loopback-ext4 runs 48031962525 and 48032519696 both failed before the server/harness and produced no acceptance artifact; no failure cause is inferred because runner logs were inaccessible. CANON-20-361 is PASS from npm test 179/179 at e7baf5947c94bb67983c9fb462fc1c5bb08a074b, and five repository-local agency boundary requirements are PASS from focused 5/5 tests at 4e0a033e33863396f06db07471dfc6bc946b17b3. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
     },
     completion: {
       mandatory_requirements_total: canonical.requirement_count,

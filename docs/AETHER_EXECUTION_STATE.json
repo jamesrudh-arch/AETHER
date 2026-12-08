@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "e7baf5947c94bb67983c9fb462fc1c5bb08a074b",
+  "latest_verified_commit": "4e0a033e33863396f06db07471dfc6bc946b17b3",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -23,7 +23,7 @@
   "working_tree": "CANON_IMPLEMENTATION_IN_PROGRESS",
   "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "authenticated-sync-durable-local-outbox-final-closure",
-  "current_task": "Advance the three remaining M4 workstreams without restarting completed work: preserve B4 run 48009200106 as BLOCKED, maintain the Browser/OS environment-owner diagnostic request for failed loopback-ext4 runs 48031962525 and 48032519696, obtain genuine physical iPhone 13 mini/iPhone 16 B6 bundles, continue the independent C1-C4 examination against the exact a593271 implementation manifest, and preserve the newly closed local regression criterion.",
+  "current_task": "Advance the remaining M4 external workstreams without restarting completed work: preserve B4 run 48009200106 as BLOCKED, await the Browser/OS diagnostics in issue #4, obtain genuine physical iPhone 13 mini/iPhone 16 B6 bundles through issue #2, continue the independent C1-C4 appointment through issue #3, and preserve the newly closed repository-local agency boundary requirements.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -403,6 +403,20 @@
       "limitations": [
         "This closes only the repository regression criterion; it does not establish browser/device, B4, B6 or independent C1-C4 acceptance."
       ]
+    },
+    {
+      "scope": "Repository-local agency boundary gates",
+      "status": "PASS",
+      "tested_commit": "4e0a033e33863396f06db07471dfc6bc946b17b3",
+      "evidence_path": "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json",
+      "evidence_sha256": "7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642",
+      "observations": [
+        "focused agency acceptance boundary suite passed 5/5",
+        "risk/side-effect classification, modular registry, untrusted output validation, idempotency and exact approval were exercised"
+      ],
+      "limitations": [
+        "local software criteria only; no B4/B6/C1-C4 closure"
+      ]
     }
   ],
   "environment_findings": {
@@ -544,10 +558,11 @@
     "scripts/m4-b6-evidence.mjs",
     "docs/M4_INDEPENDENT_REVIEW_MANIFEST.json",
     "scripts/m4-review-package.mjs",
-    "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json"
+    "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json",
+    "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json"
   ],
   "secrets_present": false,
-  "next_operation": "Await the Browser/OS environment-owner response in GitHub issue #4; do not dispatch B4 again without complete setup/persistence diagnostics or a materially different approved environment. Obtain the two signed physical-device bundles through issue #2 and a qualified independent reviewer/report through issue #3. Preserve CANON-20-361 PASS and do not promote any external requirement from absence or structural validator output.",
+  "next_operation": "Await attributable responses from issue #4, issue #2 and issue #3. Do not dispatch B4 again without environment diagnostics or a materially different approved environment; do not simulate B6; do not self-appoint C1-C4. Preserve the local PASS closures and do not repeat their focused tests absent a material implementation/test change.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",

@@ -120,4 +120,11 @@ This file is an append-only decision record for the machine-readable continuity 
 - **Evidence:** Exact commit `e7baf5947c94bb67983c9fb462fc1c5bb08a074b`; `npm test`; 24 test files; 179 passed, 0 failed, 0 cancelled and 0 skipped; evidence SHA-256 `d240a7249a0a3083a2b356b272d17822a5f7dbea4b832cd115be71109b5ec35a`.
 - **Disposition:** The local regression criterion is **PASS**. This does not imply browser/device acceptance, B4 eviction attribution, B6 physical-device evidence or independent C1-C4 review. External statuses remain unchanged.
 
+## DEC-0015 — Close five repository-local agency boundary requirements
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** `CANON-6-104`, `CANON-13-214`, `CANON-13-217`, `CANON-13-218` and `CANON-14-244`
+- **Evidence:** Focused test file `tests/agency-acceptance-boundaries.test.mjs` at exact commit `4e0a033e33863396f06db07471dfc6bc946b17b3`; 5/5 tests passed; evidence SHA-256 `7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642`.
+- **Disposition:** These five local software criteria are **PASS**: risk/side-effect classification, modular tool registration, untrusted output validation, idempotency propagation/deduplication and exact human approval gating. The evidence is explicitly limited to repository-local behavior and does not close B4, B6, C1-C4 or any external runtime claim.
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

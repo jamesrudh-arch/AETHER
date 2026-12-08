@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_from": "docs/AETHER_REQUIREMENTS.json",
-  "source_sha256": "51270b71a71de8535816a5606bb76ff08dc7c6dc80b4098e1e5f9a8581a471d8",
+  "source_sha256": "cc42676db2282a992bc71c72ff3a7bde5ffbcc753524db901460b34679a86015",
   "source_schema_version": 1,
   "requirement_count": 408,
   "status_vocabulary": [
@@ -3476,8 +3476,8 @@
       },
       "mandatory": true,
       "acceptance_criteria": "Demonstrate: Classify risk and side effects.",
-      "status": "UNVERIFIED",
-      "source_status": "PARTIALLY VERIFIED",
+      "status": "PASS",
+      "source_status": "AUTOMATED TESTED",
       "implementation_paths": [
         "src/core/agency.js"
       ],
@@ -3490,10 +3490,13 @@
         "functionalObjective": "Classify risk and side effects.",
         "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
         "testCoverage": [
-          "tests/agency.test.mjs"
+          "tests/agency.test.mjs",
+          "tests/agency-acceptance-boundaries.test.mjs"
         ],
-        "runtimeEvidence": [],
-        "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+        "runtimeEvidence": [
+          "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+        ],
+        "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
       }
     },
     {
@@ -7091,8 +7094,8 @@
       },
       "mandatory": true,
       "acceptance_criteria": "Demonstrate: Build a modular registry rather than hard-coding tool behaviour into prompts.",
-      "status": "UNVERIFIED",
-      "source_status": "PARTIALLY VERIFIED",
+      "status": "PASS",
+      "source_status": "AUTOMATED TESTED",
       "implementation_paths": [
         "src/core/agency.js"
       ],
@@ -7105,10 +7108,13 @@
         "functionalObjective": "Build a modular registry rather than hard-coding tool behaviour into prompts.",
         "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
         "testCoverage": [
-          "tests/agency.test.mjs"
+          "tests/agency.test.mjs",
+          "tests/agency-acceptance-boundaries.test.mjs"
         ],
-        "runtimeEvidence": [],
-        "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+        "runtimeEvidence": [
+          "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+        ],
+        "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
       }
     },
     {
@@ -7187,8 +7193,8 @@
       },
       "mandatory": true,
       "acceptance_criteria": "Demonstrate: Tool results are untrusted data until validated.",
-      "status": "UNVERIFIED",
-      "source_status": "PARTIALLY VERIFIED",
+      "status": "PASS",
+      "source_status": "AUTOMATED TESTED",
       "implementation_paths": [
         "src/core/agency.js"
       ],
@@ -7201,10 +7207,13 @@
         "functionalObjective": "Tool results are untrusted data until validated.",
         "technicalStrategy": "Use the existing src/core/agency.js boundary; extend it only when the requirement is not already covered.",
         "testCoverage": [
-          "tests/agency.test.mjs"
+          "tests/agency.test.mjs",
+          "tests/agency-acceptance-boundaries.test.mjs"
         ],
-        "runtimeEvidence": [],
-        "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+        "runtimeEvidence": [
+          "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+        ],
+        "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
       }
     },
     {
@@ -7217,8 +7226,8 @@
       },
       "mandatory": true,
       "acceptance_criteria": "Demonstrate: Use idempotency keys for operations that may be retried.",
-      "status": "UNVERIFIED",
-      "source_status": "PARTIALLY VERIFIED",
+      "status": "PASS",
+      "source_status": "AUTOMATED TESTED",
       "implementation_paths": [
         "src/core/agency.js",
         "src/core/tasks.js"
@@ -7232,10 +7241,13 @@
         "functionalObjective": "Use idempotency keys for operations that may be retried.",
         "technicalStrategy": "Use the existing src/core/agency.js, src/core/tasks.js boundary; extend it only when the requirement is not already covered.",
         "testCoverage": [
-          "tests/agency.test.mjs"
+          "tests/agency.test.mjs",
+          "tests/agency-acceptance-boundaries.test.mjs"
         ],
-        "runtimeEvidence": [],
-        "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+        "runtimeEvidence": [
+          "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+        ],
+        "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
       }
     },
     {
@@ -8036,8 +8048,8 @@
       },
       "mandatory": true,
       "acceptance_criteria": "Demonstrate: Require a human approval gate for high-impact external side effects.",
-      "status": "UNVERIFIED",
-      "source_status": "PARTIALLY VERIFIED",
+      "status": "PASS",
+      "source_status": "AUTOMATED TESTED",
       "implementation_paths": [
         "src/core/agency.js",
         "src/core/planner.js",
@@ -8055,10 +8067,13 @@
         "testCoverage": [
           "tests/agency.test.mjs",
           "tests/planner.test.mjs",
-          "tests/tasks.test.mjs"
+          "tests/tasks.test.mjs",
+          "tests/agency-acceptance-boundaries.test.mjs"
         ],
-        "runtimeEvidence": [],
-        "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+        "runtimeEvidence": [
+          "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+        ],
+        "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
       }
     },
     {

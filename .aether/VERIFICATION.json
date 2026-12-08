@@ -83,6 +83,30 @@
       "reviewer": null
     },
     {
+      "id": "agency-acceptance-boundaries-4e0a033",
+      "requirement_ids": [
+        "CANON-6-104-classify-risk-and-side-effec",
+        "CANON-13-214-build-a-modular-registry-rat",
+        "CANON-13-217-tool-results-are-untrusted-d",
+        "CANON-13-218-use-idempotency-keys-for-ope",
+        "CANON-14-244-require-a-human-approval-gat"
+      ],
+      "command": "node --test tests/agency-acceptance-boundaries.test.mjs",
+      "working_directory": ".",
+      "commit": "4e0a033e33863396f06db07471dfc6bc946b17b3",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Node.js v22.22.3; focused repository boundary suite",
+        "evidence_level": "repository-software-acceptance"
+      },
+      "exit_status": 0,
+      "result": "PASS",
+      "summary": "Focused agency boundary tests passed 5/5: modular tool registry, risk/side-effect classification, untrusted output validation, idempotency propagation/deduplication and exact human approval gating. These are repository-local criteria only.",
+      "evidence_path": "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json",
+      "evidence_sha256": "7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642",
+      "reviewer": null
+    },
+    {
       "id": "m4-browser-preflight-125bd24",
       "requirement_ids": [
         "B1",

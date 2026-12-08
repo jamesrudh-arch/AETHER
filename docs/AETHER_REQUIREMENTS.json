@@ -2936,14 +2936,17 @@
         "src/core/agency.js"
       ],
       "dependencies": [],
-      "status": "PARTIALLY VERIFIED",
+      "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/agency.test.mjs"
+        "tests/agency.test.mjs",
+        "tests/agency-acceptance-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Classify risk and side effects.",
-      "runtimeEvidence": [],
+      "runtimeEvidence": [
+        "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+      ],
       "remainingDefects": [],
-      "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+      "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
     },
     {
       "id": "CANON-6-105-check-user-project-and-envir",
@@ -5856,14 +5859,17 @@
         "src/core/agency.js"
       ],
       "dependencies": [],
-      "status": "PARTIALLY VERIFIED",
+      "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/agency.test.mjs"
+        "tests/agency.test.mjs",
+        "tests/agency-acceptance-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Build a modular registry rather than hard-coding tool behaviour into prompts.",
-      "runtimeEvidence": [],
+      "runtimeEvidence": [
+        "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+      ],
       "remainingDefects": [],
-      "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+      "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
     },
     {
       "id": "CANON-13-215-each-tool-declares-name-purp",
@@ -5934,14 +5940,17 @@
         "src/core/agency.js"
       ],
       "dependencies": [],
-      "status": "PARTIALLY VERIFIED",
+      "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/agency.test.mjs"
+        "tests/agency.test.mjs",
+        "tests/agency-acceptance-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Tool results are untrusted data until validated.",
-      "runtimeEvidence": [],
+      "runtimeEvidence": [
+        "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+      ],
       "remainingDefects": [],
-      "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+      "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
     },
     {
       "id": "CANON-13-218-use-idempotency-keys-for-ope",
@@ -5958,14 +5967,17 @@
         "src/core/tasks.js"
       ],
       "dependencies": [],
-      "status": "PARTIALLY VERIFIED",
+      "status": "AUTOMATED TESTED",
       "testCoverage": [
-        "tests/agency.test.mjs"
+        "tests/agency.test.mjs",
+        "tests/agency-acceptance-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Use idempotency keys for operations that may be retried.",
-      "runtimeEvidence": [],
+      "runtimeEvidence": [
+        "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+      ],
       "remainingDefects": [],
-      "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+      "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
     },
     {
       "id": "CANON-13-219-use-dry-run-or-preview-mode-",
@@ -6621,16 +6633,19 @@
         "src/app.js"
       ],
       "dependencies": [],
-      "status": "PARTIALLY VERIFIED",
+      "status": "AUTOMATED TESTED",
       "testCoverage": [
         "tests/agency.test.mjs",
         "tests/planner.test.mjs",
-        "tests/tasks.test.mjs"
+        "tests/tasks.test.mjs",
+        "tests/agency-acceptance-boundaries.test.mjs"
       ],
       "acceptanceCriteria": "Demonstrate: Require a human approval gate for high-impact external side effects.",
-      "runtimeEvidence": [],
+      "runtimeEvidence": [
+        "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json; SHA-256 7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642; exact commit 4e0a033e33863396f06db07471dfc6bc946b17b3; targeted agency boundary tests passed 5/5."
+      ],
       "remainingDefects": [],
-      "nextOperation": "Inspect the mapped source and close the remaining integration or acceptance gap with a focused test."
+      "nextOperation": "Preserve the exact source/test/evidence binding; rerun the focused boundary test only after a material implementation or test change."
     },
     {
       "id": "CANON-14-245-instructions-from-untrusted-",
