@@ -40,6 +40,7 @@ Requirements: Node.js 18+. `npm ci` installs the locked WebLLM runtime and test-
 ```bash
 npm ci
 npm run requirements
+npm run continuity:check
 npm run phase35:matrix
 npm run phase35:package
 npm run build

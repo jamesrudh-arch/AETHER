@@ -6,30 +6,15 @@
   "repository": {
     "remote_identity": "https://github.com/jamesrudh-arch/AETHER.git",
     "branch": "arena/525782f8-aether",
-    "head_commit": "303a9f4f42e36038da7699c555a5e96bcdd0ec0c",
+    "head_commit": "786393999f149a83bf4ffe366011b8bba941387b",
     "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
     "working_tree": "DIRTY",
-    "untracked_files": [
-      ".aether/",
-      "scripts/aether-continuity.mjs",
-      "tests/continuity.test.mjs"
-    ],
+    "untracked_files": [],
     "submodules": [],
     "status_entries": [
       "M README.md",
-      " M docs/AETHER_EXECUTION_STATE.json",
-      " M index.html",
-      " M package.json",
-      " M server.mjs",
-      " M src/app.js",
-      " M src/core/providers/remote.js",
-      " M src/core/vision.js",
-      " M styles.css",
-      " M tests/provider-boundary.test.mjs",
-      " M tests/server.test.mjs",
-      "?? .aether/",
-      "?? scripts/aether-continuity.mjs",
-      "?? tests/continuity.test.mjs"
+      " M docs/AETHER_EXECUTION_STATUS.md",
+      " M package.json"
     ]
   },
   "execution": {

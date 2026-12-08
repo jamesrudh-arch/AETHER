@@ -135,3 +135,9 @@ No credentials or private infrastructure details are stored here.
 ## Controlled acceptance addendum — run `47662375223`
 
 The external acceptance workflow passed after the provenance normalization and lifecycle-harness fixes. The selected genuine route covered model load, structured planning, approval/rejection, bounded local execution, task-result inference, cancellation, browser reload recovery, model unload/reload and post-lifecycle inference. See the raw evidence directory for the complete event, network, console, GPU and resource record.
+
+## Canon continuation update
+
+The repository now has a derived persistent continuity projection under `.aether/`, validated by `scripts/aether-continuity.mjs`; it preserves the canonical 408-row requirement register while normalizing state to `PASS`, `FAIL`, `BLOCKED` and `UNVERIFIED`. It does not override the existing `docs/` source-of-truth records.
+
+The remote provider now exposes an explicit multimodal vision contract. User-selected/camera images remain capture-only unless both network providers and bounded private-context sharing are enabled. Requests use bounded base64 data images, reject arbitrary remote image URLs, and return verifiable vision provenance only after the configured endpoint responds. The contract is focused-tested; no configured endpoint or real visual-understanding acceptance result is claimed.
