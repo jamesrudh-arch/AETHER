@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "runId": "m4-browser-gha-47963364995",
+  "commit": "a70ac2d70c12ca9a8eca9ee9a8f36ae5adaf8a9f",
+  "status": "runner-failed-before-evidence",
+  "limitation": "The acceptance harness did not produce its JSON artifact; inspect workflow logs and runner metadata.",
+  "cases": {}
+}
