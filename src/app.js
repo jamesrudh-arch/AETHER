@@ -38,6 +38,27 @@ modelOrchestrator.registerImplementation('local-rules', createLocalRulesImplemen
 modelOrchestrator.registerImplementation('webllm', createWebLLMImplementation());
 const remoteImplementation = createRemoteOpenAIImplementation({ endpoint: '/api/inference' });
 modelOrchestrator.registerImplementation('remote-openai-compatible', remoteImplementation);
+let remoteGatewayHealth = { checked: false, configured: false, model: null, error: null, checkedAt: null };
+
+async function refreshRemoteGatewayHealth() {
+  try {
+    const response = await fetch('/api/inference/health', { cache: 'no-store', headers: { accept: 'application/json' } });
+    const payload = await response.json();
+    remoteGatewayHealth = {
+      checked: true,
+      configured: response.ok && payload.configured === true,
+      model: payload.model || null,
+      error: response.ok ? null : `health endpoint returned HTTP ${response.status}`,
+      checkedAt: nowIso()
+    };
+  } catch (error) {
+    remoteGatewayHealth = { checked: true, configured: false, model: null, error: error?.message || String(error), checkedAt: nowIso() };
+  }
+  if (typeof renderModelSettings === 'function') renderModelSettings();
+  if (typeof renderVisionControls === 'function') renderVisionControls();
+  if (typeof renderDiagnostics === 'function') renderDiagnostics();
+  return remoteGatewayHealth;
+}
 const agency = new AgencyEngine({ tools: [
   ...createLocalAgencyTools({ store }),
   {
@@ -461,11 +482,14 @@ function renderModelSettings() {
       : provider.id === 'local-rules' ? `${modelPicker}<button class="button button-quiet" type="button" data-action="select-model" data-provider-id="${safe(provider.id)}">Use</button>`
         : provider.id === 'remote-openai-compatible' ? `${modelPicker}<button class="button button-quiet" type="button" data-action="select-model" data-provider-id="${safe(provider.id)}">Use server gateway</button>` : '';
     const provenance = runtime.lastProvenance;
+    const remoteHealth = provider.id === 'remote-openai-compatible'
+      ? `Gateway ${remoteGatewayHealth.checked ? (remoteGatewayHealth.configured ? `configured${remoteGatewayHealth.model ? ` · ${remoteGatewayHealth.model}` : ''}` : `unavailable${remoteGatewayHealth.error ? ` · ${remoteGatewayHealth.error}` : ''}`) : 'not checked'}.`
+      : '';
     const evidence = runtime.lastError
       ? `Last error${runtime.lastFailure?.category ? ` [${runtime.lastFailure.category}]` : ''}: ${runtime.lastError}`
       : provenance
         ? `Last inference: ${provenance.genuine ? 'genuine' : 'non-model'} · ${provenance.executionMode || 'unknown'} · request ${provenance.requestId || 'n/a'}`
-        : runtime.lastProgress?.text || '';
+        : `${remoteHealth}${remoteHealth ? ' ' : ''}${runtime.lastProgress?.text || ''}`;
     return `<article class="model-provider ${provider.id === modelRegistry.activeProviderId && runtime.status === 'active' ? 'is-active' : ''}"><div><strong>${safe(provider.name)}</strong><small>${safe(provider.id)} · ${safe(provider.execution)} · ${safe(provider.cost)} · ${safe(selectedModel?.quantization || 'no model selected')}</small><p>${safe(provider.note)}${evidence ? ` ${safe(evidence)}` : ''}</p></div><span class="model-provider-status">${safe(runtimeLabel)}</span><div class="model-provider-actions">${action}</div></article>`;
   }).join('');
   $('#networkModelSetting').checked = modelRegistry.networkAllowed;
@@ -539,7 +563,12 @@ function renderDiagnostics() {
   setHealthBadge('#micHealthBadge', hasSpeechRecognition ? (store.state.diagnostics.microphonePermission === 'granted' ? 'READY' : 'AVAILABLE') : 'BLOCKED', hasSpeechRecognition ? 'good' : 'blocked');
   setHealthBadge('#cameraHealthBadge', sensors.cameraActive ? 'LIVE' : hasCamera ? 'OFF' : 'BLOCKED', sensors.cameraActive || hasCamera ? (sensors.cameraActive ? 'good' : 'warn') : 'blocked');
   setHealthBadge('#speechHealthBadge', hasSpeechSynthesis ? 'AVAILABLE' : 'BLOCKED', hasSpeechSynthesis ? 'warn' : 'blocked');
-  setText('#visionHealth', visionCapabilities.analyzer ? 'A real analyzer is registered' : 'Capture/stage only; no visual analyzer is installed');
+  const visionHealthText = visionCapabilities.analyzer
+    ? `Configured remote analyzer${remoteGatewayHealth.model ? ` · ${remoteGatewayHealth.model}` : ''}; result evidence still required`
+    : remoteGatewayHealth.checked && !remoteGatewayHealth.configured
+      ? `Capture/stage only; server gateway unavailable${remoteGatewayHealth.error ? ` (${remoteGatewayHealth.error})` : ''}`
+      : 'Capture/stage only; enable network and bounded context sharing after configuring a vision endpoint';
+  setText('#visionHealth', visionHealthText);
   setHealthBadge('#visionHealthBadge', visionCapabilities.analyzer ? 'UNVERIFIED' : 'NO MODEL', visionCapabilities.analyzer ? 'warn' : 'blocked');
   setText('#visionStatus', store.state.diagnostics.visionStatus.replaceAll('-', ' ').toUpperCase());
   setText('#sensorStatus', sensors.cameraActive ? 'LIVE' : 'OFFLINE');
@@ -584,7 +613,7 @@ function renderCapabilityTable({ hasSpeechRecognition, hasSpeechSynthesis, hasCa
     ['Image understanding', vision.capabilities({ camera: hasCamera }).analyzer ? 'Analyzer registered; real result evidence still required' : 'Capture and staging only; no visual understanding claim', vision.capabilities({ camera: hasCamera }).analyzer ? 'UNVERIFIED' : 'NOT INSTALLED', 'blocked'],
     ['Digital human', 'CSS state prototype; no phoneme model', 'PROTOTYPE', 'partial'],
     ['Browser WebGPU model', modelOrchestrator.getProviderState('webllm').status === 'active' ? 'Validated browser inference observed' : 'Requires explicit load, WebGPU and validated inference', modelOrchestrator.getProviderState('webllm').status === 'active' ? 'ACTIVE' : 'CATALOGUED', modelOrchestrator.getProviderState('webllm').status === 'active' ? '' : 'partial'],
-    ['Server-managed LLM', modelRegistry.networkAllowed ? 'Same-origin gateway available only after server configuration' : 'Offline policy prevents remote history transfer', modelRegistry.networkAllowed ? 'OPTIONAL' : 'OFFLINE', modelRegistry.networkAllowed ? 'partial' : 'blocked']
+    ['Server-managed LLM', modelRegistry.networkAllowed ? `Same-origin gateway ${remoteGatewayHealth.checked ? (remoteGatewayHealth.configured ? 'configured' : 'unavailable') : 'not checked'}; explicit context policy required` : 'Offline policy prevents remote history transfer', modelRegistry.networkAllowed && remoteGatewayHealth.configured ? 'OPTIONAL' : 'OFFLINE', modelRegistry.networkAllowed && remoteGatewayHealth.configured ? 'partial' : 'blocked']
   ];
   const element = $('#capabilityTable');
   if (!element) return;
@@ -1588,6 +1617,7 @@ function saveModelPolicy() {
   modelRegistry.fallbackAllowed = fallbackAllowed;
   store.update((state) => { state.identity.networkAllowed = allowNetwork; state.identity.sharePrivateContext = sharePrivateContext; state.identity.fallbackAllowed = fallbackAllowed; }, 'model.network_policy.updated');
   store.addEvent('system.model_policy_changed', { network_allowed: allowNetwork, share_private_context: sharePrivateContext, fallback_allowed: fallbackAllowed, active_provider: modelRegistry.activeProviderId }, { source: 'settings' });
+  void refreshRemoteGatewayHealth();
   showToast(allowNetwork ? (sharePrivateContext ? `Network policy saved with bounded context sharing enabled; fallback ${fallbackAllowed ? 'allowed' : 'disabled'}.` : `Network policy saved; private context remains excluded and fallback ${fallbackAllowed ? 'allowed' : 'disabled'}.`) : `Offline-only model policy saved; private context remains local and fallback ${fallbackAllowed ? 'allowed' : 'disabled'}.`);
 }
 
@@ -1696,10 +1726,15 @@ function handleKeydown(event) {
 const remoteVisionAnalyzer = {
   modality: 'vision',
   inputModality: 'image',
-  isAvailable: () => modelRegistry.networkAllowed && store.state.identity.sharePrivateContext === true,
+  isAvailable: () => modelRegistry.networkAllowed
+    && store.state.identity.sharePrivateContext === true
+    && remoteGatewayHealth.configured === true,
   analyze: async (input, options = {}) => {
     if (!modelRegistry.networkAllowed || store.state.identity.sharePrivateContext !== true) {
       throw new Error('remote vision requires both network providers and bounded private-context sharing to be enabled');
+    }
+    if (remoteGatewayHealth.configured !== true) {
+      throw new Error('remote vision requires a configured server-managed vision endpoint');
     }
     return remoteImplementation.analyze(input, options);
   }
@@ -1786,3 +1821,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
 render();
 resizeComposer();
+void refreshRemoteGatewayHealth();

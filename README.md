@@ -69,7 +69,7 @@ AETHER_REMOTE_RATE_LIMIT=20 \
 npm run dev
 ```
 
-The browser uses the same-origin `/api/inference` route after **Allow network providers** and **Use server gateway** are explicitly selected. `/api/inference/health` reports only safe configuration booleans and the configured model; it never returns the endpoint or credential. If the gateway is unconfigured, the request returns an explicit error and the orchestrator uses deterministic local rules only when **Allow deterministic fallback** remains enabled; disabling it preserves the provider error.
+The browser uses the same-origin `/api/inference` route after **Allow network providers** and **Use server gateway** are explicitly selected. `/api/inference/health` reports only safe configuration booleans and the configured model; it never returns the endpoint or credential. `/api/health` reports safe service readiness, uptime and browser-managed persistence boundaries without secrets. If the gateway is unconfigured, the request returns an explicit error and the orchestrator uses deterministic local rules only when **Allow deterministic fallback** remains enabled; disabling it preserves the provider error.
 
 ### Optional WebLLM provider
 

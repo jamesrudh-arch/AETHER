@@ -21,6 +21,18 @@ async function startServer() {
 test.before(async () => startServer());
 test.after(() => child?.kill('SIGTERM'));
 
+test('operational health reports safe server readiness without secrets', async () => {
+  const response = await fetch(`${base}/api/health`);
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.service, 'aether-local-runtime');
+  assert.equal(payload.status, 'ok');
+  assert.equal(payload.remoteProvider.auth, 'server-managed');
+  assert.equal(payload.browserPersistence, 'client-managed');
+  assert.equal('endpoint' in payload.remoteProvider, false);
+  assert.equal('key' in payload.remoteProvider, false);
+});
+
 test('server-managed gateway exposes configuration without credentials and validates requests', async () => {
   const health = await fetch(`${base}/api/inference/health`);
   assert.equal(health.status, 200);

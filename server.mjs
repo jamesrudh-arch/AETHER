@@ -10,6 +10,7 @@ const MAX_REQUEST_BYTES = 1_500_000;
 const MAX_CONTEXT_CHARACTERS = 48_000;
 const MAX_MESSAGES = 64;
 const RATE_WINDOW_MS = 60_000;
+const SERVER_STARTED_AT = Date.now();
 const rateBuckets = new Map();
 
 const mime = {
@@ -230,6 +231,19 @@ async function serveInference(request, response) {
 
 async function serve(request, response) {
   const pathname = String(request.url || '').split('?')[0];
+  if (pathname === '/api/health' && request.method === 'GET') {
+    const config = remoteConfig();
+    return json(response, 200, {
+      service: 'aether-local-runtime',
+      status: 'ok',
+      version: process.env.AETHER_BUILD_VERSION || '0.1.0',
+      commit: process.env.AETHER_BUILD_COMMIT || null,
+      uptimeMs: Math.max(0, Date.now() - SERVER_STARTED_AT),
+      remoteProvider: { configured: config.configured, auth: 'server-managed' },
+      browserPersistence: 'client-managed',
+      transport: 'same-origin-only'
+    });
+  }
   if (pathname.startsWith('/api/inference')) return serveInference(request, response);
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { ...securityHeaders, Allow: 'GET, HEAD' });

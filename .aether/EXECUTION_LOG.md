@@ -16,3 +16,9 @@ Append-only chronological summary. Raw commands and detailed evidence remain in 
 - **Action:** Added a consent-gated remote vision path for user-provided image inputs. It uses bounded base64 data URLs, rejects arbitrary remote image URLs, extends the server gateway's validated multimodal request contract and preserves the explicit no-claim behavior when network/private-context consent or a configured endpoint is absent.
 - **Changed paths:** `src/core/providers/remote.js`, `server.mjs`, `src/core/vision.js`, `src/app.js`, `tests/provider-boundary.test.mjs`, `tests/server.test.mjs`, `README.md`.
 - **Verification:** Syntax checks and the focused provider/server/phase33 run passed; no browser/device or production remote-provider acceptance claim was made.
+
+## 2026-12-05 — acceptance infrastructure and operational boundary
+
+- **Action:** Added the authorized GitHub Actions route `.github/workflows/m4-browser-acceptance.yml` for genuine Chromium B1/B2/B3/B5 execution and raw artifact upload; no result is promoted until the run is inspected. Added safe `/api/health` operational readiness reporting and browser-side remote gateway health gating so the vision button cannot imply a configured endpoint that is absent.
+- **Changed paths:** `.github/workflows/m4-browser-acceptance.yml`, `server.mjs`, `src/app.js`, `sw.js`, `tests/server.test.mjs`, `README.md`, `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md`.
+- **Verification:** 20 focused tests passed; syntax and diff checks passed. Physical iOS and independent C1-C4 review remain external.

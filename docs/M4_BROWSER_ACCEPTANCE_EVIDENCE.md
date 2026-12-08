@@ -47,6 +47,8 @@ A one-time capability assessment was performed on 5 December 2026 against eviden
 
 **Exact dependency:** provide the matching Playwright Chromium 1255 cache at `/home/user/.cache/ms-playwright/chromium-1255` and companion artifacts, or authorize `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` in the approved environment. This is an infrastructure blocker, not a browser acceptance result.
 
+An authorized external execution route is now available as `.github/workflows/m4-browser-acceptance.yml`. It installs the pinned real Chromium runtime on an Ubuntu GitHub runner, starts the committed AETHER server, executes the existing B1/B2/B3/B5 harness cases and uploads raw evidence. It has not yet produced a result in this closure; the workflow artifact must be inspected and bound to the exact run commit before any status changes.
+
 ## Physical iOS availability
 
 No genuine physical iOS/Safari environment is available in this workspace. The recorded inventory has no `adb`, `xcrun`, `ios-deploy`, iOS simulator, physical iPhone 13 mini or physical iPhone 16. Desktop Playwright profiles cannot satisfy named-device coverage. The exact dependency for device-specific evidence is an authorized operator with the named physical device(s), Safari/PWA access, a stable origin and permission to capture the browser/device manifest and raw redacted observations.

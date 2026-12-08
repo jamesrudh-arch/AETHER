@@ -1,0 +1,96 @@
+name: M4 real browser acceptance
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'scripts/m4-browser-acceptance.mjs'
+      - 'src/core/**'
+      - 'src/app.js'
+      - 'server.mjs'
+      - 'index.html'
+      - 'styles.css'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/m4-browser-acceptance.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser-acceptance:
+    name: Genuine Playwright Chromium M4 cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      M4_BROWSER: chromium
+      M4_HEADLESS: 'true'
+      M4_BASE_URL: http://127.0.0.1:4173
+      M4_EVIDENCE_PATH: ${{ github.workspace }}/artifacts/m4-browser-acceptance.json
+      M4_RUN_ID: m4-browser-gha-${{ github.run_id }}
+      M4_RUN_DATE: ${{ github.run_started_at }}
+    steps:
+      - name: Check out the exact acceptance commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install the pinned real Chromium runtime
+        run: npx playwright install --with-deps chromium
+
+      - name: Start the AETHER server
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          npm run dev > artifacts/aether-server.log 2>&1 &
+          echo $! > artifacts/aether-server.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "$M4_BASE_URL/" >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat artifacts/aether-server.log
+          exit 1
+
+      - name: Execute B1, B2, B3 and B5 in real Chromium
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/m4-browser-acceptance.mjs --case=all | tee artifacts/m4-browser-acceptance.stdout.json
+
+      - name: Capture runner and browser metadata
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          {
+            echo "runner_os=$RUNNER_OS"
+            echo "runner_arch=$RUNNER_ARCH"
+            echo "runner_name=$RUNNER_NAME"
+            echo "node=$(node --version)"
+            echo "npm=$(npm --version)"
+            echo "playwright=$(node -p \"require('./node_modules/playwright/package.json').version\")"
+            echo "chromium=$(node -e \"import('playwright').then(({chromium}) => { const cp=require('node:child_process'); cp.spawnSync(chromium.executablePath(), ['--version'], {stdio:'inherit'}); })\")"
+            echo "commit=$(git rev-parse HEAD)"
+            echo "origin=$M4_BASE_URL"
+            date -u +%FT%TZ
+          } > artifacts/runner-metadata.txt
+          cat artifacts/runner-metadata.txt
+
+      - name: Upload raw browser acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m4-browser-acceptance-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
