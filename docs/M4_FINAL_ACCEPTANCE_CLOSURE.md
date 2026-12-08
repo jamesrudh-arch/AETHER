@@ -3,7 +3,8 @@
 - **Decision date:** 5 December 2026 UTC
 - **Branch:** `arena/525782f8-aether`
 - **Starting remote HEAD:** `2cb3429829c8a84a17f9e6957cc739b958813b76`
-- **Last implementation commit:** `125bd2456fc199e639e9cb5645f009c562e3fe41`
+- **Last implementation commit:** `33b611faa2dc68cebf6b66132943947be1026208`
+- **Latest genuine browser evidence:** run `47964246117`, persisted at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/`
 - **Pull request:** #1 — open and unmerged
 - **Decision:** **M4 NOT ACCEPTED**
 - **Merge decision:** **Do not merge PR #1**
@@ -23,7 +24,7 @@ The environment has Playwright `1.65.2` and can reach `registry.npmjs.org`. That
 
 **Exact infrastructure dependency:** either provide the matching Playwright Chromium `1255` cache at `/home/user/.cache/ms-playwright/chromium-1255` with its required companion artifacts, or authorize access to `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` in an approved environment. The detailed recorded assessment is in `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json` and `docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md`.
 
-No browser acceptance case genuinely ran. The existing preflight artifact remains the sole harness run and records B1-B6 as BLOCKED. No fake browser API, fake IndexedDB, Node-only Web Crypto, device emulation or artificial storage clearing was promoted to acceptance evidence.
+The local preflight remains a historical infrastructure record, but an authorized GitHub Actions route subsequently executed genuine Playwright Chromium. Run `47964246117` used the exact committed harness at `33b611faa2dc68cebf6b66132943947be1026208`, Chromium `159.0.8154.6`, origin `http://127.0.0.1:4173`, and persisted checksummed raw artifacts. B1 and B5 passed the recorded harness rules; B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED. No fake browser API, fake IndexedDB, Node-only Web Crypto, device emulation or artificial storage clearing was promoted to acceptance evidence.
 
 ## 2. Physical iOS/Safari determination
 
@@ -71,7 +72,7 @@ No reviewer is assigned. No independent report, signature, approval or finding d
 | M4-08 | Missing, unavailable, invalidated, revoked, recovery-required and deleted keys fail closed | PASS | Local evidence; C1/C4 remain independently unverified. |
 | M4-09 | Required local outbox states are explicit | PASS | Local evidence. |
 | M4-10 | Local acknowledgement is not remote delivery | PASS | Local-only boundary; transport is not implemented. |
-| M4-11 | Atomic/interruption-safe encrypted writes | PASS | PASS only at the fake-IndexedDB/local contract boundary; B5 remains BLOCKED. |
+| M4-11 | Atomic/interruption-safe encrypted writes | PASS | Local contract and genuine Chromium B5 harness-boundary recovery evidence pass; this is not a hardware-backed crash/OS-kill claim. |
 | M4-12 | Bounded resources and local quota/exhaustion handling | PASS | Logical/local evidence; B3 native browser quota remains BLOCKED. |
 | M4-13 | Duplicate insertion and concurrent operations are guarded/idempotent | PASS | Local two-adapter deletion evidence; browser cross-tab evidence remains BLOCKED. |
 | M4-14 | Malformed/corrupt records fail closed | PASS | Local evidence. |
@@ -85,12 +86,12 @@ No reviewer is assigned. No independent report, signature, approval or finding d
 | M4-22 | Browser private-mode, native quota, termination and named-device persistence | BLOCKED | Real browser runtime, native quota/eviction environment and named physical iOS access are unavailable. |
 | M4-23 | Hardware-backed protection and independent security review | UNVERIFIED | Hardware is explicitly unclaimed; independent C1-C4 review has not been performed. |
 | M4-24 | Production end-to-end encryption claim | UNVERIFIED | Not claimed and not authorized by M4. |
-| B1 | Durable keys/ciphertext survive supported-browser reload/restart | BLOCKED | Matching Playwright Chromium runtime/cache and stable persistent profile. |
-| B2 | Private/incognito behavior fails honestly without ordinary-storage fallback | BLOCKED | Matching real browser plus owner-approved policy for private-profile success/ephemeral lifetime or rejection. |
-| B3 | Native browser quota exhaustion has no plaintext/false-durability failure | BLOCKED | Real browser with controlled native quota pressure and captured quota/storage results. |
-| B4 | Browser/OS eviction is detected rather than treated as durable success | BLOCKED | Attributable platform eviction event and pre/post storage evidence; clearing storage is not sufficient. |
-| B5 | Real interruption during persistence is atomic and recoverable | BLOCKED | Matching real browser, persistent profile and permission to close the context/process at the harness boundary. |
-| B6 | Browser/device evidence is reproducible without changing the 167-test baseline | BLOCKED | Browser manifest plus authorized physical iPhone/Safari evidence for named-device coverage; baseline remains preserved. |
+| B1 | Durable keys/ciphertext survive supported-browser reload/restart | PASS | Genuine Chromium `159.0.8154.6` persistent-profile evidence at run `47964246117` recovered encrypted data across reload and context restart; no plaintext sentinel was stored. |
+| B2 | Private/incognito behavior fails honestly without ordinary-storage fallback | UNVERIFIED | Genuine Chromium observation exists, but owner policy must classify private-profile success/ephemeral lifetime or explicit rejection. |
+| B3 | Native browser quota exhaustion has no plaintext/false-durability failure | UNVERIFIED | Genuine Chromium pressure attempt exists, but browser-confirmed native `QuotaExceededError` was not observed. |
+| B4 | Browser/OS eviction is detected rather than treated as durable success | BLOCKED | Attributable platform eviction event and pre/post storage evidence are still required; clearing storage is not sufficient. |
+| B5 | Real interruption during persistence is atomic and recoverable | PASS | Genuine Chromium persistent-profile evidence used the committed post-persist interruption hook, closed/reopened the context and recovered the encrypted payload to `ready`; it is not an OS-kill or hardware-backed claim. |
+| B6 | Browser/device evidence is reproducible without changing the 167-test baseline | BLOCKED | Desktop Chromium manifest exists, but authorized physical iPhone/Safari evidence for named-device coverage is still absent; baseline remains preserved. |
 | C1 | Independent review of M2-derived key handling and lifecycle binding | UNVERIFIED | Named independent qualified reviewer, hash verification and signed C1 report. |
 | C2 | Independent review of HKDF context separation and rotation | UNVERIFIED | Same reviewer requirements plus independent vectors/reference calculations and signed C2 report. |
 | C3 | Independent review of AES-GCM, AAD and nonce construction | UNVERIFIED | Same reviewer requirements plus cryptographic analysis/negative vectors and signed C3 report. |
@@ -118,6 +119,6 @@ No reviewer is assigned. No independent report, signature, approval or finding d
 
 ## Final disposition
 
-M4 remains **NOT ACCEPTED** because the mandatory browser/device rows B1-B6 are BLOCKED and the independent review rows C1-C4 are UNVERIFIED. There is no known M4 behavior marked FAIL, and all previously recorded local PASS results remain preserved. The branch is at a clean, pushed evidence-only closure state; PR #1 must remain open and unmerged.
+M4 remains **NOT ACCEPTED** because B2 and B3 are UNVERIFIED, B4 and B6 are BLOCKED, and the independent review rows C1-C4 are UNVERIFIED. B1 and B5 are PASS only within the exact genuine Chromium harness boundary recorded above; they do not establish private-mode policy, native quota, eviction, named-device coverage, hardware-backed protection or production E2EE. There is no known M4 behavior marked FAIL, and all previously recorded local PASS results remain preserved. PR #1 must remain open and unmerged.
 
 No further M4 acceptance execution should occur in this environment until at least the matching browser runtime/cache, the required physical-device access and an appointed independent reviewer become available. Hardware-backed protection remains **not asserted**, and production E2EE, transport, enrollment, authorization, M5 and M6 remain **not claimed**.

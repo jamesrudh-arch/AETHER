@@ -19,6 +19,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: m4-browser-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   browser-acceptance:
     name: Genuine Playwright Chromium M4 cases
@@ -97,21 +101,27 @@ jobs:
         shell: bash
         run: |
           set +e
-          browser_path="$(node --input-type=module -e "import { chromium } from 'playwright'; process.stdout.write(chromium.executablePath())")"
+          browser_path="$(node --input-type=module -e "import { chromium } from 'playwright'; process.stdout.write(chromium.executablePath())" 2>/dev/null)"
+          playwright_version="$(node -p "require('./node_modules/playwright/package.json').version" 2>/dev/null)"
           {
             echo "runner_os=$RUNNER_OS"
             echo "runner_arch=$RUNNER_ARCH"
             echo "runner_name=$RUNNER_NAME"
-            echo "node=$(node --version)"
-            echo "npm=$(npm --version)"
-            echo "playwright=$(node -p \"require('./node_modules/playwright/package.json').version\")"
+            echo "node=$(node --version 2>/dev/null)"
+            echo "npm=$(npm --version 2>/dev/null)"
+            echo "playwright=$playwright_version"
             echo "browser_path=$browser_path"
-            "$browser_path" --version
-            echo "commit=$(git rev-parse HEAD)"
+            if [ -n "$browser_path" ] && [ -x "$browser_path" ]; then
+              "$browser_path" --version || true
+            else
+              echo "browser_version=unavailable"
+            fi
+            echo "commit=$(git rev-parse HEAD 2>/dev/null)"
             echo "origin=$M4_BASE_URL"
             date -u +%FT%TZ
           } > artifacts/runner-metadata.txt 2>&1
-          cat artifacts/runner-metadata.txt
+          cat artifacts/runner-metadata.txt || true
+          exit 0
 
       - name: Persist raw acceptance evidence on the acceptance branch
         if: always()
@@ -131,6 +141,8 @@ jobs:
           cp artifacts/runner-metadata.txt "$evidence_dir/runner-metadata.txt" 2>/dev/null || true
           cp artifacts/aether-server.log "$evidence_dir/aether-server.log" 2>/dev/null || true
           (cd "$evidence_dir" && sha256sum -- * > SHA256SUMS) 2>/dev/null || true
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$evidence_dir"

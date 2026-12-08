@@ -39,4 +39,12 @@ This file is an append-only decision record for the machine-readable continuity 
 - B2 private/incognito behavior policy after a genuine browser observation.
 - Appointment of an independent qualified cryptographic/protocol reviewer, including conflict disclosure and signed C1-C4 report.
 
+## DEC-0005 — Genuine remote Chromium evidence disposition
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 browser evidence run `47964246117`
+- **Decision:** Accept only the evidence actually recorded by the exact run: B1 PASS and B5 PASS within the committed harness boundary; B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED. M4 remains NOT ACCEPTED.
+- **Owner status:** Evidence disposition recorded; B2 policy and C1-C4 review decisions remain pending.
+- **Evidence:** `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json`, `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/SHA256SUMS`, `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

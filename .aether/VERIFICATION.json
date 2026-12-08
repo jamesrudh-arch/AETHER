@@ -135,6 +135,33 @@
       "evidence_path": "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
       "evidence_sha256": null,
       "reviewer": null
+    },
+    {
+      "id": "m4-browser-gha-47964246117",
+      "requirement_ids": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "command": "gh run 47964246117; GitHub Actions workflow m4-browser-acceptance.yml",
+      "working_directory": ".",
+      "commit": "33b611faa2dc68cebf6b66132943947be1026208",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "GitHub Actions ubuntu-latest",
+        "browser": "Playwright Chromium 159.0.8154.6",
+        "origin": "http://127.0.0.1:4173",
+        "evidence_level": "genuine-browser-remote-evidence"
+      },
+      "exit_status": 1,
+      "result": "UNVERIFIED",
+      "summary": "B1 PASS and B5 PASS in genuine Chromium; B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED. Aggregate M4 acceptance remains open.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json",
+      "evidence_sha256": "bbbca0ca88e46e34e71bbc8db16afb69333d614bfc3855e29031af4beccfa05d",
+      "reviewer": null
     }
   ]
 }

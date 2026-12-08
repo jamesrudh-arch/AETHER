@@ -102,5 +102,29 @@
     "realBrowserInstallAttempted": false,
     "reason": "The npm registry is reachable, but the registry package is only the Playwright installer wrapper. The required browser and ffmpeg artifacts resolve to hosts outside the authorized outbound allowlist. No disallowed-host download was attempted and no browser acceptance preflight was repeated.",
     "exactResolution": "Provide the matching Playwright Chromium 1255 browser cache at /home/user/.cache/ms-playwright/chromium-1255 (and required companion artifacts), or authorize access to the exact Playwright download hosts in the approved environment."
+  },
+  "latestRemoteEvidence": {
+    "runId": "m4-browser-gha-47964246117",
+    "workflowRun": 47964246117,
+    "commit": "33b611faa2dc68cebf6b66132943947be1026208",
+    "evidencePath": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json",
+    "evidenceSha256": "bbbca0ca88e46e34e71bbc8db16afb69333d614bfc3855e29031af4beccfa05d",
+    "runtime": "GitHub Actions ubuntu-latest with Playwright Chromium 159.0.8154.6",
+    "origin": "http://127.0.0.1:4173",
+    "cases": {
+      "B1": "PASS",
+      "B2": "UNVERIFIED",
+      "B3": "UNVERIFIED",
+      "B4": "BLOCKED",
+      "B5": "PASS",
+      "B6": "BLOCKED"
+    },
+    "aggregateDisposition": "M4 NOT ACCEPTED; B2/B3 remain unverified, B4/B6 remain blocked and C1-C4 remain unverified.",
+    "limitations": [
+      "B2 requires an owner policy decision for private-profile success/ephemeral lifetime or rejection.",
+      "B3 did not observe browser-confirmed native QuotaExceededError.",
+      "B4 requires an attributable browser/OS eviction event; scripted clearing is not substituted.",
+      "B6 requires named physical iPhone/Safari evidence; desktop Chromium is insufficient."
+    ]
   }
 }

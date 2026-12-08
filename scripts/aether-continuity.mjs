@@ -237,6 +237,26 @@ function verificationRecords() {
       evidence_path: 'docs/M4_INDEPENDENT_REVIEW_PACKAGE.md',
       evidence_sha256: null,
       reviewer: null
+    },
+    {
+      id: 'm4-browser-gha-47964246117',
+      requirement_ids: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'],
+      command: 'gh run 47964246117; GitHub Actions workflow m4-browser-acceptance.yml',
+      working_directory: '.',
+      commit: '33b611faa2dc68cebf6b66132943947be1026208',
+      created_at: isoDateOnly(),
+      environment: {
+        runtime: 'GitHub Actions ubuntu-latest',
+        browser: 'Playwright Chromium 159.0.8154.6',
+        origin: 'http://127.0.0.1:4173',
+        evidence_level: 'genuine-browser-remote-evidence'
+      },
+      exit_status: 1,
+      result: 'UNVERIFIED',
+      summary: 'B1 PASS and B5 PASS in genuine Chromium; B2 and B3 remain UNVERIFIED; B4 and B6 remain BLOCKED. Aggregate M4 acceptance remains open.',
+      evidence_path: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json',
+      evidence_sha256: 'bbbca0ca88e46e34e71bbc8db16afb69333d614bfc3855e29031af4beccfa05d',
+      reviewer: null
     }
   ];
 }
@@ -245,14 +265,50 @@ function blockerRecords() {
   return [
     {
       id: 'ENV-PLAYWRIGHT-DOWNLOAD-HOST',
-      status: 'BLOCKED',
-      requirement_ids: ['B1', 'B2', 'B3', 'B5'],
+      status: 'PASS',
+      requirement_ids: ['B1', 'B5'],
+      category: 'RESOLVED_BY_APPROVED_REMOTE_ENVIRONMENT',
+      observed: 'The local sandbox still cannot download the pinned browser artifacts, but the authorized GitHub Actions route supplied real Playwright Chromium and produced inspectable B1/B5 evidence.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json',
+      impact: 'No local browser is available; this no longer blocks the approved remote B1/B5 run.',
+      alternatives_attempted: ['npm registry package inspection', 'Playwright install dry-run', 'local/system browser inventory', 'authorized GitHub Actions Chromium run'],
+      next_action: 'Use the approved remote route for any subsequent genuine browser case; do not treat local absence as a browser PASS.',
+      owner: 'Environment owner'
+    },
+    {
+      id: 'B2-PRIVATE-MODE-POLICY',
+      status: 'UNVERIFIED',
+      requirement_ids: ['B2'],
+      category: 'WAITING_ON_OWNER_DECISION',
+      observed: 'Real Chromium observed private-profile behavior, but the owner has not classified ephemeral success/lifetime as accepted or rejected policy.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json',
+      impact: 'B2 cannot become PASS without the explicit private-mode policy decision.',
+      alternatives_attempted: ['genuine Chromium private-context observation'],
+      next_action: 'Record the owner policy decision against the exact B2 observation; do not infer acceptance.',
+      owner: 'Project owner'
+    },
+    {
+      id: 'B3-NATIVE-QUOTA',
+      status: 'UNVERIFIED',
+      requirement_ids: ['B3'],
       category: 'WAITING_ON_ENVIRONMENT',
-      observed: 'Playwright package is installed but the pinned browser artifacts resolve to unauthorized download hosts.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json',
-      impact: 'Real browser acceptance cannot run.',
-      alternatives_attempted: ['npm registry package inspection', 'Playwright install dry-run', 'local/system browser inventory'],
-      next_action: 'Provide the matching Chromium 1255 cache or authorize the exact Playwright download hosts.',
+      observed: 'Real Chromium ran the native-pressure attempt, but no browser-confirmed QuotaExceededError was observed.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json',
+      impact: 'B3 remains unverified; logical filling is not native quota acceptance evidence.',
+      alternatives_attempted: ['genuine Chromium IndexedDB pressure attempt with storage estimate capture'],
+      next_action: 'Supply a controlled native quota-pressure environment that records browser-confirmed exhaustion, or retain UNVERIFIED.',
+      owner: 'Environment owner'
+    },
+    {
+      id: 'ENV-BROWSER-EVICTION',
+      status: 'BLOCKED',
+      requirement_ids: ['B4'],
+      category: 'WAITING_ON_ENVIRONMENT',
+      observed: 'No attributable browser/OS eviction event was supplied; scripted storage clearing is not accepted.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json',
+      impact: 'B4 cannot be accepted.',
+      alternatives_attempted: ['genuine Chromium run recorded the limitation without substituting storage clearing'],
+      next_action: 'Provide an attributable browser/OS eviction trigger and pre/post storage evidence.',
       owner: 'Environment owner'
     },
     {
@@ -261,9 +317,9 @@ function blockerRecords() {
       requirement_ids: ['B6', 'M4-22'],
       category: 'WAITING_ON_ENVIRONMENT',
       observed: 'No adb, xcrun, ios-deploy, simulator or named physical iPhone is available.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47964246117/evidence.json',
       impact: 'Named-device Safari/PWA evidence cannot be produced.',
-      alternatives_attempted: ['local device-tool inventory'],
+      alternatives_attempted: ['local device-tool inventory', 'desktop Chromium evidence (insufficient for named iOS coverage)'],
       next_action: 'Provide an authorized physical iOS/Safari/PWA test environment and capture the required manifest.',
       owner: 'Device-acceptance owner'
     },
@@ -300,9 +356,9 @@ export async function buildProjection() {
     execution: {
       current_milestone: 'Master Canon implementation continuation',
       current_task_id: 'CANON-CONTINUATION',
-      next_action: 'Continue repository-solvable Canon work while preserving M4 external blockers; do not repeat unchanged preflight or passed local tests.',
+      next_action: 'Reconcile the genuine Chromium evidence into the M4 closure records; preserve B2/B3 UNVERIFIED, B4/B6 BLOCKED, C1-C4 UNVERIFIED and the M5/M6 boundary; do not repeat unchanged browser cases or passed local tests.',
       mode: 'IMPLEMENTATION',
-      last_session_summary: 'Added the persistent continuity projection and a consent-gated remote vision path; M4 B1-B6 remain BLOCKED and C1-C4 remain UNVERIFIED.'
+      last_session_summary: 'Repaired per-case browser evidence capture. Genuine Chromium run 47964246117 recorded B1 PASS and B5 PASS; B2/B3 remain UNVERIFIED, B4/B6 remain BLOCKED and M4 remains NOT ACCEPTED.'
     },
     completion: {
       mandatory_requirements_total: canonical.requirement_count,
