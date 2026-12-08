@@ -64,8 +64,33 @@ jobs:
       - name: Execute B1, B2, B3 and B5 in real Chromium
         shell: bash
         run: |
-          set -o pipefail
-          node scripts/m4-browser-acceptance.mjs --case=all | tee artifacts/m4-browser-acceptance.stdout.json
+          set +e
+          overall=0
+          for case_id in B1 B2 B3 B5; do
+            echo "=== $case_id ===" | tee "artifacts/m4-${case_id}.stdout.txt"
+            M4_CASE_OUTPUT="$GITHUB_WORKSPACE/artifacts/m4-${case_id}.json"
+            M4_RUN_ID="${M4_RUN_ID}-${case_id}" M4_EVIDENCE_PATH="$M4_CASE_OUTPUT" \
+              node scripts/m4-browser-acceptance.mjs --case="$case_id" 2>&1 | tee -a "artifacts/m4-${case_id}.stdout.txt"
+            case_status=${PIPESTATUS[0]}
+            if [ "$case_status" -ne 0 ]; then overall=1; fi
+          done
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const cases = {};
+          for (const id of ['B1', 'B2', 'B3', 'B5']) {
+            const path = `artifacts/m4-${id}.json`;
+            try {
+              const result = JSON.parse(readFileSync(path, 'utf8'));
+              cases[id] = result.cases?.[id] || { status: result.status || 'HARNESS_FAILURE', error: result.error || 'missing case result' };
+            } catch (error) {
+              cases[id] = { status: 'HARNESS_FAILURE', error: String(error?.message || error) };
+            }
+          }
+          cases.B4 = { status: 'BLOCKED', reason: 'Attributable browser/OS eviction requires an external platform trigger; storage clearing is not substituted.' };
+          cases.B6 = { status: 'BLOCKED', reason: 'Named physical-device evidence is not produced by desktop Chromium.' };
+          writeFileSync('artifacts/m4-browser-acceptance.json', JSON.stringify({ schemaVersion: 1, runId: process.env.M4_RUN_ID, commit: process.env.GITHUB_SHA, baseUrl: process.env.M4_BASE_URL, requestedBrowser: process.env.M4_BROWSER, cases }, null, 2) + '\\n');
+          NODE
+          exit "$overall"
 
       - name: Capture runner and browser metadata
         if: always()

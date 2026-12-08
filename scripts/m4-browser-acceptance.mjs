@@ -429,4 +429,28 @@ async function run() {
   if (result.cases.B1?.status === 'PASS' && result.cases.B5?.status === 'PASS') process.exitCode = 0;
 }
 
-await run();
+try {
+  await run();
+} catch (error) {
+  const failure = {
+    schemaVersion: 1,
+    runDate: RUN_DATE,
+    runId: RUN_ID,
+    commit: COMMIT,
+    baseUrl: BASE_URL,
+    requestedBrowser,
+    headless,
+    generatedBy: 'scripts/m4-browser-acceptance.mjs',
+    status: 'HARNESS_FAILURE',
+    error: String(error?.stack || error?.message || error),
+    cases: {}
+  };
+  try {
+    await mkdir(dirname(OUTPUT), { recursive: true });
+    await writeFile(OUTPUT, `${JSON.stringify(failure, null, 2)}\\n`);
+  } catch (writeError) {
+    console.error(`Could not write browser acceptance failure artifact: ${writeError?.message || writeError}`);
+  }
+  console.error(JSON.stringify(failure, null, 2));
+  process.exitCode = 1;
+}
