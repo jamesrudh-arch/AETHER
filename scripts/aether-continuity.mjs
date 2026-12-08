@@ -278,6 +278,28 @@ function verificationRecords() {
       evidence_path: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json',
       evidence_sha256: '742db0957fad37498537a27c31734e987b7e5cf433bb6257ce6090242f52263f',
       reviewer: null
+    },
+    {
+      id: 'm4-b4-disk-gha-48009200106',
+      requirement_ids: ['B4'],
+      command: 'gh run 48009200106; GitHub Actions workflow_dispatch run_mode=b4-disk-backed',
+      working_directory: '.',
+      commit: '950da4561b847f61c50146a91efe930c39f82e2e',
+      created_at: isoDateOnly(),
+      environment: {
+        runtime: 'GitHub Actions ubuntu-latest; Ubuntu 26.04.1 LTS; Linux 7.0.0-1020-azure',
+        browser: 'Playwright Chromium 159.0.8154.6',
+        storage: 'ext4 /dev/nvme0n1p1 mounted at /; 10 GiB fallocate pressure target with 2 GiB target-free threshold',
+        origin: 'http://127.0.0.1:4173',
+        evidence_level: 'genuine-disk-backed-browser-remote-evidence',
+        evidence_commit: '529d937a20e148e083f65207fed7c9a571a6af24'
+      },
+      exit_status: 0,
+      result: 'BLOCKED',
+      summary: 'Disk-backed Chromium B4 execution completed on ext4 with CDP usage/quota and fresh-context recovery capture; the encrypted record survived reload and fresh restart, no browser diagnostic was available, and no attributable eviction occurred.',
+      evidence_path: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json',
+      evidence_sha256: 'd4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36',
+      reviewer: null
     }
   ];
 }
@@ -324,13 +346,13 @@ function blockerRecords() {
       id: 'ENV-BROWSER-EVICTION',
       status: 'BLOCKED',
       requirement_ids: ['B4'],
-      category: 'WAITING_ON_ENVIRONMENT',
-      observed: 'Run 47968405390 allocated native filesystem pressure on a separate 256 MiB tmpfs persistent Chromium profile and captured pre/under/post filesystem and storage evidence, but the encrypted record survived; no attributable browser quota-manager/OS eviction event was supplied and scripted storage clearing is not accepted.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/m4-B4.json',
-      impact: 'B4 cannot be accepted from arbitrary filesystem pressure or a record-missing observation without attribution.',
-      alternatives_attempted: ['genuine Chromium run recorded the limitation without substituting storage clearing', 'externally allocated native filesystem-pressure trigger on a separate persistent profile', 'CDP/web storage observability and browser-diagnostic procedure prepared'],
-      next_action: 'Browser/OS acceptance environment owner must authorize the materially different disk-backed Linux Chromium procedure in docs/M4_B4_EVICTION_ANALYSIS.md, capture Storage.getUsageAndQuota plus browser diagnostics, and execute it once; no old tmpfs retry or storage clear.',
-      owner: 'Browser/OS acceptance environment owner (named person not provided)'
+      category: 'WAITING_ON_ATTRIBUTABLE_EVICTION_EVENT',
+      observed: 'Disk-backed B4 run 48009200106 executed on ext4 /dev/nvme0n1p1 with Chromium 159.0.8154.6, a 10 GiB fallocate pressure allocation, web/CDP usage-quota captures and a fresh-context recovery check. The encrypted record remained ready with the same redacted digest after reload and restart; no browser diagnostic was available and no attributable quota-manager/OS eviction occurred.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json',
+      impact: 'B4 cannot be accepted from filesystem pressure, record survival/loss alone or absent browser/OS attribution.',
+      alternatives_attempted: ['genuine Chromium tmpfs negative attempts', 'genuine Chromium disk-backed ext4 pressure attempt', 'CDP Storage.getUsageAndQuota and web storage observability', 'browser diagnostic capture with no attributable event'],
+      next_action: 'Do not repeat the tmpfs or unchanged ext4 pressure path. B4 requires a materially different supported browser/OS storage-pressure trigger or owner-approved diagnostic trace that identifies target-origin eviction; preserve run 48009200106 as BLOCKED.',
+      owner: 'Browser/OS acceptance environment owner (existing M4 mandate; individual identity not recorded)'
     },
     {
       id: 'ENV-PHYSICAL-IOS',
@@ -377,9 +399,9 @@ export async function buildProjection() {
     execution: {
       current_milestone: 'Master Canon implementation continuation',
       current_task_id: 'CANON-CONTINUATION',
-      next_action: 'Preserve the owner-approved B2 policy and genuine Chromium B1/B2/B3/B5 evidence; execute B4 in the authorized disk-backed browser/OS environment, execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged browser cases or passed local tests.',
+      next_action: 'Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.',
       mode: 'IMPLEMENTATION',
-      last_session_summary: 'Implemented the owner-approved persistent-profile-only B2 policy and genuine Chromium run 47996905042 recorded B1/B2/B3/B5 PASS; B4/B6 remain BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
+      last_session_summary: 'Genuine disk-backed B4 run 48009200106 on ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
     },
     completion: {
       mandatory_requirements_total: canonical.requirement_count,

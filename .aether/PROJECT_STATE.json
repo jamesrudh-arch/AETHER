@@ -6,7 +6,7 @@
   "repository": {
     "remote_identity": "https://github.com/jamesrudh-arch/AETHER.git",
     "branch": "arena/525782f8-aether",
-    "head_commit": "7749de7afe786a12bfa63329972159e57fea2457",
+    "head_commit": "529d937a20e148e083f65207fed7c9a571a6af24",
     "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
     "working_tree": "DIRTY",
     "untracked_files": [],
@@ -27,8 +27,6 @@
       " M docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md",
       " M docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md",
       " M docs/M4_FINAL_ACCEPTANCE_CLOSURE.md",
-      " M docs/M4_INDEPENDENT_AUDIT.md",
-      " M docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
       " M docs/M4_TRACEABILITY.md",
       " M scripts/aether-continuity.mjs"
     ]
@@ -36,9 +34,9 @@
   "execution": {
     "current_milestone": "Master Canon implementation continuation",
     "current_task_id": "CANON-CONTINUATION",
-    "next_action": "Preserve the owner-approved B2 policy and genuine Chromium B1/B2/B3/B5 evidence; execute B4 in the authorized disk-backed browser/OS environment, execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged browser cases or passed local tests.",
+    "next_action": "Preserve B1/B2/B3/B5 and the disk-backed B4 BLOCKED evidence; execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests.",
     "mode": "IMPLEMENTATION",
-    "last_session_summary": "Implemented the owner-approved persistent-profile-only B2 policy and genuine Chromium run 47996905042 recorded B1/B2/B3/B5 PASS; B4/B6 remain BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED."
+    "last_session_summary": "Genuine disk-backed B4 run 48009200106 on ext4 captured browser/CDP/filesystem evidence and fresh-context recovery; the record survived with no attributable eviction, so B4 remains BLOCKED. B1/B2/B3/B5 remain bounded PASS, B6 remains BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED."
   },
   "completion": {
     "mandatory_requirements_total": 408,
@@ -54,8 +52,8 @@
   "integrity": {
     "requirements_register_sha256": "f8a2cba61b5f110f6c1ee12b1a868ecc11f5592349e73ac51ce2d071a6e42723",
     "source_requirements_sha256": "117e39a6edf600d3168fdea850a31e538828eada21418352e2d04ef630ec4fb0",
-    "verification_index_sha256": "3de1129461234c6888ccd2122876c1259312463624807e2791b10be8eb96cd52",
-    "blocker_register_sha256": "6540ee429d3b170686ab0d2ac4d60f39e069c693a53f78c97820058c3dd3e9d3",
+    "verification_index_sha256": "c136287369abac1ea587a536b9097f77d95723378f45557b5a23bdebbc131d26",
+    "blocker_register_sha256": "4c90b7a7098035c4b0530fd955e25bc70fde73c7239ed3d0dd51771240114cfc",
     "last_consistency_check_utc": null
   },
   "evidence_level": "derived-project-memory; not acceptance evidence"

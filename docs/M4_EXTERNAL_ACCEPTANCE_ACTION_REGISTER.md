@@ -2,13 +2,15 @@
 
 - **Register date:** 5 December 2026 UTC
 - **Branch:** `arena/525782f8-aether`
-- **Current verified starting HEAD:** `7749de7afe786a12bfa63329972159e57fea2457`
-- **Latest genuine browser run:** `47996905042`
-- **Tested implementation and browser-harness commit:** `1ffe19a75a569d437ceed8423f8d7debe5bfb329`
+- **Current verified starting HEAD:** `529d937a20e148e083f65207fed7c9a571a6af24`
+- **Latest aggregate genuine browser run:** `47996905042`
+- **Latest B4 disk-backed verification run:** `48009200106`
+- **Latest aggregate tested implementation/browser-harness commit:** `1ffe19a75a569d437ceed8423f8d7debe5bfb329`
+- **B4 tested harness/workflow commit:** `950da4561b847f61c50146a91efe930c39f82e2e`
 - **Current M4 decision:** **NOT ACCEPTED**
 - **PR:** #1, open and unmerged
 
-This is an executable escalation register, not acceptance evidence. It records the exact missing evidence, accountable owner role, next action and dependency for every B1-B6 and C1-C4 row. No owner approval, physical-device result, browser eviction result, reviewer identity or reviewer signature is being inferred.
+This is an executable escalation register, not acceptance evidence. It records the exact missing evidence, accountable owner role, next action and dependency for every B1-B6 and C1-C4 row. The existing owner authorization is the execution mandate for the recorded B2 policy and B4 run; no additional authorization request is made. No physical-device result, browser-eviction PASS, reviewer identity or reviewer signature is being inferred.
 
 ## Evidence identity rule
 
@@ -16,7 +18,7 @@ Run `47968405390` is permanently bound to harness/tested-implementation commit `
 
 Therefore the earlier B1, B3 and B5 evidence remains citable as historical evidence for the unchanged runtime/harness only with tested commit `8a1eed3...` and its original run ID. The evidence is not silently relabeled as a test of `4b76671...` or of any later commit. The range fact permits limited historical reuse; it does not expand browser, device, eviction or reviewer coverage.
 
-The latest genuine run `47996905042` is separately bound to tested implementation/harness commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329` and evidence commit `7749de7afe786a12bfa63329972159e57fea2457`. It produced B1/B2/B3/B5 PASS and B4/B6 BLOCKED. The raw evidence remains bound to that run and commit; later closure-document commits must not be substituted for the tested commit.
+The latest aggregate genuine run `47996905042` is separately bound to tested implementation/harness commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329` and evidence commit `7749de7afe786a12bfa63329972159e57fea2457`; it produced B1/B2/B3/B5 PASS and B4/B6 BLOCKED. The subsequent B4-only disk-backed run `48009200106` is bound to tested commit `950da4561b847f61c50146a91efe930c39f82e2e` and evidence commit `529d937a20e148e083f65207fed7c9a571a6af24`; it produced B4 BLOCKED after record survival and absent attribution. Raw evidence remains bound to each run and tested commit; later closure-document commits must not be substituted for either tested commit.
 
 ## Requirement-level action matrix
 
@@ -27,7 +29,7 @@ The latest genuine run `47996905042` is separately bound to tested implementatio
 | B1 | PASS, bounded | Browser acceptance custodian — identity not recorded | None for the recorded Chromium persistent-profile boundary. Other browser/device classes remain untested. | Preserve latest run `47996905042` raw files and checksums; retain `47968405390` as historical evidence and do not rerun an unchanged case. | Existing checksummed evidence; latest result remains bound to `1ffe19a...`, historical reuse remains bound to `8a1eed3...`. |
 | B2 | PASS | Owner-approved M4 closure mandate; policy adopted in this change | The policy is now explicit: durable M4 outbox use is supported only in persistent profiles; private/incognito is ephemeral-only/unsupported for durable use, fails before key/record persistence, never falls back to plaintext or ordinary persistence and surfaces `OUTBOX_DURABILITY_UNAVAILABLE`. | Preserve the focused implementation test and genuine Chromium run `47996905042` (`m4-B2.json`); do not rerun without a material policy/runtime change. | Existing owner authorization supplied in the current closure mandate; evidence remains bound to tested commit `1ffe19a...`. |
 | B3 | PASS, bounded | Browser acceptance custodian — identity not recorded | None for the recorded Chromium profile and native quota-pressure boundary. It does not generalize to iOS or other browsers. | Preserve the latest `QuotaExceededError` and fail-closed transaction evidence from `47996905042`; run only if the approved browser/profile boundary changes. | Existing checksummed evidence; latest result is bound to `1ffe19a...`, historical run `47968405390` remains preserved. |
-| B4 | BLOCKED | Browser/OS acceptance environment owner — person not provided | An actual browser quota-manager/OS storage-eviction event that removes the origin record, with supported browser diagnostics tying the event to eviction. The prior `fallocate` pressure attempt is not that event. | Obtain authorization and use the materially different procedure in [`M4_B4_EVICTION_ANALYSIS.md`](M4_B4_EVICTION_ANALYSIS.md) on a disk-backed Linux Chromium environment; capture diagnostics, CDP usage/quota, filesystem state and post-reload record absence. Do not call storage-clearing APIs. | Dedicated browser/OS environment, owner authorization and a supported diagnostic path. |
+| B4 | BLOCKED | Browser/OS acceptance environment owner — person not provided | An actual browser quota-manager/OS storage-eviction event that removes the origin record, with supported browser diagnostics tying the event to eviction. Run `48009200106` used disk-backed ext4, but the record survived and browser diagnostics were unavailable, so no PASS was inferred. | Preserve `48009200106` and do not repeat the tmpfs or unchanged ext4 pressure path. Use the materially different procedure in [`M4_B4_EVICTION_ANALYSIS.md`](M4_B4_EVICTION_ANALYSIS.md) only if a supported browser/OS trigger or attributable diagnostic becomes available; do not call storage-clearing APIs. | A materially different supported browser/OS eviction trigger or owner-approved diagnostic trace. |
 | B5 | PASS, bounded | Browser acceptance custodian — identity not recorded | None for the deterministic post-persist interruption boundary. It is not an OS-kill, hardware-crash or iOS result. | Preserve the exact harness and raw artifact from `47996905042`; do not repeat without a material harness/environment change. | Existing checksummed evidence; latest result is bound to `1ffe19a...`, historical run `47968405390` remains preserved. |
 | B6 | BLOCKED | Physical-device acceptance owner/operator — person not provided | A complete authorized physical iPhone/Safari/PWA manifest and raw captures for the named device(s), with hashes, pass/fail results and the unchanged-baseline record. | Assign the device operator and execute [`M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`](M4_B6_PHYSICAL_DEVICE_PROCEDURE.md) on the named device(s). Desktop emulation is not a substitute. | Authorized physical device, stable approved origin, Safari/PWA access and capture permission. |
 | C1 | UNVERIFIED | Project owner to appoint a qualified independent reviewer — reviewer not assigned | Signed C1 findings from a reviewer independent of the implementation author and acceptance evidence, with conflict disclosure and exact source-hash verification. | Appoint the reviewer using the request in [`M4_INDEPENDENT_REVIEW_PACKAGE.md`](M4_INDEPENDENT_REVIEW_PACKAGE.md); obtain the signed C1 section and track findings/remediation. | Named qualified external reviewer and conflict disclosure. |
@@ -65,23 +67,20 @@ Owner identity: not supplied in the directive; the mandate itself is the authori
 
 This is no longer an open owner-decision blocker. B2 is PASS only within the genuine Chromium observation and the explicit implementation boundary above; it does not generalize to browsers or devices not tested.
 
-## B4 environment authorization request
+## B4 environment execution record
 
-The required environment is **a dedicated disk-backed Linux host or VM running the approved Chromium build, with the persistent profile and an externally controlled allocator on the same monitored filesystem**. A 256 MiB tmpfs profile plus `fallocate` is specifically not sufficient because that was already attempted and did not produce attributable eviction. The accountable role is the **browser/OS acceptance environment owner**; the person and authorization are not provided in this repository.
+The required environment was a **disk-backed Linux host running the approved Chromium build, with the persistent profile and an externally controlled allocator on the same monitored filesystem**. Run `48009200106` supplied that environment: Ubuntu `26.04.1 LTS`, Linux `7.0.0-1020-azure`, Chromium `159.0.8154.6`, Playwright `1.65.2`, Node `22.23.5`, ext4 `/dev/nvme0n1p1` mounted at `/`, and a reversible pressure file outside the profile. The existing owner-authorized M4 mandate was the execution authority; no new authorization request is needed.
 
-Before execution, that owner must record:
+The retained B4 execution record is:
 
 ```text
-B4 authorization
-
-Environment owner: NOT RECORDED
-Host/VM and OS build: NOT RECORDED
-Chromium build and launch flags: NOT RECORDED
-Filesystem type, mount and initial free space: NOT RECORDED
-Diagnostic/logging capability confirmed: NOT RECORDED
-Pressure procedure approved: NOT RECORDED
-Destructive-data boundary and cleanup approved: NOT RECORDED
-Approval/signature/date: NOT RECORDED
+Run: 48009200106
+Tested commit: 950da4561b847f61c50146a91efe930c39f82e2e
+Evidence commit: 529d937a20e148e083f65207fed7c9a571a6af24
+Evidence SHA-256: d4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36
+Filesystem: ext4 /dev/nvme0n1p1 mounted at /
+Pressure: 10 GiB fallocate target, 2 GiB target-free threshold
+Result: BLOCKED; record survived fresh-context recovery and no browser diagnostic attributed eviction
 ```
 
 The operator must use the analysis document's pass conditions. An origin disappearing after `Storage.clearDataForOrigin`, DevTools manual clearing, profile deletion, an OS kill, or an unlogged filesystem failure is not B4 acceptance evidence.

@@ -2,10 +2,12 @@
 
 - **Decision date:** 5 December 2026 UTC
 - **Branch:** `arena/525782f8-aether`
-- **Starting verified HEAD:** `7749de7afe786a12bfa63329972159e57fea2457`
-- **Latest tested runtime and browser-harness commit:** `1ffe19a75a569d437ceed8423f8d7debe5bfb329`
+- **Starting verified aggregate HEAD:** `7749de7afe786a12bfa63329972159e57fea2457`
+- **Latest aggregate tested runtime and browser-harness commit:** `1ffe19a75a569d437ceed8423f8d7debe5bfb329`
+- **Latest B4 tested harness/workflow commit:** `950da4561b847f61c50146a91efe930c39f82e2e`
 - **Earlier historical harness commit:** `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`
-- **Latest genuine browser evidence:** run `47996905042`, persisted at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/`
+- **Latest aggregate genuine browser evidence:** run `47996905042`, persisted at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/`
+- **Latest B4 disk-backed evidence:** run `48009200106`, persisted at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/`
 - **Pull request:** #1 — open and unmerged
 - **Decision:** **M4 NOT ACCEPTED**
 - **Merge decision:** **Do not merge PR #1**
@@ -29,7 +31,7 @@ The local preflight remains a historical infrastructure record, but an authorize
 
 ### Evidence identity reconciliation
 
-The earlier `8a1eed3...` to `4b76671...` range contains 32 changed paths, `2,638` insertions and `96` deletions, limited to `.aether` state, documentation/evidence artifacts and `scripts/aether-continuity.mjs`; there are no changes under `src/`, `.github/` or `scripts/m4-browser-acceptance.mjs`. That historical evidence remains bound to run `47968405390` and tested commit `8a1eed3...`. The latest genuine run `47996905042` is separately bound to tested runtime/harness commit `1ffe19a...` and evidence commit `7749de7...`; it produced B1/B2/B3/B5 PASS. Neither run supplies B4, B6 or independent-review evidence. The identity rule and remaining action owners are maintained in [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md).
+The earlier `8a1eed3...` to `4b76671...` range contains 32 changed paths, `2,638` insertions and `96` deletions, limited to `.aether` state, documentation/evidence artifacts and `scripts/aether-continuity.mjs`; there are no changes under `src/`, `.github/` or `scripts/m4-browser-acceptance.mjs`. That historical evidence remains bound to run `47968405390` and tested commit `8a1eed3...`. Aggregate run `47996905042` is separately bound to tested runtime/harness commit `1ffe19a...` and its recorded evidence commit; it produced B1/B2/B3/B5 PASS. B4-only run `48009200106` is separately bound to tested commit `950da456...` and evidence commit `529d937...`; it produced a disk-backed BLOCKED result after record survival and absent attribution. Neither B4 run supplies a PASS, and B6/independent-review evidence remain absent. The identity rule and remaining action owners are maintained in [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md).
 
 ## 2. Physical iOS/Safari determination
 
@@ -94,7 +96,7 @@ No reviewer is assigned. No independent report, signature, approval or finding d
 | B1 | Durable keys/ciphertext survive supported-browser reload/restart | PASS | Genuine Chromium `159.0.8154.6` persistent-profile evidence at run `47996905042` recovered encrypted data across reload and context restart; no plaintext sentinel was stored. Earlier run `47968405390` remains separately preserved. |
 | B2 | Private/incognito behavior fails honestly without ordinary-storage fallback | PASS, bounded | Genuine Chromium run `47996905042` rejected private/ephemeral outbox use before key/record persistence with `OUTBOX_DURABILITY_UNAVAILABLE`; no local/session storage keys or ordinary fallback were used. Policy is persistent profiles only for durable M4; private/incognito is ephemeral-only/unsupported. |
 | B3 | Native browser quota exhaustion has no plaintext/false-durability failure | PASS | Genuine Chromium run `47996905042` on the constrained native profile reported `QuotaExceededError`; the pre-created encrypted outbox failed closed transactionally and no stored record or plaintext fallback was observed. Earlier run `47968405390` remains separately preserved. |
-| B4 | Browser/OS eviction is detected rather than treated as durable success | BLOCKED | Runs `47968405390` and `47996905042` supplied pre/under/post filesystem and storage evidence around externally allocated pressure on isolated 256 MiB tmpfs profiles, but the encrypted record survived and no attributable eviction event was observed. A disk-backed attributable eviction event is still required; clearing storage is not sufficient. |
+| B4 | Browser/OS eviction is detected rather than treated as durable success | BLOCKED | Disk-backed run `48009200106` on ext4 supplied pre/under/post filesystem, web/CDP quota and fresh-context recovery evidence; the encrypted record survived and no browser diagnostic attributed eviction. Earlier tmpfs runs `47968405390` and `47996905042` remain historical negative evidence. A disk-backed attributable eviction event is still required; clearing storage is not sufficient. |
 | B5 | Real interruption during persistence is atomic and recoverable | PASS | Genuine Chromium run `47996905042` used the committed post-persist interruption hook, closed/reopened the context and recovered the encrypted payload to `ready`; it is not an OS-kill or hardware-backed claim. Earlier run `47968405390` remains separately preserved. |
 | B6 | Browser/device evidence is reproducible without changing the 167-test baseline | BLOCKED | Desktop Chromium manifest exists, but authorized physical iPhone/Safari evidence for named-device coverage is still absent; baseline remains preserved. |
 | C1 | Independent review of M2-derived key handling and lifecycle binding | UNVERIFIED | Named independent qualified reviewer, hash verification and signed C1 report. |
@@ -114,9 +116,9 @@ No reviewer is assigned. No independent report, signature, approval or finding d
 
 | Dependency | Resolves | Exact action required |
 |---|---|---|
-| Matching Playwright browser artifacts | B1, B2, B3, B5 and desktop portion of B6 | Supply Chromium 1255 and companion artifacts in the approved environment, or authorize the exact Playwright download hosts. Then run the existing harness once; do not substitute a mock. |
+| Matching Playwright browser artifacts | Desktop portion of B6 only if its environment changes materially | Aggregate B1/B2/B3/B5 evidence is already retained. Supply Chromium 1255 and companion artifacts only for a materially changed browser/harness or an outstanding desktop B6 portion; do not rerun unchanged passed cases or substitute a mock. |
 | Native storage-pressure environment | B3 | **Resolved for recorded Chromium boundary:** run `47968405390` used a real persistent profile on a 256 MiB native tmpfs and captured `QuotaExceededError` plus fail-closed encrypted-outbox behavior. No claim is made for other browsers/devices. |
-| Attributable eviction environment | B4 | **Attempted but unresolved:** run `47968405390` allocated native filesystem pressure on a separate persistent Chromium profile without storage clearing; the record survived. Provide a supported browser/OS scenario that genuinely evicts the origin and permits pre/post inventory evidence. |
+| Attributable eviction environment | B4 | **Attempted but unresolved:** disk-backed run `48009200106` used ext4 pressure, captured filesystem/web/CDP data and fresh-context recovery without storage clearing; the record survived and no browser diagnostic attributed eviction. Provide a materially different supported browser/OS trigger or diagnostic trace that genuinely identifies target-origin eviction. Do not repeat the tmpfs or unchanged ext4 path. |
 | Physical iOS/Safari access | B6 and named-device portion of M4-22 | Provide the required physical iPhone/Safari or PWA operator environment and capture device/profile/origin/timestamp metadata. Desktop device emulation is insufficient. |
 | Private-mode acceptance policy | B2 | **Resolved:** owner-approved policy is persistent profiles only for durable M4; private/incognito is ephemeral-only/unsupported, fails closed before key/record persistence and never falls back to plaintext/ordinary storage. |
 | Independent reviewer appointment | C1-C4 and the review portion of M4-23 | Appoint a qualified independent reviewer, obtain conflict disclosure, verify the package hashes, receive the signed C1-C4 report, and remediate/retest any critical or high findings. |
@@ -126,4 +128,4 @@ No reviewer is assigned. No independent report, signature, approval or finding d
 
 M4 remains **NOT ACCEPTED** because B4 and B6 are BLOCKED and the independent review rows C1-C4 are UNVERIFIED. B1, B2, B3 and B5 are PASS only within the exact genuine Chromium/policy boundary recorded above; they do not establish attributable eviction, named-device coverage, hardware-backed protection or production E2EE. There is no known M4 behavior marked FAIL, and all previously recorded local PASS results remain preserved. PR #1 must remain open and unmerged.
 
-No further B1/B2/B3/B5 execution should occur without a material runtime/harness change. Remaining closure execution requires the authorized B4 browser/OS eviction environment, physical-device access for B6 and an appointed independent reviewer for C1-C4. Hardware-backed protection remains **not asserted**, and production E2EE, transport, enrollment, authorization, M5 and M6 remain **not claimed**.
+No further B1/B2/B3/B5 execution should occur without a material runtime/harness change, and the old tmpfs or unchanged ext4 B4 path must not be repeated. Remaining closure execution requires a materially different supported B4 trigger or diagnostic path if one becomes available, physical-device access for B6 and an appointed independent reviewer for C1-C4. Hardware-backed protection remains **not asserted**, and production E2EE, transport, enrollment, authorization, M5 and M6 remain **not claimed**.

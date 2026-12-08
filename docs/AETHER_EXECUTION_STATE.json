@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "7749de7afe786a12bfa63329972159e57fea2457",
+  "latest_verified_commit": "529d937a20e148e083f65207fed7c9a571a6af24",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -23,7 +23,7 @@
   "working_tree": "CANON_IMPLEMENTATION_IN_PROGRESS",
   "execution_status": "PARTIALLY_VERIFIED",
   "active_workstream": "authenticated-sync-durable-local-outbox-final-closure",
-  "current_task": "Close the latest genuine remote Chromium evidence into the M4 ledger without restarting completed work: preserve bounded B1/B2/B3/B5 PASS, B4/B6 BLOCKED, C1-C4 UNVERIFIED, the hardware non-claim and the M5/M6 boundary.",
+  "current_task": "Record the disk-backed B4 verification without restarting completed work: preserve bounded B1/B2/B3/B5 PASS, B4 BLOCKED after attributable-event failure, B6 BLOCKED, C1-C4 UNVERIFIED, the hardware non-claim and the M5/M6 boundary.",
   "completed_implementation": [
     "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
     "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
@@ -76,7 +76,8 @@
     "Performed the one-time browser installability assessment at evidence commit 2cb3429829c8a84a17f9e6957cc739b958813b76: npm registry access works, but Playwright Chromium 1255 and companion artifacts resolve to unauthorized download hosts; no disallowed-host download or repeated preflight was performed.",
     "Recorded the consolidated M4 final acceptance closure in docs/M4_FINAL_ACCEPTANCE_CLOSURE.md: M4 remains not accepted, PR #1 remains open/unmerged, B1/B2/B3/B5 are bounded PASS within the recorded Chromium/policy boundary, B4/B6 are BLOCKED and C1-C4 remain UNVERIFIED.",
     "Implemented a consent-gated remote vision path: bounded image data URLs, no arbitrary remote image URLs, multimodal server request validation, result provenance and UI rendering; real visual inference remains unverified until a configured vision-capable endpoint is exercised.",
-    "Implemented the Canon persistent continuity projection under .aether/ with requirement normalization, artifact registry, verification index, blocker register, decisions, execution log, handoff and scripts/aether-continuity.mjs validation."
+    "Implemented the Canon persistent continuity projection under .aether/ with requirement normalization, artifact registry, verification index, blocker register, decisions, execution log, handoff and scripts/aether-continuity.mjs validation.",
+    "Executed genuine disk-backed B4 run 48009200106 at tested commit 950da4561b847f61c50146a91efe930c39f82e2e on ext4 /dev/nvme0n1p1; captured browser/filesystem/web/CDP evidence and fresh-context recovery, observed record survival with no attributable browser diagnostic, and persisted BLOCKED evidence at commit 529d937a20e148e083f65207fed7c9a571a6af24."
   ],
   "dependency_graph": {
     "canon-and-inventory": {
@@ -375,10 +376,14 @@
       "scope": "M4 final acceptance closure",
       "status": "NOT ACCEPTED",
       "observations": [
-        "local browser installation blocked by authorized network policy; genuine browser evidence was supplied only by the separately authorized GitHub Actions run 47968405390",
-        "no physical iOS/Safari environment is available",
-        "independent C1-C4 reviewer is not assigned and no signed report exists"
-      ]
+        "local browser installation remains blocked by authorized network policy",
+        "aggregate genuine Chromium run 47996905042 records B1/B2/B3/B5 PASS and B4/B6 BLOCKED",
+        "disk-backed B4 run 48009200106 at tested commit 950da4561b847f61c50146a91efe930c39f82e2e used ext4 and captured web/CDP/filesystem/fresh-context evidence; record survived and no browser diagnostic attributed eviction",
+        "physical iPhone 13 mini/iPhone 16 and independent C1-C4 review remain unverified"
+      ],
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
+      "evidence_commit": "529d937a20e148e083f65207fed7c9a571a6af24",
+      "evidence_sha256": "d4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36"
     }
   ],
   "environment_findings": {
@@ -514,10 +519,11 @@
     "docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md",
     "docs/M4_B4_EVICTION_ANALYSIS.md",
     "docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md",
-    "docs/M4_FINAL_ACCEPTANCE_CLOSURE.md"
+    "docs/M4_FINAL_ACCEPTANCE_CLOSURE.md",
+    "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json"
   ],
   "secrets_present": false,
-  "next_operation": "Preserve the owner-approved B2 policy and genuine Chromium B1/B2/B3/B5 evidence; execute B4 in the authorized disk-backed browser/OS environment, execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged browser cases or passed local tests, and keep the hardware non-claim and M5/M6 boundaries.",
+  "next_operation": "Preserve aggregate B1/B2/B3/B5 and disk-backed B4 BLOCKED evidence; execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged B4 pressure paths, browser cases or passed local tests, and keep the hardware non-claim and M5/M6 boundaries.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -619,7 +625,7 @@
     "in_process_session_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_IN_PROCESS_CONTRACT_ONLY",
     "in_process_session_scope": "Two function-call endpoints consume M2 loadKey outcomes, authenticate both roles with existing Web Crypto proofs, derive fresh ephemeral material, exchange encrypted handshake.finished confirmations, enforce session lifecycle/replay/failure state and keep synchronization disabled; no network, enrollment or Phase 4A policy mutation.",
     "local_encrypted_outbox_implemented": true,
-    "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY; genuine Chromium B1/B2/B3/B5 evidence additionally recorded at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json; owner-authorized persistent-profile-only policy tested at 1ffe19a75a569d437ceed8423f8d7debe5bfb329; earlier B4 harness commit 8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0 remains historically bound to run 47968405390; latest evidence commit 7749de7afe786a12bfa63329972159e57fea2457",
+    "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY; genuine Chromium B1/B2/B3/B5 evidence additionally recorded at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json; owner-authorized persistent-profile-only policy tested at 1ffe19a75a569d437ceed8423f8d7debe5bfb329; disk-backed B4 run 48009200106 at 950da4561b847f61c50146a91efe930c39f82e2e remained BLOCKED after record survival and absent attribution, with evidence commit 529d937a20e148e083f65207fed7c9a571a6af24; earlier tmpfs evidence remains historically bound to run 47968405390.",
     "local_encrypted_outbox_database": "aether-encrypted-outbox-v1",
     "local_encrypted_outbox_database_version": 2,
     "local_encrypted_outbox_scope": "Structured records in a separate records store; database version 2 requires v1-to-v2 migration when legacy records exist; active records are validated/decrypted/re-encrypted under v2 M1 AES-GCM/AAD bindings, tombstones remain ciphertext-free, unknown fields are dropped, migration is atomic/fail-closed; both racing deletion callers succeed when a valid tombstone wins; M2-derived non-extractable key on demand; bounded resources; persisted-to-ready interruption recovery; local states only; no transport, receipt or remote delivery.",
@@ -640,7 +646,8 @@
     "local_encrypted_outbox_migration": "REQUIRED AND LOCALLY VERIFIED: supported v1 records migrate forward on open; failure leaves legacy records available for retry; browser/device upgrade evidence remains BLOCKED.",
     "local_encrypted_outbox_concurrent_delete": "APPROVED AND LOCALLY VERIFIED: both racing callers receive successful deleted outcomes when the final state is a valid tombstone; no remote-delivery claim.",
     "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation.",
-    "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: authorized GitHub Actions run 47996905042 produced genuine Chromium B1, B2, B3 and B5 PASS under the owner-approved persistent-profile-only policy; B4 remains blocked after no attributable eviction and B6 remains blocked without physical iOS/Safari evidence; no hardware-backed claim or production E2EE claim.",
+    "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: aggregate GitHub Actions run 47996905042 produced genuine Chromium B1, B2, B3 and B5 PASS under the owner-approved persistent-profile-only policy; disk-backed B4 run 48009200106 on ext4 captured filesystem/web/CDP/fresh-context evidence but the record survived and no browser diagnostic attributed eviction, so B4 remains blocked; B6 remains blocked without physical iOS/Safari evidence; no hardware-backed claim or production E2EE claim.",
     "independent_review": "UNVERIFIED: docs/M4_INDEPENDENT_REVIEW_PACKAGE.md is prepared, but no independent reviewer is assigned and no signed C1-C4 report exists."
-  }
+  },
+  "latest_b4_tested_commit": "950da4561b847f61c50146a91efe930c39f82e2e"
 }

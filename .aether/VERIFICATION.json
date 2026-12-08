@@ -192,6 +192,30 @@
       "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json",
       "evidence_sha256": "742db0957fad37498537a27c31734e987b7e5cf433bb6257ce6090242f52263f",
       "reviewer": null
+    },
+    {
+      "id": "m4-b4-disk-gha-48009200106",
+      "requirement_ids": [
+        "B4"
+      ],
+      "command": "gh run 48009200106; GitHub Actions workflow_dispatch run_mode=b4-disk-backed",
+      "working_directory": ".",
+      "commit": "950da4561b847f61c50146a91efe930c39f82e2e",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "GitHub Actions ubuntu-latest; Ubuntu 26.04.1 LTS; Linux 7.0.0-1020-azure",
+        "browser": "Playwright Chromium 159.0.8154.6",
+        "storage": "ext4 /dev/nvme0n1p1 mounted at /; 10 GiB fallocate pressure target with 2 GiB target-free threshold",
+        "origin": "http://127.0.0.1:4173",
+        "evidence_level": "genuine-disk-backed-browser-remote-evidence",
+        "evidence_commit": "529d937a20e148e083f65207fed7c9a571a6af24"
+      },
+      "exit_status": 0,
+      "result": "BLOCKED",
+      "summary": "Disk-backed Chromium B4 execution completed on ext4 with CDP usage/quota and fresh-context recovery capture; the encrypted record survived reload and fresh restart, no browser diagnostic was available, and no attributable eviction occurred.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
+      "evidence_sha256": "d4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36",
+      "reviewer": null
     }
   ]
 }

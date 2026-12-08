@@ -80,4 +80,13 @@ This file is an append-only decision record for the machine-readable continuity 
 - **Verification:** Focused outbox test passed; genuine Chromium run `47996905042` recorded B2 PASS at tested runtime/harness commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329`.
 - **Evidence:** `src/core/encrypted-outbox.js`, `tests/encrypted-outbox.test.mjs`, `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/m4-B2.json`
 
+## DEC-0010 — B4 disk-backed verification remains BLOCKED
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 B4 browser/OS eviction attribution
+- **Execution:** Existing owner-authorized mandate was used for GitHub Actions run `48009200106` at tested commit `950da4561b847f61c50146a91efe930c39f82e2e`.
+- **Environment:** Ubuntu `26.04.1 LTS`, Linux `7.0.0-1020-azure`, Chromium `159.0.8154.6`, Playwright `1.65.2`, Node `22.23.5`, ext4 `/dev/nvme0n1p1` mounted at `/`; reversible 10 GiB external pressure file with a 2 GiB target-free threshold.
+- **Evidence:** Web storage estimates/persisted state, CDP `Storage.getUsageAndQuota`, filesystem snapshots, browser metadata, fresh-context recovery and SHA-256 manifest persisted in `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/` at evidence commit `529d937a20e148e083f65207fed7c9a571a6af24`; `evidence.json` SHA-256 `d4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36`.
+- **Disposition:** **BLOCKED**. The encrypted record survived reload and fresh-context recovery; `recordMissing` was false and no browser diagnostic was available or attributable. No storage-clearing API or profile deletion was used. This is not a B4 PASS and the old tmpfs experiment will not be repeated.
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

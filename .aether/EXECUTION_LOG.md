@@ -57,3 +57,10 @@ Append-only chronological summary. Raw commands and detailed evidence remain in 
 - **Verification:** Focused outbox tests passed 12/12; full repository regression passed 175/175. GitHub Actions run `47996905042` at tested commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329` recorded B1/B2/B3/B5 PASS and B4/B6 BLOCKED; all persisted raw artifacts validate at evidence commit `7749de7afe786a12bfa63329972159e57fea2457`.
 - **Disposition:** B2 is now PASS within the explicit policy and genuine Chromium boundary. B4/B6 remain BLOCKED and C1-C4 remain UNVERIFIED; M4 remains NOT ACCEPTED.
 - **Scope guard:** No repeat of unchanged B1/B3/B5 was undertaken beyond the same remote run's technical regression coverage; no production transport, device emulation, reviewer substitution or M5/M6 work was added.
+
+## 2026-12-05 — Disk-backed B4 verification
+
+- **Action:** Used the existing owner-authorized mandate and a new workflow dispatch mode to execute only B4 in genuine Playwright Chromium on a disk-backed GitHub Actions ext4 filesystem. The harness captured OS/browser metadata, filesystem state, `navigator.storage.estimate()`/`persisted()`, CDP `Storage.getUsageAndQuota`, browser-log availability and fresh persistent-context recovery.
+- **Verification:** Run `48009200106` tested commit `950da4561b847f61c50146a91efe930c39f82e2e`; Ubuntu `26.04.1 LTS`, Linux `7.0.0-1020-azure`, Chromium `159.0.8154.6`, Playwright `1.65.2`, Node `22.23.5`, ext4 `/dev/nvme0n1p1`. The encrypted record remained ready after reload and fresh restart with `recordMissing: false`; no browser diagnostic was available or attributable. Evidence commit `529d937a20e148e083f65207fed7c9a571a6af24`, `evidence.json` SHA-256 `d4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36`.
+- **Disposition:** B4 remains **BLOCKED**, not PASS. No storage-clearing API, profile deletion or arbitrary missing-record promotion was used. Do not repeat the old tmpfs or unchanged ext4 pressure path.
+- **Next scope:** B6 still requires genuine physical iPhone 13 mini/iPhone 16 evidence; C1-C4 still require an independent executed and signed review. M4 remains NOT ACCEPTED.
