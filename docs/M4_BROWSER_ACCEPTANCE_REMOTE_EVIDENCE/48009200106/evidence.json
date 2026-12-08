@@ -1,0 +1,535 @@
+{
+  "schemaVersion": 1,
+  "runId": "m4-b4-disk-gha-48009200106",
+  "testedCommit": "950da4561b847f61c50146a91efe930c39f82e2e",
+  "baseUrl": "http://127.0.0.1:4173",
+  "requestedBrowser": "chromium",
+  "case": "B4",
+  "status": "BLOCKED",
+  "caseEvidence": {
+    "status": "BLOCKED",
+    "browser": "chromium",
+    "browserVersion": "159.0.8154.6",
+    "profileMode": "persistent-profile-on-disk-backed-native-filesystem-pressure",
+    "trigger": {
+      "ok": true,
+      "path": "/home/runner/work/_temp/m4-b4-disk/pressure.bin",
+      "targetBytes": 10737418240,
+      "reserveBytes": 16777216,
+      "targetFreeBytes": 2147483648,
+      "method": "fallocate",
+      "stderr": "",
+      "pressurePath": "/home/runner/work/_temp/m4-b4-disk/pressure.bin",
+      "filesystemBefore": {
+        "ok": true,
+        "path": "/home/runner/work/_temp/m4-b4-disk/profile",
+        "filesystem": "/dev/root",
+        "totalBytes": 154993672192,
+        "usedBytes": 62749306880,
+        "availableBytes": 92227588096,
+        "capacity": "41%",
+        "mountedOn": "/",
+        "raw": "Filesystem     1024-blocks     Used Available Capacity Mounted on\n/dev/root        151361008 61278620  90066004      41% /",
+        "error": null
+      },
+      "filesystemUnderPressure": {
+        "ok": true,
+        "path": "/home/runner/work/_temp/m4-b4-disk/profile",
+        "filesystem": "/dev/root",
+        "totalBytes": 154993672192,
+        "usedBytes": 73486860288,
+        "availableBytes": 81490034688,
+        "capacity": "48%",
+        "mountedOn": "/",
+        "raw": "Filesystem     1024-blocks     Used Available Capacity Mounted on\n/dev/root        151361008 71764512  79580112      48% /",
+        "error": null
+      },
+      "filesystemAfterCleanup": {
+        "ok": true,
+        "path": "/home/runner/work/_temp/m4-b4-disk/profile",
+        "filesystem": "/dev/root",
+        "totalBytes": 154993672192,
+        "usedBytes": 62749421568,
+        "availableBytes": 92227473408,
+        "capacity": "41%",
+        "mountedOn": "/",
+        "raw": "Filesystem     1024-blocks     Used Available Capacity Mounted on\n/dev/root        151361008 61278732  90065892      41% /",
+        "error": null
+      },
+      "storageBefore": {
+        "estimate": {
+          "quota": 10737762359,
+          "usage": 344119,
+          "usageDetails": {
+            "caches": 272128,
+            "indexedDB": 71991
+          }
+        },
+        "persisted": false
+      },
+      "storageUnderPressure": {
+        "estimate": {
+          "quota": 10738201901,
+          "usage": 783661,
+          "usageDetails": {
+            "caches": 709888,
+            "indexedDB": 71991,
+            "serviceWorkerRegistrations": 1782
+          }
+        },
+        "persisted": false
+      },
+      "storageAfterReload": {
+        "estimate": {
+          "quota": 10738671146,
+          "usage": 1252906,
+          "usageDetails": {
+            "caches": 1054464,
+            "indexedDB": 196660,
+            "serviceWorkerRegistrations": 1782
+          }
+        },
+        "persisted": false
+      },
+      "storageAfterRestart": {
+        "estimate": {
+          "quota": 10738795028,
+          "usage": 1376788,
+          "usageDetails": {
+            "caches": 1066240,
+            "indexedDB": 308766,
+            "serviceWorkerRegistrations": 1782
+          }
+        },
+        "persisted": false
+      },
+      "quotaBefore": {
+        "available": true,
+        "usage": 400439,
+        "quota": 92996203314,
+        "overrideActive": false,
+        "usageBreakdown": [
+          {
+            "storageType": "file_systems",
+            "usage": 0
+          },
+          {
+            "storageType": "indexeddb",
+            "usage": 71991
+          },
+          {
+            "storageType": "cache_storage",
+            "usage": 328448
+          },
+          {
+            "storageType": "service_workers",
+            "usage": 0
+          }
+        ]
+      },
+      "quotaDuring": {
+        "available": true,
+        "usage": 783661,
+        "quota": 92996203314,
+        "overrideActive": false,
+        "usageBreakdown": [
+          {
+            "storageType": "file_systems",
+            "usage": 0
+          },
+          {
+            "storageType": "indexeddb",
+            "usage": 71991
+          },
+          {
+            "storageType": "cache_storage",
+            "usage": 709888
+          },
+          {
+            "storageType": "service_workers",
+            "usage": 1782
+          }
+        ]
+      },
+      "quotaAfterPressure": {
+        "available": true,
+        "usage": 783661,
+        "quota": 92996203314,
+        "overrideActive": false,
+        "usageBreakdown": [
+          {
+            "storageType": "file_systems",
+            "usage": 0
+          },
+          {
+            "storageType": "indexeddb",
+            "usage": 71991
+          },
+          {
+            "storageType": "cache_storage",
+            "usage": 709888
+          },
+          {
+            "storageType": "service_workers",
+            "usage": 1782
+          }
+        ]
+      },
+      "quotaAfterReload": {
+        "available": true,
+        "usage": 1252906,
+        "quota": 92996203314,
+        "overrideActive": false,
+        "usageBreakdown": [
+          {
+            "storageType": "file_systems",
+            "usage": 0
+          },
+          {
+            "storageType": "indexeddb",
+            "usage": 196660
+          },
+          {
+            "storageType": "cache_storage",
+            "usage": 1054464
+          },
+          {
+            "storageType": "service_workers",
+            "usage": 1782
+          }
+        ]
+      },
+      "quotaAfterRestart": {
+        "available": true,
+        "usage": 1376788,
+        "quota": 92996203314,
+        "overrideActive": false,
+        "usageBreakdown": [
+          {
+            "storageType": "file_systems",
+            "usage": 0
+          },
+          {
+            "storageType": "indexeddb",
+            "usage": 308766
+          },
+          {
+            "storageType": "cache_storage",
+            "usage": 1066240
+          },
+          {
+            "storageType": "service_workers",
+            "usage": 1782
+          }
+        ]
+      },
+      "observationMs": 15000,
+      "browserLogPath": "/home/runner/work/_temp/m4-b4-disk/chrome-debug.log",
+      "browserDiagnostic": {
+        "available": false,
+        "bytes": 0,
+        "origin": "http://127.0.0.1:4173",
+        "attributable": false,
+        "originMentioned": false,
+        "excerpts": []
+      }
+    },
+    "beforeRecord": {
+      "schema": "aether.encrypted-outbox.record",
+      "schemaVersion": 2,
+      "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+      "state": "ready",
+      "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+      "keyGeneration": 1,
+      "persistedBytes": 1657,
+      "recordDigest": "FpfgYWKIiLBJtYdgatEyiisgCWZfi8E6h_i0B_y1TOw",
+      "hasFrame": true,
+      "hasAad": true,
+      "containsPayloadField": false,
+      "containsPlaintextSentinel": false,
+      "frameHeader": {
+        "protocol": "aether.secure-sync",
+        "version": 1,
+        "type": "sync.frame",
+        "sessionId": "outbox:m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+        "senderDeviceId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+        "direction": "client-to-server",
+        "sequence": "0",
+        "messageId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+        "scopeId": "local:m4-browser-acceptance",
+        "schemaVersion": 2,
+        "contentType": "application/json"
+      }
+    },
+    "afterRecord": {
+      "schema": "aether.encrypted-outbox.record",
+      "schemaVersion": 2,
+      "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+      "state": "ready",
+      "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+      "keyGeneration": 1,
+      "persistedBytes": 1657,
+      "recordDigest": "FpfgYWKIiLBJtYdgatEyiisgCWZfi8E6h_i0B_y1TOw",
+      "hasFrame": true,
+      "hasAad": true,
+      "containsPayloadField": false,
+      "containsPlaintextSentinel": false,
+      "frameHeader": {
+        "protocol": "aether.secure-sync",
+        "version": 1,
+        "type": "sync.frame",
+        "sessionId": "outbox:m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+        "senderDeviceId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+        "direction": "client-to-server",
+        "sequence": "0",
+        "messageId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+        "scopeId": "local:m4-browser-acceptance",
+        "schemaVersion": 2,
+        "contentType": "application/json"
+      }
+    },
+    "afterObservation": {
+      "reload": {
+        "result": {
+          "ok": true,
+          "status": "ready",
+          "code": "OUTBOX_RECORD_READ",
+          "record": {
+            "schema": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+            "recordType": "browser-acceptance",
+            "scopeId": "local:m4-browser-acceptance",
+            "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+            "keyGeneration": 1,
+            "state": "ready",
+            "createdAt": "2026-12-08T07:16:50.862Z",
+            "updatedAt": "2026-12-08T07:16:50.900Z",
+            "metadata": {
+              "harness": "m4-browser-acceptance",
+              "run": "m4-b4-disk-gha-48009200106"
+            },
+            "attemptCount": 0,
+            "reservationId": null,
+            "acknowledgedAt": null,
+            "failedAt": null,
+            "failureCode": null,
+            "failureCategory": null,
+            "deletedAt": null,
+            "encrypted": true,
+            "persistedBytes": 1657
+          }
+        },
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+          "recordType": "browser-acceptance",
+          "scopeId": "local:m4-browser-acceptance",
+          "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+          "keyGeneration": 1,
+          "state": "ready",
+          "createdAt": "2026-12-08T07:16:50.862Z",
+          "updatedAt": "2026-12-08T07:16:50.900Z",
+          "metadata": {
+            "harness": "m4-browser-acceptance",
+            "run": "m4-b4-disk-gha-48009200106"
+          },
+          "attemptCount": 0,
+          "reservationId": null,
+          "acknowledgedAt": null,
+          "failedAt": null,
+          "failureCode": null,
+          "failureCategory": null,
+          "deletedAt": null,
+          "aad": {
+            "protocol": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+            "recordType": "browser-acceptance",
+            "scopeId": "local:m4-browser-acceptance",
+            "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+            "keyGeneration": 1,
+            "createdAt": "2026-12-08T07:16:50.862Z",
+            "metadata": {
+              "harness": "m4-browser-acceptance",
+              "run": "m4-b4-disk-gha-48009200106"
+            }
+          },
+          "frame": {
+            "header": {
+              "protocol": "aether.secure-sync",
+              "version": 1,
+              "type": "sync.frame",
+              "sessionId": "outbox:m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+              "senderDeviceId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+              "direction": "client-to-server",
+              "sequence": "0",
+              "messageId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+              "scopeId": "local:m4-browser-acceptance",
+              "schemaVersion": 2,
+              "contentType": "application/json"
+            },
+            "nonce": "k_sTcwAAAAAAAAAA",
+            "ciphertext": "9gOkDOJioyFjbc7p7E6wvOYt6Mkb_ewJ_ygzjiWYDCepBcHtYiw_KI_E8dkSe1nQ1tn5uuzP88tXeteZctq6SJsCJVP0dT1IFW-txDHN83XaQW3QisR0sSQ9CPv4sw"
+          },
+          "persistedBytes": 1657,
+          "recordDigest": "FpfgYWKIiLBJtYdgatEyiisgCWZfi8E6h_i0B_y1TOw"
+        },
+        "record": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+          "keyGeneration": 1,
+          "persistedBytes": 1657,
+          "recordDigest": "FpfgYWKIiLBJtYdgatEyiisgCWZfi8E6h_i0B_y1TOw",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+            "senderDeviceId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        }
+      },
+      "freshContext": {
+        "result": {
+          "ok": true,
+          "status": "ready",
+          "code": "OUTBOX_RECORD_READ",
+          "record": {
+            "schema": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+            "recordType": "browser-acceptance",
+            "scopeId": "local:m4-browser-acceptance",
+            "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+            "keyGeneration": 1,
+            "state": "ready",
+            "createdAt": "2026-12-08T07:16:50.862Z",
+            "updatedAt": "2026-12-08T07:16:50.900Z",
+            "metadata": {
+              "harness": "m4-browser-acceptance",
+              "run": "m4-b4-disk-gha-48009200106"
+            },
+            "attemptCount": 0,
+            "reservationId": null,
+            "acknowledgedAt": null,
+            "failedAt": null,
+            "failureCode": null,
+            "failureCategory": null,
+            "deletedAt": null,
+            "encrypted": true,
+            "persistedBytes": 1657
+          }
+        },
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+          "recordType": "browser-acceptance",
+          "scopeId": "local:m4-browser-acceptance",
+          "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+          "keyGeneration": 1,
+          "state": "ready",
+          "createdAt": "2026-12-08T07:16:50.862Z",
+          "updatedAt": "2026-12-08T07:16:50.900Z",
+          "metadata": {
+            "harness": "m4-browser-acceptance",
+            "run": "m4-b4-disk-gha-48009200106"
+          },
+          "attemptCount": 0,
+          "reservationId": null,
+          "acknowledgedAt": null,
+          "failedAt": null,
+          "failureCode": null,
+          "failureCategory": null,
+          "deletedAt": null,
+          "aad": {
+            "protocol": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+            "recordType": "browser-acceptance",
+            "scopeId": "local:m4-browser-acceptance",
+            "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+            "keyGeneration": 1,
+            "createdAt": "2026-12-08T07:16:50.862Z",
+            "metadata": {
+              "harness": "m4-browser-acceptance",
+              "run": "m4-b4-disk-gha-48009200106"
+            }
+          },
+          "frame": {
+            "header": {
+              "protocol": "aether.secure-sync",
+              "version": 1,
+              "type": "sync.frame",
+              "sessionId": "outbox:m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+              "senderDeviceId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+              "direction": "client-to-server",
+              "sequence": "0",
+              "messageId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+              "scopeId": "local:m4-browser-acceptance",
+              "schemaVersion": 2,
+              "contentType": "application/json"
+            },
+            "nonce": "k_sTcwAAAAAAAAAA",
+            "ciphertext": "9gOkDOJioyFjbc7p7E6wvOYt6Mkb_ewJ_ygzjiWYDCepBcHtYiw_KI_E8dkSe1nQ1tn5uuzP88tXeteZctq6SJsCJVP0dT1IFW-txDHN83XaQW3QisR0sSQ9CPv4sw"
+          },
+          "persistedBytes": 1657,
+          "recordDigest": "FpfgYWKIiLBJtYdgatEyiisgCWZfi8E6h_i0B_y1TOw"
+        },
+        "record": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+          "keyGeneration": 1,
+          "persistedBytes": 1657,
+          "recordDigest": "FpfgYWKIiLBJtYdgatEyiisgCWZfi8E6h_i0B_y1TOw",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+            "senderDeviceId": "device:m4-browser-m4-b4-disk-gha-48009200106-b4",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-b4-disk-gha-48009200106-b4",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        }
+      },
+      "recordMissing": false
+    },
+    "reason": "A disk-backed native filesystem-pressure attempt ran without a definitive attributable origin eviction and recovery loss; no storage clearing is substituted and B4 remains BLOCKED."
+  },
+  "environment": {
+    "storageEnvironment": "disk_backed=true\nfilesystem_type=ext4\nmounted_on=/\nprofile=/home/runner/work/_temp/m4-b4-disk/profile\npressure_path=/home/runner/work/_temp/m4-b4-disk/pressure.bin\nbrowser_log=/home/runner/work/_temp/m4-b4-disk/chrome-debug.log\nM4_EVICTION_MAX_PRESSURE_BYTES=10737418240\nM4_EVICTION_TARGET_FREE_BYTES=2147483648\nM4_EVICTION_OBSERVATION_MS=15000\n--- /etc/os-release ---\nPRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo\n--- uname ---\nLinux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux\n--- df -T ---\nFilesystem     Type 1K-blocks     Used Available Use% Mounted on\n/dev/root      ext4 151361008 61275248  90069376  41% /\n--- findmnt ---\nTARGET SOURCE         FSTYPE OPTIONS\n/      /dev/nvme0n1p1 ext4   rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback\n--- mountinfo ---\n28 1 259:1 / / rw,relatime shared:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback\n29 28 0:7 / /dev rw,nosuid,noexec,relatime shared:2 - devtmpfs devtmpfs rw,size=7431476k,nr_inodes=1857869,mode=755,inode64\n30 28 0:25 / /proc rw,nosuid,nodev,noexec,relatime shared:5 - proc proc rw\n31 28 0:26 / /sys rw,nosuid,nodev,noexec,relatime shared:6 - sysfs sysfs rw\n32 31 0:8 / /sys/kernel/security rw,nosuid,nodev,noexec,relatime shared:7 - securityfs securityfs rw\n33 29 0:27 / /dev/shm rw,nosuid,nodev shared:3 - tmpfs tmpfs rw,inode64,usrquota\n34 29 0:28 / /dev/pts rw,nosuid,noexec,relatime shared:4 - devpts devpts rw,gid=5,mode=600,ptmxmode=000\n35 28 0:29 / /run rw,nosuid,nodev shared:12 - tmpfs tmpfs rw,size=3273328k,nr_inodes=819200,mode=755,inode64\n36 31 0:30 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:8 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting\n37 31 0:31 / /sys/fs/pstore rw,nosuid,nodev,noexec,relatime shared:9 - pstore none rw\n38 31 0:32 / /sys/firmware/efi/efivars rw,nosuid,nodev,noexec,relatime shared:10 - efivarfs efivarfs rw\n39 31 0:33 / /sys/fs/bpf rw,nosuid,nodev,noexec,relatime shared:11 - bpf bpf rw,mode=700\n40 30 0:34 / /proc/sys/fs/binfmt_misc rw,relatime shared:13 - autofs systemd-1 rw,fd=40,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=2497\n41 29 0:35 / /dev/hugepages rw,nosuid,nodev,relatime shared:14 - hugetlbfs hugetlbfs rw,pagesize=2M\n42 29 0:23 / /dev/mqueue rw,nosuid,nodev,noexec,relatime shared:15 - mqueue mqueue rw\n43 31 0:9 / /sys/kernel/debug rw,nosuid,nodev,noexec,relatime shared:16 - debugfs debugfs rw\n44 31 0:14 / /sys/kernel/tracing rw,nosuid,nodev,noexec,relatime shared:17 - tracefs tracefs rw\n45 35 0:36 / /run/credentials/systemd-journald.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:18 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,inode64,noswap\n46 31 0:21 / /sys/kernel/config rw,nosuid,nodev,noexec,relatime shared:19 - configfs configfs rw\n47 31 0:37 / /sys/fs/fuse/connections rw,nosuid,nodev,noexec,relatime shared:20 - fusectl fusectl rw\n49 35 0:39 / /run/credentials/systemd-resolved.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:22 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,inode64,noswap\n52 28 259:2 / /boot rw,relatime shared:84 - ext4 /dev/nvme0n1p13 rw,discard\n55 52 259:4 / /boot/efi rw,relatime shared:87 - vfat /dev/nvme0n1p15 rw,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\n58 40 0:44 / /proc/sys/fs/binfmt_misc rw,nosuid,nodev,noexec,relatime shared:90 - binfmt_misc binfmt_misc rw\n62 35 0:45 / /run/credentials/systemd-networkd.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:94 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,inode64,noswap\n122 35 0:51 / /run/user/1001 rw,nosuid,nodev,relatime shared:260 - tmpfs tmpfs rw,size=1636660k,nr_inodes=409165,mode=700,uid=1001,gid=1001,inode64\n66 35 0:55 / /run/credentials/getty@tty1.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:332 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,inode64,noswap\n192 35 0:56 / /run/credentials/serial-getty@ttyS0.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:341 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,inode64,noswap\n--- free ---\n               total        used        free      shared  buff/cache   available\nMem:            15Gi       1.3Gi        12Gi        44Mi       2.4Gi        14Gi\nSwap:          3.0Gi          0B       3.0Gi\n",
+    "runnerMetadata": "runner_os=Linux\nrunner_arch=X64\nrunner_name=GitHub Actions 1000001899\nnode=v22.23.5\nnpm=10.9.9\nplaywright=1.65.2\nbrowser_path=/home/runner/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome\nGoogle Chrome for Testing 159.0.8154.6 \ncommit=950da4561b847f61c50146a91efe930c39f82e2e\norigin=http://127.0.0.1:4173\n2026-12-08T07:17:07Z\n",
+    "browserDiagnosticCaptured": false
+  },
+  "limitations": [
+    "B4 PASS requires a fresh-context record loss plus attributable browser/OS diagnostics naming the tested origin.",
+    "Filesystem pressure, missing records without attribution, storage clearing and profile deletion are not promoted to PASS."
+  ]
+}
