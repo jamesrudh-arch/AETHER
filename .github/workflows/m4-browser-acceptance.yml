@@ -60,24 +60,42 @@ jobs:
           quota_root="$RUNNER_TEMP/m4-quota"
           quota_profile="$quota_root/profile"
           quota_marker="$quota_root/.mounted"
+          eviction_root="$RUNNER_TEMP/m4-eviction"
+          eviction_profile="$eviction_root/profile"
+          eviction_marker="$eviction_root/.mounted"
           echo "M4_QUOTA_PROFILE=$quota_profile" >> "$GITHUB_ENV"
           echo "M4_QUOTA_PROFILE_MARKER=$quota_marker" >> "$GITHUB_ENV"
-          mkdir -p "$quota_root"
-          rm -f "$quota_marker"
+          echo "M4_EVICTION_PROFILE=$eviction_profile" >> "$GITHUB_ENV"
+          echo "M4_EVICTION_PROFILE_MARKER=$eviction_marker" >> "$GITHUB_ENV"
+          mkdir -p "$quota_root" "$eviction_root"
+          rm -f "$quota_marker" "$eviction_marker"
           sudo mount -t tmpfs -o size=256M,mode=0777 tmpfs "$quota_root" >/tmp/m4-quota-mount.log 2>&1
-          mount_status=$?
+          quota_mount_status=$?
+          sudo mount -t tmpfs -o size=256M,mode=0777 tmpfs "$eviction_root" >/tmp/m4-eviction-mount.log 2>&1
+          eviction_mount_status=$?
           {
             echo "quota_root=$quota_root"
             echo "quota_target_bytes=$M4_QUOTA_TARGET_BYTES"
-            echo "mount_status=$mount_status"
-            if [ "$mount_status" -eq 0 ]; then
+            echo "quota_mount_status=$quota_mount_status"
+            if [ "$quota_mount_status" -eq 0 ]; then
               mkdir -p "$quota_profile"
               touch "$quota_marker"
-              echo "mounted=true"
+              echo "quota_mounted=true"
               df -h "$quota_root"
             else
-              echo "mounted=false"
+              echo "quota_mounted=false"
               cat /tmp/m4-quota-mount.log
+            fi
+            echo "eviction_root=$eviction_root"
+            echo "eviction_mount_status=$eviction_mount_status"
+            if [ "$eviction_mount_status" -eq 0 ]; then
+              mkdir -p "$eviction_profile"
+              touch "$eviction_marker"
+              echo "eviction_mounted=true"
+              df -h "$eviction_root"
+            else
+              echo "eviction_mounted=false"
+              cat /tmp/m4-eviction-mount.log
             fi
           } | tee artifacts/quota-profile-setup.txt
           exit 0
@@ -96,12 +114,12 @@ jobs:
           cat artifacts/aether-server.log
           exit 1
 
-      - name: Execute B1, B2, B3 and B5 in real Chromium
+      - name: Execute B1, B2, B3, B4 and B5 in real Chromium
         shell: bash
         run: |
           set +e
           overall=0
-          for case_id in B1 B2 B3 B5; do
+          for case_id in B1 B2 B3 B4 B5; do
             echo "=== $case_id ===" | tee "artifacts/m4-${case_id}.stdout.txt"
             M4_CASE_OUTPUT="$GITHUB_WORKSPACE/artifacts/m4-${case_id}.json"
             M4_RUN_ID="${M4_RUN_ID}-${case_id}" M4_EVIDENCE_PATH="$M4_CASE_OUTPUT" \
@@ -112,7 +130,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync, writeFileSync } from 'node:fs';
           const cases = {};
-          for (const id of ['B1', 'B2', 'B3', 'B5']) {
+          for (const id of ['B1', 'B2', 'B3', 'B4', 'B5']) {
             const path = `artifacts/m4-${id}.json`;
             try {
               const result = JSON.parse(readFileSync(path, 'utf8'));

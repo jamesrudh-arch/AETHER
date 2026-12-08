@@ -10,7 +10,7 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { chromium, firefox, webkit } from 'playwright';
@@ -183,6 +183,69 @@ function namesFor(label) {
     keyId: `device:m4-browser-${safe}`,
     recordId: `m4-browser-record-${safe}`
   };
+}
+
+function filesystemSnapshot(path) {
+  const result = spawnSync('df', ['-Pk', path], { encoding: 'utf8' });
+  const output = String(result.stdout || '').trim();
+  const line = output.split(/\r?\n/u).at(-1) || '';
+  const fields = line.split(/\s+/u);
+  return {
+    ok: result.status === 0 && fields.length >= 6,
+    path,
+    filesystem: fields[0] || null,
+    totalBytes: Number(fields[1] || 0) * 1024,
+    usedBytes: Number(fields[2] || 0) * 1024,
+    availableBytes: Number(fields[3] || 0) * 1024,
+    capacity: fields[4] || null,
+    mountedOn: fields.slice(5).join(' ') || null,
+    raw: output,
+    error: result.status === 0 ? null : String(result.stderr || `df exited ${result.status}`)
+  };
+}
+
+function allocateOsPressure(path, before) {
+  const configuredCap = Number(process.env.M4_EVICTION_MAX_PRESSURE_BYTES || 240 * 1024 * 1024);
+  const reserveBytes = Number(process.env.M4_EVICTION_RESERVE_BYTES || 16 * 1024 * 1024);
+  const availableBytes = Number(before?.availableBytes || 0);
+  const targetBytes = Math.min(configuredCap, Math.max(0, availableBytes - reserveBytes));
+  if (!before?.ok || targetBytes < 1024 * 1024) {
+    return { ok: false, path, targetBytes, reserveBytes, method: null, before, error: 'controlled filesystem pressure could not reserve a safe allocation' };
+  }
+  const fallocate = spawnSync('fallocate', ['-l', String(targetBytes), path], { encoding: 'utf8' });
+  if (fallocate.status === 0) return { ok: true, path, targetBytes, reserveBytes, method: 'fallocate', stderr: String(fallocate.stderr || '') };
+  const count = Math.floor(targetBytes / (1024 * 1024));
+  const dd = spawnSync('dd', ['if=/dev/zero', `of=${path}`, 'bs=1M', `count=${count}`, 'conv=fsync'], { encoding: 'utf8' });
+  return {
+    ok: dd.status === 0,
+    path,
+    targetBytes: count * 1024 * 1024,
+    reserveBytes,
+    method: 'dd-zero-fill',
+    stderr: String(dd.stderr || fallocate.stderr || ''),
+    error: dd.status === 0 ? null : `fallocate exited ${fallocate.status}; dd exited ${dd.status}`
+  };
+}
+
+async function inspectOutboxWithoutKey(page, names) {
+  return page.evaluate(async ({ names, scopeId }) => {
+    const { EncryptedAetherOutbox } = await import('/src/core/encrypted-outbox.js');
+    const keyStore = { loadKey: async () => ({ ok: false, status: 'missing', code: 'OUTBOX_KEY_MISSING' }) };
+    const outbox = new EncryptedAetherOutbox({
+      keyStore,
+      deviceKeyId: names.keyId,
+      scopeId,
+      indexedDB,
+      cryptoImpl: globalThis.crypto,
+      dbName: names.outboxDb
+    });
+    let result;
+    let raw;
+    try { result = await outbox.get(names.recordId); } catch (error) { result = { error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } }; }
+    try { raw = await outbox.inspectStoredRecord(names.recordId); } catch (error) { raw = { inspectionError: { name: error?.name || null, message: String(error?.message || error) } }; }
+    outbox.close();
+    return { result, raw };
+  }, { names, scopeId: SCOPE_ID });
 }
 
 async function runB1(launcher) {
@@ -377,6 +440,76 @@ async function runB3(launcher) {
   }
 }
 
+async function runB4(launcher) {
+  const evictionProfileMarker = process.env.M4_EVICTION_PROFILE_MARKER;
+  const evictionProfile = process.env.M4_EVICTION_PROFILE && evictionProfileMarker && existsSync(evictionProfileMarker)
+    ? process.env.M4_EVICTION_PROFILE
+    : null;
+  if (!evictionProfile) {
+    return {
+      status: 'BLOCKED',
+      profileMode: 'no-controlled-eviction-profile',
+      reason: 'No controlled native filesystem profile was supplied for an attributable browser/OS eviction trigger; storage clearing is not substituted.'
+    };
+  }
+  const context = await launcher.launchPersistentContext(evictionProfile, { headless });
+  const browserVersion = context.browser()?.version() || null;
+  const names = namesFor('b4');
+  const pressurePath = join(evictionProfile, '.m4-browser-os-pressure.bin');
+  try {
+    const page = await openPage(context);
+    const created = await createRecord(page, names);
+    const beforeRecord = recordSummary(created.raw);
+    const storageBefore = await page.evaluate(() => navigator.storage?.estimate ? navigator.storage.estimate() : null);
+    const filesystemBefore = filesystemSnapshot(evictionProfile);
+    const trigger = allocateOsPressure(pressurePath, filesystemBefore);
+    const filesystemUnderPressure = filesystemSnapshot(evictionProfile);
+    const storageUnderPressure = await page.evaluate(() => navigator.storage?.estimate ? navigator.storage.estimate() : null);
+    await page.waitForTimeout(5_000);
+    await unlink(pressurePath).catch(() => {});
+    const filesystemAfterCleanup = filesystemSnapshot(evictionProfile);
+    await page.reload({ waitUntil: 'load' });
+    const after = await inspectOutboxWithoutKey(page, names);
+    const storageAfter = await page.evaluate(() => navigator.storage?.estimate ? navigator.storage.estimate() : null);
+    const afterRecord = after.raw && !after.raw.inspectionError ? recordSummary(after.raw) : null;
+    const recordMissing = after.raw === null && after.result?.code === 'OUTBOX_RECORD_NOT_FOUND';
+    const attributedEviction = trigger.ok && beforeRecord.containsPlaintextSentinel === false && recordMissing;
+    await context.close();
+    return {
+      status: attributedEviction ? 'PASS' : 'BLOCKED',
+      browser: requestedBrowser,
+      browserVersion,
+      profileMode: 'persistent-profile-on-controlled-native-filesystem-pressure',
+      trigger: {
+        ...trigger,
+        filesystemBefore,
+        filesystemUnderPressure,
+        filesystemAfterCleanup,
+        storageBefore,
+        storageUnderPressure,
+        storageAfter
+      },
+      beforeRecord,
+      afterRecord,
+      afterObservation: { result: after.result, raw: after.raw, recordMissing },
+      reason: attributedEviction
+        ? 'A real persistent Chromium profile lost the previously committed encrypted record after an externally allocated native filesystem-pressure event; no storage API clear/delete was used, and the post-pressure read reported OUTBOX_RECORD_NOT_FOUND.'
+        : 'A controlled native filesystem-pressure attempt ran without a definitive attributable origin eviction; no storage clearing is substituted and B4 remains BLOCKED.'
+    };
+  } catch (error) {
+    try { await unlink(pressurePath); } catch { /* best effort cleanup */ }
+    try { await context.close(); } catch { /* best effort cleanup */ }
+    return {
+      status: 'BLOCKED',
+      browser: requestedBrowser,
+      browserVersion,
+      profileMode: 'persistent-profile-on-controlled-native-filesystem-pressure',
+      error: String(error?.message || error),
+      reason: 'The controlled browser/OS pressure attempt did not produce attributable eviction evidence; storage clearing is not substituted.'
+    };
+  }
+}
+
 async function runB5(launcher) {
   const profile = join(tmpdir(), `${RUN_ID}-b5-profile`);
   const context = await launcher.launchPersistentContext(profile, { headless });
@@ -466,8 +599,9 @@ async function run() {
     if (requestedCase === 'all' || requestedCase === 'B1') result.cases.B1 = await safeCase('B1', () => runB1(launcher));
     if (requestedCase === 'all' || requestedCase === 'B2') result.cases.B2 = await safeCase('B2', () => runB2(launcher));
     if (requestedCase === 'all' || requestedCase === 'B3') result.cases.B3 = await safeCase('B3', () => runB3(launcher));
+    if (requestedCase === 'all' || requestedCase === 'B4') result.cases.B4 = await safeCase('B4', () => runB4(launcher));
     if (requestedCase === 'all' || requestedCase === 'B5') result.cases.B5 = await safeCase('B5', () => runB5(launcher));
-    result.cases.B4 = emptyCase('BLOCKED', 'Eviction requires an externally controlled browser/OS storage-eviction event; clearing storage is not accepted as eviction evidence.');
+    if (!result.cases.B4) result.cases.B4 = emptyCase('BLOCKED', 'Eviction requires an externally controlled browser/OS storage-eviction event; clearing storage is not accepted as eviction evidence.');
     result.cases.B6 = Object.values(result.cases).every((item) => item.status === 'PASS')
       ? emptyCase('PASS', 'All requested browser cases completed in the same committed harness run.')
       : emptyCase('BLOCKED', 'One or more required browser/device cases remain blocked or unverified.');
