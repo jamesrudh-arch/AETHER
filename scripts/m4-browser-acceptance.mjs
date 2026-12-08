@@ -69,6 +69,19 @@ function emptyCase(status, reason, extra = {}) {
   return { status, reason, ...extra };
 }
 
+async function safeCase(caseId, operation) {
+  try {
+    return await operation();
+  } catch (error) {
+    return {
+      status: 'FAIL',
+      caseId,
+      error: String(error?.stack || error?.message || error),
+      reason: 'The real browser launched but the acceptance case terminated unexpectedly; inspect the raw runner output before disposition.'
+    };
+  }
+}
+
 function recordSummary(raw, sentinel = PAYLOAD_SENTINEL) {
   const serialized = JSON.stringify(raw);
   return {
@@ -400,10 +413,10 @@ async function run() {
   } else {
     const launcher = { chromium, firefox, webkit }[requestedBrowser];
     if (!launcher) throw new Error(`unsupported M4_BROWSER value: ${requestedBrowser}`);
-    if (requestedCase === 'all' || requestedCase === 'B1') result.cases.B1 = await runB1(launcher);
-    if (requestedCase === 'all' || requestedCase === 'B2') result.cases.B2 = await runB2(launcher);
-    if (requestedCase === 'all' || requestedCase === 'B3') result.cases.B3 = await runB3(launcher);
-    if (requestedCase === 'all' || requestedCase === 'B5') result.cases.B5 = await runB5(launcher);
+    if (requestedCase === 'all' || requestedCase === 'B1') result.cases.B1 = await safeCase('B1', () => runB1(launcher));
+    if (requestedCase === 'all' || requestedCase === 'B2') result.cases.B2 = await safeCase('B2', () => runB2(launcher));
+    if (requestedCase === 'all' || requestedCase === 'B3') result.cases.B3 = await safeCase('B3', () => runB3(launcher));
+    if (requestedCase === 'all' || requestedCase === 'B5') result.cases.B5 = await safeCase('B5', () => runB5(launcher));
     result.cases.B4 = emptyCase('BLOCKED', 'Eviction requires an externally controlled browser/OS storage-eviction event; clearing storage is not accepted as eviction evidence.');
     result.cases.B6 = Object.values(result.cases).every((item) => item.status === 'PASS')
       ? emptyCase('PASS', 'All requested browser cases completed in the same committed harness run.')

@@ -17,7 +17,7 @@ on:
       - '.github/workflows/m4-browser-acceptance.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   browser-acceptance:
@@ -72,6 +72,7 @@ jobs:
         shell: bash
         run: |
           set +e
+          browser_path="$(node --input-type=module -e "import { chromium } from 'playwright'; process.stdout.write(chromium.executablePath())")"
           {
             echo "runner_os=$RUNNER_OS"
             echo "runner_arch=$RUNNER_ARCH"
@@ -79,12 +80,35 @@ jobs:
             echo "node=$(node --version)"
             echo "npm=$(npm --version)"
             echo "playwright=$(node -p \"require('./node_modules/playwright/package.json').version\")"
-            echo "chromium=$(node -e \"import('playwright').then(({chromium}) => { const cp=require('node:child_process'); cp.spawnSync(chromium.executablePath(), ['--version'], {stdio:'inherit'}); })\")"
+            echo "browser_path=$browser_path"
+            "$browser_path" --version
             echo "commit=$(git rev-parse HEAD)"
             echo "origin=$M4_BASE_URL"
             date -u +%FT%TZ
-          } > artifacts/runner-metadata.txt
+          } > artifacts/runner-metadata.txt 2>&1
           cat artifacts/runner-metadata.txt
+
+      - name: Persist raw acceptance evidence on the acceptance branch
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence_dir="docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/${GITHUB_RUN_ID}"
+          mkdir -p "$evidence_dir"
+          if [ -f artifacts/m4-browser-acceptance.json ]; then
+            cp artifacts/m4-browser-acceptance.json "$evidence_dir/evidence.json"
+          else
+            node --input-type=module -e "import { writeFileSync } from 'node:fs'; writeFileSync('$evidence_dir/evidence.json', JSON.stringify({ schemaVersion: 1, runId: process.env.M4_RUN_ID, commit: process.env.GITHUB_SHA, status: 'runner-failed-before-evidence', limitation: 'The acceptance harness did not produce its JSON artifact; inspect workflow logs and runner metadata.', cases: {} }, null, 2) + '\\n')"
+          fi
+          cp artifacts/m4-browser-acceptance.stdout.json "$evidence_dir/stdout.json" 2>/dev/null || true
+          cp artifacts/runner-metadata.txt "$evidence_dir/runner-metadata.txt" 2>/dev/null || true
+          cp artifacts/aether-server.log "$evidence_dir/aether-server.log" 2>/dev/null || true
+          sha256sum "$evidence_dir"/* > "$evidence_dir/SHA256SUMS" 2>/dev/null || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$evidence_dir"
+          git commit -m "Record M4 browser evidence $GITHUB_RUN_ID"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload raw browser acceptance evidence
         if: always()
