@@ -2,7 +2,8 @@
 
 - **Package status:** PREPARED — review not performed
 - **Exact implementation/review target:** `4b76671a639035fce663cadd86ca8b10a68f741b`
-- **Tested runtime and browser-harness commit:** `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`
+- **Latest tested runtime and browser-harness commit:** `1ffe19a75a569d437ceed8423f8d7debe5bfb329`
+- **Earlier historical browser-harness commit:** `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`
 - **Branch:** `arena/525782f8-aether`
 - **Pull request:** #1, open and unmerged
 - **Scope:** C1-C4 only; no transport, enrollment, authorization, M5/M6, hardware-backed or production-E2EE claim
@@ -13,7 +14,7 @@ This package identifies the exact implementation and evidence a genuinely indepe
 
 ## Evidence identity and historical browser-evidence binding
 
-Run `47968405390` remains evidence for the tested runtime/harness commit `8a1eed3...`, not an unqualified test of this review target. The exact `8a1eed3...` to `4b76671...` range contains 32 changed paths, `2,638` insertions and `96` deletions, limited to `.aether` state, documentation/evidence artifacts and `scripts/aether-continuity.mjs`; it contains no changes under `src/`, `.github/` or `scripts/m4-browser-acceptance.mjs`. The runtime and harness file hashes used for B1/B3/B5 therefore remain reusable only with the original run ID and tested commit. This fact does not close B2, B4, B6 or C1-C4 and does not transfer the browser result to a different implementation commit.
+Run `47968405390` remains evidence for the tested runtime/harness commit `8a1eed3...`, not an unqualified test of this review target. The exact `8a1eed3...` to `4b76671...` range contains 32 changed paths, `2,638` insertions and `96` deletions, limited to `.aether` state, documentation/evidence artifacts and `scripts/aether-continuity.mjs`; it contains no changes under `src/`, `.github/` or `scripts/m4-browser-acceptance.mjs`. The runtime and harness file hashes used for the historical B1/B3/B5 results therefore remain reusable only with the original run ID and tested commit. The later genuine run `47996905042` is separately bound to tested commit `1ffe19a...` and records B1/B2/B3/B5 PASS with B4/B6 BLOCKED. These browser results do not close B4, B6 or C1-C4 and no result transfers across implementation commits.
 
 The independent reviewer must review the exact target commit above and verify the file hashes below from that commit. The reviewer may inspect later closure records for context, but must not silently treat later documentation or an unsigned internal audit as independent approval. See [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md) for the appointment escalation.
 
@@ -49,7 +50,7 @@ The reviewer should obtain the commit and verify each SHA-256 value before revie
 | `docs/AUTHENTICATED_SYNC_THREAT_MODEL.md` | Threat model and exclusions | `e881846c7b3f9141de53c2704eb14d19610763e56a7898d8614fd961e027040b` |
 | `docs/M4_TRACEABILITY.md` | Current status matrix and owner decisions | `47a4599e5ddcc88bc98a754f7f015b91c00e9652f53f1cf83b4b62c607f7a5f4` |
 
-The reviewer should also inspect the exact commit diff from the M1/M2/M3 implementation through M4 and the owner-approved closure commits, without treating the historical audit or the later closure documentation as independent approval of the current closure. The review target is the exact commit `4b76671a639035fce663cadd86ca8b10a68f741b`; the browser evidence remains separately bound to `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`.
+The reviewer should also inspect the exact commit diff from the M1/M2/M3 implementation through M4 and the owner-approved closure commits, without treating the historical audit or the later closure documentation as independent approval of the current closure. The review target is the exact commit `4b76671a639035fce663cadd86ca8b10a68f741b`; historical browser evidence remains bound to `8a1eed3a...`, while the latest browser evidence is separately bound to `1ffe19a...`.
 
 ## C1 — M2-derived key handling and lifecycle binding
 

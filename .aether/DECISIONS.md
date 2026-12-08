@@ -71,4 +71,13 @@ This file is an append-only decision record for the machine-readable continuity 
 - **Owner status:** Escalation prepared; Project owner, browser/OS acceptance environment owner, physical-device acceptance owner and independent reviewer identities remain not provided.
 - **Evidence:** `docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`, `docs/M4_B4_EVICTION_ANALYSIS.md`, `docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`, `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md`
 
+## DEC-0009 — B2 persistent-profile-only policy resolved
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 B2 private/incognito durability behavior
+- **Decision:** Under the existing owner-authorized M4 closure mandate, durable outbox use is supported only in a declared `persistent-profile`. `ephemeral-only` private/incognito and `unknown` durability modes fail closed before key/record persistence with `OUTBOX_DURABILITY_UNAVAILABLE`; no plaintext or ordinary-storage fallback is allowed, and non-durability is surfaced honestly.
+- **Owner status:** Authorized policy resolved and implemented; no individual name was supplied in the directive, so no identity is invented.
+- **Verification:** Focused outbox test passed; genuine Chromium run `47996905042` recorded B2 PASS at tested runtime/harness commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329`.
+- **Evidence:** `src/core/encrypted-outbox.js`, `tests/encrypted-outbox.test.mjs`, `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/m4-B2.json`
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

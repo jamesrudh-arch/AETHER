@@ -2,9 +2,9 @@
 
 - **Register date:** 5 December 2026 UTC
 - **Branch:** `arena/525782f8-aether`
-- **Current verified starting HEAD:** `4b76671a639035fce663cadd86ca8b10a68f741b`
-- **Latest genuine browser run:** `47968405390`
-- **Tested implementation and browser-harness commit:** `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`
+- **Current verified starting HEAD:** `7749de7afe786a12bfa63329972159e57fea2457`
+- **Latest genuine browser run:** `47996905042`
+- **Tested implementation and browser-harness commit:** `1ffe19a75a569d437ceed8423f8d7debe5bfb329`
 - **Current M4 decision:** **NOT ACCEPTED**
 - **PR:** #1, open and unmerged
 
@@ -14,7 +14,9 @@ This is an executable escalation register, not acceptance evidence. It records t
 
 Run `47968405390` is permanently bound to harness/tested-implementation commit `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`. The exact range from that commit through starting HEAD `4b76671a639035fce663cadd86ca8b10a68f741b` contains 32 paths, `2,638` insertions and `96` deletions, limited to `.aether` state, documentation/evidence records and `scripts/aether-continuity.mjs`. It contains no changes under `src/`, `.github/`, or `scripts/m4-browser-acceptance.mjs`.
 
-Therefore B1, B3 and B5 may continue to be cited as historical evidence for the unchanged runtime/harness, but every citation must retain the tested commit `8a1eed3...` and the run ID. The evidence is not silently relabeled as a test of `4b76671...` or of any later commit. The range fact permits limited historical reuse; it does not expand browser, device, eviction or reviewer coverage.
+Therefore the earlier B1, B3 and B5 evidence remains citable as historical evidence for the unchanged runtime/harness only with tested commit `8a1eed3...` and its original run ID. The evidence is not silently relabeled as a test of `4b76671...` or of any later commit. The range fact permits limited historical reuse; it does not expand browser, device, eviction or reviewer coverage.
+
+The latest genuine run `47996905042` is separately bound to tested implementation/harness commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329` and evidence commit `7749de7afe786a12bfa63329972159e57fea2457`. It produced B1/B2/B3/B5 PASS and B4/B6 BLOCKED. The raw evidence remains bound to that run and commit; later closure-document commits must not be substituted for the tested commit.
 
 ## Requirement-level action matrix
 
@@ -22,11 +24,11 @@ Therefore B1, B3 and B5 may continue to be cited as historical evidence for the 
 
 | ID | Status | Named owner | Exact missing evidence or decision | Next executable action | Dependency / gate |
 |---|---|---|---|---|---|
-| B1 | PASS, bounded | Browser acceptance custodian — identity not recorded | None for the recorded Chromium persistent-profile boundary. Other browser/device classes remain untested. | Preserve `47968405390` raw files and checksums; do not rerun an unchanged case. | Existing checksummed evidence; historical reuse remains bound to `8a1eed3...`. |
-| B2 | UNVERIFIED | Project owner — person not provided | A written owner decision must classify the observed private-context write followed by context-close loss as either (a) **private/incognito is ephemeral-only and unsupported for durable M4 outbox use**, with no ordinary/plaintext fallback and honest non-durability, or (b) another explicitly approved policy. Persistent profiles are the recommended durable M4 acceptance mode. | Complete the B2 decision form below, reference the exact `m4-B2.json` artifact, and only then update the status. Do not rerun merely to avoid making the policy decision. | Owner approval; the existing observation alone cannot decide product policy. |
-| B3 | PASS, bounded | Browser acceptance custodian — identity not recorded | None for the recorded Chromium profile and native quota-pressure boundary. It does not generalize to iOS or other browsers. | Preserve the `QuotaExceededError` and fail-closed transaction evidence; run only if the approved browser/profile boundary changes. | Existing checksummed evidence from `47968405390`. |
+| B1 | PASS, bounded | Browser acceptance custodian — identity not recorded | None for the recorded Chromium persistent-profile boundary. Other browser/device classes remain untested. | Preserve latest run `47996905042` raw files and checksums; retain `47968405390` as historical evidence and do not rerun an unchanged case. | Existing checksummed evidence; latest result remains bound to `1ffe19a...`, historical reuse remains bound to `8a1eed3...`. |
+| B2 | PASS | Owner-approved M4 closure mandate; policy adopted in this change | The policy is now explicit: durable M4 outbox use is supported only in persistent profiles; private/incognito is ephemeral-only/unsupported for durable use, fails before key/record persistence, never falls back to plaintext or ordinary persistence and surfaces `OUTBOX_DURABILITY_UNAVAILABLE`. | Preserve the focused implementation test and genuine Chromium run `47996905042` (`m4-B2.json`); do not rerun without a material policy/runtime change. | Existing owner authorization supplied in the current closure mandate; evidence remains bound to tested commit `1ffe19a...`. |
+| B3 | PASS, bounded | Browser acceptance custodian — identity not recorded | None for the recorded Chromium profile and native quota-pressure boundary. It does not generalize to iOS or other browsers. | Preserve the latest `QuotaExceededError` and fail-closed transaction evidence from `47996905042`; run only if the approved browser/profile boundary changes. | Existing checksummed evidence; latest result is bound to `1ffe19a...`, historical run `47968405390` remains preserved. |
 | B4 | BLOCKED | Browser/OS acceptance environment owner — person not provided | An actual browser quota-manager/OS storage-eviction event that removes the origin record, with supported browser diagnostics tying the event to eviction. The prior `fallocate` pressure attempt is not that event. | Obtain authorization and use the materially different procedure in [`M4_B4_EVICTION_ANALYSIS.md`](M4_B4_EVICTION_ANALYSIS.md) on a disk-backed Linux Chromium environment; capture diagnostics, CDP usage/quota, filesystem state and post-reload record absence. Do not call storage-clearing APIs. | Dedicated browser/OS environment, owner authorization and a supported diagnostic path. |
-| B5 | PASS, bounded | Browser acceptance custodian — identity not recorded | None for the deterministic post-persist interruption boundary. It is not an OS-kill, hardware-crash or iOS result. | Preserve the exact harness and raw artifact; do not repeat without a material harness/environment change. | Existing checksummed evidence from `47968405390`. |
+| B5 | PASS, bounded | Browser acceptance custodian — identity not recorded | None for the deterministic post-persist interruption boundary. It is not an OS-kill, hardware-crash or iOS result. | Preserve the exact harness and raw artifact from `47996905042`; do not repeat without a material harness/environment change. | Existing checksummed evidence; latest result is bound to `1ffe19a...`, historical run `47968405390` remains preserved. |
 | B6 | BLOCKED | Physical-device acceptance owner/operator — person not provided | A complete authorized physical iPhone/Safari/PWA manifest and raw captures for the named device(s), with hashes, pass/fail results and the unchanged-baseline record. | Assign the device operator and execute [`M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`](M4_B6_PHYSICAL_DEVICE_PROCEDURE.md) on the named device(s). Desktop emulation is not a substitute. | Authorized physical device, stable approved origin, Safari/PWA access and capture permission. |
 | C1 | UNVERIFIED | Project owner to appoint a qualified independent reviewer — reviewer not assigned | Signed C1 findings from a reviewer independent of the implementation author and acceptance evidence, with conflict disclosure and exact source-hash verification. | Appoint the reviewer using the request in [`M4_INDEPENDENT_REVIEW_PACKAGE.md`](M4_INDEPENDENT_REVIEW_PACKAGE.md); obtain the signed C1 section and track findings/remediation. | Named qualified external reviewer and conflict disclosure. |
 | C2 | UNVERIFIED | Project owner to appoint a qualified independent reviewer — reviewer not assigned | Signed C2 analysis, including independent HKDF context-separation vectors/reference calculations and rotation disposition. | Same appointment; reviewer verifies the exact commit/hash set before producing C2 findings. | Named reviewer, exact source hashes and independent vectors. |
@@ -44,26 +46,24 @@ The existing genuine observation is preserved at `docs/M4_BROWSER_ACCEPTANCE_REM
 - after closing the non-persistent context: `OUTBOX_RECORD_NOT_FOUND`;
 - harness disposition: `UNVERIFIED`.
 
-The owner must record exactly one policy, or explicitly reject both and state the replacement policy:
+The existing owner-authorized M4 closure mandate resolves the policy as follows:
 
 ```text
-B2 owner decision
+B2 owner decision — RECORDED
 
-Owner name and role: NOT RECORDED
-Decision date: NOT RECORDED
-Policy selected:
-  [ ] Durable M4 outbox is supported only in persistent profiles. Private/incognito
-      may be used only as explicitly ephemeral mode; it must never fall back to
-      plaintext or ordinary persistence and must surface non-durability honestly.
-  [ ] Private/incognito is unsupported for M4 outbox use and must fail honestly
-      before presenting durable-success semantics.
-  [ ] Other policy: _________________________________________________
-Rationale and user-visible behavior:
-Evidence reviewed: m4-B2.json from run 47968405390
-Owner approval/signature: NOT RECORDED
+Authority: existing owner-authorized M4 closure mandate in the current execution directive
+Decision date: 5 December 2026 UTC
+Policy selected: durable M4 outbox is supported only in persistent profiles.
+Private/incognito policy: ephemeral-only and unsupported for durable M4 outbox use.
+Required behavior: reject before key/record persistence; never use plaintext or ordinary
+storage fallback; surface OUTBOX_DURABILITY_UNAVAILABLE and non-durability honestly.
+Evidence reviewed: focused outbox policy test and m4-B2.json from run 47996905042
+Implementation: explicit durabilityMode persistent-profile / ephemeral-only / unknown;
+non-persistent and unknown modes fail closed.
+Owner identity: not supplied in the directive; the mandate itself is the authority.
 ```
 
-A checked option without the owner's name, date and approval is not acceptance evidence. The repository must not change B2 to PASS until the completed decision is attached or recorded in the authoritative owner system.
+This is no longer an open owner-decision blocker. B2 is PASS only within the genuine Chromium observation and the explicit implementation boundary above; it does not generalize to browsers or devices not tested.
 
 ## B4 environment authorization request
 
@@ -113,4 +113,4 @@ Internal tests, this agent's review-package preparation, owner approval and an u
 
 ## Closure rule
 
-M4 remains **NOT ACCEPTED** until B2 has an owner decision, B4 has attributable eviction evidence or an explicitly documented owner disposition accepted by the M4 gate, B6 has authorized physical-device evidence, and C1-C4 have one independently signed report with no unresolved critical/high findings. B1/B3/B5 remain preserved PASS results only within their recorded Chromium boundary. PR #1 remains open and unmerged; no deployment, production transport, real-money activity or M5/M6 work is authorized.
+M4 remains **NOT ACCEPTED** until B4 has attributable eviction evidence or an explicitly documented owner disposition accepted by the M4 gate, B6 has authorized physical-device evidence, and C1-C4 have one independently signed report with no unresolved critical/high findings. B1/B2/B3/B5 remain bounded PASS results for the tested Chromium/policy boundary; B2 is not generalized to untested browsers or devices. PR #1 remains open and unmerged; no deployment, production transport, real-money activity or M5/M6 work is authorized.

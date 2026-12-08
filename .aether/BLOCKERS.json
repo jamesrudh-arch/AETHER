@@ -26,20 +26,21 @@
     },
     {
       "id": "B2-PRIVATE-MODE-POLICY",
-      "status": "UNVERIFIED",
+      "status": "PASS",
       "requirement_ids": [
         "B2"
       ],
-      "category": "WAITING_ON_OWNER_DECISION",
-      "observed": "Real Chromium recorded OUTBOX_RECORD_READY in a non-persistent private context, empty local/session storage keys and no ordinary persistence fallback; after context close the new context returned OUTBOX_RECORD_NOT_FOUND. The owner has not classified this behavior as accepted ephemeral-only use or unsupported durable use.",
-      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/m4-B2.json",
-      "impact": "B2 cannot become PASS without an owner decision and an honest private-mode product policy.",
+      "category": "RESOLVED_BY_OWNER_POLICY_AND_IMPLEMENTATION",
+      "observed": "The owner-authorized policy is persistent profiles only for durable M4 outbox use; private/incognito is ephemeral-only and unsupported for durable use. The updated genuine Chromium run rejected the operation before key/record persistence with OUTBOX_DURABILITY_UNAVAILABLE, empty local/session storage keys and no ordinary persistence fallback.",
+      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/m4-B2.json",
+      "impact": "B2 is closed only for the explicit policy and tested Chromium boundary; other browsers/devices remain unverified.",
       "alternatives_attempted": [
         "genuine Chromium private-context observation",
-        "explicit no-fallback diagnostics"
+        "explicit no-fallback diagnostics",
+        "focused persistent-profile-only implementation test"
       ],
-      "next_action": "Complete the B2 decision form in docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md: persistent profiles only for durable M4 acceptance is recommended; private profiles must be explicitly ephemeral-only or rejected, never fall back to plaintext/ordinary persistence, and must surface non-durability honestly.",
-      "owner": "Project owner (named person not provided)"
+      "next_action": "Preserve the policy implementation and run evidence; do not rerun without a material browser/runtime/policy change.",
+      "owner": "Existing owner-authorized M4 closure mandate"
     },
     {
       "id": "B3-NATIVE-QUOTA",

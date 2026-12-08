@@ -50,3 +50,10 @@ Append-only chronological summary. Raw commands and detailed evidence remain in 
 - **Disposition:** No new acceptance result was produced. B1/B3/B5 remain bounded PASS; B2 remains UNVERIFIED; B4/B6 remain BLOCKED; C1-C4 remain UNVERIFIED; M4 remains NOT ACCEPTED.
 - **Required owners:** Project owner for B2 and reviewer appointment; browser/OS acceptance environment owner for B4; physical-device acceptance owner for B6; named independent reviewer for C1-C4. No individual owner, authorization, device, eviction event or signed report was invented.
 - **Scope guard:** No runtime, browser harness, transport, enrollment, deployment, real-money activity or M5/M6 work was added.
+
+## 2026-12-05 — B2 policy implementation and genuine browser verification
+
+- **Action:** Implemented the owner-authorized persistent-profile-only policy in `src/core/encrypted-outbox.js`. The caller must declare `persistent-profile`; `ephemeral-only` and `unknown` modes fail closed before key/record persistence with `OUTBOX_DURABILITY_UNAVAILABLE`. Added focused no-fallback tests and updated the audit harness to exercise the real non-persistent Chromium context under the policy.
+- **Verification:** Focused outbox tests passed 12/12; full repository regression passed 175/175. GitHub Actions run `47996905042` at tested commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329` recorded B1/B2/B3/B5 PASS and B4/B6 BLOCKED; all persisted raw artifacts validate at evidence commit `7749de7afe786a12bfa63329972159e57fea2457`.
+- **Disposition:** B2 is now PASS within the explicit policy and genuine Chromium boundary. B4/B6 remain BLOCKED and C1-C4 remain UNVERIFIED; M4 remains NOT ACCEPTED.
+- **Scope guard:** No repeat of unchanged B1/B3/B5 was undertaken beyond the same remote run's technical regression coverage; no production transport, device emulation, reviewer substitution or M5/M6 work was added.

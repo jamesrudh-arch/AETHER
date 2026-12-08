@@ -6,19 +6,39 @@
   "repository": {
     "remote_identity": "https://github.com/jamesrudh-arch/AETHER.git",
     "branch": "arena/525782f8-aether",
-    "head_commit": "e49090dc5fd93927097150a17785545c352ea40f",
+    "head_commit": "7749de7afe786a12bfa63329972159e57fea2457",
     "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-    "working_tree": "CLEAN",
+    "working_tree": "DIRTY",
     "untracked_files": [],
     "submodules": [],
-    "status_entries": []
+    "status_entries": [
+      "M .aether/ARTIFACT_REGISTRY.json",
+      " M .aether/BLOCKERS.json",
+      " M .aether/DECISIONS.md",
+      " M .aether/EXECUTION_LOG.md",
+      " M .aether/HANDOFF.md",
+      " M .aether/PROJECT_STATE.json",
+      " M .aether/VERIFICATION.json",
+      " M docs/AETHER_EXECUTION_STATE.json",
+      " M docs/AETHER_EXECUTION_STATUS.md",
+      " M docs/M4_ACCEPTANCE_CLOSURE_PLAN.md",
+      " M docs/M4_B4_EVICTION_ANALYSIS.md",
+      " M docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
+      " M docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md",
+      " M docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md",
+      " M docs/M4_FINAL_ACCEPTANCE_CLOSURE.md",
+      " M docs/M4_INDEPENDENT_AUDIT.md",
+      " M docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
+      " M docs/M4_TRACEABILITY.md",
+      " M scripts/aether-continuity.mjs"
+    ]
   },
   "execution": {
     "current_milestone": "Master Canon implementation continuation",
     "current_task_id": "CANON-CONTINUATION",
-    "next_action": "Use docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md to escalate B2 to the Project owner, B4 to the Browser/OS acceptance environment owner, B6 to the Physical-device acceptance owner and C1-C4 to the Project owner for independent reviewer appointment; preserve B1/B3/B5 only for the 8a1eed3 harness boundary and do not repeat unchanged browser cases or passed local tests.",
+    "next_action": "Preserve the owner-approved B2 policy and genuine Chromium B1/B2/B3/B5 evidence; execute B4 in the authorized disk-backed browser/OS environment, execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged browser cases or passed local tests.",
     "mode": "IMPLEMENTATION",
-    "last_session_summary": "Preserved genuine Chromium run 47968405390 and prepared explicit B2, B4, B6 and C1-C4 owner escalation procedures. B1/B3/B5 remain PASS only for the unchanged 8a1eed3 runtime/harness; B2 remains UNVERIFIED, B4/B6 remain BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED."
+    "last_session_summary": "Implemented the owner-approved persistent-profile-only B2 policy and genuine Chromium run 47996905042 recorded B1/B2/B3/B5 PASS; B4/B6 remain BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED."
   },
   "completion": {
     "mandatory_requirements_total": 408,
@@ -27,7 +47,6 @@
     "blocked": 7,
     "unverified": 318,
     "owner_decisions_pending": [
-      "B2 private-mode acceptance policy",
       "independent C1-C4 reviewer appointment"
     ],
     "release_authorized": false
@@ -35,8 +54,8 @@
   "integrity": {
     "requirements_register_sha256": "f8a2cba61b5f110f6c1ee12b1a868ecc11f5592349e73ac51ce2d071a6e42723",
     "source_requirements_sha256": "117e39a6edf600d3168fdea850a31e538828eada21418352e2d04ef630ec4fb0",
-    "verification_index_sha256": "799a29a72317cd59020029f3a48506c7785130784753c877a81491491e9b03df",
-    "blocker_register_sha256": "4d886672ee0a21daa24663bdb36bfb692bfbf65cd8b2e45531a756f70d24494c",
+    "verification_index_sha256": "3de1129461234c6888ccd2122876c1259312463624807e2791b10be8eb96cd52",
+    "blocker_register_sha256": "6540ee429d3b170686ab0d2ac4d60f39e069c693a53f78c97820058c3dd3e9d3",
     "last_consistency_check_utc": null
   },
   "evidence_level": "derived-project-memory; not acceptance evidence"

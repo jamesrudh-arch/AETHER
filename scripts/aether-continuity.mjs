@@ -257,6 +257,27 @@ function verificationRecords() {
       evidence_path: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
       evidence_sha256: '9bc070cde119ecefa4dd2bbadcef824259e8d2200850761e8ffecd7d292cac3d',
       reviewer: null
+    },
+    {
+      id: 'm4-browser-gha-47996905042',
+      requirement_ids: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'],
+      command: 'gh run 47996905042; GitHub Actions workflow m4-browser-acceptance.yml',
+      working_directory: '.',
+      commit: '1ffe19a75a569d437ceed8423f8d7debe5bfb329',
+      created_at: isoDateOnly(),
+      environment: {
+        runtime: 'GitHub Actions ubuntu-latest',
+        browser: 'Playwright Chromium 159.0.8154.6',
+        origin: 'http://127.0.0.1:4173',
+        evidence_level: 'genuine-browser-remote-evidence',
+        evidence_commit: '7749de7afe786a12bfa63329972159e57fea2457'
+      },
+      exit_status: 0,
+      result: 'UNVERIFIED',
+      summary: 'B1, B2, B3 and B5 PASS in genuine Chromium under the explicit persistent-profile-only outbox policy; B4 and B6 remain BLOCKED. Aggregate M4 acceptance remains open.',
+      evidence_path: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json',
+      evidence_sha256: '742db0957fad37498537a27c31734e987b7e5cf433bb6257ce6090242f52263f',
+      reviewer: null
     }
   ];
 }
@@ -277,15 +298,15 @@ function blockerRecords() {
     },
     {
       id: 'B2-PRIVATE-MODE-POLICY',
-      status: 'UNVERIFIED',
+      status: 'PASS',
       requirement_ids: ['B2'],
-      category: 'WAITING_ON_OWNER_DECISION',
-      observed: 'Real Chromium recorded OUTBOX_RECORD_READY in a non-persistent private context, empty local/session storage keys and no ordinary persistence fallback; after context close the new context returned OUTBOX_RECORD_NOT_FOUND. The owner has not classified this behavior as accepted ephemeral-only use or unsupported durable use.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/m4-B2.json',
-      impact: 'B2 cannot become PASS without an owner decision and an honest private-mode product policy.',
-      alternatives_attempted: ['genuine Chromium private-context observation', 'explicit no-fallback diagnostics'],
-      next_action: 'Complete the B2 decision form in docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md: persistent profiles only for durable M4 acceptance is recommended; private profiles must be explicitly ephemeral-only or rejected, never fall back to plaintext/ordinary persistence, and must surface non-durability honestly.',
-      owner: 'Project owner (named person not provided)'
+      category: 'RESOLVED_BY_OWNER_POLICY_AND_IMPLEMENTATION',
+      observed: 'The owner-authorized policy is persistent profiles only for durable M4 outbox use; private/incognito is ephemeral-only and unsupported for durable use. The updated genuine Chromium run rejected the operation before key/record persistence with OUTBOX_DURABILITY_UNAVAILABLE, empty local/session storage keys and no ordinary persistence fallback.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/m4-B2.json',
+      impact: 'B2 is closed only for the explicit policy and tested Chromium boundary; other browsers/devices remain unverified.',
+      alternatives_attempted: ['genuine Chromium private-context observation', 'explicit no-fallback diagnostics', 'focused persistent-profile-only implementation test'],
+      next_action: 'Preserve the policy implementation and run evidence; do not rerun without a material browser/runtime/policy change.',
+      owner: 'Existing owner-authorized M4 closure mandate'
     },
     {
       id: 'B3-NATIVE-QUOTA',
@@ -356,9 +377,9 @@ export async function buildProjection() {
     execution: {
       current_milestone: 'Master Canon implementation continuation',
       current_task_id: 'CANON-CONTINUATION',
-      next_action: 'Use docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md to escalate B2 to the Project owner, B4 to the Browser/OS acceptance environment owner, B6 to the Physical-device acceptance owner and C1-C4 to the Project owner for independent reviewer appointment; preserve B1/B3/B5 only for the 8a1eed3 harness boundary and do not repeat unchanged browser cases or passed local tests.',
+      next_action: 'Preserve the owner-approved B2 policy and genuine Chromium B1/B2/B3/B5 evidence; execute B4 in the authorized disk-backed browser/OS environment, execute B6 on the named physical devices and appoint the independent C1-C4 reviewer. Do not repeat unchanged browser cases or passed local tests.',
       mode: 'IMPLEMENTATION',
-      last_session_summary: 'Preserved genuine Chromium run 47968405390 and prepared explicit B2, B4, B6 and C1-C4 owner escalation procedures. B1/B3/B5 remain PASS only for the unchanged 8a1eed3 runtime/harness; B2 remains UNVERIFIED, B4/B6 remain BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
+      last_session_summary: 'Implemented the owner-approved persistent-profile-only B2 policy and genuine Chromium run 47996905042 recorded B1/B2/B3/B5 PASS; B4/B6 remain BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
     },
     completion: {
       mandatory_requirements_total: canonical.requirement_count,
@@ -366,7 +387,7 @@ export async function buildProjection() {
       fail: counts.FAIL,
       blocked: counts.BLOCKED,
       unverified: counts.UNVERIFIED,
-      owner_decisions_pending: ['B2 private-mode acceptance policy', 'independent C1-C4 reviewer appointment'],
+      owner_decisions_pending: ['independent C1-C4 reviewer appointment'],
       release_authorized: false
     },
     integrity: {

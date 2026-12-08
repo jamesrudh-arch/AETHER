@@ -3,14 +3,15 @@
 - **Status:** BLOCKED; analysis and escalation prepared, no new eviction result
 - **Date:** 5 December 2026 UTC
 - **Requirement:** B4 — browser/OS eviction is detected rather than treated as durable success
-- **Existing attempt:** GitHub Actions run `47968405390`, harness commit `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`
+- **Existing qualifying attempt:** none
+- **Latest negative harness attempts:** GitHub Actions runs `47968405390` (harness commit `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`) and `47996905042` (tested commit `1ffe19a75a569d437ceed8423f8d7debe5bfb329`); both used the non-qualifying controlled filesystem-pressure path and remain BLOCKED
 - **Accountable owner:** Browser/OS acceptance environment owner — named person and authorization not provided
 
 This document separates browser quota allocation, browser storage eviction and arbitrary filesystem pressure. It does not convert the existing negative attempt into a PASS.
 
 ## 1. What the existing run demonstrated
 
-The B4 case created a record in a separate persistent Chromium profile on a 256 MiB tmpfs, allocated `248,594,432` bytes with a `16,777,216`-byte reserve using `fallocate`, observed 94% filesystem use, removed only the pressure file and reopened the origin. The encrypted record remained `ready` with the same digest `juN3qtLMD7E5GvxJd4qu0IiLDLSJvkcqMaNGKABXWzA`; the post-pressure read returned `OUTBOX_RECORD_READ`.
+The B4 case in the earlier run created a record in a separate persistent Chromium profile on a 256 MiB tmpfs, allocated `248,594,432` bytes with a `16,777,216`-byte reserve using `fallocate`, observed 94% filesystem use, removed only the pressure file and reopened the origin. The encrypted record remained `ready` with the same digest `juN3qtLMD7E5GvxJd4qu0IiLDLSJvkcqMaNGKABXWzA`; the post-pressure read returned `OUTBOX_RECORD_READ`. Latest run `47996905042` repeated the same non-qualifying pressure shape on its isolated tmpfs profile; its record also remained present and its B4 artifact is BLOCKED. Neither run is disk-backed attributable eviction evidence.
 
 The run did not call a storage-clearing API and did not delete the profile. Its correct disposition is **BLOCKED**, not PASS and not FAIL: it supplied a controlled negative observation, but no browser/OS eviction occurred and no supported diagnostic attributed any data loss to the browser quota manager.
 
@@ -99,4 +100,4 @@ This environment is materially different from run `47968405390` because it exerc
 
 ## 6. Current disposition and escalation
 
-No new B4 test was authorized or executed in this workspace. The exact owner action is: provide the named disk-backed Chromium/Linux environment, confirm supported browser diagnostics, approve the reversible pressure procedure, and return the signed manifest plus raw hashed evidence. Until then B4 remains **BLOCKED** and M4 remains **NOT ACCEPTED**.
+No qualifying disk-backed B4 test was authorized or executed in this workspace. The latest remote harness artifact records the repeated tmpfs pressure attempt as **BLOCKED**; it is not promoted as eviction evidence. The exact owner action is: provide the named disk-backed Chromium/Linux environment, confirm supported browser diagnostics, approve the reversible pressure procedure, and return the signed manifest plus raw hashed evidence. Until then B4 remains **BLOCKED** and M4 remains **NOT ACCEPTED**.

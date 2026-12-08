@@ -104,24 +104,24 @@
     "exactResolution": "Provide the matching Playwright Chromium 1255 browser cache at /home/user/.cache/ms-playwright/chromium-1255 (and required companion artifacts), or authorize access to the exact Playwright download hosts in the approved environment."
   },
   "latestRemoteEvidence": {
-    "runId": "m4-browser-gha-47968405390",
-    "workflowRun": 47968405390,
-    "commit": "8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
-    "evidencePath": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json",
-    "evidenceSha256": "9bc070cde119ecefa4dd2bbadcef824259e8d2200850761e8ffecd7d292cac3d",
+    "runId": "m4-browser-gha-47996905042",
+    "workflowRun": 47996905042,
+    "commit": "1ffe19a75a569d437ceed8423f8d7debe5bfb329",
+    "evidencePath": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json",
+    "evidenceSha256": "742db0957fad37498537a27c31734e987b7e5cf433bb6257ce6090242f52263f",
     "runtime": "GitHub Actions ubuntu-latest with Playwright Chromium 159.0.8154.6",
     "origin": "http://127.0.0.1:4173",
     "cases": {
       "B1": "PASS",
-      "B2": "UNVERIFIED",
+      "B2": "PASS",
       "B3": "PASS",
       "B4": "BLOCKED",
       "B5": "PASS",
       "B6": "BLOCKED"
     },
-    "aggregateDisposition": "M4 NOT ACCEPTED; B2 remains unverified, B4/B6 remain blocked and C1-C4 remain unverified.",
+    "aggregateDisposition": "M4 NOT ACCEPTED; B1/B2/B3/B5 pass only within the recorded Chromium/policy boundary; B4/B6 remain blocked and C1-C4 remain unverified.",
     "limitations": [
-      "B2 requires an owner policy decision for private-profile success/ephemeral lifetime or rejection.",
+      "B2 now rejects ephemeral/private outbox use before key/record persistence under the owner-approved persistent-profile-only policy; no ordinary fallback is used.",
       "B4 attempted an externally allocated native filesystem-pressure trigger on a persistent Chromium profile but the encrypted record survived; no attributable browser/OS eviction event was observed and storage clearing is not substituted.",
       "B6 requires named physical iPhone/Safari evidence; desktop Chromium is insufficient."
     ]

@@ -17,7 +17,7 @@ This addendum is a repository closure record, not a new independent security rev
 
 The focused implementation now upgrades the existing `aether-encrypted-outbox-v1` database to version 2, validates and decrypts active v1 records using the M2-authorized generation, re-encrypts them with v2 AAD/frame bindings, preserves ciphertext-free tombstones, drops unknown fields, and commits migrated records plus a completion marker in one read/write transaction. A failed migration rejects before marking completion and leaves the legacy records available for retry. The deletion path treats a valid winning tombstone as a successful idempotent result for a racing loser. These properties are covered by the new migration/corruption fixtures and the two-adapter concurrent-delete fixture.
 
-The local closure result is not overall M4 acceptance: browser/device persistence, private-mode/native quota/eviction/process termination, cross-browser scheduling and independent cryptographic/platform review remain BLOCKED or UNVERIFIED. Hardware backing is not a PASS and is not claimed.
+The local closure result is not overall M4 acceptance: later genuine Chromium run `47996905042` closes B2 only for the owner-approved persistent-profile-only policy and tested private context; attributable eviction, physical-device persistence, process termination, cross-browser scheduling and independent cryptographic/platform review remain BLOCKED or UNVERIFIED. Hardware backing is not a PASS and is not claimed.
 
 ## Independence and audit delta
 
