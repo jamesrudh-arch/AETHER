@@ -5,6 +5,8 @@
 - **Base commit:** `900e1bb278b16aa384db806afad481ee2ab7fbb6`
 - **Current M4 decision:** NOT ACCEPTED; PR #1 remains open and unmerged.
 - **Current Canon work:** The persistent continuity projection, consent-gated remote vision path and authorized browser-evidence route are implemented. Genuine GitHub Actions run `47968405390` was inspected and persisted with checksums plus runner metadata: B1, B3 and B5 PASS within the recorded Chromium boundary; B2 UNVERIFIED; B4 remained BLOCKED after a separate native filesystem-pressure attempt did not evict the record; B6 BLOCKED.
+- **Current closure-control HEAD:** `4b76671a639035fce663cadd86ca8b10a68f741b`; B1/B3/B5 evidence remains bound to tested runtime/harness commit `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`. The exact range contains no runtime or browser-harness changes.
+- **External action package:** [`docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](../docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md), [`docs/M4_B4_EVICTION_ANALYSIS.md`](../docs/M4_B4_EVICTION_ANALYSIS.md) and [`docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`](../docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md) contain the pending owner actions; no external result was produced.
 - **Runtime implementation boundary:** Local M4 encrypted outbox is preserved and locally verified. No production transport, enrollment, authorization, M5/M6 synchronization, hardware-backed claim or production E2EE claim is authorized or asserted.
 
 ## Verified state to preserve

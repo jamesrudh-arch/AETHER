@@ -6,6 +6,9 @@ Implementation: [`../src/core/encrypted-outbox.js`](../src/core/encrypted-outbox
 Fixtures: [`../tests/encrypted-outbox.test.mjs`](../tests/encrypted-outbox.test.mjs)
 Browser evidence: [`M4_BROWSER_ACCEPTANCE_EVIDENCE.md`](M4_BROWSER_ACCEPTANCE_EVIDENCE.md)
 Independent review package: [`M4_INDEPENDENT_REVIEW_PACKAGE.md`](M4_INDEPENDENT_REVIEW_PACKAGE.md)
+External action register: [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md)
+B4 analysis: [`M4_B4_EVICTION_ANALYSIS.md`](M4_B4_EVICTION_ANALYSIS.md)
+B6 physical-device procedure: [`M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`](M4_B6_PHYSICAL_DEVICE_PROCEDURE.md)
 Final closure report: [`M4_FINAL_ACCEPTANCE_CLOSURE.md`](M4_FINAL_ACCEPTANCE_CLOSURE.md)
 Related ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
 
@@ -17,6 +20,12 @@ Related ledger: [`AETHER_EXECUTION_STATE.json`](AETHER_EXECUTION_STATE.json)
 - **UNVERIFIED** — the behavior may exist in the design or code boundary, but this repository run does not establish it.
 
 A local Node/fake-IndexedDB PASS never promotes a BLOCKED or UNVERIFIED external row to production acceptance.
+
+## Evidence identity and action ownership
+
+The latest genuine browser run is permanently bound to tested runtime/harness commit `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`. The range through closure-control HEAD `4b76671a639035fce663cadd86ca8b10a68f741b` contains 32 changed paths, `2,638` insertions and `96` deletions limited to `.aether`, documentation/evidence and `scripts/aether-continuity.mjs`; no `src/`, `.github/` or `scripts/m4-browser-acceptance.mjs` path changed. B1/B3/B5 are preserved only within run `47968405390` and that tested commit; this limited historical reuse is not a silent transfer to another implementation.
+
+Requirement-level status, named owner roles, exact missing evidence, next executable action and dependency are maintained in [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md). B4's mechanism distinction and authorized test gate are in [`M4_B4_EVICTION_ANALYSIS.md`](M4_B4_EVICTION_ANALYSIS.md); the complete physical-device handoff is in [`M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`](M4_B6_PHYSICAL_DEVICE_PROCEDURE.md).
 
 ## Approved owner decisions
 
@@ -58,7 +67,7 @@ These decisions do not close the separate browser/device or independent-review e
 ## Current external/review evidence
 
 - **Browser cases:** **B1/B3/B5 PASS; B2 UNVERIFIED; B4/B6 BLOCKED.** Genuine run `47968405390` used Playwright Chromium `159.0.8154.6` on GitHub Actions and persisted checksummed evidence. B2 needs the owner policy decision, B3 is verified only for the recorded constrained Chromium profile, B4 lacks an attributable eviction event after the attempted native filesystem-pressure trigger and B6 lacks named physical iPhone/Safari evidence. The local preflight/installability blocker remains historical for this sandbox. See `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json` and `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`.
-- **C1-C4:** **UNVERIFIED**. The exact-commit review package, source hashes, questions and signed-report format are prepared. No independent reviewer, signature or finding disposition exists. See `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md`.
+- **C1-C4:** **UNVERIFIED**. The exact-commit review package, source hashes, questions and signed-report format are prepared for review target `4b76671a...`; no independent reviewer, signature or finding disposition exists. See `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md` and the owner appointment request in `docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`.
 - **Hardware:** **NOT ASSERTED**. The owner decision remains that hardware-backed protection is not an M4 requirement; no hardware-backed claim is made.
 
 ## Blockers and disposition

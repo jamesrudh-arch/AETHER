@@ -63,4 +63,12 @@ This file is an append-only decision record for the machine-readable continuity 
 - **Owner status:** Evidence disposition recorded; no storage API clearing was used and no eviction PASS was inferred.
 - **Evidence:** `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json`, `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/SHA256SUMS`, `docs/M4_FINAL_ACCEPTANCE_CLOSURE.md`
 
+## DEC-0008 — External acceptance escalation and evidence identity
+
+- **Date:** 5 December 2026 UTC
+- **Scope:** M4 B1-B6 and C1-C4 closure controls
+- **Decision:** Preserve run `47968405390` as evidence of the unchanged runtime/browser harness at commit `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0` only. The exact range through `4b76671a639035fce663cadd86ca8b10a68f741b` contains no `src/`, `.github/` or `scripts/m4-browser-acceptance.mjs` changes, but this fact does not close B2, B4, B6 or C1-C4. Use the external action register, B4 analysis and B6 procedure for owner escalation; do not invent the B2 decision, eviction event, physical-device result or independent reviewer.
+- **Owner status:** Escalation prepared; Project owner, browser/OS acceptance environment owner, physical-device acceptance owner and independent reviewer identities remain not provided.
+- **Evidence:** `docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`, `docs/M4_B4_EVICTION_ANALYSIS.md`, `docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`, `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md`
+
 No decision in this file authorizes spending, paid infrastructure, credential disclosure, destructive external actions, production deployment, transport, enrollment, authorization, M5/M6 work or a production E2EE claim.

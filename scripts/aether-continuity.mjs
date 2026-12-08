@@ -224,16 +224,16 @@ function verificationRecords() {
       reviewer: null
     },
     {
-      id: 'm4-independent-review-package-303a9f4',
+      id: 'm4-independent-review-package-4b76671',
       requirement_ids: ['C1', 'C2', 'C3', 'C4'],
       command: null,
       working_directory: '.',
-      commit: '303a9f4f42e36038da7699c555a5e96bcdd0ec0c',
+      commit: '4b76671a639035fce663cadd86ca8b10a68f741b',
       created_at: isoDateOnly(),
-      environment: { evidence_level: 'package-prepared; independent execution absent' },
+      environment: { evidence_level: 'package-prepared; independent execution absent', review_target: '4b76671a639035fce663cadd86ca8b10a68f741b', reviewer: 'not assigned' },
       exit_status: null,
       result: 'UNVERIFIED',
-      summary: 'Exact-commit review package and hash list prepared; no independent reviewer or signed report exists.',
+      summary: 'Exact review-target source/test hash set, independence requirements and signed-report format prepared; no named independent reviewer, conflict disclosure or signed report exists.',
       evidence_path: 'docs/M4_INDEPENDENT_REVIEW_PACKAGE.md',
       evidence_sha256: null,
       reviewer: null
@@ -280,12 +280,12 @@ function blockerRecords() {
       status: 'UNVERIFIED',
       requirement_ids: ['B2'],
       category: 'WAITING_ON_OWNER_DECISION',
-      observed: 'Real Chromium observed private-profile behavior, but the owner has not classified ephemeral success/lifetime as accepted or rejected policy.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
-      impact: 'B2 cannot become PASS without the explicit private-mode policy decision.',
-      alternatives_attempted: ['genuine Chromium private-context observation'],
-      next_action: 'Record the owner policy decision against the exact B2 observation; do not infer acceptance.',
-      owner: 'Project owner'
+      observed: 'Real Chromium recorded OUTBOX_RECORD_READY in a non-persistent private context, empty local/session storage keys and no ordinary persistence fallback; after context close the new context returned OUTBOX_RECORD_NOT_FOUND. The owner has not classified this behavior as accepted ephemeral-only use or unsupported durable use.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/m4-B2.json',
+      impact: 'B2 cannot become PASS without an owner decision and an honest private-mode product policy.',
+      alternatives_attempted: ['genuine Chromium private-context observation', 'explicit no-fallback diagnostics'],
+      next_action: 'Complete the B2 decision form in docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md: persistent profiles only for durable M4 acceptance is recommended; private profiles must be explicitly ephemeral-only or rejected, never fall back to plaintext/ordinary persistence, and must surface non-durability honestly.',
+      owner: 'Project owner (named person not provided)'
     },
     {
       id: 'B3-NATIVE-QUOTA',
@@ -304,36 +304,36 @@ function blockerRecords() {
       status: 'BLOCKED',
       requirement_ids: ['B4'],
       category: 'WAITING_ON_ENVIRONMENT',
-      observed: 'Run 47968405390 allocated native filesystem pressure on a separate 256 MiB tmpfs persistent Chromium profile and captured pre/under/post filesystem and storage evidence, but the encrypted record survived; no attributable browser/OS eviction event was supplied and scripted storage clearing is not accepted.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
-      impact: 'B4 cannot be accepted.',
-      alternatives_attempted: ['genuine Chromium run recorded the limitation without substituting storage clearing', 'externally allocated native filesystem-pressure trigger on a separate persistent profile'],
-      next_action: 'Provide an attributable browser/OS eviction trigger that actually removes the origin data and capture pre/post storage evidence.',
-      owner: 'Environment owner'
+      observed: 'Run 47968405390 allocated native filesystem pressure on a separate 256 MiB tmpfs persistent Chromium profile and captured pre/under/post filesystem and storage evidence, but the encrypted record survived; no attributable browser quota-manager/OS eviction event was supplied and scripted storage clearing is not accepted.',
+      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/m4-B4.json',
+      impact: 'B4 cannot be accepted from arbitrary filesystem pressure or a record-missing observation without attribution.',
+      alternatives_attempted: ['genuine Chromium run recorded the limitation without substituting storage clearing', 'externally allocated native filesystem-pressure trigger on a separate persistent profile', 'CDP/web storage observability and browser-diagnostic procedure prepared'],
+      next_action: 'Browser/OS acceptance environment owner must authorize the materially different disk-backed Linux Chromium procedure in docs/M4_B4_EVICTION_ANALYSIS.md, capture Storage.getUsageAndQuota plus browser diagnostics, and execute it once; no old tmpfs retry or storage clear.',
+      owner: 'Browser/OS acceptance environment owner (named person not provided)'
     },
     {
       id: 'ENV-PHYSICAL-IOS',
       status: 'BLOCKED',
       requirement_ids: ['B6', 'M4-22'],
       category: 'WAITING_ON_ENVIRONMENT',
-      observed: 'No adb, xcrun, ios-deploy, simulator or named physical iPhone is available.',
-      evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
-      impact: 'Named-device Safari/PWA evidence cannot be produced.',
-      alternatives_attempted: ['local device-tool inventory', 'desktop Chromium evidence (insufficient for named iOS coverage)'],
-      next_action: 'Provide an authorized physical iOS/Safari/PWA test environment and capture the required manifest.',
-      owner: 'Device-acceptance owner'
+      observed: 'No adb, xcrun, ios-deploy, simulator or named physical iPhone is available. The required iPhone 13 mini and iPhone 16 manifests, captures and hashes do not exist.',
+      evidence: 'docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md',
+      impact: 'Named-device Safari/PWA evidence cannot be produced or accepted.',
+      alternatives_attempted: ['local device-tool inventory', 'desktop Chromium evidence (insufficient for named iOS coverage)', 'complete physical-device procedure and capture/hash checklist'],
+      next_action: 'Physical-device acceptance owner must assign AETHER-M4-B6-IPHONE13MINI-01 and AETHER-M4-B6-IPHONE16-01 (or record an approved narrower scope), provide iOS/Safari/WebKit builds and execute the signed procedure.',
+      owner: 'Physical-device acceptance owner (named person not provided)'
     },
     {
       id: 'REVIEW-C1-C4',
       status: 'UNVERIFIED',
       requirement_ids: ['C1', 'C2', 'C3', 'C4'],
       category: 'WAITING_ON_INDEPENDENT_REVIEW',
-      observed: 'No independent reviewer is appointed and no signed report exists.',
+      observed: 'The exact review target and source/test hashes are prepared, but no named qualified independent reviewer, conflict disclosure, remediation tracker or signed C1-C4 report exists.',
       evidence: 'docs/M4_INDEPENDENT_REVIEW_PACKAGE.md',
-      impact: 'Cryptographic/protocol acceptance cannot close.',
-      alternatives_attempted: [],
-      next_action: 'Appoint a qualified independent reviewer, verify hashes, execute C1-C4 and obtain a signed report.',
-      owner: 'Project owner'
+      impact: 'Cryptographic/protocol acceptance cannot close; internal or unsigned review is not acceptance.',
+      alternatives_attempted: ['exact-commit review package and signed-report template', 'requirement-level appointment escalation'],
+      next_action: 'Project owner must appoint a named reviewer independent of the implementation/acceptance authors; reviewer verifies commit 4b76671a639035fce663cadd86ca8b10a68f741b and hashes, discloses conflicts, signs all C1-C4 sections, and tracks/remediates/retests critical/high findings.',
+      owner: 'Project owner (named person not provided)'
     }
   ];
 }
@@ -356,9 +356,9 @@ export async function buildProjection() {
     execution: {
       current_milestone: 'Master Canon implementation continuation',
       current_task_id: 'CANON-CONTINUATION',
-      next_action: 'Preserve the genuine Chromium B1/B3/B5 evidence and the attempted B4 pressure evidence in the M4 closure; keep B2 UNVERIFIED, B4/B6 BLOCKED, C1-C4 UNVERIFIED and the M5/M6 boundary; do not repeat unchanged browser cases or passed local tests.',
+      next_action: 'Use docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md to escalate B2 to the Project owner, B4 to the Browser/OS acceptance environment owner, B6 to the Physical-device acceptance owner and C1-C4 to the Project owner for independent reviewer appointment; preserve B1/B3/B5 only for the 8a1eed3 harness boundary and do not repeat unchanged browser cases or passed local tests.',
       mode: 'IMPLEMENTATION',
-      last_session_summary: 'Repaired per-case browser evidence, native quota-pressure coverage and attempted attributable filesystem-pressure eviction coverage. Genuine Chromium run 47968405390 recorded B1/B3/B5 PASS; B2 remains UNVERIFIED, B4/B6 remain BLOCKED and M4 remains NOT ACCEPTED.'
+      last_session_summary: 'Preserved genuine Chromium run 47968405390 and prepared explicit B2, B4, B6 and C1-C4 owner escalation procedures. B1/B3/B5 remain PASS only for the unchanged 8a1eed3 runtime/harness; B2 remains UNVERIFIED, B4/B6 remain BLOCKED, C1-C4 remain UNVERIFIED and M4 remains NOT ACCEPTED.'
     },
     completion: {
       mandatory_requirements_total: canonical.requirement_count,

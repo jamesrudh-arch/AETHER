@@ -2,8 +2,9 @@
 
 - **Decision date:** 5 December 2026 UTC
 - **Branch:** `arena/525782f8-aether`
-- **Starting remote HEAD:** `2cb3429829c8a84a17f9e6957cc739b958813b76`
-- **Last implementation commit:** `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`
+- **Starting verified HEAD:** `4b76671a639035fce663cadd86ca8b10a68f741b`
+- **Tested runtime and browser-harness commit:** `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`
+- **Latest closure-control commit:** `4b76671a639035fce663cadd86ca8b10a68f741b`
 - **Latest genuine browser evidence:** run `47968405390`, persisted at `docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/`
 - **Pull request:** #1 — open and unmerged
 - **Decision:** **M4 NOT ACCEPTED**
@@ -26,6 +27,10 @@ The environment has Playwright `1.65.2` and can reach `registry.npmjs.org`. That
 
 The local preflight remains a historical infrastructure record, but an authorized GitHub Actions route subsequently executed genuine Playwright Chromium. Run `47968405390` used the exact committed harness at `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`, Chromium `159.0.8154.6`, origin `http://127.0.0.1:4173`, and persisted checksummed raw artifacts. B1, B3 and B5 passed the recorded harness rules; B2 remains UNVERIFIED; B4 remains BLOCKED after a genuine native filesystem-pressure attempt did not evict the record; B6 remains BLOCKED. No fake browser API, fake IndexedDB, Node-only Web Crypto, device emulation or artificial storage clearing was promoted to acceptance evidence.
 
+### Evidence identity reconciliation
+
+The exact `8a1eed3...` to `4b76671...` range contains 32 changed paths, `2,638` insertions and `96` deletions, limited to `.aether` state, documentation/evidence artifacts and `scripts/aether-continuity.mjs`. There are no changes under `src/`, `.github/` or `scripts/m4-browser-acceptance.mjs`. This permits limited historical reuse of B1/B3/B5 for the unchanged runtime/harness, but every citation remains bound to run `47968405390` and tested commit `8a1eed3...`; it is not silently relabeled as a test of `4b76671...`. The identity rule and remaining action owners are maintained in [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md).
+
 ## 2. Physical iOS/Safari determination
 
 No genuine physical iOS/Safari environment is available:
@@ -37,19 +42,19 @@ No genuine physical iOS/Safari environment is available:
 - physical iPhone 13 mini: unavailable;
 - physical iPhone 16: unavailable.
 
-Desktop Playwright profiles cannot satisfy named-device coverage. The exact dependency is an authorized operator with the required physical device(s), Safari/PWA access, a stable origin and permission to capture the browser version, device model, profile mode, timestamps and redacted storage observations. Until that exists, B6 and affected named-device coverage remain BLOCKED.
+Desktop Playwright profiles cannot satisfy named-device coverage. The exact dependency is an authorized operator with the required physical device(s), Safari/PWA access, a stable HTTPS origin and permission to capture the browser version, device model, iOS/WebKit build, profile mode, timestamps, redacted storage observations and SHA-256 manifest. The complete procedure is [`M4_B6_PHYSICAL_DEVICE_PROCEDURE.md`](M4_B6_PHYSICAL_DEVICE_PROCEDURE.md); until its signed manifest and captures exist, B6 and affected named-device coverage remain BLOCKED.
 
 ## 3. Independent review readiness
 
 The existing package at `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md` is ready for external execution but is not a review result.
 
-The outstanding owner action is to appoint a named reviewer who:
+The outstanding owner action is to appoint a named reviewer using the exact request in [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md), who:
 
 1. did not author the M1-M4 implementation, fixtures or acceptance evidence;
 2. discloses organizational, financial and prior-review conflicts;
 3. has relevant cryptographic/protocol and Web Crypto/IndexedDB security expertise;
 4. verifies the exact source and test SHA-256 hashes in the package;
-5. reviews implementation commit `125bd2456fc199e639e9cb5645f009c562e3fe41` rather than an unrecorded working tree;
+5. reviews exact implementation/review target commit `4b76671a639035fce663cadd86ca8b10a68f741b` rather than an unrecorded working tree, while keeping browser evidence bound to tested commit `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`;
 6. completes C1, C2, C3 and C4, including independent vectors or reference calculations where requested;
 7. records findings, severity, limitations, residual risk, remediation and retest requirements; and
 8. signs and dates the report using the package's required format.

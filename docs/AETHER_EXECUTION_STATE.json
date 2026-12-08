@@ -9,7 +9,7 @@
   },
   "branch": "arena/525782f8-aether",
   "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
-  "latest_verified_commit": "8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
+  "latest_verified_commit": "4b76671a639035fce663cadd86ca8b10a68f741b",
   "pull_request": {
     "number": 1,
     "state": "OPEN",
@@ -69,7 +69,9 @@
     "Implemented M3 in-process authenticated session endpoints in src/core/secure-session.js with strict hello/proof/finished validation, M2 identity/device outcome mapping, explicit authorization callbacks, fresh ephemeral agreement, encrypted finished confirmation, lifecycle/replay ownership, redacted snapshots and 13 adversarial/lifecycle fixtures in tests/secure-session.test.mjs.",
     "Implemented the owner-approved M4 closure in src/core/encrypted-outbox.js: required database-version-2 opening and v1-to-v2 decrypt/re-encrypt migration with atomic completion marker, tombstone/unknown-field handling and fail-closed legacy retention; both-success concurrent deletion semantics; diagnostics for migration/version boundaries; and two closure fixtures while preserving the original 167-test regression baseline.",
     "Built and executed the audit-only M4 browser acceptance harness in scripts/m4-browser-acceptance.mjs; the historical local preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 recorded missing local browser binaries, ADB/xcrun and named physical devices, while the authorized remote run 47968405390 later recorded B1/B3/B5 PASS, B2 UNVERIFIED and B4/B6 BLOCKED without fake-browser substitution.",
-    "Prepared docs/M4_INDEPENDENT_REVIEW_PACKAGE.md with exact committed source/test hashes, C1-C4 review questions, independence requirements and signed-report format; no reviewer approval or signature was invented.",
+    "Prepared docs/M4_INDEPENDENT_REVIEW_PACKAGE.md with exact review-target source/test hashes for 4b76671a639035fce663cadd86ca8b10a68f741b, C1-C4 review questions, independence requirements and signed-report format; no reviewer approval or signature was invented.",
+    "Prepared docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md, docs/M4_B4_EVICTION_ANALYSIS.md and docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md with requirement-level owner roles, exact missing evidence, execution dependencies, captures, hashes and pass conditions; no external result was invented.",
+    "Reconciled evidence identity: run 47968405390 remains bound to tested runtime/harness commit 8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0 because the range through closure-control commit 4b76671a639035fce663cadd86ca8b10a68f741b changed no runtime or browser-harness path.",
     "Performed the one-time browser installability assessment at evidence commit 2cb3429829c8a84a17f9e6957cc739b958813b76: npm registry access works, but Playwright Chromium 1255 and companion artifacts resolve to unauthorized download hosts; no disallowed-host download or repeated preflight was performed.",
     "Recorded the consolidated M4 final acceptance closure in docs/M4_FINAL_ACCEPTANCE_CLOSURE.md: M4 remains not accepted, PR #1 remains open/unmerged, B1/B3/B5 are PASS within the recorded Chromium boundary, B2 is UNVERIFIED and B4/B6 are BLOCKED and C1-C4 remain UNVERIFIED.",
     "Implemented a consent-gated remote vision path: bounded image data URLs, no arbitrary remote image URLs, multimodal server request validation, result provenance and UI rendering; real visual inference remains unverified until a configured vision-capable endpoint is exercised.",
@@ -372,7 +374,7 @@
       "scope": "M4 final acceptance closure",
       "status": "NOT ACCEPTED",
       "observations": [
-        "browser installation blocked by authorized network policy; no genuine browser case ran",
+        "local browser installation blocked by authorized network policy; genuine browser evidence was supplied only by the separately authorized GitHub Actions run 47968405390",
         "no physical iOS/Safari environment is available",
         "independent C1-C4 reviewer is not assigned and no signed report exists"
       ]
@@ -507,10 +509,13 @@
     "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
     "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md",
     "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
+    "docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md",
+    "docs/M4_B4_EVICTION_ANALYSIS.md",
+    "docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md",
     "docs/M4_FINAL_ACCEPTANCE_CLOSURE.md"
   ],
   "secrets_present": false,
-  "next_operation": "Continue repository-solvable Master Canon implementation work without repeating passed local tests or unchanged browser cases. Preserve B1/B3/B5 PASS only for the recorded genuine Chromium boundary, B2 UNVERIFIED, B4/B6 BLOCKED, C1-C4 UNVERIFIED, the hardware non-claim and M5/M6 boundaries; use .aether/HANDOFF.md for the next action.",
+  "next_operation": "Use docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md to escalate B2 to the Project owner, B4 to the Browser/OS acceptance environment owner, B6 to the Physical-device acceptance owner and C1-C4 to the Project owner for independent reviewer appointment. Preserve B1/B3/B5 only for the recorded 8a1eed3 genuine Chromium boundary; do not repeat unchanged browser cases or passed local tests, and keep the hardware non-claim and M5/M6 boundaries.",
   "genuine_acceptance": {
     "run_id": "47773449283",
     "status": "REAL RUNTIME VERIFIED",
@@ -612,7 +617,7 @@
     "in_process_session_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_IN_PROCESS_CONTRACT_ONLY",
     "in_process_session_scope": "Two function-call endpoints consume M2 loadKey outcomes, authenticate both roles with existing Web Crypto proofs, derive fresh ephemeral material, exchange encrypted handshake.finished confirmations, enforce session lifecycle/replay/failure state and keep synchronization disabled; no network, enrollment or Phase 4A policy mutation.",
     "local_encrypted_outbox_implemented": true,
-    "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY; genuine Chromium B1/B3/B5 evidence additionally recorded at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json; closure implementation commit d67aa2c62437530a35fd7127614b35d7909c542b; latest B4 harness commit 8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
+    "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY; genuine Chromium B1/B3/B5 evidence additionally recorded at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json; runtime closure implementation commit d67aa2c62437530a35fd7127614b35d7909c542b; tested B4 harness commit 8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0; closure-control state reconciled at 4b76671a639035fce663cadd86ca8b10a68f741b",
     "local_encrypted_outbox_database": "aether-encrypted-outbox-v1",
     "local_encrypted_outbox_database_version": 2,
     "local_encrypted_outbox_scope": "Structured records in a separate records store; database version 2 requires v1-to-v2 migration when legacy records exist; active records are validated/decrypted/re-encrypted under v2 M1 AES-GCM/AAD bindings, tombstones remain ciphertext-free, unknown fields are dropped, migration is atomic/fail-closed; both racing deletion callers succeed when a valid tombstone wins; M2-derived non-extractable key on demand; bounded resources; persisted-to-ready interruption recovery; local states only; no transport, receipt or remote delivery.",

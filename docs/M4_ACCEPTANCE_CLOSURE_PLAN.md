@@ -2,12 +2,17 @@
 
 - **Plan date:** 5 December 2026 UTC
 - **Branch:** `arena/525782f8-aether`
-- **Current committed baseline:** `205e6247c538e22f4e5ab31c8eb9d1098a4af41d` (focused closure implementation and local evidence)
-- **M4 implementation audited:** `bae9fb36bd78f61e64e059bfedfb4781026d4b1a`
+- **Current verified baseline:** `4b76671a639035fce663cadd86ca8b10a68f741b` (closure-control state; working tree was clean at handoff)
+- **Tested runtime and browser-harness commit:** `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`
+- **M4 implementation/review target:** `4b76671a639035fce663cadd86ca8b10a68f741b`
 - **Existing audit:** [`M4_INDEPENDENT_AUDIT.md`](M4_INDEPENDENT_AUDIT.md)
 - **Scope:** approved focused M4 closure work only; no M5/M6 expansion
 
 This is a closure plan, not an implementation authorization. It does not start M5 or M6, add transport/enrollment/synchronization, change Phase 4A authority, alter the ordinary persistence boundary, or make a production E2EE or hardware-backed-security claim.
+
+## Evidence identity and external action register
+
+The genuine browser run remains bound to `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`. The exact range through `4b76671a639035fce663cadd86ca8b10a68f741b` changes only `.aether`, documentation/evidence and `scripts/aether-continuity.mjs` paths; it does not change `src/`, `.github/` or `scripts/m4-browser-acceptance.mjs`. B1/B3/B5 may therefore be preserved only with the original run and tested commit, not silently relabeled. B2/B4/B6/C1-C4 remain governed by [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md), which names the accountable owner roles and exact missing evidence.
 
 ## Baseline invariants
 
@@ -44,6 +49,7 @@ These decisions are scope/policy decisions, not independent cryptographic or bro
 
 - Historical local preflight and current remote evidence: [`M4_BROWSER_ACCEPTANCE_EVIDENCE.md`](M4_BROWSER_ACCEPTANCE_EVIDENCE.md), [`M4_BROWSER_ACCEPTANCE_EVIDENCE.json`](M4_BROWSER_ACCEPTANCE_EVIDENCE.json) and [`M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json`](M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json). B1/B3/B5 are PASS; B2 is UNVERIFIED; B4/B6 remain BLOCKED.
 - Independent review package and report template: [`M4_INDEPENDENT_REVIEW_PACKAGE.md`](M4_INDEPENDENT_REVIEW_PACKAGE.md). C1-C4 remain UNVERIFIED; no reviewer signature or approval is present.
+- External action and owner-escalation register: [`M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md`](M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md). B2, B4, B6 and C1-C4 have not been self-closed.
 
 ## Requirement-by-requirement closure matrix
 
@@ -61,7 +67,7 @@ These decisions are scope/policy decisions, not independent cryptographic or bro
 | S4 | If migration is explicitly out of M4, make fail-closed v1-only behavior an accepted boundary | PASS (not selected) | The owner selected required migration, so v1-only scoping is not the accepted policy. | Not applicable to the approved policy. | Not applicable. | Do not use S4 to waive migration. | S1/S2 decision record. |
 | D1 | Owner decides what concurrent deletion means | PASS | Owner approved both racing callers receiving successful idempotent outcomes when the final state is deleted. | Cross-tab browser evidence is still tracked separately. | External review remains open. | Approved outcomes are success with `deleted`; callers may report `OUTBOX_RECORD_DELETED` or `OUTBOX_RECORD_ALREADY_DELETED`. | Decision recorded below and in `M4_TRACEABILITY.md`. |
 | D2 | Implement/test the selected deletion race policy without changing unrelated M4 behavior | PASS | Focused Promise.allSettled race across two adapters returns two fulfilled successful outcomes; final record is one ciphertext-free tombstone and stable-ID reuse remains rejected. | Browser cross-tab scheduling was not run. | Reviewer signoff remains UNVERIFIED. | Final-state deletion wins over the prior optimistic-read conflict for this operation only. | `tests/encrypted-outbox.test.mjs` concurrent deletion assertions and raw tombstone inspection. |
-| C1 | Independent reviewer evaluates M2-derived key handling and lifecycle binding | UNVERIFIED | Review package prepared at `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md`; no reviewer assigned or report performed. | Browser compatibility is separate from review. | Required independent reviewer evidence is absent. | Reviewer must be independent, qualified and conflict-disclosed. | Signed C1 report against commit `125bd2456fc199e639e9cb5645f009c562e3fe41`. |
+| C1 | Independent reviewer evaluates M2-derived key handling and lifecycle binding | UNVERIFIED | Review package prepared at `docs/M4_INDEPENDENT_REVIEW_PACKAGE.md`; no reviewer assigned or report performed. | Browser compatibility is separate from review. | Required independent reviewer evidence is absent. | Reviewer must be independent, qualified and conflict-disclosed. | Signed C1 report against exact review target `4b76671a639035fce663cadd86ca8b10a68f741b`. |
 | C2 | Independent reviewer evaluates HKDF context separation and key rotation | UNVERIFIED | Exact source/test hashes and C2 questions are in the review package; no independent vectors or approval exist. | Browser compatibility is separate from review. | Required independent reviewer evidence is absent. | Rotation/data-availability disposition must be reviewed. | Signed C2 report and independent vectors/reference calculations. |
 | C3 | Independent reviewer evaluates AES-GCM, AAD and nonce generation | UNVERIFIED | Exact source/test hashes and C3 questions are in the review package; no independent report exists. | Browser Web Crypto evidence is blocked and cannot substitute for review. | Required independent reviewer evidence is absent. | Reviewer must cover nonce/AAD/header/error misuse resistance. | Signed C3 report and negative/vector evidence. |
 | C4 | Independent reviewer evaluates key rotation, revocation, deletion and recovery-required interactions | UNVERIFIED | Exact lifecycle/migration/deletion evidence and C4 questions are in the review package; no independent report exists. | Browser/device lifecycle evidence is blocked. | Required independent reviewer evidence is absent. | No remote recovery or production E2EE claim is authorized. | Signed C4 report with residual-risk disposition. |

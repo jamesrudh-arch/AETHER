@@ -43,3 +43,10 @@ Append-only chronological summary. Raw commands and detailed evidence remain in 
 - **Verification:** GitHub Actions run `47968405390` completed successfully; all 15 persisted artifacts validate against `SHA256SUMS`. The pressure trigger allocated 248,594,432 bytes and reached 94% filesystem use, but the encrypted record remained `ready` with the same digest after cleanup and reload.
 - **Disposition:** B4 remains BLOCKED because no attributable browser/OS eviction event occurred. B1/B3/B5 remain PASS within the exact Chromium boundary; B2 remains UNVERIFIED; B6 remains BLOCKED; M4 remains NOT ACCEPTED; C1-C4 remain UNVERIFIED.
 - **Continuity:** Current closure, traceability, blocker, decision and handoff projections now bind run `47968405390` and commit `8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0`; the failed attempt is preserved as genuine negative evidence and no eviction PASS is inferred.
+
+## 2026-12-05 — external blocker escalation prepared
+
+- **Action:** Added the requirement-level external acceptance action register, the B4 browser-eviction mechanism analysis/procedure and the complete B6 physical iPhone/Safari/PWA procedure. Updated the independent review package to bind the exact review target `4b76671a639035fce663cadd86ca8b10a68f741b` while retaining the browser evidence binding to `8a1eed3...`.
+- **Disposition:** No new acceptance result was produced. B1/B3/B5 remain bounded PASS; B2 remains UNVERIFIED; B4/B6 remain BLOCKED; C1-C4 remain UNVERIFIED; M4 remains NOT ACCEPTED.
+- **Required owners:** Project owner for B2 and reviewer appointment; browser/OS acceptance environment owner for B4; physical-device acceptance owner for B6; named independent reviewer for C1-C4. No individual owner, authorization, device, eviction event or signed report was invented.
+- **Scope guard:** No runtime, browser harness, transport, enrollment, deployment, real-money activity or M5/M6 work was added.
