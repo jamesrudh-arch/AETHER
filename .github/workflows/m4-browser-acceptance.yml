@@ -88,7 +88,7 @@ jobs:
           }
           cases.B4 = { status: 'BLOCKED', reason: 'Attributable browser/OS eviction requires an external platform trigger; storage clearing is not substituted.' };
           cases.B6 = { status: 'BLOCKED', reason: 'Named physical-device evidence is not produced by desktop Chromium.' };
-          writeFileSync('artifacts/m4-browser-acceptance.json', JSON.stringify({ schemaVersion: 1, runId: process.env.M4_RUN_ID, commit: process.env.GITHUB_SHA, baseUrl: process.env.M4_BASE_URL, requestedBrowser: process.env.M4_BROWSER, cases }, null, 2) + '\\n');
+          writeFileSync('artifacts/m4-browser-acceptance.json', JSON.stringify({ schemaVersion: 1, runId: process.env.M4_RUN_ID, commit: process.env.GITHUB_SHA, baseUrl: process.env.M4_BASE_URL, requestedBrowser: process.env.M4_BROWSER, cases }, null, 2) + '\n');
           NODE
           exit "$overall"
 
@@ -123,7 +123,7 @@ jobs:
           if [ -f artifacts/m4-browser-acceptance.json ]; then
             cp artifacts/m4-browser-acceptance.json "$evidence_dir/evidence.json"
           else
-            node --input-type=module -e "import { writeFileSync } from 'node:fs'; writeFileSync('$evidence_dir/evidence.json', JSON.stringify({ schemaVersion: 1, runId: process.env.M4_RUN_ID, commit: process.env.GITHUB_SHA, status: 'runner-failed-before-evidence', limitation: 'The acceptance harness did not produce its JSON artifact; inspect workflow logs and runner metadata.', cases: {} }, null, 2) + '\\n')"
+            node --input-type=module -e "import { writeFileSync } from 'node:fs'; writeFileSync('$evidence_dir/evidence.json', JSON.stringify({ schemaVersion: 1, runId: process.env.M4_RUN_ID, commit: process.env.GITHUB_SHA, status: 'runner-failed-before-evidence', limitation: 'The acceptance harness did not produce its JSON artifact; inspect workflow logs and runner metadata.', cases: {} }, null, 2) + '\n')"
           fi
           cp artifacts/m4-browser-acceptance.stdout.json "$evidence_dir/stdout.json" 2>/dev/null || true
           cp artifacts/runner-metadata.txt "$evidence_dir/runner-metadata.txt" 2>/dev/null || true

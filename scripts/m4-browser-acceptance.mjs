@@ -131,7 +131,8 @@ async function createRecord(page, names, { faultInjector = false } = {}) {
           if (point !== 'after-persist') return;
           globalThis.__m4AfterPersist = true;
           if (typeof globalThis.__m4AfterPersistSignal === 'function') await globalThis.__m4AfterPersistSignal();
-          await new Promise(() => {});
+          if (typeof globalThis.__m4AfterPersistSignal === 'function') await globalThis.__m4AfterPersistSignal();
+          throw new Error('M4_INJECTED_INTERRUPTION_AFTER_PERSIST');
         }
         : null
     });
@@ -447,7 +448,7 @@ try {
   };
   try {
     await mkdir(dirname(OUTPUT), { recursive: true });
-    await writeFile(OUTPUT, `${JSON.stringify(failure, null, 2)}\\n`);
+    await writeFile(OUTPUT, `${JSON.stringify(failure, null, 2)}\n`);
   } catch (writeError) {
     console.error(`Could not write browser acceptance failure artifact: ${writeError?.message || writeError}`);
   }
