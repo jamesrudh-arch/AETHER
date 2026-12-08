@@ -131,7 +131,6 @@ async function createRecord(page, names, { faultInjector = false } = {}) {
           if (point !== 'after-persist') return;
           globalThis.__m4AfterPersist = true;
           if (typeof globalThis.__m4AfterPersistSignal === 'function') await globalThis.__m4AfterPersistSignal();
-          if (typeof globalThis.__m4AfterPersistSignal === 'function') await globalThis.__m4AfterPersistSignal();
           throw new Error('M4_INJECTED_INTERRUPTION_AFTER_PERSIST');
         }
         : null
@@ -350,12 +349,14 @@ async function runB5(launcher) {
     const page = await openPage(context);
     await page.exposeFunction('__m4AfterPersistSignal', () => {});
     await page.evaluate(() => { globalThis.__m4AfterPersistSignal = globalThis.__m4AfterPersistSignal; });
-    const operation = createRecord(page, names, { faultInjector: true });
+    const operation = createRecord(page, names, { faultInjector: true })
+      .then((value) => ({ value }))
+      .catch((error) => ({ error: String(error?.message || error) }));
     await page.waitForFunction(() => globalThis.__m4AfterPersist === true, null, { timeout: 10_000 });
     await context.close();
     const restarted = await launcher.launchPersistentContext(profile, { headless });
     const restartedPage = await openPage(restarted);
-    const raw = await restartedPage.evaluate(async ({ names, scopeId }) => {
+    const raw = await restartedPage.evaluate(async ({ names, scopeId, sentinel }) => {
       const [{ IndexedDBSecureKeyStore }, { EncryptedAetherOutbox }] = await Promise.all([
         import('/src/core/secure-key-store.js'),
         import('/src/core/encrypted-outbox.js')
@@ -363,22 +364,33 @@ async function runB5(launcher) {
       const keyStore = new IndexedDBSecureKeyStore({ indexedDB, cryptoImpl: globalThis.crypto, dbName: names.keyDb });
       const loaded = await keyStore.loadKey(names.keyId);
       const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: names.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb });
+      const recovered = await outbox.read(names.recordId);
       const stored = await outbox.inspectStoredRecord(names.recordId);
       outbox.close();
       keyStore.close();
-      return { loaded: { ok: loaded?.ok, status: loaded?.status, code: loaded?.code }, stored };
-    }, { names, scopeId: SCOPE_ID });
+      return {
+        loaded: { ok: loaded?.ok, status: loaded?.status, code: loaded?.code, metadata: loaded?.metadata || null },
+        recovered: {
+          ok: recovered?.ok,
+          status: recovered?.status,
+          code: recovered?.code,
+          payloadRecovered: recovered?.payload?.sentinel === sentinel
+        },
+        stored
+      };
+    }, { names, scopeId: SCOPE_ID, sentinel: PAYLOAD_SENTINEL });
     await restarted.close();
     const stored = recordSummary(raw.stored);
-    const operationOutcome = await operation.catch((error) => ({ error: String(error?.message || error) }));
+    const operationOutcome = await operation;
+    const payloadRecovered = raw.recovered?.payloadRecovered === true;
     return {
-      status: stored.state === 'persisted' || stored.state === 'ready' ? 'PASS' : 'FAIL',
+      status: stored.state === 'ready' && payloadRecovered && operationOutcome.error ? 'PASS' : 'FAIL',
       browser: requestedBrowser,
       browserVersion,
       profileMode: 'persistent-profile; real context close during persisted-to-ready gap',
       storedAfterClose: stored,
       operationOutcome,
-      reason: 'The page/context was closed after the committed persisted boundary; no thrown callback is treated as crash evidence.'
+      reason: 'A deterministic interruption was injected immediately after the committed persisted boundary; the persistent context was then closed and reopened before recovery.'
     };
   } catch (error) {
     try { await context.close(); } catch { /* best effort cleanup */ }

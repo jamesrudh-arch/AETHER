@@ -134,6 +134,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$evidence_dir"
+          git add -f "$evidence_dir/aether-server.log" 2>/dev/null || true
           git commit -m "Record M4 browser evidence $GITHUB_RUN_ID"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
