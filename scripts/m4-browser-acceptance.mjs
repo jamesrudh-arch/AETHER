@@ -107,25 +107,21 @@ async function openPage(context) {
   return page;
 }
 
-async function createRecord(page, names, { faultInjector = false } = {}) {
-  return page.evaluate(async ({ names, scopeId, sentinel, faultInjector }) => {
+async function createRecord(page, names, { faultInjector = false, durabilityMode = 'persistent-profile' } = {}) {
+  return page.evaluate(async ({ names, scopeId, sentinel, faultInjector, durabilityMode }) => {
     const [{ IndexedDBSecureKeyStore }, { EncryptedAetherOutbox }] = await Promise.all([
       import('/src/core/secure-key-store.js'),
       import('/src/core/encrypted-outbox.js')
     ]);
     const keyStore = new IndexedDBSecureKeyStore({ indexedDB, cryptoImpl: globalThis.crypto, dbName: names.keyDb });
-    const created = await keyStore.createDeviceKey({
-      deviceId: names.deviceId,
-      keyId: names.keyId,
-      scopeId
-    });
     const outbox = new EncryptedAetherOutbox({
       keyStore,
-      deviceKeyId: created.metadata.keyId,
+      deviceKeyId: names.keyId,
       scopeId,
       indexedDB,
       cryptoImpl: globalThis.crypto,
       dbName: names.outboxDb,
+      durabilityMode,
       faultInjector: faultInjector
         ? async (point) => {
           if (point !== 'after-persist') return;
@@ -135,6 +131,25 @@ async function createRecord(page, names, { faultInjector = false } = {}) {
         }
         : null
     });
+    const diagnostics = outbox.diagnostics();
+    try {
+      outbox.assertDurableProfile();
+    } catch (error) {
+      outbox.close();
+      keyStore.close();
+      return {
+        result: null,
+        raw: null,
+        diagnostics,
+        keyId: null,
+        error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) }
+      };
+    }
+    const created = await keyStore.createDeviceKey({
+      deviceId: names.deviceId,
+      keyId: names.keyId,
+      scopeId
+    });
     const result = await outbox.enqueue({
       recordId: names.recordId,
       recordType: 'browser-acceptance',
@@ -142,15 +157,14 @@ async function createRecord(page, names, { faultInjector = false } = {}) {
       metadata: { harness: 'm4-browser-acceptance', run: names.runId }
     });
     const raw = await outbox.inspectStoredRecord(names.recordId);
-    const diagnostics = outbox.diagnostics();
     outbox.close();
     keyStore.close();
-    return { result, raw, diagnostics, keyId: created.metadata.keyId };
-  }, { names, scopeId: SCOPE_ID, sentinel: PAYLOAD_SENTINEL, faultInjector });
+    return { result, raw, diagnostics: outbox.diagnostics(), keyId: created.metadata.keyId };
+  }, { names, scopeId: SCOPE_ID, sentinel: PAYLOAD_SENTINEL, faultInjector, durabilityMode });
 }
 
-async function readRecord(page, names, deviceKeyId) {
-  return page.evaluate(async ({ names, scopeId, deviceKeyId }) => {
+async function readRecord(page, names, deviceKeyId, { durabilityMode = 'persistent-profile' } = {}) {
+  return page.evaluate(async ({ names, scopeId, deviceKeyId, durabilityMode }) => {
     const [{ IndexedDBSecureKeyStore }, { EncryptedAetherOutbox }] = await Promise.all([
       import('/src/core/secure-key-store.js'),
       import('/src/core/encrypted-outbox.js')
@@ -162,15 +176,23 @@ async function readRecord(page, names, deviceKeyId) {
       scopeId,
       indexedDB,
       cryptoImpl: globalThis.crypto,
-      dbName: names.outboxDb
+      dbName: names.outboxDb,
+      durabilityMode
     });
-    const result = await outbox.read(names.recordId);
-    const raw = await outbox.inspectStoredRecord(names.recordId);
     const diagnostics = outbox.diagnostics();
+    let result = null;
+    let raw = null;
+    let error = null;
+    try {
+      result = await outbox.read(names.recordId);
+      raw = await outbox.inspectStoredRecord(names.recordId);
+    } catch (failure) {
+      error = { name: failure?.name || null, code: failure?.code || null, category: failure?.category || null, message: String(failure?.message || failure) };
+    }
     outbox.close();
     keyStore.close();
-    return { result, raw, diagnostics };
-  }, { names, scopeId: SCOPE_ID, deviceKeyId });
+    return { result, raw, diagnostics, error };
+  }, { names, scopeId: SCOPE_ID, deviceKeyId, durabilityMode });
 }
 
 function namesFor(label) {
@@ -237,7 +259,8 @@ async function inspectOutboxWithoutKey(page, names) {
       scopeId,
       indexedDB,
       cryptoImpl: globalThis.crypto,
-      dbName: names.outboxDb
+      dbName: names.outboxDb,
+      durabilityMode: 'persistent-profile'
     });
     let result;
     let raw;
@@ -296,31 +319,30 @@ async function runB2(launcher) {
   try {
     const context = await browser.newContext();
     const page = await openPage(context);
-    let first;
-    try {
-      first = await createRecord(page, names);
-    } catch (error) {
-      first = { error: String(error?.message || error) };
-    }
+    const first = await createRecord(page, names, { durabilityMode: 'ephemeral-only' });
     const firstStorage = await page.evaluate(() => ({ localStorageKeys: Object.keys(localStorage), sessionStorageKeys: Object.keys(sessionStorage) }));
     await context.close();
     const second = await browser.newContext();
     const secondPage = await openPage(second);
-    let afterContextClose;
-    try {
-      afterContextClose = await readRecord(secondPage, names, first?.keyId || names.keyId);
-    } catch (error) {
-      afterContextClose = { error: String(error?.message || error) };
-    }
+    const afterContextClose = await readRecord(secondPage, names, names.keyId, { durabilityMode: 'ephemeral-only' });
     await second.close();
+    const policyRejected = first.error?.code === 'OUTBOX_DURABILITY_UNAVAILABLE';
+    const reopenedRejected = afterContextClose.error?.code === 'OUTBOX_DURABILITY_UNAVAILABLE';
+    const noFallback = first.diagnostics?.ordinaryPersistenceFallback === false
+      && afterContextClose.diagnostics?.ordinaryPersistenceFallback === false
+      && firstStorage.localStorageKeys.length === 0
+      && firstStorage.sessionStorageKeys.length === 0;
     return {
-      status: 'UNVERIFIED',
+      status: policyRejected && reopenedRejected && noFallback ? 'PASS' : 'FAIL',
       browser: requestedBrowser,
       browserVersion: browser.version(),
       profileMode: 'non-persistent-incognito-context',
+      durabilityPolicy: 'persistent-profiles-only; ephemeral-only private mode is rejected before key/record persistence',
       origin: BASE_URL,
       observation: { first, firstStorage, afterContextClose },
-      reason: 'Owner policy must classify private-profile success/ephemeral lifetime or explicit rejection; this harness records behavior without inferring acceptance.'
+      reason: policyRejected && reopenedRejected && noFallback
+        ? 'The explicit persistent-profile-only policy rejected private/ephemeral outbox use before any key or record write; no ordinary persistence fallback was used and non-durability was surfaced as OUTBOX_DURABILITY_UNAVAILABLE.'
+        : 'Private/ephemeral outbox use did not fail closed with the required no-fallback durability error.'
     };
   } finally {
     await browser.close();
@@ -403,7 +425,7 @@ async function runB3(launcher) {
         if (!loaded?.ok || loaded.status !== 'available') {
           result = { error: { name: null, code: loaded?.code || 'OUTBOX_KEY_UNAVAILABLE', category: 'key-lifecycle', message: 'pre-created browser key was not available after quota pressure' } };
         } else {
-          const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: names.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb });
+          const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: names.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb, durabilityMode: 'persistent-profile' });
           try { result = await outbox.enqueue({ recordId: names.recordId, payload: { sentinel }, metadata: { harness: 'm4-browser-acceptance' } }); } catch (error) { result = { error: { name: error?.name || null, code: error?.code || null, category: error?.category || null, message: String(error?.message || error) } }; }
           try { raw = await outbox.inspectStoredRecord(names.recordId); } catch (error) { raw = { inspectionError: { name: error?.name || null, message: String(error?.message || error) } }; }
           outbox.close();
@@ -533,7 +555,7 @@ async function runB5(launcher) {
       ]);
       const keyStore = new IndexedDBSecureKeyStore({ indexedDB, cryptoImpl: globalThis.crypto, dbName: names.keyDb });
       const loaded = await keyStore.loadKey(names.keyId);
-      const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: names.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb });
+      const outbox = new EncryptedAetherOutbox({ keyStore, deviceKeyId: names.keyId, scopeId, indexedDB, cryptoImpl: globalThis.crypto, dbName: names.outboxDb, durabilityMode: 'persistent-profile' });
       const recovered = await outbox.read(names.recordId);
       const stored = await outbox.inspectStoredRecord(names.recordId);
       outbox.close();

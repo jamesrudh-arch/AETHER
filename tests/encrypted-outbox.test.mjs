@@ -56,6 +56,7 @@ async function createFixture(label, options = {}) {
     cryptoImpl: webcrypto,
     dbName: options.outboxDbName || db.outbox,
     clock: () => FIXED_TIME,
+    durabilityMode: options.durabilityMode || 'persistent-profile',
     ...options.outbox
   });
   return { db, keyStore, created, outbox, deviceKeyId };
@@ -202,6 +203,23 @@ async function expectOutboxCode(promise, code) {
   });
 }
 
+test('M4 refuses unknown and ephemeral profiles before durable outbox use without a fallback', async () => {
+  const ephemeral = await createFixture('ephemeral-policy', { durabilityMode: 'ephemeral-only' });
+  assert.equal(ephemeral.outbox.diagnostics().durableStorageAvailable, false);
+  assert.equal(ephemeral.outbox.diagnostics().ordinaryPersistenceFallback, false);
+  await expectOutboxCode(ephemeral.outbox.enqueue({ recordId: 'ephemeral-record', payload: { mustNotPersist: true } }), 'OUTBOX_DURABILITY_UNAVAILABLE');
+  assert.throws(() => ephemeral.outbox.assertDurableProfile(), (error) => error.code === 'OUTBOX_DURABILITY_UNAVAILABLE');
+
+  const unknown = await createFixture('unknown-policy', { durabilityMode: 'unknown' });
+  assert.equal(unknown.outbox.diagnostics().durabilityMode, 'unknown');
+  await expectOutboxCode(unknown.outbox.enqueue({ recordId: 'unknown-record', payload: { mustNotPersist: true } }), 'OUTBOX_DURABILITY_UNAVAILABLE');
+
+  const persistent = await createFixture('persistent-policy', { durabilityMode: 'persistent-profile' });
+  assert.equal(persistent.outbox.assertDurableProfile().ok, true);
+  const ready = await persistent.outbox.enqueue({ recordId: 'persistent-record', payload: { durable: true } });
+  assert.equal(ready.code, 'OUTBOX_RECORD_READY');
+});
+
 test('M4 persists only an authenticated encrypted envelope and reloads through the M2 device key', async () => {
   const fixture = await createFixture('happy');
   const result = await fixture.outbox.enqueue({
@@ -262,7 +280,8 @@ test('M4 persists only an authenticated encrypted envelope and reloads through t
     indexedDB,
     cryptoImpl: webcrypto,
     dbName: fixture.db.outbox,
-    clock: () => FIXED_TIME
+    clock: () => FIXED_TIME,
+    durabilityMode: 'persistent-profile'
   });
   const read = await restarted.read('stable-message-1');
   assert.deepEqual(read.payload, { message: 'sensitive local payload', nested: { count: 2 } });
@@ -312,7 +331,8 @@ test('M4 migrates supported v1 records to v2 atomically, idempotently and withou
     indexedDB,
     cryptoImpl: webcrypto,
     dbName: fixture.db.outbox,
-    clock: () => FIXED_TIME
+    clock: () => FIXED_TIME,
+    durabilityMode: 'persistent-profile'
   });
   assert.deepEqual((await restarted.read('legacy-ready')).payload, { legacy: 'payload', count: 7 });
   const database = await restarted.open();
@@ -419,7 +439,8 @@ test('missing, invalidated, revoked and deleted-tombstoned M2 keys fail closed',
     indexedDB,
     cryptoImpl: webcrypto,
     dbName: rotated.db.outbox,
-    clock: () => FIXED_TIME
+    clock: () => FIXED_TIME,
+    durabilityMode: 'persistent-profile'
   });
   await expectOutboxCode(generationTwoOutbox.read('generation-one-record'), 'OUTBOX_KEY_GENERATION_UNAVAILABLE');
   await generationTwoOutbox.enqueue({ recordId: 'generation-two-record', payload: { x: 2 } });
@@ -469,7 +490,8 @@ test('malformed records and interrupted persistence are detected and recoverable
     indexedDB,
     cryptoImpl: webcrypto,
     dbName: interrupted.db.outbox,
-    clock: () => FIXED_TIME
+    clock: () => FIXED_TIME,
+    durabilityMode: 'persistent-profile'
   });
   const recovered = await restarted.list();
   assert.equal(recovered.records[0].record.state, 'ready');
@@ -527,7 +549,8 @@ test('guarded state transitions, local acknowledgement semantics and idempotent 
     indexedDB,
     cryptoImpl: webcrypto,
     dbName: fixture.db.outbox,
-    clock: () => '2026-12-05T00:00:00.001Z'
+    clock: () => '2026-12-05T00:00:00.001Z',
+    durabilityMode: 'persistent-profile'
   });
   const deletionRace = await Promise.allSettled([
     fixture.outbox.delete('delete-race'),

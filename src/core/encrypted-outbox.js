@@ -26,6 +26,12 @@ export const AETHER_OUTBOX_MIGRATION_KEY = 'schema';
 export const AETHER_OUTBOX_RECORD_SCHEMA = 'aether.encrypted-outbox.record';
 export const AETHER_OUTBOX_LEGACY_RECORD_VERSION = 1;
 export const AETHER_OUTBOX_RECORD_VERSION = 2;
+export const AETHER_OUTBOX_DURABILITY_MODES = Object.freeze([
+  'persistent-profile',
+  'ephemeral-only',
+  'unknown'
+]);
+export const AETHER_OUTBOX_DURABILITY_POLICY = 'persistent-profiles-only';
 export const AETHER_OUTBOX_STATES = Object.freeze([
   'created',
   'encrypted',
@@ -361,6 +367,7 @@ export class EncryptedAetherOutbox {
     maxPayloadBytes = AETHER_OUTBOX_DEFAULT_LIMITS.maxPayloadBytes,
     maxMetadataBytes = AETHER_OUTBOX_DEFAULT_LIMITS.maxMetadataBytes,
     maxTotalBytes = AETHER_OUTBOX_DEFAULT_LIMITS.maxTotalBytes,
+    durabilityMode = 'unknown',
     faultInjector = null
   } = {}) {
     if (!keyStore || typeof keyStore.loadKey !== 'function') throw new EncryptedOutboxError('M2 keyStore.loadKey is required', 'OUTBOX_KEY_STORE_REQUIRED', 'configuration');
@@ -369,6 +376,7 @@ export class EncryptedAetherOutbox {
     for (const [name, value] of Object.entries({ maxRecords, maxPayloadBytes, maxMetadataBytes, maxTotalBytes })) {
       if (!Number.isInteger(value) || value < 1) throw new EncryptedOutboxError(`${name} must be a positive integer`, 'OUTBOX_LIMIT_INVALID', 'configuration');
     }
+    if (!AETHER_OUTBOX_DURABILITY_MODES.includes(durabilityMode)) throw new EncryptedOutboxError('durabilityMode is invalid', 'OUTBOX_DURABILITY_MODE_INVALID', 'configuration');
     this.keyStore = keyStore;
     this.deviceKeyId = deviceKeyId;
     this.scopeId = scopeId;
@@ -382,13 +390,25 @@ export class EncryptedAetherOutbox {
     this.maxPayloadBytes = maxPayloadBytes;
     this.maxMetadataBytes = maxMetadataBytes;
     this.maxTotalBytes = maxTotalBytes;
+    this.durabilityMode = durabilityMode;
     this.faultInjector = faultInjector;
     this.db = null;
     this.openPromise = null;
     this.lastFailure = null;
   }
 
+  assertDurableProfile() {
+    if (this.durabilityMode !== 'persistent-profile') {
+      const detail = this.durabilityMode === 'ephemeral-only'
+        ? 'private or ephemeral profiles are unsupported for durable M4 outbox use'
+        : 'the caller did not establish a persistent browser profile';
+      throw new EncryptedOutboxError(`${detail}; no plaintext or ordinary-storage fallback is available`, 'OUTBOX_DURABILITY_UNAVAILABLE', 'durability');
+    }
+    return { ok: true, policy: AETHER_OUTBOX_DURABILITY_POLICY, mode: this.durabilityMode };
+  }
+
   async open() {
+    this.assertDurableProfile();
     if (this.db) return this.db;
     if (this.openPromise) return this.openPromise;
     if (!this.indexedDB || typeof this.indexedDB.open !== 'function') throw new EncryptedOutboxError('IndexedDB is unavailable', 'OUTBOX_INDEXEDDB_UNAVAILABLE', 'unavailable');
@@ -884,6 +904,7 @@ export class EncryptedAetherOutbox {
     metadata = {},
     createdAt = this.clock()
   } = {}) {
+    this.assertDurableProfile();
     const resolvedRecordId = ensureRecordId(recordId || this.idFactory());
     if (!isIdentifier(recordType, RECORD_TYPE_MAX_LENGTH)) throw new EncryptedOutboxError('recordType is invalid', 'OUTBOX_RECORD_TYPE_INVALID', 'validation');
     if (!isTimestamp(createdAt)) throw new EncryptedOutboxError('createdAt is invalid', 'OUTBOX_TIMESTAMP_INVALID', 'validation');
@@ -1178,6 +1199,9 @@ export class EncryptedAetherOutbox {
       recordVersion: AETHER_OUTBOX_RECORD_VERSION,
       legacyRecordVersion: AETHER_OUTBOX_LEGACY_RECORD_VERSION,
       migration: 'v1-to-v2-required-on-open',
+      durabilityPolicy: AETHER_OUTBOX_DURABILITY_POLICY,
+      durabilityMode: this.durabilityMode,
+      durableStorageAvailable: this.durabilityMode === 'persistent-profile',
       hardwareBacked: 'not-asserted',
       encryptedPayloadsOnly: true,
       ordinaryPersistenceFallback: false,
@@ -1200,6 +1224,8 @@ export function describeEncryptedOutboxBoundary() {
     database: AETHER_OUTBOX_DATABASE_NAME,
     objectStore: AETHER_OUTBOX_OBJECT_STORE,
     migration: 'v1-to-v2-required-on-open; decrypt-and-re-encrypt under v2 bindings',
+    durabilityPolicy: AETHER_OUTBOX_DURABILITY_POLICY,
+    callerRequirement: 'declare persistent-profile before any durable operation; ephemeral-only and unknown modes fail closed',
     hardwareBacked: 'not-asserted',
     states: [...AETHER_OUTBOX_STATES],
     encryption: 'M1 AES-GCM secure frame with authenticated envelope metadata',
