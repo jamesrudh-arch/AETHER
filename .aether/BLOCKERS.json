@@ -7,6 +7,8 @@
       "status": "PASS",
       "requirement_ids": [
         "B1",
+        "B3",
+        "B4",
         "B5"
       ],
       "category": "RESOLVED_BY_APPROVED_REMOTE_ENVIRONMENT",

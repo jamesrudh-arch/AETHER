@@ -266,7 +266,7 @@ function blockerRecords() {
     {
       id: 'ENV-PLAYWRIGHT-DOWNLOAD-HOST',
       status: 'PASS',
-      requirement_ids: ['B1', 'B5'],
+      requirement_ids: ['B1', 'B3', 'B4', 'B5'],
       category: 'RESOLVED_BY_APPROVED_REMOTE_ENVIRONMENT',
       observed: 'The local sandbox still cannot download the pinned browser artifacts, but the authorized GitHub Actions route supplied real Playwright Chromium and produced inspectable B1/B3/B4-attempt/B5 evidence.',
       evidence: 'docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json',
