@@ -31,7 +31,7 @@ AETHER is a free-first, local-first browser workspace for the PROJECT AETHER blu
 - PWA manifest and service worker for app-shell caching, including the ordinary persistence, M1/M2 crypto and M4 outbox modules. Optional model weights are not bundled.
 - Diagnostics measurements for startup/hydration, response, model load, inference, storage backend/integrity/usage/quota and session behavior; WebLLM cache accounting is reported when Cache Storage is exposed.
 
-The Diagnostics view and the Intelligence/Agency/Research/Model Settings workspaces are the source of truth for implemented, partial, blocked and unverified capabilities. M4 acceptance rows and blockers are recorded in [`docs/M4_TRACEABILITY.md`](docs/M4_TRACEABILITY.md); local PASS does not promote its browser/device or future transport UNVERIFIED/BLOCKED rows.
+The Diagnostics view and the Intelligence/Agency/Research/Model Settings workspaces are the source of truth for implemented, partial, blocked and unverified capabilities. M4 acceptance rows and blockers are recorded in [`docs/M4_TRACEABILITY.md`](docs/M4_TRACEABILITY.md); the current release gate is summarized in [`docs/RELEASE_ACCEPTANCE_REGISTER.md`](docs/RELEASE_ACCEPTANCE_REGISTER.md). Local PASS does not promote browser/device, Pages, independent-review or future transport UNVERIFIED/BLOCKED rows.
 
 ## Run locally
 
