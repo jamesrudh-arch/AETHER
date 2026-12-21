@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { access, readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { access, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 
 const required = [
   'index.html',
@@ -8,6 +8,7 @@ const required = [
   'manifest.webmanifest',
   'sw.js',
   'src/app.js',
+  'src/core/paths.js',
   'src/core/persistence.js',
   'src/core/sync.js',
   'src/core/secure-sync.js',
@@ -52,6 +53,33 @@ if (inventory.generatedFrom !== 'AETHER_MASTER_CANON.html' || inventory.canonSha
   throw new Error('docs/AETHER_REQUIREMENTS.json is stale or malformed; run npm run requirements');
 }
 
-console.log(`AETHER production check passed: ${required.length} deployable shell files present.`);
+const outputDir = process.env.AETHER_BUILD_DIR?.trim() || '';
+if (outputDir) {
+  const destination = resolve(outputDir);
+  await rm(destination, { recursive: true, force: true });
+  await mkdir(destination, { recursive: true });
+  for (const relativePath of required) {
+    const target = join(destination, relativePath);
+    await mkdir(dirname(target), { recursive: true });
+    await cp(resolve(relativePath), target);
+  }
+
+  // The browser adapter is lazy-loaded, but the exact locked WebLLM runtime
+  // must be present in the static artifact for a real Pages/WebGPU load.
+  const webllmRuntime = 'node_modules/@mlc-ai/web-llm/lib/index.js';
+  const webllmTarget = join(destination, webllmRuntime);
+  await mkdir(dirname(webllmTarget), { recursive: true });
+  await cp(resolve(webllmRuntime), webllmTarget);
+
+  // Hash-routed navigation stays inside the single shell. A 404 shell also
+  // makes repository-subpath hosting resilient to direct navigation.
+  await cp(resolve('index.html'), join(destination, '404.html'));
+  await writeFile(join(destination, '.nojekyll'), '');
+  await writeFile(join(destination, 'DEPLOYMENT_COMMIT.txt'), `${process.env.GITHUB_SHA || 'local-build'}\n`);
+  console.log(`Static GitHub Pages artifact written to ${destination}.`);
+  console.log(`WebLLM runtime copied to ${webllmTarget}; model weights remain remote and are never bundled.`);
+}
+
+console.log(`AETHER production check passed: ${required.length} deployable shell/module files present.`);
 console.log(`Canon requirement inventory is synchronized: ${inventory.requirementCount} requirements.`);
 console.log('The runtime uses a static shell plus an optional WebLLM package; deployment must install from package-lock.json before serving the repository root.');

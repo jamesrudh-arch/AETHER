@@ -13,6 +13,7 @@ import { VisionController } from './core/vision.js';
 import { createRemoteOpenAIImplementation } from './core/providers/remote.js';
 import { createWebLLMImplementation } from './core/providers/webllm.js';
 import { executePlanLocally } from './core/tasks.js';
+import { appPath, appUrl } from './core/paths.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -36,13 +37,13 @@ const modelRegistry = new ModelRegistry({ activeProviderId: store.state.identity
 const modelOrchestrator = new ModelOrchestrator({ registry: modelRegistry });
 modelOrchestrator.registerImplementation('local-rules', createLocalRulesImplementation(engine));
 modelOrchestrator.registerImplementation('webllm', createWebLLMImplementation());
-const remoteImplementation = createRemoteOpenAIImplementation({ endpoint: '/api/inference' });
+const remoteImplementation = createRemoteOpenAIImplementation({ endpoint: appPath('api/inference') });
 modelOrchestrator.registerImplementation('remote-openai-compatible', remoteImplementation);
 let remoteGatewayHealth = { checked: false, configured: false, model: null, error: null, checkedAt: null };
 
 async function refreshRemoteGatewayHealth() {
   try {
-    const response = await fetch('/api/inference/health', { cache: 'no-store', headers: { accept: 'application/json' } });
+    const response = await fetch(appUrl('api/inference/health'), { cache: 'no-store', headers: { accept: 'application/json' } });
     const payload = await response.json();
     remoteGatewayHealth = {
       checked: true,
@@ -1832,7 +1833,7 @@ window.addEventListener('resize', () => {
 });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {
+  navigator.serviceWorker.register(appUrl('sw.js'), { scope: appUrl('') }).catch(() => {
     // Offline cache is an enhancement; the application remains usable without it.
   });
 }

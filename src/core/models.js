@@ -1,5 +1,6 @@
 import { createId, nowIso } from './id.js';
 import { validateModelResponse } from './context.js';
+import { appUrl } from './paths.js';
 
 export const PROVIDER_STATUS = Object.freeze(['enabled', 'available', 'optional', 'unavailable', 'error', 'disabled']);
 export const TASK_CAPABILITIES = Object.freeze(['conversation', 'analysis', 'planning', 'memory', 'research', 'speech-to-text', 'text-to-speech', 'vision', 'embeddings']);
@@ -32,7 +33,7 @@ export function providerCatalog() {
       privacy: 'inference can remain in browser after model download',
       licence: 'Apache-2.0 software; verify each model',
       requiresLoad: true,
-      packagePath: '/node_modules/@mlc-ai/web-llm/lib/index.js',
+      packagePath: appUrl('node_modules/@mlc-ai/web-llm/lib/index.js'),
       models: [
         { id: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', name: 'Llama 3.2 1B Instruct q4f16', contextWindow: 4096, quantization: 'q4f16', licence: 'model licence must be reviewed' }
       ],

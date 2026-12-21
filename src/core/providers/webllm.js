@@ -1,9 +1,10 @@
 import { createAbortError } from '../context.js';
 import { createModelLease } from '../model-lease.js';
 import { nowIso } from '../id.js';
+import { appUrl } from '../paths.js';
 
 export const DEFAULT_WEBLLM_MODEL = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
-export const WEBLLM_MODULE_URL = '/node_modules/@mlc-ai/web-llm/lib/index.js';
+export const WEBLLM_MODULE_URL = appUrl('node_modules/@mlc-ai/web-llm/lib/index.js');
 // WebLLM's Cache API backend is the most-tested artifact store in the installed runtime.
 // AETHER's own application state remains checksummed in IndexedDB separately.
 export const WEBLLM_CACHE_BACKEND = 'cache';

@@ -49,7 +49,7 @@ npm run check
 npm run dev
 ```
 
-Then open `http://localhost:4173`. The server binds to `0.0.0.0` so it can be surfaced by a preview proxy:
+Then open `http://localhost:4173`. The server binds to `0.0.0.0` so it can be surfaced by a preview proxy. The static GitHub Pages build and its backend boundary are documented in [`docs/GITHUB_PAGES_DEPLOYMENT.md`](docs/GITHUB_PAGES_DEPLOYMENT.md):
 
 ```bash
 PORT=4173 npm run dev
