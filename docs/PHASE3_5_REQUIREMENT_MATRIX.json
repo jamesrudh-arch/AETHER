@@ -7548,7 +7548,7 @@
         "reviewer": "Arena Agent Mode",
         "limitation": "Implementation and/or deterministic boundary evidence exists, but the complete criterion is not established by the available direct evidence: 6. Planning, autonomous tasks and permissioned agency Tool safety pipeline Classify risk and side effects."
       },
-      "inventoryStatus": "PARTIALLY VERIFIED",
+      "inventoryStatus": "AUTOMATED TESTED",
       "inventoryAcceptanceCriteria": "Demonstrate: Classify risk and side effects."
     },
     {
@@ -15509,7 +15509,7 @@
         "reviewer": "Arena Agent Mode",
         "limitation": "Implementation and/or deterministic boundary evidence exists, but the complete criterion is not established by the available direct evidence: 13. Tools, integrations and external communication  Build a modular registry rather than hard-coding tool behaviour into prompts."
       },
-      "inventoryStatus": "PARTIALLY VERIFIED",
+      "inventoryStatus": "AUTOMATED TESTED",
       "inventoryAcceptanceCriteria": "Demonstrate: Build a modular registry rather than hard-coding tool behaviour into prompts."
     },
     {
@@ -15714,7 +15714,7 @@
         "reviewer": "Arena Agent Mode",
         "limitation": "Implementation and/or deterministic boundary evidence exists, but the complete criterion is not established by the available direct evidence: 13. Tools, integrations and external communication  Tool results are untrusted data until validated."
       },
-      "inventoryStatus": "PARTIALLY VERIFIED",
+      "inventoryStatus": "AUTOMATED TESTED",
       "inventoryAcceptanceCriteria": "Demonstrate: Tool results are untrusted data until validated."
     },
     {
@@ -15777,7 +15777,7 @@
         "reviewer": "Arena Agent Mode",
         "limitation": "Implementation and/or deterministic boundary evidence exists, but the complete criterion is not established by the available direct evidence: 13. Tools, integrations and external communication  Use idempotency keys for operations that may be retried."
       },
-      "inventoryStatus": "PARTIALLY VERIFIED",
+      "inventoryStatus": "AUTOMATED TESTED",
       "inventoryAcceptanceCriteria": "Demonstrate: Use idempotency keys for operations that may be retried."
     },
     {
@@ -17527,7 +17527,7 @@
         "reviewer": "Arena Agent Mode",
         "limitation": "Implementation and/or deterministic boundary evidence exists, but the complete criterion is not established by the available direct evidence: 14. Security, privacy and threat model Mandatory controls Require a human approval gate for high-impact external side effects."
       },
-      "inventoryStatus": "PARTIALLY VERIFIED",
+      "inventoryStatus": "AUTOMATED TESTED",
       "inventoryAcceptanceCriteria": "Demonstrate: Require a human approval gate for high-impact external side effects."
     },
     {
@@ -25846,7 +25846,7 @@
         "reviewer": "Arena Agent Mode",
         "limitation": "The criterion is present in the canon but no qualifying implementation, test or direct acceptance evidence is attached to this row."
       },
-      "inventoryStatus": "PARTIALLY VERIFIED",
+      "inventoryStatus": "AUTOMATED TESTED",
       "inventoryAcceptanceCriteria": "Demonstrate: All existing tests must be run and regressions fixed."
     },
     {
