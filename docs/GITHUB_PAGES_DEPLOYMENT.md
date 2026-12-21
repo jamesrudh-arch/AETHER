@@ -39,6 +39,12 @@ The deployment workflow is `.github/workflows/deploy-pages.yml`. It runs `npm ru
 | B4 eviction acceptance | Not established by deployment | Requires attributable browser/OS eviction evidence. |
 | C1-C4 independent review | Not established by deployment | Requires the signed, hash-bound independent report. |
 
+## Current deployment status
+
+The first workflow run for commit `6a7e0a793ea377caad9a54b937764b4e27a99ec9` was `50898300317`. Its build, locked install, syntax check and static artifact validation passed; `actions/configure-pages@v5` then stopped with `404 Not Found` because the repository has no configured Pages site. A direct attempt to create the site through the repository API was denied with `403 Resource not accessible by integration`. No Pages URL was published or verified.
+
+An owner with repository administration/Pages permission must enable **GitHub Pages → Source: GitHub Actions** (or provide an authorized token to perform that one-time enablement). Re-running the existing workflow after that prerequisite should configure, upload and deploy the already-validated artifact. Until then, this remains `BLOCKED` at deployment configuration, not a product-runtime failure.
+
 ## Verification rule
 
 A successful Pages deployment proves artifact publication and live static delivery only. It does not promote B4, B6 or C1-C4, does not establish hardware-backed protection or production E2EE, and does not authorize release while `release_authorized` is `false`.
