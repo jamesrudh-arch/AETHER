@@ -1,0 +1,80 @@
+name: Deploy AETHER to GitHub Pages
+
+on:
+  push:
+    branches:
+      - arena/525782f8-aether
+    paths:
+      - 'AETHER_MASTER_CANON.html'
+      - 'index.html'
+      - 'styles.css'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/build.mjs'
+      - 'src/**'
+      - 'docs/AETHER_REQUIREMENTS.json'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build static AETHER artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the exact branch commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate and build repository-subpath artifact
+        env:
+          AETHER_BUILD_DIR: dist
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          npm run check
+          npm run build
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/sw.js
+          test -f dist/src/core/paths.js
+          test -f dist/node_modules/@mlc-ai/web-llm/lib/index.js
+          grep -q 'src/app.js' dist/index.html
+          grep -q 'Llama-3.2-1B-Instruct-q4f16_1-MLC' dist/src/core/providers/webllm.js
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Publish AETHER application
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

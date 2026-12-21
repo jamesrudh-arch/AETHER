@@ -1,0 +1,81 @@
+=== B5 ===
+{
+  "schemaVersion": 1,
+  "runDate": "2026-12-05",
+  "runId": "m4-browser-gha-47968405390-B5",
+  "commit": "8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
+  "baseUrl": "http://127.0.0.1:4173",
+  "requestedBrowser": "chromium",
+  "headless": true,
+  "playwright": "1.65.2",
+  "browserInventory": {
+    "chromium": {
+      "executable": "/home/runner/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+      "available": true
+    },
+    "firefox": {
+      "executable": "/home/runner/.cache/ms-playwright/firefox-1572/firefox/firefox",
+      "available": false
+    },
+    "webkit": {
+      "executable": "/home/runner/.cache/ms-playwright/webkit-2388/pw_run.sh",
+      "available": false
+    }
+  },
+  "deviceInventory": {
+    "adbInstalled": false,
+    "adbDevices": null,
+    "xcrunInstalled": false,
+    "iosSimulatorInventory": null,
+    "physicalIphone13Mini": false,
+    "physicalIphone16": false
+  },
+  "generatedBy": "scripts/m4-browser-acceptance.mjs",
+  "cases": {
+    "B5": {
+      "status": "PASS",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "persistent-profile; real context close during persisted-to-ready gap",
+      "storedAfterClose": {
+        "schema": "aether.encrypted-outbox.record",
+        "schemaVersion": 2,
+        "recordId": "m4-browser-record-m4-browser-gha-47968405390-B5-b5",
+        "state": "ready",
+        "keyId": "device:m4-browser-m4-browser-gha-47968405390-B5-b5",
+        "keyGeneration": 1,
+        "persistedBytes": 1684,
+        "recordDigest": "wW-oTbxgF1aFpFL8-LwpRWVOV-6dqZv6zsapohjKWPQ",
+        "hasFrame": true,
+        "hasAad": true,
+        "containsPayloadField": false,
+        "containsPlaintextSentinel": false,
+        "frameHeader": {
+          "protocol": "aether.secure-sync",
+          "version": 1,
+          "type": "sync.frame",
+          "sessionId": "outbox:m4-browser-record-m4-browser-gha-47968405390-B5-b5",
+          "senderDeviceId": "device:m4-browser-m4-browser-gha-47968405390-B5-b5",
+          "direction": "client-to-server",
+          "sequence": "0",
+          "messageId": "m4-browser-record-m4-browser-gha-47968405390-B5-b5",
+          "scopeId": "local:m4-browser-acceptance",
+          "schemaVersion": 2,
+          "contentType": "application/json"
+        }
+      },
+      "operationOutcome": {
+        "error": "page.evaluate: EncryptedOutboxError: encrypted outbox operation failed\n    at asOutboxError (http://127.0.0.1:4173/src/core/encrypted-outbox.js:141:10)\n    at EncryptedAetherOutbox.enqueue (http://127.0.0.1:4173/src/core/encrypted-outbox.js:908:20)\n    at async eval (eval at evaluate (:370:30), <anonymous>:28:20)\n    at async <anonymous>:381:23"
+      },
+      "reason": "A deterministic interruption was injected immediately after the committed persisted boundary; the persistent context was then closed and reopened before recovery."
+    },
+    "B4": {
+      "status": "BLOCKED",
+      "reason": "Eviction requires an externally controlled browser/OS storage-eviction event; clearing storage is not accepted as eviction evidence."
+    },
+    "B6": {
+      "status": "BLOCKED",
+      "reason": "One or more required browser/device cases remain blocked or unverified."
+    }
+  }
+}

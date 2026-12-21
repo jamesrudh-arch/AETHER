@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aether.local/schemas/m4-b6-evidence.schema.json",
+  "title": "AETHER M4 B6 physical device evidence bundle",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "requirement",
+    "bundleId",
+    "device",
+    "origin",
+    "launchMode",
+    "sourceCommitUnderReview",
+    "testedCommit",
+    "operator",
+    "startedAtUtc",
+    "finishedAtUtc",
+    "captureFiles",
+    "caseResults",
+    "overallStatus",
+    "operatorSignature"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "requirement": { "const": "B6" },
+    "bundleId": { "type": "string", "minLength": 1 },
+    "device": {
+      "type": "object",
+      "required": ["slot", "model", "assetId", "storageCapacity", "iosVersion", "iosBuild", "safariVersion", "webkitBuild"],
+      "properties": {
+        "slot": {
+          "enum": [
+            "AETHER-M4-B6-IPHONE13MINI-01",
+            "AETHER-M4-B6-IPHONE16-01"
+          ]
+        },
+        "model": { "enum": ["Apple iPhone 13 mini", "Apple iPhone 16"] },
+        "assetId": { "type": "string", "minLength": 1 },
+        "storageCapacity": { "type": "string", "minLength": 1 },
+        "iosVersion": { "type": "string", "minLength": 1 },
+        "iosBuild": { "type": "string", "minLength": 1 },
+        "safariVersion": { "type": "string", "minLength": 1 },
+        "webkitBuild": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "origin": { "type": "string", "pattern": "^https://" },
+    "launchMode": { "enum": ["Safari tab", "Home Screen PWA"] },
+    "sourceCommitUnderReview": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "testedCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "operator": {
+      "type": "object",
+      "required": ["name", "authorizationReference"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "authorizationReference": { "type": "string", "minLength": 1 },
+        "organization": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "startedAtUtc": { "type": "string", "format": "date-time" },
+    "finishedAtUtc": { "type": "string", "format": "date-time" },
+    "captureFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "bytes", "capturedAtUtc"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "capturedAtUtc": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "caseResults": {
+      "type": "object",
+      "required": ["B6-1", "B6-2", "B6-3", "B6-4", "B6-5", "B6-6", "B6-7"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status", "summary"],
+        "properties": {
+          "status": { "enum": ["PASS", "FAIL", "BLOCKED", "UNVERIFIED"] },
+          "summary": { "type": "string", "minLength": 1 },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "finding": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "baseline": { "type": "object" },
+    "overallStatus": { "enum": ["PASS", "FAIL", "BLOCKED", "UNVERIFIED"] },
+    "operatorSignature": { "type": "string", "minLength": 1 },
+    "cleanup": { "type": "object" }
+  },
+  "additionalProperties": true
+}

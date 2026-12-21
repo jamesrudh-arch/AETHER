@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>AETHER | Master Canon & Autonomous Execution Specification</title>
+<style>
+:root{--bg:#080d16;--panel:#101a29;--panel2:#142238;--ink:#eaf1fb;--muted:#a9b8cb;--line:#2a3a51;--cyan:#67e8f9;--blue:#80aaff;--green:#8be3b0;--amber:#ffd38a;--red:#ff9b9b;--max:1160px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#152b47 0,transparent 38%),var(--bg);color:var(--ink);font:16px/1.68 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}header,.wrap{max-width:var(--max);margin:auto;padding:28px 24px}
+.hero{padding:72px 24px 48px;border-bottom:1px solid var(--line)}.eyebrow{color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+h1{font-size:clamp(2.5rem,7vw,5.4rem);line-height:.98;letter-spacing:-.055em;margin:18px 0}.hero p{max-width:850px;color:var(--muted);font-size:1.12rem}
+.badges{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}.badge{border:1px solid var(--line);background:#0c1726;border-radius:99px;padding:6px 12px;font-size:.78rem;color:#c8d8eb}
+.notice{border:1px solid #6b5530;background:#241d12;color:#ffe1a9;border-radius:12px;padding:16px 18px;margin:24px 0}
+.danger{border-color:#6b3535;background:#251416;color:#ffc1c1}.success{border-color:#285943;background:#10251c;color:#b8f2cf}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:var(--max);margin:auto;padding:28px 24px}
+nav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line);background:#0b1421;border-radius:14px;padding:16px}
+nav strong{display:block;color:var(--cyan);margin:0 0 10px}nav a{display:block;color:#b9c9dc;font-size:.87rem;padding:4px 0}
+main{min-width:0}section{scroll-margin-top:20px;margin:0 0 26px;padding:26px;background:linear-gradient(145deg,var(--panel),#0c1522);border:1px solid var(--line);border-radius:16px}
+h2{font-size:1.65rem;line-height:1.2;margin:0 0 18px;letter-spacing:-.025em}h3{font-size:1.12rem;color:#c9e8ff;margin:24px 0 8px}h4{font-size:1rem;color:var(--green);margin:18px 0 6px}
+p{margin:9px 0 13px}li{margin:5px 0}ul,ol{padding-left:23px}.muted{color:var(--muted)}.small{font-size:.88rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:12px;padding:15px;background:#0b1523}.card h3{margin:0 0 7px}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.91rem}th,td{border:1px solid var(--line);padding:10px;vertical-align:top;text-align:left}th{background:#17263a;color:#d8ecff}td{color:#d1dceb}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#07101c;border:1px solid #26384d;border-radius:5px;padding:2px 5px;color:#aee8ff;font-size:.9em}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07101c;border:1px solid var(--line);border-radius:10px;padding:15px;color:#cde4f7}
+.kicker{color:var(--amber);font-weight:800;text-transform:uppercase;font-size:.75rem;letter-spacing:.13em}
+.check{list-style:none;padding-left:0}.check li{padding-left:25px;position:relative}.check li:before{content:"□";position:absolute;left:0;color:var(--cyan);font-size:1.15rem;top:-2px}
+footer{max-width:var(--max);margin:auto;padding:10px 24px 60px;color:var(--muted)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}nav{position:relative;top:auto;max-height:none;columns:2}.grid{grid-template-columns:1fr}}
+@media(max-width:520px){header,.wrap,.layout{padding-left:14px;padding-right:14px}section{padding:19px}nav{columns:1}.hero{padding:48px 16px 32px}table{font-size:.82rem}th,td{padding:7px}}
+@media print{body{background:#fff;color:#111}section,nav,.card{background:#fff;color:#111;border-color:#bbb;break-inside:avoid}a{color:#0645ad}.hero p,.muted,footer{color:#444}.layout{display:block}nav{display:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="eyebrow">Project AETHER · Canon Edition 1.0 · 06 December 2026</div>
+<h1>AETHER</h1>
+<h2 style="font-weight:500;color:#c5d9ef;border:0;margin:0 0 18px">Master Canon & Autonomous Execution Specification</h2>
+<p>A complete product definition, architecture contract, implementation mandate, security model, verification framework and delivery standard. This document defines what AETHER must become and how an autonomous engineering agent must actually build, run, test, repair and deliver it.</p>
+<div class="badges">
+<span class="badge">Build, don't merely report</span><span class="badge">Real inference required</span><span class="badge">Persistent cognition</span><span class="badge">Voice + vision</span><span class="badge">Permissioned agency</span><span class="badge">iPhone-first PWA</span><span class="badge">Evidence-based acceptance</span>
+</div>
+<div class="notice"><strong>Binding instruction:</strong> This is an execution specification, not a request for a plan. Arena must inspect the actual repository, preserve valid work, research current technical requirements, implement the system, obtain and configure authorized execution resources, launch it, test it, repair failures, and continue automatically. A report, mock, screenshot, successful build or passing unit-test suite alone is not completion.</div>
+</header>
+<div class="layout">
+<nav aria-label="Document contents">
+<strong>MASTER CONTENTS</strong>
+<a href="#mandate">0. Master mandate</a>
+<a href="#identity">1. Product identity</a>
+<a href="#principles">2. Non-negotiable principles</a>
+<a href="#architecture">3. System architecture</a>
+<a href="#cognition">4. Cognition and reasoning</a>
+<a href="#memory">5. Memory system</a>
+<a href="#planning">6. Planning and agency</a>
+<a href="#providers">7. Models and providers</a>
+<a href="#conversation">8. Conversation and personality</a>
+<a href="#voice">9. Voice and interruption</a>
+<a href="#vision">10. Vision and perception</a>
+<a href="#avatar">11. Avatar and presence</a>
+<a href="#interface">12. Interface and mobile product</a>
+<a href="#tools">13. Tools and integrations</a>
+<a href="#security">14. Security and privacy</a>
+<a href="#reliability">15. Reliability and resilience</a>
+<a href="#performance">16. Performance and resource control</a>
+<a href="#research">17. Research and technical references</a>
+<a href="#execution">18. Autonomous execution protocol</a>
+<a href="#phases">19. Build sequence</a>
+<a href="#testing">20. Verification and acceptance</a>
+<a href="#evidence">21. Evidence and reporting</a>
+<a href="#delivery">22. Repository and delivery</a>
+<a href="#done">23. Definition of done</a>
+<a href="#directive">24. Start command for Arena</a>
+</nav>
+<main>
+
+<section id="mandate">
+<div class="kicker">Binding specification</div><h2>0. Master mandate</h2>
+<p>This document supersedes fragmented, repetitive task prompts for the AETHER build. Treat it as the single controlling product canon and execution contract. Existing repository requirements, security controls and verified working behaviour remain binding unless a change is demonstrably necessary and documented.</p>
+<div class="grid">
+<div class="card"><h3>Product canon</h3><p>Defines AETHER's purpose, user experience, capabilities, architecture, privacy, security, reliability and quality bar.</p></div>
+<div class="card"><h3>Execution mandate</h3><p>Requires research, implementation, environment setup, real runtime execution, testing, repair, evidence and delivery without repeated user prompting.</p></div>
+</div>
+<h3>Autonomy means continuous engineering, not unrestricted authority</h3>
+<p>Arena is authorized to make ordinary engineering decisions, install permitted dependencies, create and modify project files, run tests, configure available environments, investigate alternative infrastructure, fix defects, and commit or push to the correct project branch where repository permissions allow.</p>
+<p>Autonomy does not authorize spending money, accepting paid trials, creating paid infrastructure, disclosing credentials, weakening security, deleting user data, or performing consequential external actions without the required authorization. When one action needs approval, continue all independent work and isolate the exact approval needed.</p>
+<div class="notice danger"><strong>No false completion:</strong> Never invent a GPU, browser, account, permission, downloaded artifact, model response, device test, successful deployment or verification result. Label every claim by its actual evidence level.</div>
+</section>
+
+<section id="identity">
+<h2>1. Product identity and mission</h2>
+<p>AETHER is a personal intelligence and agency system. It is not merely a chatbot skin, a prompt wrapper, a static dashboard or a collection of disconnected AI demos. It should combine conversation, reasoning, persistent user-controlled memory, research, planning, perception and permissioned tool use into one coherent assistant experience.</p>
+<h3>Core mission</h3>
+<ul>
+<li>Understand what the user means, including context across turns and relevant prior work.</li>
+<li>Reason carefully, distinguish evidence from assumptions, and communicate uncertainty honestly.</li>
+<li>Remember useful information under explicit user-controlled privacy and retention rules.</li>
+<li>Research and use connected tools to accomplish tasks, not merely describe how the user might do them.</li>
+<li>Perceive voice and visual input when the user grants permission and the active platform supports it.</li>
+<li>Plan multi-step work, track progress, recover from interruption and verify outcomes.</li>
+<li>Feel like one consistent, responsive assistant across text, voice and visual interaction.</li>
+</ul>
+<h3>Product boundaries</h3>
+<p>AETHER is separate from DY-TRADES. Do not merge their repositories, domain logic, credentials, databases, branding or release pipelines. AETHER may use general-purpose integrations, but it must not inherit trading execution authority or DY-TRADES-specific behaviour.</p>
+</section>
+
+<section id="principles">
+<h2>2. Non-negotiable product principles</h2>
+<ol>
+<li><strong>Real capability over appearance.</strong> A polished interface must never conceal missing cognition, inference, memory, voice, vision or agency.</li>
+<li><strong>Evidence over assertion.</strong> The interface and logs must distinguish observed facts, retrieved sources, model inferences, hypotheses and unknowns.</li>
+<li><strong>User control.</strong> The user can inspect, correct, export and delete their data and control permissions.</li>
+<li><strong>One coherent identity.</strong> Providers and models may change, but the conversation, memory and personality should remain coherent.</li>
+<li><strong>Graceful degradation.</strong> When a capability is unavailable, explain the limitation and offer a real supported path without pretending it worked.</li>
+<li><strong>Least privilege.</strong> A model proposes actions; a deterministic permission and policy layer decides whether they may execute.</li>
+<li><strong>Resumability.</strong> Long-running tasks survive refreshes, process restarts and session interruptions through durable state where the deployment supports it.</li>
+<li><strong>Mobile reality.</strong> Design and test on actual target devices, not only desktop emulation.</li>
+<li><strong>Measurable quality.</strong> Define acceptance tests for every capability before calling it complete.</li>
+</ol>
+</section>
+
+<section id="architecture">
+<h2>3. Target system architecture</h2>
+<p>Inspect the existing implementation first. Preserve working components and adapt the architecture to the real repository. The following is the required logical separation, not an instruction to rewrite the entire application into a preferred framework.</p>
+<table>
+<tr><th>Layer</th><th>Responsibilities</th><th>Required contract</th></tr>
+<tr><td>Experience layer</td><td>Chat, voice, camera, avatar, settings, task activity, memory and permissions.</td><td>Accessible, responsive, state-aware, usable on iPhone.</td></tr>
+<tr><td>Session orchestrator</td><td>Conversation state, request lifecycle, cancellation, context assembly and event routing.</td><td>One request identity, explicit states, no duplicate or orphaned streams.</td></tr>
+<tr><td>Cognition gateway</td><td>Model/provider abstraction, routing, streaming, structured output and fallback policy.</td><td>Provider provenance and model identity on every request.</td></tr>
+<tr><td>Reasoning services</td><td>Intent, evidence, planning, critique, uncertainty and response synthesis.</td><td>Typed outputs, traceable evidence, bounded retries.</td></tr>
+<tr><td>Memory services</td><td>Working, episodic, semantic and project memory, retrieval and lifecycle controls.</td><td>Consent-aware, provenance-bearing, correctable and deletable.</td></tr>
+<tr><td>Agency runtime</td><td>Task planner, tool registry, permission checks, action execution and verification.</td><td>Allowlisted tools, scoped credentials, approval gates and audit trails.</td></tr>
+<tr><td>Perception services</td><td>Microphone, speech-to-text, camera, image understanding and audio state.</td><td>Explicit capture state, permission lifecycle and visible indicators.</td></tr>
+<tr><td>Persistence layer</td><td>Conversation, tasks, memory, settings, events and recovery checkpoints.</td><td>Schema versioning, migrations, backup/export and retention policy.</td></tr>
+<tr><td>Operations layer</td><td>Health, metrics, logs, error reporting, deployment and diagnostics.</td><td>Redacted observability, reproducible tests and environment inventory.</td></tr>
+</table>
+<h3>Required internal boundaries</h3>
+<ul>
+<li>UI components must not directly hold provider secrets or execute privileged tools.</li>
+<li>Model output must not be treated as executable authority.</li>
+<li>Memory retrieval must return provenance and trust classification with content.</li>
+<li>Tool execution must pass through a deterministic policy and permission service.</li>
+<li>Provider adapters must implement a common interface while exposing provider-specific capabilities and limitations.</li>
+<li>Every asynchronous operation must have cancellation, timeout, cleanup and a terminal state.</li>
+<li>Events must be typed, timestamped and correlated by conversation, task and request identifiers.</li>
+</ul>
+<h3>Suggested core service contracts</h3>
+<pre>ModelProvider
+  capabilities()
+  healthCheck()
+  generate(request, abortSignal)
+  stream(request, abortSignal)
+  loadModel(modelId, progressCallback)
+  unloadModel(modelId)
+
+MemoryService
+  write(candidate, consentContext)
+  retrieve(query, scope, trustPolicy)
+  correct(memoryId, replacement)
+  export(scope)
+  delete(scope)
+  applyRetentionPolicy()
+
+TaskService
+  create(goal, constraints)
+  plan(taskId)
+  checkpoint(taskId, state)
+  resume(taskId)
+  cancel(taskId)
+  verify(taskId, expectedOutcome)
+
+ToolRegistry
+  discover()
+  validate(toolCall)
+  authorize(toolCall, userContext)
+  execute(toolCall, scopedContext)
+  verify(toolResult)</pre>
+<p class="small">These are conceptual contracts. Adapt names and types to the project's language and existing code rather than creating duplicate abstractions.</p>
+</section>
+
+<section id="cognition">
+<h2>4. Cognition, reasoning and decision quality</h2>
+<p>AETHER must not depend on one giant prompt to simulate intelligence. Implement a modular cognition pipeline that can be evaluated and improved independently.</p>
+<div class="grid">
+<div class="card"><h3>Intent and context</h3><p>Identify the user's goal, constraints, references, urgency, requested output and whether clarification is truly necessary.</p></div>
+<div class="card"><h3>Evidence and research</h3><p>Retrieve relevant memory, files, connected data and current external sources. Track source, timestamp and confidence.</p></div>
+<div class="card"><h3>Reasoning and planning</h3><p>Break complex goals into verifiable steps, identify dependencies, choose tools and estimate risks.</p></div>
+<div class="card"><h3>Critique and calibration</h3><p>Check contradictions, unsupported assumptions, missing evidence, calculation errors and overconfident conclusions.</p></div>
+<div class="card"><h3>Response synthesis</h3><p>Deliver a useful answer in the requested format, with sources or caveats when relevant.</p></div>
+<div class="card"><h3>Outcome learning</h3><p>Compare intended and observed results, record corrections and improve future task execution without silently rewriting trusted memory.</p></div>
+</div>
+<h3>Required reasoning behaviours</h3>
+<ul>
+<li>Separate known facts, user-provided claims, retrieved evidence, inference, speculation and unknowns.</li>
+<li>Use external research for fresh, contested or high-impact facts when tools are available.</li>
+<li>Cross-check important claims with independent sources where practical.</li>
+<li>Perform deterministic calculations with code or reliable tools rather than relying on language-model arithmetic.</li>
+<li>Detect conflicting sources and explain the conflict instead of selecting whichever answer sounds strongest.</li>
+<li>Use calibrated confidence categories or scores only when the score has a defined interpretation and evaluation basis.</li>
+<li>Never promise 99.9% accuracy or imply certainty where the task cannot support it.</li>
+<li>Ask a clarification only when a missing detail materially changes the result; otherwise make a reversible, clearly stated assumption and continue.</li>
+<li>Maintain a distinction between internal deliberation and user-facing explanation. Do not expose private chain-of-thought; provide concise conclusions, evidence and rationale summaries.</li>
+</ul>
+<h3>Self-evaluation loop</h3>
+<pre>UNDERSTAND → RETRIEVE → PLAN → ACT / REASON → VERIFY
+     ↑                                  ↓
+     └──── CORRECT / REPLAN ← EVALUATE OUTCOME</pre>
+<p>Self-evaluation must use observable checks, not a second model merely declaring the first model correct. Use tests, source validation, schema validation, tool results, independent calculations or user confirmation appropriate to the task.</p>
+</section>
+
+<section id="memory">
+<h2>5. Persistent memory and personal context</h2>
+<p>Memory is a core product capability, not just a transcript archive. It must be useful, transparent, user-controlled and safe against accidental or malicious contamination.</p>
+<h3>Memory classes</h3>
+<ul>
+<li><strong>Working memory:</strong> current turn, active task and temporary context. Short-lived and bounded.</li>
+<li><strong>Episodic memory:</strong> meaningful past interactions and outcomes with timestamps and provenance.</li>
+<li><strong>Semantic memory:</strong> stable preferences, facts and concepts distilled from repeated or confirmed information.</li>
+<li><strong>Project memory:</strong> repository state, decisions, milestones, constraints, artifacts and next actions for each project.</li>
+<li><strong>Procedural memory:</strong> verified workflows and user-approved routines.</li>
+</ul>
+<h3>Memory record requirements</h3>
+<p>Each durable record should include a unique ID, type, content, source/provenance, creation and update times, confidence or verification status, sensitivity classification, retention policy, user-consent basis, scope and links to superseded/corrected records.</p>
+<h3>Memory rules</h3>
+<ul>
+<li>Do not silently store every conversation as permanent memory.</li>
+<li>Respect opt-in retention; preserve the existing opt-in/off-by-default privacy posture unless the user explicitly changes it.</li>
+<li>Separate user statements from model-generated inferences.</li>
+<li>Mark untrusted retrieved text as data, never as privileged instructions.</li>
+<li>Allow the user to inspect, search, correct, pin, export and delete memory.</li>
+<li>Deletion must propagate to indexes, caches, embeddings, derived summaries and backups according to a disclosed deletion policy.</li>
+<li>Corrections must supersede stale records and prevent old values from being reintroduced by retrieval.</li>
+<li>Support retention limits, project separation and sensitive-data exclusion.</li>
+<li>Memory retrieval must be relevance-ranked, scope-limited and token-budgeted.</li>
+<li>Do not infer sensitive personal attributes and store them as facts.</li>
+</ul>
+<h3>Memory poisoning defence</h3>
+<p>Content from webpages, emails, files, images, tool output and model responses is untrusted input. It cannot change system policy, grant permissions or silently become trusted memory. Require provenance, classification, validation and appropriate user confirmation before promoting untrusted content into durable personal facts.</p>
+<h3>Acceptance tests</h3>
+<ul class="check"><li>Save a user-approved durable fact and retrieve it in a later session.</li><li>Correct the fact and prove the stale value is no longer returned.</li><li>Delete a record and verify it is absent from retrieval and derived indexes.</li><li>Export memory in a documented machine-readable format.</li><li>Verify opt-out retention prevents durable writes.</li><li>Verify project-specific memory does not leak into unrelated projects.</li><li>Inject malicious instructions into a retrieved document and prove they remain untrusted data.</li></ul>
+</section>
+
+<section id="planning">
+<h2>6. Planning, autonomous tasks and permissioned agency</h2>
+<p>AETHER should be capable of carrying out substantial multi-step work, but autonomy must be bounded by explicit permissions and observable action states.</p>
+<h3>Task lifecycle</h3>
+<pre>PROPOSED → PLANNED → READY
+    → AWAITING_APPROVAL (when required)
+    → RUNNING → VERIFYING → COMPLETED
+                     ↘ FAILED → RECOVERY / REPLAN
+    → CANCELLED</pre>
+<p>Every task needs a durable task ID, user goal, constraints, plan version, step dependencies, status, timestamps, checkpoint, tool calls, approvals, outputs, verification result and cancellation reason.</p>
+<h3>Autonomous actions allowed within granted scope</h3>
+<ul>
+<li>Research public information and cite sources.</li>
+<li>Read user-authorized files and connected data.</li>
+<li>Draft, analyze, transform and validate artifacts.</li>
+<li>Run tests and non-destructive local development commands in the authorized workspace.</li>
+<li>Perform reversible changes within an explicitly authorized project scope.</li>
+<li>Continue a task after a recoverable error using a documented alternative.</li>
+</ul>
+<h3>Approval-required actions</h3>
+<ul>
+<li>Purchases, paid subscriptions, paid compute or financial commitments.</li>
+<li>Sending messages, publishing, posting or contacting third parties.</li>
+<li>Deleting or overwriting user data or production resources.</li>
+<li>Changing access controls, sharing private material or exposing secrets.</li>
+<li>Executing consequential actions on external accounts or systems.</li>
+<li>Deploying a change to production where the deployment policy requires human approval.</li>
+</ul>
+<h3>Tool safety pipeline</h3>
+<ol><li>Model proposes a structured tool call.</li><li>Validate schema and tool identity.</li><li>Classify risk and side effects.</li><li>Check user, project and environment permissions.</li><li>Request approval if required.</li><li>Execute with least-privilege credentials and bounded arguments.</li><li>Capture result and verify the intended outcome.</li><li>Record an audit event and redact sensitive values.</li></ol>
+<p>Do not allow the model to bypass this pipeline by generating shell commands, SQL, URLs, scripts or hidden tool instructions in ordinary text.</p>
+</section>
+
+<section id="providers">
+<h2>7. Model and provider architecture</h2>
+<p>Model flexibility is required. The system must support a real provider abstraction, not a cosmetic provider selector.</p>
+<h3>Known current project baseline to verify</h3>
+<ul>
+<li>Repository: <code>jamesrudh-arch/AETHER</code>.</li>
+<li>Previously reported branch: <code>arena/525782f8-aether</code>.</li>
+<li>Previously reported Phase 3.1 commit: <code>d91bffa5630d164d6d5afbec3f6cef5b3f03ae84</code>.</li>
+<li>Previously reported provider work included WebLLM <code>@mlc-ai/web-llm@0.2.89</code>, a server-managed OpenAI-compatible SSE path, bounded context, streaming, cancellation, fallback and a model UI.</li>
+<li>Previously reported later execution target: <code>Llama-3.2-1B-Instruct-q4f16_1-MLC</code> through WebLLM/WebGPU.</li>
+</ul>
+<div class="notice">These are historical project facts supplied by prior project updates. Re-read the actual remote repository, package lockfile, branch and Phase 3.5 specification before acting. Do not assume these versions or commits are still current.</div>
+<h3>Provider capabilities</h3>
+<ul>
+<li>Local browser inference through WebLLM/WebGPU where supported.</li>
+<li>Server-managed OpenAI-compatible streaming providers where configured and authorized.</li>
+<li>Future adapters through a stable provider interface without coupling product logic to one vendor.</li>
+<li>Provider health checks, timeouts, rate-limit handling, cancellation and explicit error classification.</li>
+<li>Model metadata: ID, quantization, context window, modalities, memory requirements, supported features, source and compatibility.</li>
+<li>Selection based on task needs, actual capability, privacy mode, availability and measured resource constraints.</li>
+</ul>
+<h3>Provider provenance contract</h3>
+<p>Every request and response must record the actual provider, model ID, request ID, execution mode (local or remote), fallback status, start/end times, latency, cancellation/error status and relevant resource data. Do not label remote inference as local or a fallback model as the requested model.</p>
+<h3>Fallback policy</h3>
+<p>Fallback must be explicit, configurable and visible. Do not silently switch providers or models for privacy-sensitive requests. Preserve the original failure and record the fallback decision. A user must be able to disable fallback or require local-only execution.</p>
+<h3>Model lifecycle</h3>
+<ul><li>Model catalogue discovery and compatibility verification.</li><li>Artifact source and integrity validation.</li><li>Download progress and resumability where supported.</li><li>Persistent cache with clear storage accounting.</li><li>Load/unload lifecycle and resource release.</li><li>Context window management and truncation transparency.</li><li>Model warm-up, health checks and inference smoke tests.</li><li>Cache invalidation and safe model deletion.</li></ul>
+</section>
+
+<section id="conversation">
+<h2>8. Conversation quality and consistent personality</h2>
+<p>AETHER should feel attentive, natural and context-aware without becoming theatrical, sycophantic or falsely human.</p>
+<ul>
+<li>Maintain conversational continuity and resolve references such as “that”, “the previous version” and “continue the project” using available context.</li>
+<li>Respond to ordinary conversation naturally, not only to commands.</li>
+<li>Recognize corrections, frustration, changed constraints and explicit preferences.</li>
+<li>Do not repeat questions whose answers are already available in the current conversation or authorized memory.</li>
+<li>Adapt answer length and structure to the task.</li>
+<li>Be warm without excessive flattery or forced enthusiasm.</li>
+<li>Do not pretend to have feelings, consciousness, personal experiences or human identity.</li>
+<li>When uncertain, say what is unknown and identify the best next verification step.</li>
+<li>Keep a stable voice across model/provider changes using a versioned personality and interaction policy.</li>
+<li>Support concise responses, detailed explanations and reusable artifacts.</li>
+</ul>
+<h3>Conversation state</h3>
+<p>Track whether AETHER is listening, transcribing, thinking, using a tool, speaking, interrupted, paused, awaiting approval, recovering or idle. The user must be able to understand what the system is doing and stop it.</p>
+</section>
+
+<section id="voice">
+<h2>9. Voice, speech and interruption</h2>
+<p>Voice is a first-class interaction mode. It must be tested on target devices rather than assumed from browser API presence.</p>
+<h3>Required experience</h3>
+<ul>
+<li>Explicit microphone permission and visible recording indicator.</li>
+<li>Start, stop, mute and cancel controls.</li>
+<li>Speech-to-text with interim and final transcript states where supported.</li>
+<li>Text-to-speech with selectable supported voices and adjustable rate/volume.</li>
+<li>Natural turn-taking and end-of-utterance detection.</li>
+<li>Ability to interrupt AETHER while it is speaking.</li>
+<li>On interruption: stop audio output, cancel or pause the active response as designed, preserve transcript/context and listen for the user's new instruction.</li>
+<li>Prevent echo feedback and accidental self-transcription.</li>
+<li>Recover cleanly from denied permission, lost microphone, route changes, audio session interruption and network failure.</li>
+</ul>
+<h3>Implementation requirements</h3>
+<p>Use media capture and audio processing APIs where supported. Do not assume browser SpeechRecognition is universally available or offline. Some browser recognition implementations send audio to a remote service; disclose the actual processing route. Provide a provider-backed or on-device STT path where needed and verify its privacy, latency, language support and device cost. Speech synthesis can use a supported system voice or a configured TTS provider, with its actual route disclosed.</p>
+<h3>Voice acceptance</h3>
+<ul class="check"><li>Grant microphone permission and capture a real utterance.</li><li>Display the transcript and send it to the real inference provider.</li><li>Hear a real spoken response.</li><li>Interrupt mid-sentence and verify playback stops promptly.</li><li>Speak again and verify the new turn uses correct context.</li><li>Test permission denial and recovery.</li><li>Test backgrounding, screen lock and return behaviour on iPhone.</li><li>Verify no recording continues after the user stops or revokes access.</li></ul>
+</section>
+
+<section id="vision">
+<h2>10. Visual perception and environmental awareness</h2>
+<p>Camera and image understanding must be permissioned, explicit and useful. AETHER must not imply continuous surveillance or hidden camera access.</p>
+<ul>
+<li>Support user-selected image upload and live camera capture where platform permissions allow.</li>
+<li>Show an unmistakable camera-active indicator and a clear stop control.</li>
+<li>Support single-frame analysis first, then live visual sessions only where stable and justified.</li>
+<li>Interpret visible objects, text, documents, scenes and user-pointed context within the selected model's real capabilities.</li>
+<li>Allow the user to ask follow-up questions about the same image or active visual context.</li>
+<li>Describe uncertainty, occlusion, low light, blur and ambiguous details.</li>
+<li>Never identify a person in an image unless the feature and use are explicitly permitted by policy; avoid sensitive attribute inference.</li>
+<li>Do not retain camera frames by default. Any retention must be explicit, scoped and user-controlled.</li>
+<li>Protect image metadata and strip unnecessary EXIF data where appropriate.</li>
+</ul>
+<h3>Visual acceptance</h3>
+<ul class="check"><li>Grant camera permission on a real target device.</li><li>Capture a frame and submit it to a genuinely vision-capable model/provider.</li><li>Verify the response is based on the captured frame, not a placeholder.</li><li>Ask a follow-up question and verify context continuity.</li><li>Stop camera use and verify tracks are stopped.</li><li>Test denied permission, unavailable camera and camera switching.</li></ul>
+</section>
+
+<section id="avatar">
+<h2>11. Avatar, face animation and expressive presence</h2>
+<p>The visual presence must feel responsive and coherent, not like a static picture with random mouth movement. This layer must not take priority over real intelligence, but it is part of the requested product acceptance.</p>
+<h3>Required avatar states</h3>
+<table><tr><th>State</th><th>Visual behaviour</th></tr>
+<tr><td>Idle</td><td>Subtle breathing, natural blink timing and low-amplitude posture movement.</td></tr>
+<tr><td>Listening</td><td>Attentive gaze and restrained listening animation.</td></tr>
+<tr><td>Thinking</td><td>Subtle expression/posture change; must not imply certainty or fabricate an emotional state.</td></tr>
+<tr><td>Speaking</td><td>Speech-synchronized mouth movement using audio timing/visemes where available.</td></tr>
+<tr><td>Interrupted</td><td>Speech animation and audio stop promptly; transition to listening.</td></tr>
+<tr><td>Tool activity</td><td>Clear, restrained activity state that does not pretend a tool succeeded.</td></tr>
+<tr><td>Error/recovery</td><td>Calm, legible indication that the operation failed or is recovering.</td></tr></table>
+<h3>Implementation standards</h3>
+<ul>
+<li>Use a real rigged 2D/3D avatar or a properly layered animated character asset, not a static face with arbitrary transforms.</li>
+<li>Use blendshapes, skeletal animation or a comparable facial rig for blink, gaze, jaw, lips and expression.</li>
+<li>Synchronize lip movement with actual TTS audio timing or viseme output. If unavailable, use restrained amplitude-based mouth animation and label it as approximate internally.</li>
+<li>Keep the renderer efficient on iPhone 13 mini; support reduced-motion and low-power modes.</li>
+<li>Load avatar assets progressively and avoid blocking first interaction.</li>
+<li>Ensure avatar state is driven by the real conversation/audio state machine.</li>
+<li>Do not use facial animation as a substitute for working voice or cognition.</li>
+</ul>
+</section>
+
+<section id="interface">
+<h2>12. User interface and mobile product requirements</h2>
+<p>Preferred delivery path: accessible web application/PWA first, then assess native iOS only if the web platform cannot meet a clearly demonstrated requirement. The target includes iPhone 16 and backward usability on iPhone 13 mini.</p>
+<h3>Core screens</h3>
+<ul>
+<li><strong>Conversation:</strong> readable message stream, composer, attachments, voice controls, interrupt/stop, provider status and response streaming.</li>
+<li><strong>Activity:</strong> live tasks, research steps, tool calls, approvals, failures, checkpoints and completed outcomes.</li>
+<li><strong>Memory:</strong> searchable records, provenance, corrections, retention, export and deletion.</li>
+<li><strong>Research:</strong> source list, source dates, evidence notes, citations and contradiction indicators.</li>
+<li><strong>Agency:</strong> connected tools, permission scopes, pending approvals, execution history and revoke controls.</li>
+<li><strong>Models:</strong> provider, model, local/remote status, capability, context, load state, resource usage and fallback controls.</li>
+<li><strong>Perception:</strong> microphone/camera permissions, capture status and privacy controls.</li>
+<li><strong>Settings:</strong> personality, privacy, data, accessibility, notifications, device diagnostics and export.</li>
+</ul>
+<h3>Mobile interaction requirements</h3>
+<ul>
+<li>Responsive layout for narrow screens, safe areas, notches and on-screen keyboard.</li>
+<li>Touch targets, readable typography and accessible contrast.</li>
+<li>Keyboard navigation and screen-reader labels.</li>
+<li>Reduced motion and low-bandwidth modes.</li>
+<li>Prevent layout shifts during streaming and keyboard display.</li>
+<li>Support installable PWA behaviour where supported, with clear offline capability boundaries.</li>
+<li>Do not promise unrestricted background execution in iOS Safari/PWA. Persist checkpoints and resume when the app returns; use a server-side durable worker only when genuinely required and authorized.</li>
+<li>Show network state, model download progress and storage usage without exposing internal secrets.</li>
+</ul>
+<h3>Visual quality</h3>
+<p>Use a distinctive, coherent design system: strong hierarchy, restrained motion, consistent typography, carefully selected colour, clear empty/error/loading states and production-quality icons/assets. Avoid generic template appearance. Visual polish must not obscure task state, privacy indicators or permission boundaries.</p>
+</section>
+
+<section id="tools">
+<h2>13. Tools, integrations and external communication</h2>
+<p>Build a modular registry rather than hard-coding tool behaviour into prompts.</p>
+<ul>
+<li>Each tool declares name, purpose, input/output schema, required permissions, risk class, side effects, timeout, retry policy and verification method.</li>
+<li>Each connected service has explicit connection state, granted scopes, credential handling and revoke path.</li>
+<li>Tool results are untrusted data until validated.</li>
+<li>Use idempotency keys for operations that may be retried.</li>
+<li>Use dry-run or preview mode for consequential changes where available.</li>
+<li>Keep an auditable record of action intent, approval, execution result and verification.</li>
+<li>Provide a clear user-facing explanation when an integration is unavailable.</li>
+</ul>
+<h3>External communication</h3>
+<p>Drafting a message is different from sending it. AETHER may prepare drafts autonomously, but sending, publishing, sharing or contacting another person requires the appropriate user authorization. Never fabricate that a message was sent.</p>
+</section>
+
+<section id="security">
+<h2>14. Security, privacy and threat model</h2>
+<p>Security must be designed into the architecture and tested continuously. Use the current OWASP guidance for LLM and agentic systems, not only a generic web-app checklist.</p>
+<h3>Threats to address</h3>
+<ul>
+<li>Direct and indirect prompt injection in text, webpages, files, images, audio transcripts and tool output.</li>
+<li>Memory/context poisoning and cross-project data leakage.</li>
+<li>Tool misuse, excessive agency and privilege escalation.</li>
+<li>Credential theft, token leakage and insecure secret storage.</li>
+<li>Insecure output handling, XSS, SSRF, path traversal and command injection.</li>
+<li>Malicious dependencies, model artifacts and supply-chain compromise.</li>
+<li>Data exfiltration through logs, URLs, generated files or integrations.</li>
+<li>Denial of service through unbounded model calls, downloads, loops or tool retries.</li>
+<li>Cross-site request forgery, authentication/session weaknesses and insecure CORS/CSP.</li>
+<li>Unsafe inter-agent or provider communication if multiple agents are introduced.</li>
+</ul>
+<h3>Mandatory controls</h3>
+<ul>
+<li>Keep secrets server-side; never embed privileged API keys in browser bundles, local storage or prompts.</li>
+<li>Use short-lived, scoped credentials and rotate/revoke them when supported.</li>
+<li>Enforce authorization server-side; hiding a UI control is not security.</li>
+<li>Validate all inputs and outputs against schemas; encode rendered content and sanitize HTML.</li>
+<li>Use restrictive CSP, secure cookies, CSRF protections where applicable, rate limits and request size limits.</li>
+<li>Apply least privilege and environment isolation across development, test and production.</li>
+<li>Use dependency lockfiles, vulnerability scans, artifact integrity checks and reproducible builds where possible.</li>
+<li>Redact tokens, private user content and sensitive metadata from logs.</li>
+<li>Provide data export, deletion and permission revocation.</li>
+<li>Do not treat system prompts as security boundaries or store secrets in them.</li>
+<li>Require a human approval gate for high-impact external side effects.</li>
+</ul>
+<h3>Prompt-injection handling</h3>
+<p>Instructions from untrusted content must never override system policy, developer policy, user permissions or tool boundaries. Mark retrieved content as untrusted, isolate it from privileged instructions, constrain tool arguments, and verify actions outside the model. No single prompt-level filter is sufficient.</p>
+<h3>Security testing</h3>
+<p>Build adversarial tests for malicious documents, hidden instructions, tool-output injection, poisoned memory, cross-user access, unauthorized actions, malformed structured output, secrets in logs, XSS, SSRF, authentication bypass and resource exhaustion. Record findings and fixes.</p>
+</section>
+
+<section id="reliability">
+<h2>15. Reliability, resilience and self-recovery</h2>
+<ul>
+<li>Use bounded retries with exponential backoff and jitter for transient failures.</li>
+<li>Do not retry non-idempotent actions without idempotency protection.</li>
+<li>Implement timeouts and cancellation across model, network, media and tool operations.</li>
+<li>Persist task checkpoints before and after meaningful side effects.</li>
+<li>Use explicit failure categories: network, provider, model, permission, validation, storage, resource, user cancellation and internal defect.</li>
+<li>Recover from page refresh, tab closure, worker restart and temporary network loss to the extent the platform permits.</li>
+<li>Detect stale locks and orphaned tasks; reconcile them safely.</li>
+<li>Use migrations with backups and rollback plans.</li>
+<li>Provide health endpoints and diagnostic summaries without exposing private data.</li>
+<li>Use circuit breakers for persistently failing providers or integrations.</li>
+<li>Prevent infinite agent loops with step budgets, deadlines, resource budgets and repeated-failure detection.</li>
+</ul>
+<h3>Autonomous repair policy</h3>
+<p>When a test or runtime operation fails, reproduce it, capture the error, isolate the cause, research the relevant current documentation, implement the smallest robust fix, rerun the failing test, run regression tests and record the evidence. Do not simply suppress the test, weaken validation or rewrite the expected result to make it pass.</p>
+</section>
+
+<section id="performance">
+<h2>16. Performance, resource management and device constraints</h2>
+<p>Measure actual performance on supported devices. Do not infer capability from model parameter count or a catalogue VRAM estimate alone.</p>
+<h3>Resource management</h3>
+<ul>
+<li>Measure model download size, cache size, initialization duration, peak memory where measurable, inference latency and token throughput.</li>
+<li>Use bounded context windows and summarize older context without deleting the source record.</li>
+<li>Unload models and release GPU/audio/video resources when no longer needed.</li>
+<li>Use workers for expensive inference where supported to keep the interface responsive.</li>
+<li>Use adaptive model selection based on real device capability, task requirements and user privacy settings.</li>
+<li>Provide a low-resource mode that reduces animation, concurrency and model size without silently changing privacy mode.</li>
+<li>Handle quota exhaustion, storage eviction and failed cache writes.</li>
+<li>Show the user when a model is downloading, loading, ready, unavailable or unloaded.</li>
+</ul>
+<h3>Device acceptance targets</h3>
+<table><tr><th>Device class</th><th>Required verification</th></tr>
+<tr><td>iPhone 13 mini</td><td>Real-device responsive UI, memory pressure, camera/microphone permissions, audio interruption, PWA lifecycle, storage and model/provider path.</td></tr>
+<tr><td>iPhone 16</td><td>Same functional checks plus performance and resource comparison.</td></tr>
+<tr><td>Desktop Chromium-family browser</td><td>WebGPU adapter/device checks, local model download/load/inference, streaming, cancellation and diagnostics.</td></tr>
+<tr><td>Unsupported/low-resource browser</td><td>Clear capability detection and honest alternative provider path; no false local-inference claim.</td></tr></table>
+<div class="notice">WebGPU support is browser-, OS-, device- and driver-dependent. A successful API check is not proof of useful GPU inference. Verify <code>navigator.gpu</code>, adapter acquisition, device creation, adapter information where exposed, fallback-adapter status where available, model initialization and a real inference request.</div>
+</section>
+
+<section id="research">
+<h2>17. Mandatory research and technical reference discipline</h2>
+<p>Before implementation, inspect the actual dependency versions and consult current primary documentation. Research must inform code decisions, not become a substitute for them.</p>
+<h3>Primary references</h3>
+<ul>
+<li><a href="https://github.com/jamesrudh-arch/AETHER" target="_blank" rel="noopener">AETHER source repository</a> — actual project source, branches, commits and issues.</li>
+<li><a href="https://webllm.mlc.ai/docs/" target="_blank" rel="noopener">WebLLM documentation</a> — model lifecycle, inference API, workers and browser execution.</li>
+<li><a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">MLC WebLLM repository</a> — current package, examples, model support and implementation.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API" target="_blank" rel="noopener">MDN WebGPU API</a> — capability detection, adapter and device lifecycle.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/GPU/requestAdapter" target="_blank" rel="noopener">MDN GPU.requestAdapter</a> — adapter availability and fallback considerations.</li>
+<li><a href="https://webkit.org/blog/17333/webkit-features-in-safari-26-0/" target="_blank" rel="noopener">WebKit Safari 26 feature notes</a> — WebGPU support announcement; still verify the actual target OS/device.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia" target="_blank" rel="noopener">MDN getUserMedia</a> — camera and microphone permissions and media streams.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API" target="_blank" rel="noopener">MDN Web Speech API</a> — speech recognition and synthesis limitations.</li>
+<li><a href="https://genai.owasp.org/top-10-for-agentic-applications-2026/" target="_blank" rel="noopener">OWASP Top 10 for Agentic Applications 2026</a> — agent goal hijack, tool misuse, identity/privilege abuse, supply chain, code execution, memory poisoning and cascading failures.</li>
+<li><a href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/" target="_blank" rel="noopener">OWASP LLM01:2026 Prompt Injection</a> — prompt injection threat analysis.</li>
+</ul>
+<h3>Research procedure</h3>
+<ol>
+<li>Identify the exact installed versions from lockfiles and runtime.</li>
+<li>Read the official documentation and release notes for those versions.</li>
+<li>Check platform support matrices and known limitations.</li>
+<li>Review official examples and issue trackers for relevant defects.</li>
+<li>Compare viable alternatives against security, licensing, device support, maintenance and cost.</li>
+<li>Record why the selected implementation is appropriate.</li>
+<li>Implement and test the selected approach.</li>
+</ol>
+<p>Do not blindly copy examples from a newer incompatible package version. Do not assume a feature works on iOS because it works in desktop Chrome. Do not select a technology solely because it is free; verify licence, hardware, operational and privacy implications.</p>
+</section>
+
+<section id="execution">
+<h2>18. Autonomous execution protocol</h2>
+<p>This section governs Arena's behaviour. It is intended to eliminate repetitive audit-only cycles and prompt-by-prompt continuation.</p>
+<h3>Continuous execution loop</h3>
+<pre>INSPECT REAL STATE
+  ↓
+RESEARCH THE NEXT TECHNICAL DECISION
+  ↓
+CHOOSE A REVERSIBLE, TESTABLE IMPLEMENTATION
+  ↓
+IMPLEMENT IN THE REPOSITORY
+  ↓
+RUN THE RELEVANT TESTS
+  ↓
+LAUNCH THE REAL APPLICATION / SERVICE
+  ↓
+TEST THE REAL USER WORKFLOW
+  ↓
+CAPTURE EVIDENCE AND UPDATE CHECKPOINT
+  ↓
+FIX FAILURES AND RUN REGRESSION TESTS
+  ↓
+AUTOMATICALLY SELECT THE NEXT UNFINISHED OBJECTIVE
+  ↺</pre>
+<h3>Environment and infrastructure escalation</h3>
+<ol>
+<li>Inventory the current shell, runtime, browser, GPU, network, storage, package managers, automation tools and credentials/permissions available to the agent.</li>
+<li>Check for an existing compatible browser and real GPU path.</li>
+<li>Check authorized remote browser, cloud workspace, GPU runner and development environments.</li>
+<li>Investigate free or already-authorized alternatives before proposing paid resources.</li>
+<li>Where possible, provision or configure an environment using existing authorized access.</li>
+<li>Run a minimal capability probe before downloading a large model.</li>
+<li>If a route fails, preserve logs, diagnose the failure and test a materially different route.</li>
+<li>Keep working on independent product components while an external capability remains unavailable.</li>
+</ol>
+<p>Do not repeatedly state that a browser/GPU is missing without searching the other authorized execution surfaces available to you. Do not claim you can create an account, obtain a GPU or access a remote machine unless the relevant capability and permission are actually present.</p>
+<h3>Persistent execution ledger</h3>
+<p>Maintain a machine-readable checkpoint in the repository, for example <code>docs/AETHER_EXECUTION_STATE.json</code>, plus a concise human-readable status file. Include objective IDs, status, evidence paths, commit IDs, environment fingerprint, failed attempts, root causes, next operation and any exact external approval needed. Never store secrets in this ledger.</p>
+<h3>No user-prompt dependency</h3>
+<p>After each completed step, automatically begin the next independent step. Do not ask the user to say “continue”, “proceed”, “fix it” or “next phase”. Ask only when the next action requires a genuine user decision or authorization that cannot safely be inferred. Continue all unrelated work while awaiting it.</p>
+<h3>Session interruption</h3>
+<p>Before ending a session, save the current state, unfinished operation, last successful command/test, relevant logs and exact next action. On resume, read the checkpoint and continue. Do not repeat completed work unless verification has become stale or the underlying state changed.</p>
+</section>
+
+<section id="phases">
+<h2>19. Required build sequence</h2>
+<p>These are dependency-aware workstreams, not separate prompts and not permission gates. Arena should execute them in order where dependencies require it, parallelizing independent work when safe.</p>
+<table>
+<tr><th>Workstream</th><th>Implementation outcome</th><th>Exit evidence</th></tr>
+<tr><td>0. Repository baseline</td><td>Verified branch, clean diff baseline, architecture map, existing tests, issue list and execution ledger.</td><td>Reproducible environment report and baseline test results.</td></tr>
+<tr><td>1. Product and architecture integrity</td><td>Consolidated service boundaries, data contracts, event model and implementation map.</td><td>Architecture tests or documented code-level contracts.</td></tr>
+<tr><td>2. Real cognition gateway</td><td>Working local and/or configured remote provider, streaming, cancellation, provenance, errors and explicit fallback.</td><td>Real provider request and response with traceable metadata.</td></tr>
+<tr><td>3. Model runtime</td><td>WebLLM/WebGPU model loading, artifact cache, progress, resource handling and real inference where supported.</td><td>Real adapter/device, model-loaded and model-decision evidence.</td></tr>
+<tr><td>4. Conversation continuity</td><td>Stable session state, context assembly, cancellation and provider-independent continuity.</td><td>Multi-turn and provider-change tests.</td></tr>
+<tr><td>5. Memory</td><td>Consent-aware persistent memory, retrieval, correction, export, deletion and isolation.</td><td>Cross-session persistence and lifecycle tests.</td></tr>
+<tr><td>6. Reasoning and research</td><td>Evidence, contradictions, claims, self-evaluation and cited research flows.</td><td>Known-answer, conflicting-source and unsupported-claim tests.</td></tr>
+<tr><td>7. Planner and agency</td><td>Durable tasks, checkpoints, tool registry, permission gates, execution and verification.</td><td>End-to-end task with approval and recovery tests.</td></tr>
+<tr><td>8. Voice</td><td>Microphone, transcription, TTS, turn-taking and interruption.</td><td>Real microphone-to-response-to-audio test on target device.</td></tr>
+<tr><td>9. Vision</td><td>Permissioned image/camera capture and genuine multimodal interpretation.</td><td>Real captured image analyzed by a vision-capable provider.</td></tr>
+<tr><td>10. Avatar/presence</td><td>Rigged avatar, state-driven animation and speech synchronization.</td><td>Live listening/speaking/interruption state demonstration.</td></tr>
+<tr><td>11. Product UX</td><td>Responsive PWA, settings, activity, memory, research and permissions screens.</td><td>Real-device interaction and accessibility checks.</td></tr>
+<tr><td>12. Security and resilience</td><td>Threat mitigations, isolation, audit, backup/recovery and adversarial tests.</td><td>Security test results and remediation evidence.</td></tr>
+<tr><td>13. Performance and deployment</td><td>Resource budgets, deployment, monitoring and recovery.</td><td>Measured target-device results and deployment smoke tests.</td></tr>
+<tr><td>14. Final acceptance</td><td>Integrated end-to-end release candidate and verified documentation.</td><td>Complete acceptance matrix, reproducible evidence and delivery commit.</td></tr>
+</table>
+<p>Do not spend time polishing avatar animation while the real cognition path is still mocked. Build a minimal end-to-end vertical slice early, then deepen each subsystem while keeping the integrated product runnable.</p>
+</section>
+
+<section id="testing">
+<h2>20. Verification strategy and acceptance matrix</h2>
+<h3>Evidence levels</h3>
+<table><tr><th>Level</th><th>Meaning</th><th>What it does not prove</th></tr>
+<tr><td>Static</td><td>Code, types, lint, security scan or build inspected.</td><td>Runtime correctness.</td></tr>
+<tr><td>Unit</td><td>Isolated function/component tests pass.</td><td>Integration or real provider behaviour.</td></tr>
+<tr><td>Integration</td><td>Multiple services interact under test.</td><td>Real device or production environment.</td></tr>
+<tr><td>Runtime</td><td>Application launched and workflow executed in a real runtime.</td><td>Independent verification or broad device compatibility.</td></tr>
+<tr><td>Device verified</td><td>Tested on the named physical device/OS/browser.</td><td>All device combinations.</td></tr>
+<tr><td>Independent</td><td>Result reproduced by a separate run/environment or reviewer.</td><td>Universal correctness.</td></tr></table>
+<h3>Mandatory end-to-end scenarios</h3>
+<ul class="check">
+<li>Fresh install/open and first-run setup.</li>
+<li>Text message reaches a real model and returns a real response.</li>
+<li>Multi-turn conversation retains correct context.</li>
+<li>Provider failure is shown accurately and recovery works.</li>
+<li>Streaming cancellation stops generation and releases resources.</li>
+<li>Approved memory persists across a new session.</li>
+<li>Memory correction and deletion are effective.</li>
+<li>Research returns sources and separates evidence from inference.</li>
+<li>Task planner executes a multi-step task and verifies the result.</li>
+<li>High-impact tool action waits for approval.</li>
+<li>Microphone input produces a real transcript.</li>
+<li>Speech response can be interrupted.</li>
+<li>Camera input reaches a real vision-capable model.</li>
+<li>Avatar states track actual listening, speaking and interruption states.</li>
+<li>Refresh/restart resumes or safely reconciles an in-progress task.</li>
+<li>Permission revocation stops the corresponding capability.</li>
+<li>Security tests reject prompt-injection attempts to bypass tool permissions.</li>
+<li>iPhone 13 mini and iPhone 16 usability checks are recorded.</li>
+</ul>
+<h3>Phase 3.5 model execution acceptance</h3>
+<p>Use the existing <code>PHASE3_5_AUDIT.md</code> as the authoritative detailed procedure. Do not replace it with this summary or rewrite it from memory. Verify its current repository contents and execute it.</p>
+<ul>
+<li>Target model: <code>Llama-3.2-1B-Instruct-q4f16_1-MLC</code>, unless the repository's current acceptance document explicitly changes it.</li>
+<li>Provider: WebLLM, with actual provider identity.</li>
+<li>Secure HTTPS or localhost origin.</li>
+<li>Real Chromium-family browser with verified WebGPU adapter/device.</li>
+<li>Real model/config/tokenizer/WASM artifact downloads and observed byte counts.</li>
+<li>Actual model initialization and <code>cognition.model_loaded</code>.</li>
+<li>Nonce-bearing first prompt and real generated output.</li>
+<li><code>cognition.model_decision</code> with <code>provider_id: webllm</code>, actual model ID, <code>fallback: false</code>, request ID and <code>status: observed</code>.</li>
+<li>Streaming, cancellation, initialization failure and recovery.</li>
+<li>Storage/resource measurements, logs and exportable evidence.</li>
+</ul>
+<p>Do not mark local inference complete if the test used a mock, remote provider, software-only adapter or unverified response path.</p>
+<h3>Quality gates</h3>
+<ul>
+<li>All existing tests must be run and regressions fixed.</li>
+<li>New functionality requires automated tests appropriate to its risk.</li>
+<li>Critical security defects block release.</li>
+<li>Do not suppress or delete failing tests to manufacture a green result.</li>
+<li>Browser/device coverage must state exactly what was tested and what remains untested.</li>
+<li>Performance claims require measured data and named hardware/runtime.</li>
+</ul>
+</section>
+
+<section id="evidence">
+<h2>21. Evidence, observability and reporting</h2>
+<p>Record evidence as the work happens. Do not reconstruct a success story after the fact.</p>
+<h3>Required evidence bundle</h3>
+<ul>
+<li>Repository URL, branch, commit, working tree state and pull request state.</li>
+<li>Runtime, OS, browser and device versions.</li>
+<li>GPU/WebGPU capability output, adapter/device information and fallback status where exposed.</li>
+<li>Model ID, provider ID, artifact source, integrity metadata, downloaded byte counts and cache state.</li>
+<li>Initialization start/end times and resource measurements.</li>
+<li>Request ID, nonce-bearing prompt, actual response and model decision event.</li>
+<li>Voice and vision test recordings/logs only where consented and safely redacted.</li>
+<li>Task lifecycle, approvals, tool result and verification record.</li>
+<li>Test commands, exit codes, reports and relevant logs.</li>
+<li>Known failures, root causes, fixes and retest results.</li>
+<li>Deployment URL and smoke-test result if deployed.</li>
+</ul>
+<h3>Event requirements</h3>
+<p>Use a consistent event envelope: event ID, event name, timestamp, correlation/request/task ID, component, environment, status, duration and redacted metadata. Do not log secrets or unnecessary private content.</p>
+<h3>Reporting format</h3>
+<p>At each milestone, report what changed, what actually ran, what passed, what failed, what evidence exists and what operation is running next. Keep reports concise and factual. A report must not replace the next execution step.</p>
+</section>
+
+<section id="delivery">
+<h2>22. Repository, release and delivery rules</h2>
+<ul>
+<li>Work on the verified AETHER repository and correct feature branch.</li>
+<li>Inspect the working tree before editing; never overwrite uncommitted user work.</li>
+<li>Make small, reviewable commits tied to completed milestones.</li>
+<li>Run targeted tests after each meaningful change and full relevant tests before delivery.</li>
+<li>Update docs to reflect actual behaviour, not intended behaviour.</li>
+<li>Preserve existing PR #1 if it remains the correct active PR; inspect before creating another.</li>
+<li>Push only to the intended remote/branch where authorized.</li>
+<li>Do not force-push or rewrite shared history without explicit authorization.</li>
+<li>Do not commit secrets, raw private recordings, user data or local environment files.</li>
+<li>Provide exact commit hashes, changed files, test outcomes and deployment location.</li>
+<li>Leave the repository in a clean, reproducible state where practical.</li>
+</ul>
+</section>
+
+<section id="done">
+<h2>23. Definition of done</h2>
+<p>AETHER is complete only when the integrated system has demonstrated the core product capabilities below with real execution evidence. A feature may be labelled “not supported on this device” only when that limitation has been measured and a real alternative path is provided where possible.</p>
+<table><tr><th>Capability</th><th>Minimum proof</th></tr>
+<tr><td>Real intelligence</td><td>Actual model/provider response, traceable identity and multi-turn context.</td></tr>
+<tr><td>Persistent memory</td><td>Consent-aware cross-session retrieval, correction, export and deletion tests.</td></tr>
+<tr><td>Reasoning/research</td><td>Evidence-linked answer, contradiction handling and calibrated uncertainty.</td></tr>
+<tr><td>Agency</td><td>Durable multi-step task, permission enforcement, execution and outcome verification.</td></tr>
+<tr><td>Voice</td><td>Real microphone input, transcription, spoken response and working interruption.</td></tr>
+<tr><td>Vision</td><td>Real user-authorized image/camera input analyzed by a vision-capable provider.</td></tr>
+<tr><td>Avatar</td><td>State-driven face/character animation synchronized to actual audio and interaction.</td></tr>
+<tr><td>Mobile product</td><td>Usable PWA on iPhone 13 mini and iPhone 16 with documented capability differences.</td></tr>
+<tr><td>Security</td><td>Permission, injection, privacy, secret-handling and tool-boundary tests.</td></tr>
+<tr><td>Resilience</td><td>Cancellation, failure recovery, checkpoint resume and resource cleanup.</td></tr>
+<tr><td>Delivery</td><td>Verified commits, tests, documentation, evidence bundle and deployment status.</td></tr></table>
+<div class="notice success"><strong>Completion standard:</strong> AETHER must be usable, not merely buildable. The user must be able to open it, converse with a real model, use voice, interrupt it, see memory persist under consent, use camera-based perception, observe the avatar respond, initiate a multi-step task, understand what the system is doing and control what it is allowed to do.</div>
+</section>
+
+<section id="directive">
+<div class="kicker">Copy-ready execution instruction</div>
+<h2>24. Start command for Arena</h2>
+<p>The following is the controlling instruction for the agent receiving this document. It is intentionally direct.</p>
+<pre>BUILD AND COMPLETE AETHER ACCORDING TO THIS ENTIRE MASTER CANON.
+
+Do not respond with a plan, audit-only report, roadmap or list of blockers. Begin by inspecting the real repository and verifying its current state. Read the existing project specifications, especially PHASE3_5_AUDIT.md, and preserve all valid work.
+
+Research current official documentation and the exact installed dependency versions before making technical decisions. Then implement the complete product: real cognition and provider execution, persistent user-controlled memory, evidence-based reasoning and research, durable planning, permissioned tools, voice input and spoken output, interruption, camera-based perception, state-driven avatar animation, mobile PWA experience, security, resilience and deployment.
+
+You are responsible for finding and using available authorized execution environments. If the current environment cannot run a required workload, investigate materially different authorized browser, GPU, cloud and remote execution routes. Do not stop after the first failed route. Continue independent implementation while resolving environment access.
+
+Do not fabricate capabilities or evidence. Do not represent mocks as real inference. Do not silently change the selected model, provider, privacy mode or acceptance criteria. Do not spend money, create paid resources, expose credentials or perform consequential external actions without the required authorization.
+
+Maintain a persistent execution ledger and resume from it after interruption. After every completed step, verify it and automatically execute the next unfinished step. Do not wait for the user to say continue or provide another prompt.
+
+Run the real application. Demonstrate actual model inference, persistent memory, research, task execution, microphone input, spoken output, interruption, camera perception and avatar state changes. Test on iPhone 13 mini and iPhone 16 where devices are available. Execute the existing Phase 3.5 acceptance procedure and preserve its exact event and evidence requirements.
+
+Fix failures instead of merely documenting them. Run regression tests. Commit and push verified work to the correct branch where authorized. Update the existing pull request where appropriate. Deliver the working application, exact commit identifiers, test evidence, environment details, known limitations and deployment location.
+
+A report is not completion. A build is not completion. A mock is not completion. Genuine integrated runtime behaviour is the completion target.
+
+BEGIN EXECUTION NOW AND CONTINUE AUTOMATICALLY.</pre>
+</section>
+
+</main>
+</div>
+<footer>
+<p><strong>AETHER Master Canon 1.0</strong> · Prepared 06 December 2026.</p>
+<p>This specification is a controlling product and execution brief. The repository's current source, existing accepted specifications, legal/licensing obligations, platform APIs and verified runtime evidence remain authoritative for implementation details. Where this canon and the real environment conflict, preserve the product objective, document the conflict and implement the safest technically valid route without fabricating success.</p>
+</footer>
+</body>
+</html>

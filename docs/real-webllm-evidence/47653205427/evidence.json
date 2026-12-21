@@ -1,0 +1,613 @@
+{
+  "schemaVersion": 1,
+  "targetModel": "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+  "baseUrl": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-06T13:11:16.224Z",
+  "status": "failed",
+  "environment": {
+    "ci": true,
+    "browserExecutable": "/usr/bin/google-chrome",
+    "useSwiftShader": false,
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "browser": {
+    "version": "158.0.8127.88",
+    "executablePath": "/usr/bin/google-chrome",
+    "launchArgs": [
+      "--enable-unsafe-webgpu",
+      "--ignore-gpu-blocklist",
+      "--enable-features=Vulkan,UseSkiaRenderer"
+    ],
+    "pageUrl": "http://127.0.0.1:4173/#conversation",
+    "resourcesBeforeLoad": {
+      "secureContext": true,
+      "deviceMemoryGB": 16,
+      "jsHeapUsedBytes": 2242827,
+      "jsHeapLimitBytes": 4395630592,
+      "visibility": "visible",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    }
+  },
+  "gpuProbe": {
+    "api": true,
+    "adapter": {
+      "name": null,
+      "info": {},
+      "isFallbackAdapter": false,
+      "limits": {
+        "maxBufferSize": 1073741824,
+        "maxStorageBufferBindingSize": 1073741824,
+        "maxComputeWorkgroupsPerDimension": 65535
+      }
+    },
+    "device": true,
+    "error": null
+  },
+  "modelLoad": null,
+  "inference": null,
+  "agency": null,
+  "cancellation": null,
+  "unloadReload": null,
+  "network": [
+    {
+      "at": "2026-12-06T13:11:23.919Z",
+      "kind": "response",
+      "url": "http://127.0.0.1:4173/node_modules/@mlc-ai/web-llm/lib/index.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "contentLength": null
+    },
+    {
+      "at": "2026-12-06T13:11:24.042Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/mlc-chat-config.json",
+      "status": 307,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "302"
+    },
+    {
+      "at": "2026-12-06T13:11:24.049Z",
+      "kind": "response",
+      "url": "https://huggingface.co/api/resolve-cache/models/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/2a37b0a5ecb622d51ddc2fac74de0b95872affd7/mlc-chat-config.json?%2Fmlc-ai%2FLlama-3.2-1B-Instruct-q4f16_1-MLC%2Fresolve%2Fmain%2Fmlc-chat-config.json=&etag=%228d9ffe829f2787c0b809ab20d4d93cd00c4385a0%22",
+      "status": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": null
+    },
+    {
+      "at": "2026-12-06T13:11:24.175Z",
+      "kind": "response",
+      "url": "https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/v0_2_87/base/Llama-3.2-1B-Instruct-q4f16_1_cs1k-webgpu.wasm",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "6295402"
+    },
+    {
+      "at": "2026-12-06T13:11:24.482Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/tokenizer.json",
+      "status": 307,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "290"
+    },
+    {
+      "at": "2026-12-06T13:11:24.489Z",
+      "kind": "response",
+      "url": "https://huggingface.co/api/resolve-cache/models/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/2a37b0a5ecb622d51ddc2fac74de0b95872affd7/tokenizer.json?%2Fmlc-ai%2FLlama-3.2-1B-Instruct-q4f16_1-MLC%2Fresolve%2Fmain%2Ftokenizer.json=&etag=%225cc5f00a5b203e90a27a3bd60d1ec393b07971e8%22",
+      "status": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": null
+    },
+    {
+      "at": "2026-12-06T13:11:25.385Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/tensor-cache.json",
+      "status": 307,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "296"
+    },
+    {
+      "at": "2026-12-06T13:11:25.393Z",
+      "kind": "response",
+      "url": "https://huggingface.co/api/resolve-cache/models/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/2a37b0a5ecb622d51ddc2fac74de0b95872affd7/tensor-cache.json?%2Fmlc-ai%2FLlama-3.2-1B-Instruct-q4f16_1-MLC%2Fresolve%2Fmain%2Ftensor-cache.json=&etag=%22bb1512a5080d3ea19199445f7461882c70e5c147%22",
+      "status": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": null
+    },
+    {
+      "at": "2026-12-06T13:11:25.418Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_10.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1165"
+    },
+    {
+      "at": "2026-12-06T13:11:25.419Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_0.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1163"
+    },
+    {
+      "at": "2026-12-06T13:11:25.426Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_5.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1157"
+    },
+    {
+      "at": "2026-12-06T13:11:25.483Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_15.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1163"
+    },
+    {
+      "at": "2026-12-06T13:11:25.610Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/510c88261dcda4d35848d6b56d4092c190ff234ed3d2ba10c73e1af2787273c6?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_0.bin%3B+filename%3D%22params_shard_0.bin%22%3B&response-content-type=application%2Foctet-stream&user_id=public&X-Xet-Cas-Uid=public&xip=OVX2PpWX6fU&Expires=1796566285&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzUxMGM4ODI2MWRjZGE0ZDM1ODQ4ZDZiNTZkNDA5MmMxOTBmZjIzNGVkM2QyYmExMGM3M2UxYWYyNzg3MjczYzZcXD9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPWlubGluZSUzQitmaWxlbmFtZSUyQSUzRFVURi04JTI3JTI3cGFyYW1zX3NoYXJkXzAuYmluJTNCK2ZpbGVuYW1lJTNEJTIycGFyYW1zX3NoYXJkXzAuYmluJTIyJTNCJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbiUyRm9jdGV0LXN0cmVhbSZ1c2VyX2lkPXB1YmxpYyZYLVhldC1DYXMtVWlkPXB1YmxpYyZ4aXA9T1ZYMlBwV1g2ZlUiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4NX19fV19&Signature=MEUCIEYgwMM5vSK8r2D59llXqyLP6Ul1MA4%7E5aYbsFdlcMeqAiEA87QOdW4unVu1O-j8nNkvA2%7EivLnu83JfKCtKPj%7EgtBA_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "131334144"
+    },
+    {
+      "at": "2026-12-06T13:11:25.650Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/97cc470c771b6a6844245f216314b191577b5b40b66bd65b56270d199521afe6?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_5.bin%3B+filename%3D%22params_shard_5.bin%22%3B&user_id=public&response-content-type=application%2Foctet-stream&X-Xet-Cas-Uid=public&xip=OVX2PpWX6fU&Expires=1796566285&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzk3Y2M0NzBjNzcxYjZhNjg0NDI0NWYyMTYzMTRiMTkxNTc3YjViNDBiNjZiZDY1YjU2MjcwZDE5OTUyMWFmZTZcXD9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPWlubGluZSUzQitmaWxlbmFtZSUyQSUzRFVURi04JTI3JTI3cGFyYW1zX3NoYXJkXzUuYmluJTNCK2ZpbGVuYW1lJTNEJTIycGFyYW1zX3NoYXJkXzUuYmluJTIyJTNCJnVzZXJfaWQ9cHVibGljJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbiUyRm9jdGV0LXN0cmVhbSZYLVhldC1DYXMtVWlkPXB1YmxpYyZ4aXA9T1ZYMlBwV1g2ZlUiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4NX19fV19&Signature=MEUCIASpfKsPfFKt49b9nWlefQ2SCIW8uSHpgAATaIswOZ0IAiEA9TS9U5OTrLCAF-EtgUWlxpR8cMlNOVItLxqa5eIiCo4_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "16777216"
+    },
+    {
+      "at": "2026-12-06T13:11:25.674Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/c8eda8237db4d08823fceb6d1b0c8e21b162c0449a793198cf7a2b2349cc1327?user_id=public&xip=OVX2PpWX6fU&response-content-type=application%2Foctet-stream&X-Xet-Cas-Uid=public&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_10.bin%3B+filename%3D%22params_shard_10.bin%22%3B&Expires=1796566285&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiL2M4ZWRhODIzN2RiNGQwODgyM2ZjZWI2ZDFiMGM4ZTIxYjE2MmMwNDQ5YTc5MzE5OGNmN2EyYjIzNDljYzEzMjdcXD91c2VyX2lkPXB1YmxpYyZ4aXA9T1ZYMlBwV1g2ZlUmcmVzcG9uc2UtY29udGVudC10eXBlPWFwcGxpY2F0aW9uJTJGb2N0ZXQtc3RyZWFtJlgtWGV0LUNhcy1VaWQ9cHVibGljJnJlc3BvbnNlLWNvbnRlbnQtZGlzcG9zaXRpb249aW5saW5lJTNCK2ZpbGVuYW1lJTJBJTNEVVRGLTglMjclMjdwYXJhbXNfc2hhcmRfMTAuYmluJTNCK2ZpbGVuYW1lJTNEJTIycGFyYW1zX3NoYXJkXzEwLmJpbiUyMiUzQiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg1fX19XX0_&Signature=MEYCIQCuvhI15C0gxtIfMcAhDQd49HJ5YTPshvzhmbDK7ZV3wQIhAJW-3Xs%7EFSwdm7Ktg1wkxu1cT441xDZvvdbKDreBtJ95&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "16777216"
+    },
+    {
+      "at": "2026-12-06T13:11:25.674Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/680221474f100b722eb77fc0b5d12ec092118b680f29b12b87bca5c8df0a5238?X-Xet-Cas-Uid=public&response-content-type=application%2Foctet-stream&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_15.bin%3B+filename%3D%22params_shard_15.bin%22%3B&user_id=public&xip=OVX2PpWX6fU&Expires=1796566285&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzY4MDIyMTQ3NGYxMDBiNzIyZWI3N2ZjMGI1ZDEyZWMwOTIxMThiNjgwZjI5YjEyYjg3YmNhNWM4ZGYwYTUyMzhcXD9YLVhldC1DYXMtVWlkPXB1YmxpYyZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0mcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN3BhcmFtc19zaGFyZF8xNS5iaW4lM0IrZmlsZW5hbWUlM0QlMjJwYXJhbXNfc2hhcmRfMTUuYmluJTIyJTNCJnVzZXJfaWQ9cHVibGljJnhpcD1PVlgyUHBXWDZmVSIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg1fX19XX0_&Signature=MEUCIQDs9SfbNgU7z1YMXg2P-IJw-W0yWZX-hOTwe8buYk3uHwIgW2Ygr-MFrlxTHEIx7xX8VuLrzrhrBvWIELuf7tULy-s_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "16777216"
+    },
+    {
+      "at": "2026-12-06T13:11:26.897Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_16.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1165"
+    },
+    {
+      "at": "2026-12-06T13:11:26.912Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/b6e73db5768b19a5c4b8d7d53da3bf0bd590dc6ebf94cf44dfe6f9a729e7ebc8?xip=OVX2PpWX6fU&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_16.bin%3B+filename%3D%22params_shard_16.bin%22%3B&user_id=public&X-Xet-Cas-Uid=public&response-content-type=application%2Foctet-stream&Expires=1796566286&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiL2I2ZTczZGI1NzY4YjE5YTVjNGI4ZDdkNTNkYTNiZjBiZDU5MGRjNmViZjk0Y2Y0NGRmZTZmOWE3MjllN2ViYzhcXD94aXA9T1ZYMlBwV1g2ZlUmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN3BhcmFtc19zaGFyZF8xNi5iaW4lM0IrZmlsZW5hbWUlM0QlMjJwYXJhbXNfc2hhcmRfMTYuYmluJTIyJTNCJnVzZXJfaWQ9cHVibGljJlgtWGV0LUNhcy1VaWQ9cHVibGljJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbiUyRm9jdGV0LXN0cmVhbSIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg2fX19XX0_&Signature=MEUCIDzeii6alBIEw2aj%7Ew2Szqh43Xv62NPhKn91Jz896wnrAiEA4jf2ggDh7eX51R9yBduDmUn1779mF0rdiNWDdGD8Rmk_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "25444352"
+    },
+    {
+      "at": "2026-12-06T13:11:27.282Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_11.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1165"
+    },
+    {
+      "at": "2026-12-06T13:11:27.283Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_6.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1157"
+    },
+    {
+      "at": "2026-12-06T13:11:27.294Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/8cdadfb64facc1dad17a1f5a5a34816b7ef333dc053f34c226e43e83d33f9d82?response-content-type=application%2Foctet-stream&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_11.bin%3B+filename%3D%22params_shard_11.bin%22%3B&user_id=public&xip=OVX2PpWX6fU&X-Xet-Cas-Uid=public&Expires=1796566287&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzhjZGFkZmI2NGZhY2MxZGFkMTdhMWY1YTVhMzQ4MTZiN2VmMzMzZGMwNTNmMzRjMjI2ZTQzZTgzZDMzZjlkODJcXD9yZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0mcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN3BhcmFtc19zaGFyZF8xMS5iaW4lM0IrZmlsZW5hbWUlM0QlMjJwYXJhbXNfc2hhcmRfMTEuYmluJTIyJTNCJnVzZXJfaWQ9cHVibGljJnhpcD1PVlgyUHBXWDZmVSZYLVhldC1DYXMtVWlkPXB1YmxpYyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg3fX19XX0_&Signature=MEQCIBi0hA6%7EqXVlqAS27J1i8Tg0-D30Pf2DZeYDRgF6oGtgAiB8oK4QL-20-4QapAHOZV0EguRt-df2eegPw03dG5taEQ__&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "25444352"
+    },
+    {
+      "at": "2026-12-06T13:11:27.415Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/9f8d4340ef2147a4d0b62aa06a79f75188b96b4259c96b8406691c60439b37a2?user_id=public&response-content-type=application%2Foctet-stream&X-Xet-Cas-Uid=public&xip=OVX2PpWX6fU&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_6.bin%3B+filename%3D%22params_shard_6.bin%22%3B&Expires=1796566287&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzlmOGQ0MzQwZWYyMTQ3YTRkMGI2MmFhMDZhNzlmNzUxODhiOTZiNDI1OWM5NmI4NDA2NjkxYzYwNDM5YjM3YTJcXD91c2VyX2lkPXB1YmxpYyZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0mWC1YZXQtQ2FzLVVpZD1wdWJsaWMmeGlwPU9WWDJQcFdYNmZVJnJlc3BvbnNlLWNvbnRlbnQtZGlzcG9zaXRpb249aW5saW5lJTNCK2ZpbGVuYW1lJTJBJTNEVVRGLTglMjclMjdwYXJhbXNfc2hhcmRfNi5iaW4lM0IrZmlsZW5hbWUlM0QlMjJwYXJhbXNfc2hhcmRfNi5iaW4lMjIlM0IiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4N319fV19&Signature=MEUCIFkQxvansM1gthajpTEITuUvtVvSfGABZnZPeYLDUYohAiEAufc3n88l-XdgW4J-Wqhyfxq3g8593eQjwFtd-La1wjY_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "25444352"
+    },
+    {
+      "at": "2026-12-06T13:11:27.576Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_1.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1163"
+    },
+    {
+      "at": "2026-12-06T13:11:27.577Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_17.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1169"
+    },
+    {
+      "at": "2026-12-06T13:11:27.633Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/d4cf2170501ee054ee7d3267926e07aa838cec8b754d277833f39b08d13e1000?X-Xet-Cas-Uid=public&xip=OVX2PpWX6fU&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_1.bin%3B+filename%3D%22params_shard_1.bin%22%3B&user_id=public&response-content-type=application%2Foctet-stream&Expires=1796566287&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiL2Q0Y2YyMTcwNTAxZWUwNTRlZTdkMzI2NzkyNmUwN2FhODM4Y2VjOGI3NTRkMjc3ODMzZjM5YjA4ZDEzZTEwMDBcXD9YLVhldC1DYXMtVWlkPXB1YmxpYyZ4aXA9T1ZYMlBwV1g2ZlUmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN3BhcmFtc19zaGFyZF8xLmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF8xLmJpbiUyMiUzQiZ1c2VyX2lkPXB1YmxpYyZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0iLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4N319fV19&Signature=MEQCIC9xx0X7wuhTDenhD2uoqXfyGZvei%7ESNIGRi8L9F2aekAiA6mwPpndnC6NCNIa%7E5Y4%7EpU2MSYuptTIY1YMvFZ26b1A__&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "16777216"
+    },
+    {
+      "at": "2026-12-06T13:11:27.634Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/8c9f572bc5e0553617998fd45b211c0658894733a16fef44dd9e570649fb6579?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_17.bin%3B+filename%3D%22params_shard_17.bin%22%3B&response-content-type=application%2Foctet-stream&user_id=public&xip=OVX2PpWX6fU&X-Xet-Cas-Uid=public&Expires=1796566287&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzhjOWY1NzJiYzVlMDU1MzYxNzk5OGZkNDViMjExYzA2NTg4OTQ3MzNhMTZmZWY0NGRkOWU1NzA2NDlmYjY1NzlcXD9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPWlubGluZSUzQitmaWxlbmFtZSUyQSUzRFVURi04JTI3JTI3cGFyYW1zX3NoYXJkXzE3LmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF8xNy5iaW4lMjIlM0ImcmVzcG9uc2UtY29udGVudC10eXBlPWFwcGxpY2F0aW9uJTJGb2N0ZXQtc3RyZWFtJnVzZXJfaWQ9cHVibGljJnhpcD1PVlgyUHBXWDZmVSZYLVhldC1DYXMtVWlkPXB1YmxpYyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg3fX19XX0_&Signature=MEUCIBRx-Py3R1QllLcs-gUhWJu0mhMi%7E1j6ZxYms-zVfeBmAiEAwNdWHY6v%7EGAvD0lsA%7E7nHJOZGG68MVbQDF1d01VOG9c_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "31854592"
+    },
+    {
+      "at": "2026-12-06T13:11:27.894Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_12.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1165"
+    },
+    {
+      "at": "2026-12-06T13:11:28.013Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/caaea4773238007ab4f5c4374dc891f7da332cb3f271e6275bbffcf1d8062d1f?response-content-type=application%2Foctet-stream&xip=OVX2PpWX6fU&user_id=public&X-Xet-Cas-Uid=public&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_12.bin%3B+filename%3D%22params_shard_12.bin%22%3B&Expires=1796566287&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiL2NhYWVhNDc3MzIzODAwN2FiNGY1YzQzNzRkYzg5MWY3ZGEzMzJjYjNmMjcxZTYyNzViYmZmY2YxZDgwNjJkMWZcXD9yZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0meGlwPU9WWDJQcFdYNmZVJnVzZXJfaWQ9cHVibGljJlgtWGV0LUNhcy1VaWQ9cHVibGljJnJlc3BvbnNlLWNvbnRlbnQtZGlzcG9zaXRpb249aW5saW5lJTNCK2ZpbGVuYW1lJTJBJTNEVVRGLTglMjclMjdwYXJhbXNfc2hhcmRfMTIuYmluJTNCK2ZpbGVuYW1lJTNEJTIycGFyYW1zX3NoYXJkXzEyLmJpbiUyMiUzQiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg3fX19XX0_&Signature=MEYCIQCRY1TuRz8mT-wCAIQOvnqWTqfWxWYnEmxpO27zxyIkRwIhANUbCb3R16zH3ScaRptbpP%7EWvpk3BWd9iF94noe3DGJW&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "31854592"
+    },
+    {
+      "at": "2026-12-06T13:11:28.222Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_7.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1159"
+    },
+    {
+      "at": "2026-12-06T13:11:28.232Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/0a73e1719412ef414fa6b5ea3e3a35c728e6b09de5ba32de2481c5dc9dda1d0e?X-Xet-Cas-Uid=public&xip=OVX2PpWX6fU&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_7.bin%3B+filename%3D%22params_shard_7.bin%22%3B&response-content-type=application%2Foctet-stream&user_id=public&Expires=1796566288&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzBhNzNlMTcxOTQxMmVmNDE0ZmE2YjVlYTNlM2EzNWM3MjhlNmIwOWRlNWJhMzJkZTI0ODFjNWRjOWRkYTFkMGVcXD9YLVhldC1DYXMtVWlkPXB1YmxpYyZ4aXA9T1ZYMlBwV1g2ZlUmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN3BhcmFtc19zaGFyZF83LmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF83LmJpbiUyMiUzQiZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0mdXNlcl9pZD1wdWJsaWMiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4OH19fV19&Signature=MEUCIFW6-KguYIXGbWplRetq28tnYxMcgDZXoa1USH5Ncp%7E3AiEA5Sfp7aau28yzIiWL9cDKs0U7vfQTEJ2dKr98hasy-mk_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "31854592"
+    },
+    {
+      "at": "2026-12-06T13:11:28.461Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_2.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1157"
+    },
+    {
+      "at": "2026-12-06T13:11:28.566Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/9f0750eb899c1f2c0e5045862ba0ad85a73def2af84b606b537f934353325084?X-Xet-Cas-Uid=public&xip=OVX2PpWX6fU&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_2.bin%3B+filename%3D%22params_shard_2.bin%22%3B&user_id=public&response-content-type=application%2Foctet-stream&Expires=1796566288&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzlmMDc1MGViODk5YzFmMmMwZTUwNDU4NjJiYTBhZDg1YTczZGVmMmFmODRiNjA2YjUzN2Y5MzQzNTMzMjUwODRcXD9YLVhldC1DYXMtVWlkPXB1YmxpYyZ4aXA9T1ZYMlBwV1g2ZlUmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN3BhcmFtc19zaGFyZF8yLmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF8yLmJpbiUyMiUzQiZ1c2VyX2lkPXB1YmxpYyZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0iLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4OH19fV19&Signature=MEUCIBwLrDvgE9DVmwjbIRNfyC0PtnkbkdoKFGznT7VXZ7I0AiEA5yeYYGEPSJryLDPhGYUfOdyI511d1SLWA6BTV9spTp4_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "31498240"
+    },
+    {
+      "at": "2026-12-06T13:11:28.604Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_18.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1171"
+    },
+    {
+      "at": "2026-12-06T13:11:28.635Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/3c254a2900557643ba4a58ef0bdda811c609db573aae8188c55e8f77a7f6cbda?X-Xet-Cas-Uid=public&response-content-type=application%2Foctet-stream&xip=OVX2PpWX6fU&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_18.bin%3B+filename%3D%22params_shard_18.bin%22%3B&user_id=public&Expires=1796566288&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzNjMjU0YTI5MDA1NTc2NDNiYTRhNThlZjBiZGRhODExYzYwOWRiNTczYWFlODE4OGM1NWU4Zjc3YTdmNmNiZGFcXD9YLVhldC1DYXMtVWlkPXB1YmxpYyZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0meGlwPU9WWDJQcFdYNmZVJnJlc3BvbnNlLWNvbnRlbnQtZGlzcG9zaXRpb249aW5saW5lJTNCK2ZpbGVuYW1lJTJBJTNEVVRGLTglMjclMjdwYXJhbXNfc2hhcmRfMTguYmluJTNCK2ZpbGVuYW1lJTNEJTIycGFyYW1zX3NoYXJkXzE4LmJpbiUyMiUzQiZ1c2VyX2lkPXB1YmxpYyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg4fX19XX0_&Signature=MEUCIQCgCd%7EVhA3Ej8jbfME517%7EeJlBtBCrFsjbIIjZyMDDqbgIga0Xvz-PzvSfqjau67QNxpHD95T%7ERLulC8dsFMRrQ%7EJM_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "30679040"
+    },
+    {
+      "at": "2026-12-06T13:11:28.673Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_8.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1157"
+    },
+    {
+      "at": "2026-12-06T13:11:28.674Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_13.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1167"
+    },
+    {
+      "at": "2026-12-06T13:11:28.698Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/59262492a4e5ec9de1e85da91e00a4acac8e05f22f95dadadea355008ad65fcf?response-content-type=application%2Foctet-stream&X-Xet-Cas-Uid=public&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_8.bin%3B+filename%3D%22params_shard_8.bin%22%3B&user_id=public&xip=OVX2PpWX6fU&Expires=1796566288&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzU5MjYyNDkyYTRlNWVjOWRlMWU4NWRhOTFlMDBhNGFjYWM4ZTA1ZjIyZjk1ZGFkYWRlYTM1NTAwOGFkNjVmY2ZcXD9yZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0mWC1YZXQtQ2FzLVVpZD1wdWJsaWMmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN3BhcmFtc19zaGFyZF84LmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF84LmJpbiUyMiUzQiZ1c2VyX2lkPXB1YmxpYyZ4aXA9T1ZYMlBwV1g2ZlUiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4OH19fV19&Signature=MEQCIA-B5DTA1reCQlojoUmKcC5HeG0BXcf41oLuewV2gPr3AiAJ4mQZvQwTOiod35NBTi1UIKoj7DTETYM-zPKmtm72Gg__&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "30679040"
+    },
+    {
+      "at": "2026-12-06T13:11:28.819Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/b585ff8a60a485b585d39fc22418bf8a38138199c23a2b9d274f377fa1da14ea?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_13.bin%3B+filename%3D%22params_shard_13.bin%22%3B&user_id=public&xip=OVX2PpWX6fU&response-content-type=application%2Foctet-stream&X-Xet-Cas-Uid=public&Expires=1796566288&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiL2I1ODVmZjhhNjBhNDg1YjU4NWQzOWZjMjI0MThiZjhhMzgxMzgxOTljMjNhMmI5ZDI3NGYzNzdmYTFkYTE0ZWFcXD9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPWlubGluZSUzQitmaWxlbmFtZSUyQSUzRFVURi04JTI3JTI3cGFyYW1zX3NoYXJkXzEzLmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF8xMy5iaW4lMjIlM0ImdXNlcl9pZD1wdWJsaWMmeGlwPU9WWDJQcFdYNmZVJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbiUyRm9jdGV0LXN0cmVhbSZYLVhldC1DYXMtVWlkPXB1YmxpYyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg4fX19XX0_&Signature=MEUCIQC9i3dhZCf9XWTmPL4SMwLIqc5A4K%7E2FSRz%7E2DJMk8JGQIgVHBnLFxGZtH8wpCyLMG61a2HqJsN0CFHWPKnDfAeKVw_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "30679040"
+    },
+    {
+      "at": "2026-12-06T13:11:29.486Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_3.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1157"
+    },
+    {
+      "at": "2026-12-06T13:11:29.496Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/371f7432f8554a1902e512f82327fa1ac9f2de9716f23e5a1c1c317a806340bf?user_id=public&response-content-type=application%2Foctet-stream&X-Xet-Cas-Uid=public&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_3.bin%3B+filename%3D%22params_shard_3.bin%22%3B&xip=OVX2PpWX6fU&Expires=1796566289&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzM3MWY3NDMyZjg1NTRhMTkwMmU1MTJmODIzMjdmYTFhYzlmMmRlOTcxNmYyM2U1YTFjMWMzMTdhODA2MzQwYmZcXD91c2VyX2lkPXB1YmxpYyZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0mWC1YZXQtQ2FzLVVpZD1wdWJsaWMmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN3BhcmFtc19zaGFyZF8zLmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF8zLmJpbiUyMiUzQiZ4aXA9T1ZYMlBwV1g2ZlUiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4OX19fV19&Signature=MEQCIDhWSA8bDyMS9hu6kZP8ZrR2c5kCC80L8UfUiKyuKGijAiB5LJHyul-Uiu2ovN0fFuwNXmVFutUJm7VGs3l0QgrcUQ__&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "30679040"
+    },
+    {
+      "at": "2026-12-06T13:11:29.710Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_19.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1165"
+    },
+    {
+      "at": "2026-12-06T13:11:29.711Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_9.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1157"
+    },
+    {
+      "at": "2026-12-06T13:11:29.715Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_14.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1165"
+    },
+    {
+      "at": "2026-12-06T13:11:29.722Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/ce26fff0f3f52eca9d59b9f7fce3e9945fdedec667d624fe611d8dcf950f1f80?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_19.bin%3B+filename%3D%22params_shard_19.bin%22%3B&X-Xet-Cas-Uid=public&response-content-type=application%2Foctet-stream&xip=OVX2PpWX6fU&user_id=public&Expires=1796566289&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiL2NlMjZmZmYwZjNmNTJlY2E5ZDU5YjlmN2ZjZTNlOTk0NWZkZWRlYzY2N2Q2MjRmZTYxMWQ4ZGNmOTUwZjFmODBcXD9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPWlubGluZSUzQitmaWxlbmFtZSUyQSUzRFVURi04JTI3JTI3cGFyYW1zX3NoYXJkXzE5LmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF8xOS5iaW4lMjIlM0ImWC1YZXQtQ2FzLVVpZD1wdWJsaWMmcmVzcG9uc2UtY29udGVudC10eXBlPWFwcGxpY2F0aW9uJTJGb2N0ZXQtc3RyZWFtJnhpcD1PVlgyUHBXWDZmVSZ1c2VyX2lkPXB1YmxpYyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg5fX19XX0_&Signature=MEQCICS8xuoYywYtWnvusXr%7En3nON7pToJj1wGWtZbeKskFkAiA0-SsC5c0RnybCsZFiyyCU3ShFws2OawEDLA6JJ9Jw6g__&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "32116736"
+    },
+    {
+      "at": "2026-12-06T13:11:29.722Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/17926460510d990a44f0036aa8649614308d8dbe1a89bc78cde410f82e05424a?X-Xet-Cas-Uid=public&response-content-type=application%2Foctet-stream&xip=OVX2PpWX6fU&user_id=public&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_9.bin%3B+filename%3D%22params_shard_9.bin%22%3B&Expires=1796566289&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzE3OTI2NDYwNTEwZDk5MGE0NGYwMDM2YWE4NjQ5NjE0MzA4ZDhkYmUxYTg5YmM3OGNkZTQxMGY4MmUwNTQyNGFcXD9YLVhldC1DYXMtVWlkPXB1YmxpYyZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0meGlwPU9WWDJQcFdYNmZVJnVzZXJfaWQ9cHVibGljJnJlc3BvbnNlLWNvbnRlbnQtZGlzcG9zaXRpb249aW5saW5lJTNCK2ZpbGVuYW1lJTJBJTNEVVRGLTglMjclMjdwYXJhbXNfc2hhcmRfOS5iaW4lM0IrZmlsZW5hbWUlM0QlMjJwYXJhbXNfc2hhcmRfOS5iaW4lMjIlM0IiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4OX19fV19&Signature=MEQCIGqpWvP9yfXo3kxkzorNBVXCozd3WgNltynraPaVdJ4yAiB70JsLbHfCIV1BrhPRAzPihTzeb8wi0zA-lSp96AGRqg__&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "32116736"
+    },
+    {
+      "at": "2026-12-06T13:11:29.745Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/af620259e2cc08927badb42570c887851ea59b7d29c1bdbe5b24637a48fb55aa?X-Xet-Cas-Uid=public&xip=OVX2PpWX6fU&response-content-type=application%2Foctet-stream&user_id=public&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_14.bin%3B+filename%3D%22params_shard_14.bin%22%3B&Expires=1796566289&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiL2FmNjIwMjU5ZTJjYzA4OTI3YmFkYjQyNTcwYzg4Nzg1MWVhNTliN2QyOWMxYmRiZTViMjQ2MzdhNDhmYjU1YWFcXD9YLVhldC1DYXMtVWlkPXB1YmxpYyZ4aXA9T1ZYMlBwV1g2ZlUmcmVzcG9uc2UtY29udGVudC10eXBlPWFwcGxpY2F0aW9uJTJGb2N0ZXQtc3RyZWFtJnVzZXJfaWQ9cHVibGljJnJlc3BvbnNlLWNvbnRlbnQtZGlzcG9zaXRpb249aW5saW5lJTNCK2ZpbGVuYW1lJTJBJTNEVVRGLTglMjclMjdwYXJhbXNfc2hhcmRfMTQuYmluJTNCK2ZpbGVuYW1lJTNEJTIycGFyYW1zX3NoYXJkXzE0LmJpbiUyMiUzQiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2Mjg5fX19XX0_&Signature=MEQCIFiWHbuBd4J33LSDrLDSb%7EBwBQ6vJgA630F6KfiXTFDMAiBLlYs-1hnOy13KJVOj5X6clL7mDumb57VwW1lNTShrgQ__&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "32116736"
+    },
+    {
+      "at": "2026-12-06T13:11:29.834Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_4.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1159"
+    },
+    {
+      "at": "2026-12-06T13:11:29.876Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/236e248c9edcfe3f7a6f855f38f8370987391ae59a299fa5651ab18625a4a3f7?response-content-type=application%2Foctet-stream&xip=OVX2PpWX6fU&user_id=public&X-Xet-Cas-Uid=public&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_4.bin%3B+filename%3D%22params_shard_4.bin%22%3B&Expires=1796566289&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzIzNmUyNDhjOWVkY2ZlM2Y3YTZmODU1ZjM4ZjgzNzA5ODczOTFhZTU5YTI5OWZhNTY1MWFiMTg2MjVhNGEzZjdcXD9yZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24lMkZvY3RldC1zdHJlYW0meGlwPU9WWDJQcFdYNmZVJnVzZXJfaWQ9cHVibGljJlgtWGV0LUNhcy1VaWQ9cHVibGljJnJlc3BvbnNlLWNvbnRlbnQtZGlzcG9zaXRpb249aW5saW5lJTNCK2ZpbGVuYW1lJTJBJTNEVVRGLTglMjclMjdwYXJhbXNfc2hhcmRfNC5iaW4lM0IrZmlsZW5hbWUlM0QlMjJwYXJhbXNfc2hhcmRfNC5iaW4lMjIlM0IiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjU2NjI4OX19fV19&Signature=MEUCIQCXzG%7EO5ewPdBA0YfkCTKMZA8UC8qt8RlUaJsTVJS4-RAIge8NC8Juciv9TQUY8TnmIQUIYbSONqQTyzPCTHNOlI-Q_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "32116736"
+    },
+    {
+      "at": "2026-12-06T13:11:30.829Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_20.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1165"
+    },
+    {
+      "at": "2026-12-06T13:11:31.033Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/7f5e6425b33c5279ad2b7bb40017368a145d440106e87f3dd175708beec52f8b?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_20.bin%3B+filename%3D%22params_shard_20.bin%22%3B&X-Xet-Cas-Uid=public&xip=OVX2PpWX6fU&user_id=public&response-content-type=application%2Foctet-stream&Expires=1796566290&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiLzdmNWU2NDI1YjMzYzUyNzlhZDJiN2JiNDAwMTczNjhhMTQ1ZDQ0MDEwNmU4N2YzZGQxNzU3MDhiZWVjNTJmOGJcXD9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPWlubGluZSUzQitmaWxlbmFtZSUyQSUzRFVURi04JTI3JTI3cGFyYW1zX3NoYXJkXzIwLmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF8yMC5iaW4lMjIlM0ImWC1YZXQtQ2FzLVVpZD1wdWJsaWMmeGlwPU9WWDJQcFdYNmZVJnVzZXJfaWQ9cHVibGljJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbiUyRm9jdGV0LXN0cmVhbSIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2MjkwfX19XX0_&Signature=MEUCIQCOsynRGNiRUCcseiAdbt32qVTZ9LjYEXotvDmc0ovgLgIgAxVRDyNfHK39q78eQEKYu%7E3KZA44Kz1fhqFW22SPOj0_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "16777216"
+    },
+    {
+      "at": "2026-12-06T13:11:31.242Z",
+      "kind": "response",
+      "url": "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/params_shard_21.bin",
+      "status": 302,
+      "contentType": "text/plain; charset=utf-8",
+      "contentLength": "1165"
+    },
+    {
+      "at": "2026-12-06T13:11:31.254Z",
+      "kind": "response",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/66f45fcce9d18c8ce61c987b/ed08d5b2e51182c55ca384ad6b43f91eb30990745a539d24a341552ba3f24c9a?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27params_shard_21.bin%3B+filename%3D%22params_shard_21.bin%22%3B&response-content-type=application%2Foctet-stream&user_id=public&X-Xet-Cas-Uid=public&xip=OVX2PpWX6fU&Expires=1796566291&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjZmNDVmY2NlOWQxOGM4Y2U2MWM5ODdiL2VkMDhkNWIyZTUxMTgyYzU1Y2EzODRhZDZiNDNmOTFlYjMwOTkwNzQ1YTUzOWQyNGEzNDE1NTJiYTNmMjRjOWFcXD9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPWlubGluZSUzQitmaWxlbmFtZSUyQSUzRFVURi04JTI3JTI3cGFyYW1zX3NoYXJkXzIxLmJpbiUzQitmaWxlbmFtZSUzRCUyMnBhcmFtc19zaGFyZF8yMS5iaW4lMjIlM0ImcmVzcG9uc2UtY29udGVudC10eXBlPWFwcGxpY2F0aW9uJTJGb2N0ZXQtc3RyZWFtJnVzZXJfaWQ9cHVibGljJlgtWGV0LUNhcy1VaWQ9cHVibGljJnhpcD1PVlgyUHBXWDZmVSIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzk2NTY2MjkxfX19XX0_&Signature=MEUCIQDDWkPcRoswm-pZ5YAzD6O2yczlHHC25e9OCRiyi9%7EOFQIgP-X-fK0aaFY0O3rhvbkt8AgvWat5QMQ9zE09UA76Gqs_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "25444352"
+    }
+  ],
+  "console": [
+    {
+      "at": "2026-12-06T13:11:24.421Z",
+      "type": "log",
+      "text": "Falling back to maxComputeInvocationsPerWorkgroup=256 due to device limit=256"
+    },
+    {
+      "at": "2026-12-06T13:11:37.061Z",
+      "type": "error",
+      "text": "A WebGPU error was not captured:  GPUUncapturedErrorEvent"
+    },
+    {
+      "at": "2026-12-06T13:11:37.061Z",
+      "type": "warning",
+      "text": "Error while parsing WGSL: :4:8 error: extension 'f16' is not allowed in the current environment\nenable f16;\n       ^^^\n\n\n - While calling [Device].CreateShaderModule([ShaderModuleDescriptor]).\n"
+    }
+  ],
+  "pageErrors": [],
+  "failure": {
+    "name": "Error",
+    "message": "Timed out waiting for genuine WebLLM model load; recent events: [{\"type\":\"cognition.model_load_failed\",\"status\":\"failed\",\"payload\":{\"provider_id\":\"webllm\",\"model_id\":\"Llama-3.2-1B-Instruct-q4f16_1-MLC\",\"error\":\"[Invalid ShaderModule (unlabeled)] is invalid due to a previous error.\\n - While validating compute stage ([Invalid ShaderModule (unlabeled)], entryPoint: \\\"index_kernel\\\").\\n\",\"duration_ms\":13277}}]",
+    "stack": "Error: Timed out waiting for genuine WebLLM model load; recent events: [{\"type\":\"cognition.model_load_failed\",\"status\":\"failed\",\"payload\":{\"provider_id\":\"webllm\",\"model_id\":\"Llama-3.2-1B-Instruct-q4f16_1-MLC\",\"error\":\"[Invalid ShaderModule (unlabeled)] is invalid due to a previous error.\\n - While validating compute stage ([Invalid ShaderModule (unlabeled)], entryPoint: \\\"index_kernel\\\").\\n\",\"duration_ms\":13277}}]\n    at waitForEvent (file:///home/runner/work/AETHER/AETHER/scripts/real-webllm-e2e.mjs:132:9)\n    at async main (file:///home/runner/work/AETHER/AETHER/scripts/real-webllm-e2e.mjs:219:18)\n    at async file:///home/runner/work/AETHER/AETHER/scripts/real-webllm-e2e.mjs:265:3"
+  },
+  "finalState": {
+    "backend": "indexeddb",
+    "state": {
+      "schemaVersion": 2,
+      "identity": {
+        "name": "AETHER",
+        "userName": "there",
+        "personality": "calm, precise, curious",
+        "projectId": "aether",
+        "autoSpeak": false,
+        "lowResource": false,
+        "saveConversation": false,
+        "voiceName": "",
+        "speechRate": 0.98,
+        "sharePrivateContext": false,
+        "activeProviderId": "local-rules",
+        "activeModelId": "rules-v1",
+        "networkAllowed": false,
+        "fallbackAllowed": true,
+        "theme": "dark"
+      },
+      "session": {
+        "id": "session_48e7c42e-a622-4b21-b59e-d53a8857bda9",
+        "startedAt": "2026-12-06T13:11:22.886Z",
+        "state": "IDLE",
+        "currentTopic": "first contact",
+        "activeGoal": "Be useful without overstating capability",
+        "interrupted": false,
+        "lastResponseAt": "2026-12-06T13:11:22.886Z"
+      },
+      "messages": [
+        {
+          "id": "msg_10c6c3ea-a192-47c6-94d8-c53542f56e4c",
+          "role": "assistant",
+          "content": "I’m online in local mode. I can hold a conversation, keep user-approved memories, expose my event trail, and use browser sensors when you explicitly enable them. What should we explore first?",
+          "createdAt": "2026-12-06T13:11:22.886Z",
+          "confidence": 0.98,
+          "source": "local-runtime"
+        }
+      ],
+      "memories": [],
+      "events": [
+        {
+          "event_id": "evt_fffbf421-0b68-42d5-89c6-8eaa3fe7aa4a",
+          "event_name": "cognition.model_load_failed",
+          "type": "cognition.model_load_failed",
+          "timestamp_monotonic_ms": 14755,
+          "timestamp_utc": "2026-12-06T13:11:37.062Z",
+          "source": "model-orchestrator",
+          "component": "model-orchestrator",
+          "environment": "browser",
+          "session_id": "session_48e7c42e-a622-4b21-b59e-d53a8857bda9",
+          "correlation_id": "session_48e7c42e-a622-4b21-b59e-d53a8857bda9",
+          "request_id": null,
+          "task_id": null,
+          "duration_ms": 13277,
+          "payload": {
+            "provider_id": "webllm",
+            "model_id": "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+            "error": "[Invalid ShaderModule (unlabeled)] is invalid due to a previous error.\n - While validating compute stage ([Invalid ShaderModule (unlabeled)], entryPoint: \"index_kernel\").\n",
+            "duration_ms": 13277
+          },
+          "confidence": 1,
+          "status": "failed"
+        }
+      ],
+      "tasks": [],
+      "plans": [],
+      "research": {
+        "sources": [],
+        "reports": []
+      },
+      "actions": [],
+      "metrics": {
+        "turns": 0,
+        "responseLatencies": [],
+        "inferenceLatencies": [],
+        "modelLoadLatencies": [
+          13277
+        ],
+        "startupMs": 150,
+        "hydrationMs": 106,
+        "memoryRetrievals": 0,
+        "cameraSamples": 0,
+        "speechSessions": 0,
+        "resourceSamples": [
+          {
+            "at": "2026-12-06T13:11:23.017Z",
+            "reason": "startup",
+            "deviceMemoryGB": 16,
+            "jsHeapUsedBytes": 1704202,
+            "jsHeapLimitBytes": 4395630592,
+            "visibility": "visible",
+            "sessionAgeMs": 132,
+            "viewport": {
+              "width": 1440,
+              "height": 1200
+            }
+          }
+        ]
+      },
+      "diagnostics": {
+        "lastExportAt": null,
+        "lastImportAt": null,
+        "lastResetAt": null,
+        "cameraPermission": "not-requested",
+        "microphonePermission": "not-requested",
+        "visionStatus": "capture-only",
+        "lastVisionTask": null,
+        "storageBackend": "indexeddb",
+        "storageStatus": "saved",
+        "storageIntegrity": "verified",
+        "storageError": null,
+        "storageRecovery": null,
+        "storageLastSavedAt": "2026-12-06T13:11:23.192Z"
+      }
+    }
+  },
+  "finishedAt": "2026-12-06T13:31:24.061Z"
+}

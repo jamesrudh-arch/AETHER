@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/aether-continuity.mjs",
+  "blockers": [
+    {
+      "id": "ENV-PLAYWRIGHT-DOWNLOAD-HOST",
+      "status": "PASS",
+      "requirement_ids": [
+        "B1",
+        "B3",
+        "B4",
+        "B5"
+      ],
+      "category": "RESOLVED_BY_APPROVED_REMOTE_ENVIRONMENT",
+      "observed": "The local sandbox still cannot download the pinned browser artifacts, but the authorized GitHub Actions route supplied real Playwright Chromium and produced inspectable B1/B3/B4-attempt/B5 evidence.",
+      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json",
+      "impact": "No local browser is available; this no longer blocks the approved remote B1/B3/B4-attempt/B5 run.",
+      "alternatives_attempted": [
+        "npm registry package inspection",
+        "Playwright install dry-run",
+        "local/system browser inventory",
+        "authorized GitHub Actions Chromium run"
+      ],
+      "next_action": "Use the approved remote route for any subsequent genuine browser case; do not treat local absence as a browser PASS.",
+      "owner": "Environment owner"
+    },
+    {
+      "id": "B2-PRIVATE-MODE-POLICY",
+      "status": "PASS",
+      "requirement_ids": [
+        "B2"
+      ],
+      "category": "RESOLVED_BY_OWNER_POLICY_AND_IMPLEMENTATION",
+      "observed": "The owner-authorized policy is persistent profiles only for durable M4 outbox use; private/incognito is ephemeral-only and unsupported for durable use. The updated genuine Chromium run rejected the operation before key/record persistence with OUTBOX_DURABILITY_UNAVAILABLE, empty local/session storage keys and no ordinary persistence fallback.",
+      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/m4-B2.json",
+      "impact": "B2 is closed only for the explicit policy and tested Chromium boundary; other browsers/devices remain unverified.",
+      "alternatives_attempted": [
+        "genuine Chromium private-context observation",
+        "explicit no-fallback diagnostics",
+        "focused persistent-profile-only implementation test"
+      ],
+      "next_action": "Preserve the policy implementation and run evidence; do not rerun without a material browser/runtime/policy change.",
+      "owner": "Existing owner-authorized M4 closure mandate"
+    },
+    {
+      "id": "B3-NATIVE-QUOTA",
+      "status": "PASS",
+      "requirement_ids": [
+        "B3"
+      ],
+      "category": "RESOLVED_BY_APPROVED_REMOTE_ENVIRONMENT",
+      "observed": "Real Chromium on a constrained native tmpfs profile reported QuotaExceededError with noncompressible IndexedDB pressure; the pre-created encrypted outbox key remained available and the outbox transaction failed closed without a stored record or plaintext.",
+      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json",
+      "impact": "B3 native quota-pressure behavior is verified for the recorded Chromium/profile boundary; other browsers/devices remain unverified.",
+      "alternatives_attempted": [
+        "genuine Chromium IndexedDB pressure attempt with storage estimate capture",
+        "constrained native tmpfs profile",
+        "pre-created M2 key and post-pressure outbox write"
+      ],
+      "next_action": "Preserve the exact evidence and do not generalize beyond the recorded browser/profile boundary.",
+      "owner": "Environment owner"
+    },
+    {
+      "id": "ENV-BROWSER-EVICTION",
+      "status": "BLOCKED",
+      "requirement_ids": [
+        "B4"
+      ],
+      "category": "WAITING_ON_ATTRIBUTABLE_EVICTION_EVENT",
+      "observed": "Disk-backed B4 run 48009200106 executed on ext4 /dev/nvme0n1p1 with Chromium 159.0.8154.6, a 10 GiB fallocate pressure allocation, web/CDP usage-quota captures and a fresh-context recovery check. The encrypted record remained ready with the same redacted digest after reload and restart; the pressure cap left approximately 81 GiB free, no browser diagnostic was available and no attributable quota-manager/OS eviction occurred.",
+      "evidence": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
+      "impact": "B4 cannot be accepted from filesystem pressure, record survival/loss alone or absent browser/OS attribution.",
+      "alternatives_attempted": [
+        "genuine Chromium tmpfs negative attempts",
+        "genuine Chromium large-root ext4 pressure attempt",
+        "CDP Storage.getUsageAndQuota and web storage observability",
+        "browser diagnostic capture with no attributable event",
+        "loopback-ext4 dispatch 48031962525 failed before harness execution with no acceptance artifact",
+        "corrected loopback-ext4 dispatch 48032519696 again failed before harness execution with no acceptance artifact"
+      ],
+      "next_action": "Do not dispatch another B4 route from this checkpoint. The Browser/OS acceptance environment owner must obtain the runner setup logs/root cause for 48031962525 and 48032519696 and, only if a materially different approved environment can execute the harness, decide whether to run the same no-clearing/no-profile-deletion procedure. Any future result must include the exact-origin diagnostic, encrypted-record loss and fresh-context recovery; otherwise retain BLOCKED. Do not repeat tmpfs or unchanged large-root ext4.",
+      "owner": "Browser/OS acceptance environment owner (existing M4 mandate; individual identity not recorded)"
+    },
+    {
+      "id": "ENV-PHYSICAL-IOS",
+      "status": "BLOCKED",
+      "requirement_ids": [
+        "B6",
+        "M4-22"
+      ],
+      "category": "WAITING_ON_ENVIRONMENT",
+      "observed": "No adb, xcrun, ios-deploy, simulator or named physical iPhone is available. The required iPhone 13 mini and iPhone 16 manifests, captures and hashes do not exist.",
+      "evidence": "docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md",
+      "impact": "Named-device Safari/PWA evidence cannot be produced or accepted.",
+      "alternatives_attempted": [
+        "local device-tool inventory",
+        "desktop Chromium evidence (insufficient for named iOS coverage)",
+        "complete physical-device procedure and capture/hash checklist"
+      ],
+      "next_action": "Physical-device acceptance owner must assign AETHER-M4-B6-IPHONE13MINI-01 and AETHER-M4-B6-IPHONE16-01 (or record an approved narrower scope), provide iOS/Safari/WebKit builds, execute persistence/restart/private/quota/eviction/interruption/offline-reconnection cases and validate the signed bundles with scripts/m4-b6-evidence.mjs.",
+      "owner": "Physical-device acceptance owner (named person not provided)"
+    },
+    {
+      "id": "REVIEW-C1-C4",
+      "status": "UNVERIFIED",
+      "requirement_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "category": "WAITING_ON_INDEPENDENT_REVIEW",
+      "observed": "The exact review target and source/test hashes are prepared, but no named qualified independent reviewer, conflict disclosure, remediation tracker or signed C1-C4 report exists.",
+      "evidence": "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
+      "impact": "Cryptographic/protocol acceptance cannot close; internal or unsigned review is not acceptance.",
+      "alternatives_attempted": [
+        "exact-commit review package and signed-report template",
+        "requirement-level appointment escalation"
+      ],
+      "next_action": "Project owner must appoint a named reviewer independent of the implementation/acceptance authors; reviewer verifies commit a5932715908f658f7619af21f22c65866c87e268 and docs/M4_INDEPENDENT_REVIEW_MANIFEST.json, discloses conflicts, examines applicable authentication/enrollment/E2EE/trust boundaries, signs all C1-C4 sections, and tracks/remediates/retests critical/high findings.",
+      "owner": "Project owner (named person not provided)"
+    }
+  ]
+}

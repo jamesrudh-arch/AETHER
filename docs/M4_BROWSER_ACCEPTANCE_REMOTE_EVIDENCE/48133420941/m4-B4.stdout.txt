@@ -1,0 +1,594 @@
+=== B4 ===
+{
+  "schemaVersion": 1,
+  "runDate": "2026-12-05",
+  "runId": "m4-browser-gha-48133420941-B4",
+  "commit": "697f7e5f150964f64e64bb916bb451ccd7d39d9d",
+  "baseUrl": "http://127.0.0.1:4173",
+  "requestedBrowser": "chromium",
+  "headless": true,
+  "playwright": "1.65.2",
+  "browserInventory": {
+    "chromium": {
+      "executable": "/home/runner/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+      "available": true
+    },
+    "firefox": {
+      "executable": "/home/runner/.cache/ms-playwright/firefox-1572/firefox/firefox",
+      "available": false
+    },
+    "webkit": {
+      "executable": "/home/runner/.cache/ms-playwright/webkit-2388/pw_run.sh",
+      "available": false
+    }
+  },
+  "deviceInventory": {
+    "adbInstalled": false,
+    "adbDevices": null,
+    "xcrunInstalled": false,
+    "iosSimulatorInventory": null,
+    "physicalIphone13Mini": false,
+    "physicalIphone16": false
+  },
+  "generatedBy": "scripts/m4-browser-acceptance.mjs",
+  "cases": {
+    "B4": {
+      "status": "BLOCKED",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "persistent-profile-on-disk-backed-native-filesystem-pressure",
+      "trigger": {
+        "ok": true,
+        "path": "/home/runner/work/_temp/m4-eviction/profile/.m4-browser-os-pressure.bin",
+        "targetBytes": 248635392,
+        "reserveBytes": 16777216,
+        "targetFreeBytes": 0,
+        "safetyFloorBytes": 16777216,
+        "method": "fallocate",
+        "stderr": "",
+        "pressureFilesystemBefore": {
+          "ok": true,
+          "path": "/home/runner/work/_temp/m4-eviction/profile",
+          "filesystem": "tmpfs",
+          "totalBytes": 268435456,
+          "usedBytes": 3072000,
+          "availableBytes": 265363456,
+          "capacity": "2%",
+          "mountedOn": "/home/runner/work/_temp/m4-eviction",
+          "raw": "Filesystem     1024-blocks  Used Available Capacity Mounted on\ntmpfs               262144  3000    259144       2% /home/runner/work/_temp/m4-eviction",
+          "error": null
+        },
+        "sameFilesystem": true,
+        "pressurePath": "/home/runner/work/_temp/m4-eviction/profile/.m4-browser-os-pressure.bin",
+        "filesystemBefore": {
+          "ok": true,
+          "path": "/home/runner/work/_temp/m4-eviction/profile",
+          "filesystem": "tmpfs",
+          "totalBytes": 268435456,
+          "usedBytes": 3022848,
+          "availableBytes": 265412608,
+          "capacity": "2%",
+          "mountedOn": "/home/runner/work/_temp/m4-eviction",
+          "raw": "Filesystem     1024-blocks  Used Available Capacity Mounted on\ntmpfs               262144  2952    259192       2% /home/runner/work/_temp/m4-eviction",
+          "error": null
+        },
+        "filesystemUnderPressure": {
+          "ok": true,
+          "path": "/home/runner/work/_temp/m4-eviction/profile",
+          "filesystem": "tmpfs",
+          "totalBytes": 268435456,
+          "usedBytes": 251707392,
+          "availableBytes": 16728064,
+          "capacity": "94%",
+          "mountedOn": "/home/runner/work/_temp/m4-eviction",
+          "raw": "Filesystem     1024-blocks   Used Available Capacity Mounted on\ntmpfs               262144 245808     16336      94% /home/runner/work/_temp/m4-eviction",
+          "error": null
+        },
+        "pressureFilesystemUnderPressure": {
+          "ok": true,
+          "path": "/home/runner/work/_temp/m4-eviction/profile/.m4-browser-os-pressure.bin",
+          "filesystem": "tmpfs",
+          "totalBytes": 268435456,
+          "usedBytes": 251707392,
+          "availableBytes": 16728064,
+          "capacity": "94%",
+          "mountedOn": "/home/runner/work/_temp/m4-eviction",
+          "raw": "Filesystem     1024-blocks   Used Available Capacity Mounted on\ntmpfs               262144 245808     16336      94% /home/runner/work/_temp/m4-eviction",
+          "error": null
+        },
+        "filesystemAfterCleanup": {
+          "ok": true,
+          "path": "/home/runner/work/_temp/m4-eviction/profile",
+          "filesystem": "tmpfs",
+          "totalBytes": 268435456,
+          "usedBytes": 3072000,
+          "availableBytes": 265363456,
+          "capacity": "2%",
+          "mountedOn": "/home/runner/work/_temp/m4-eviction",
+          "raw": "Filesystem     1024-blocks  Used Available Capacity Mounted on\ntmpfs               262144  3000    259144       2% /home/runner/work/_temp/m4-eviction",
+          "error": null
+        },
+        "storageBefore": {
+          "estimate": {
+            "quota": 1074110812,
+            "usage": 368988,
+            "usageDetails": {
+              "caches": 296704,
+              "indexedDB": 72284
+            }
+          },
+          "persisted": false
+        },
+        "storageUnderPressure": {
+          "estimate": {
+            "quota": 1074527826,
+            "usage": 786002,
+            "usageDetails": {
+              "caches": 711936,
+              "indexedDB": 72284,
+              "serviceWorkerRegistrations": 1782
+            }
+          },
+          "persisted": false
+        },
+        "storageAfterReload": {
+          "estimate": {
+            "quota": 1074974709,
+            "usage": 1232885,
+            "usageDetails": {
+              "caches": 1057024,
+              "indexedDB": 174079,
+              "serviceWorkerRegistrations": 1782
+            }
+          },
+          "persisted": false
+        },
+        "storageAfterRestart": {
+          "estimate": {
+            "quota": 1075098586,
+            "usage": 1356762,
+            "usageDetails": {
+              "caches": 1068800,
+              "indexedDB": 286180,
+              "serviceWorkerRegistrations": 1782
+            }
+          },
+          "persisted": false
+        },
+        "quotaBefore": {
+          "available": true,
+          "usage": 466268,
+          "quota": 161061273,
+          "overrideActive": false,
+          "usageBreakdown": [
+            {
+              "storageType": "file_systems",
+              "usage": 0
+            },
+            {
+              "storageType": "indexeddb",
+              "usage": 72284
+            },
+            {
+              "storageType": "cache_storage",
+              "usage": 393984
+            },
+            {
+              "storageType": "service_workers",
+              "usage": 0
+            }
+          ]
+        },
+        "quotaDuring": {
+          "available": true,
+          "usage": 786002,
+          "quota": 161061273,
+          "overrideActive": false,
+          "usageBreakdown": [
+            {
+              "storageType": "file_systems",
+              "usage": 0
+            },
+            {
+              "storageType": "indexeddb",
+              "usage": 72284
+            },
+            {
+              "storageType": "cache_storage",
+              "usage": 711936
+            },
+            {
+              "storageType": "service_workers",
+              "usage": 1782
+            }
+          ]
+        },
+        "quotaAfterPressure": {
+          "available": true,
+          "usage": 786002,
+          "quota": 161061273,
+          "overrideActive": false,
+          "usageBreakdown": [
+            {
+              "storageType": "file_systems",
+              "usage": 0
+            },
+            {
+              "storageType": "indexeddb",
+              "usage": 72284
+            },
+            {
+              "storageType": "cache_storage",
+              "usage": 711936
+            },
+            {
+              "storageType": "service_workers",
+              "usage": 1782
+            }
+          ]
+        },
+        "quotaAfterReload": {
+          "available": true,
+          "usage": 1232885,
+          "quota": 161061273,
+          "overrideActive": false,
+          "usageBreakdown": [
+            {
+              "storageType": "file_systems",
+              "usage": 0
+            },
+            {
+              "storageType": "indexeddb",
+              "usage": 174079
+            },
+            {
+              "storageType": "cache_storage",
+              "usage": 1057024
+            },
+            {
+              "storageType": "service_workers",
+              "usage": 1782
+            }
+          ]
+        },
+        "quotaAfterRestart": {
+          "available": true,
+          "usage": 1356762,
+          "quota": 161061273,
+          "overrideActive": false,
+          "usageBreakdown": [
+            {
+              "storageType": "file_systems",
+              "usage": 0
+            },
+            {
+              "storageType": "indexeddb",
+              "usage": 286180
+            },
+            {
+              "storageType": "cache_storage",
+              "usage": 1068800
+            },
+            {
+              "storageType": "service_workers",
+              "usage": 1782
+            }
+          ]
+        },
+        "observationMs": 5000,
+        "browserLogPath": "/home/runner/work/_temp/m4-eviction/profile/chrome-debug.log",
+        "tracePath": "/home/runner/work/_temp/m4-eviction/profile/chrome-storage-trace.json",
+        "traceState": {
+          "active": true,
+          "categories": "storage,quota,disk_cache,disabled-by-default-storage,disabled-by-default-quota"
+        },
+        "traceError": null,
+        "browserDiagnostic": {
+          "available": true,
+          "bytes": 0,
+          "origin": "http://127.0.0.1:4173",
+          "attributable": false,
+          "originMentioned": false,
+          "processOutputAvailable": false,
+          "traceAvailable": true,
+          "traceBytes": 69689,
+          "traceAttributable": false,
+          "traceOriginMentioned": false,
+          "excerpts": []
+        }
+      },
+      "beforeRecord": {
+        "schema": "aether.encrypted-outbox.record",
+        "schemaVersion": 2,
+        "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+        "state": "ready",
+        "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+        "keyGeneration": 1,
+        "persistedBytes": 1684,
+        "recordDigest": "lOz86YiKW-dITRDW1cmYENBrN_bZh0tnt8hP-32aZsk",
+        "hasFrame": true,
+        "hasAad": true,
+        "containsPayloadField": false,
+        "containsPlaintextSentinel": false,
+        "frameHeader": {
+          "protocol": "aether.secure-sync",
+          "version": 1,
+          "type": "sync.frame",
+          "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+          "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+          "direction": "client-to-server",
+          "sequence": "0",
+          "messageId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+          "scopeId": "local:m4-browser-acceptance",
+          "schemaVersion": 2,
+          "contentType": "application/json"
+        }
+      },
+      "afterRecord": {
+        "schema": "aether.encrypted-outbox.record",
+        "schemaVersion": 2,
+        "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+        "state": "ready",
+        "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+        "keyGeneration": 1,
+        "persistedBytes": 1684,
+        "recordDigest": "lOz86YiKW-dITRDW1cmYENBrN_bZh0tnt8hP-32aZsk",
+        "hasFrame": true,
+        "hasAad": true,
+        "containsPayloadField": false,
+        "containsPlaintextSentinel": false,
+        "frameHeader": {
+          "protocol": "aether.secure-sync",
+          "version": 1,
+          "type": "sync.frame",
+          "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+          "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+          "direction": "client-to-server",
+          "sequence": "0",
+          "messageId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+          "scopeId": "local:m4-browser-acceptance",
+          "schemaVersion": 2,
+          "contentType": "application/json"
+        }
+      },
+      "afterObservation": {
+        "reload": {
+          "result": {
+            "ok": true,
+            "status": "ready",
+            "code": "OUTBOX_RECORD_READ",
+            "record": {
+              "schema": "aether.encrypted-outbox.record",
+              "schemaVersion": 2,
+              "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+              "recordType": "browser-acceptance",
+              "scopeId": "local:m4-browser-acceptance",
+              "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+              "keyGeneration": 1,
+              "state": "ready",
+              "createdAt": "2026-12-08T18:43:28.530Z",
+              "updatedAt": "2026-12-08T18:43:28.559Z",
+              "metadata": {
+                "harness": "m4-browser-acceptance",
+                "run": "m4-browser-gha-48133420941-B4"
+              },
+              "attemptCount": 0,
+              "reservationId": null,
+              "acknowledgedAt": null,
+              "failedAt": null,
+              "failureCode": null,
+              "failureCategory": null,
+              "deletedAt": null,
+              "encrypted": true,
+              "persistedBytes": 1684
+            }
+          },
+          "raw": {
+            "schema": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+            "recordType": "browser-acceptance",
+            "scopeId": "local:m4-browser-acceptance",
+            "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+            "keyGeneration": 1,
+            "state": "ready",
+            "createdAt": "2026-12-08T18:43:28.530Z",
+            "updatedAt": "2026-12-08T18:43:28.559Z",
+            "metadata": {
+              "harness": "m4-browser-acceptance",
+              "run": "m4-browser-gha-48133420941-B4"
+            },
+            "attemptCount": 0,
+            "reservationId": null,
+            "acknowledgedAt": null,
+            "failedAt": null,
+            "failureCode": null,
+            "failureCategory": null,
+            "deletedAt": null,
+            "aad": {
+              "protocol": "aether.encrypted-outbox.record",
+              "schemaVersion": 2,
+              "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+              "recordType": "browser-acceptance",
+              "scopeId": "local:m4-browser-acceptance",
+              "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+              "keyGeneration": 1,
+              "createdAt": "2026-12-08T18:43:28.530Z",
+              "metadata": {
+                "harness": "m4-browser-acceptance",
+                "run": "m4-browser-gha-48133420941-B4"
+              }
+            },
+            "frame": {
+              "header": {
+                "protocol": "aether.secure-sync",
+                "version": 1,
+                "type": "sync.frame",
+                "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+                "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+                "direction": "client-to-server",
+                "sequence": "0",
+                "messageId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+                "scopeId": "local:m4-browser-acceptance",
+                "schemaVersion": 2,
+                "contentType": "application/json"
+              },
+              "nonce": "6EyywwAAAAAAAAAA",
+              "ciphertext": "h_48uAWYo0HZFcDsOMatS8442tfQQrAdYq2vqFYbrTGszJOnjQEkt6u0ZVHfu0xQw6--8nD5IE0vRSYY4QPdfJhcn8Ubj2V70xn1GOsHIciZRwV-AxB47idIOKFCWQ"
+            },
+            "persistedBytes": 1684,
+            "recordDigest": "lOz86YiKW-dITRDW1cmYENBrN_bZh0tnt8hP-32aZsk"
+          },
+          "record": {
+            "schema": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+            "state": "ready",
+            "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+            "keyGeneration": 1,
+            "persistedBytes": 1684,
+            "recordDigest": "lOz86YiKW-dITRDW1cmYENBrN_bZh0tnt8hP-32aZsk",
+            "hasFrame": true,
+            "hasAad": true,
+            "containsPayloadField": false,
+            "containsPlaintextSentinel": false,
+            "frameHeader": {
+              "protocol": "aether.secure-sync",
+              "version": 1,
+              "type": "sync.frame",
+              "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+              "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+              "direction": "client-to-server",
+              "sequence": "0",
+              "messageId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+              "scopeId": "local:m4-browser-acceptance",
+              "schemaVersion": 2,
+              "contentType": "application/json"
+            }
+          }
+        },
+        "freshContext": {
+          "result": {
+            "ok": true,
+            "status": "ready",
+            "code": "OUTBOX_RECORD_READ",
+            "record": {
+              "schema": "aether.encrypted-outbox.record",
+              "schemaVersion": 2,
+              "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+              "recordType": "browser-acceptance",
+              "scopeId": "local:m4-browser-acceptance",
+              "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+              "keyGeneration": 1,
+              "state": "ready",
+              "createdAt": "2026-12-08T18:43:28.530Z",
+              "updatedAt": "2026-12-08T18:43:28.559Z",
+              "metadata": {
+                "harness": "m4-browser-acceptance",
+                "run": "m4-browser-gha-48133420941-B4"
+              },
+              "attemptCount": 0,
+              "reservationId": null,
+              "acknowledgedAt": null,
+              "failedAt": null,
+              "failureCode": null,
+              "failureCategory": null,
+              "deletedAt": null,
+              "encrypted": true,
+              "persistedBytes": 1684
+            }
+          },
+          "raw": {
+            "schema": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+            "recordType": "browser-acceptance",
+            "scopeId": "local:m4-browser-acceptance",
+            "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+            "keyGeneration": 1,
+            "state": "ready",
+            "createdAt": "2026-12-08T18:43:28.530Z",
+            "updatedAt": "2026-12-08T18:43:28.559Z",
+            "metadata": {
+              "harness": "m4-browser-acceptance",
+              "run": "m4-browser-gha-48133420941-B4"
+            },
+            "attemptCount": 0,
+            "reservationId": null,
+            "acknowledgedAt": null,
+            "failedAt": null,
+            "failureCode": null,
+            "failureCategory": null,
+            "deletedAt": null,
+            "aad": {
+              "protocol": "aether.encrypted-outbox.record",
+              "schemaVersion": 2,
+              "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+              "recordType": "browser-acceptance",
+              "scopeId": "local:m4-browser-acceptance",
+              "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+              "keyGeneration": 1,
+              "createdAt": "2026-12-08T18:43:28.530Z",
+              "metadata": {
+                "harness": "m4-browser-acceptance",
+                "run": "m4-browser-gha-48133420941-B4"
+              }
+            },
+            "frame": {
+              "header": {
+                "protocol": "aether.secure-sync",
+                "version": 1,
+                "type": "sync.frame",
+                "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+                "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+                "direction": "client-to-server",
+                "sequence": "0",
+                "messageId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+                "scopeId": "local:m4-browser-acceptance",
+                "schemaVersion": 2,
+                "contentType": "application/json"
+              },
+              "nonce": "6EyywwAAAAAAAAAA",
+              "ciphertext": "h_48uAWYo0HZFcDsOMatS8442tfQQrAdYq2vqFYbrTGszJOnjQEkt6u0ZVHfu0xQw6--8nD5IE0vRSYY4QPdfJhcn8Ubj2V70xn1GOsHIciZRwV-AxB47idIOKFCWQ"
+            },
+            "persistedBytes": 1684,
+            "recordDigest": "lOz86YiKW-dITRDW1cmYENBrN_bZh0tnt8hP-32aZsk"
+          },
+          "record": {
+            "schema": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+            "state": "ready",
+            "keyId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+            "keyGeneration": 1,
+            "persistedBytes": 1684,
+            "recordDigest": "lOz86YiKW-dITRDW1cmYENBrN_bZh0tnt8hP-32aZsk",
+            "hasFrame": true,
+            "hasAad": true,
+            "containsPayloadField": false,
+            "containsPlaintextSentinel": false,
+            "frameHeader": {
+              "protocol": "aether.secure-sync",
+              "version": 1,
+              "type": "sync.frame",
+              "sessionId": "outbox:m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+              "senderDeviceId": "device:m4-browser-m4-browser-gha-48133420941-B4-b4",
+              "direction": "client-to-server",
+              "sequence": "0",
+              "messageId": "m4-browser-record-m4-browser-gha-48133420941-B4-b4",
+              "scopeId": "local:m4-browser-acceptance",
+              "schemaVersion": 2,
+              "contentType": "application/json"
+            }
+          }
+        },
+        "recordMissing": false
+      },
+      "reason": "A disk-backed native filesystem-pressure attempt ran without a definitive attributable origin eviction and recovery loss; no storage clearing is substituted and B4 remains BLOCKED."
+    },
+    "B6": {
+      "status": "BLOCKED",
+      "reason": "One or more required browser/device cases remain blocked or unverified."
+    }
+  }
+}

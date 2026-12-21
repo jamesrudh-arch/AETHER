@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "runDate": "2026-12-05",
+  "runId": "m4-browser-gha-48133420941-B2",
+  "commit": "697f7e5f150964f64e64bb916bb451ccd7d39d9d",
+  "baseUrl": "http://127.0.0.1:4173",
+  "requestedBrowser": "chromium",
+  "headless": true,
+  "playwright": "1.65.2",
+  "browserInventory": {
+    "chromium": {
+      "executable": "/home/runner/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+      "available": true
+    },
+    "firefox": {
+      "executable": "/home/runner/.cache/ms-playwright/firefox-1572/firefox/firefox",
+      "available": false
+    },
+    "webkit": {
+      "executable": "/home/runner/.cache/ms-playwright/webkit-2388/pw_run.sh",
+      "available": false
+    }
+  },
+  "deviceInventory": {
+    "adbInstalled": false,
+    "adbDevices": null,
+    "xcrunInstalled": false,
+    "iosSimulatorInventory": null,
+    "physicalIphone13Mini": false,
+    "physicalIphone16": false
+  },
+  "generatedBy": "scripts/m4-browser-acceptance.mjs",
+  "cases": {
+    "B2": {
+      "status": "PASS",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "non-persistent-incognito-context",
+      "durabilityPolicy": "persistent-profiles-only; ephemeral-only private mode is rejected before key/record persistence",
+      "origin": "http://127.0.0.1:4173",
+      "observation": {
+        "first": {
+          "result": null,
+          "raw": null,
+          "diagnostics": {
+            "ok": true,
+            "backend": "indexeddb",
+            "databaseName": "aether-m4-browser-outbox-m4-browser-gha-48133420941-B2-b2",
+            "databaseVersion": 2,
+            "objectStore": "records",
+            "recordVersion": 2,
+            "legacyRecordVersion": 1,
+            "migration": "v1-to-v2-required-on-open",
+            "durabilityPolicy": "persistent-profiles-only",
+            "durabilityMode": "ephemeral-only",
+            "durableStorageAvailable": false,
+            "hardwareBacked": "not-asserted",
+            "encryptedPayloadsOnly": true,
+            "ordinaryPersistenceFallback": false,
+            "networkEnabled": false,
+            "remoteDeliveryClaim": false,
+            "maxRecords": 256,
+            "maxPayloadBytes": 262144,
+            "maxMetadataBytes": 16384,
+            "maxTotalBytes": 8388608,
+            "lastFailure": null
+          },
+          "keyId": null,
+          "error": {
+            "name": "EncryptedOutboxError",
+            "code": "OUTBOX_DURABILITY_UNAVAILABLE",
+            "category": "durability",
+            "message": "private or ephemeral profiles are unsupported for durable M4 outbox use; no plaintext or ordinary-storage fallback is available"
+          }
+        },
+        "firstStorage": {
+          "localStorageKeys": [],
+          "sessionStorageKeys": []
+        },
+        "afterContextClose": {
+          "result": null,
+          "raw": null,
+          "diagnostics": {
+            "ok": true,
+            "backend": "indexeddb",
+            "databaseName": "aether-m4-browser-outbox-m4-browser-gha-48133420941-B2-b2",
+            "databaseVersion": 2,
+            "objectStore": "records",
+            "recordVersion": 2,
+            "legacyRecordVersion": 1,
+            "migration": "v1-to-v2-required-on-open",
+            "durabilityPolicy": "persistent-profiles-only",
+            "durabilityMode": "ephemeral-only",
+            "durableStorageAvailable": false,
+            "hardwareBacked": "not-asserted",
+            "encryptedPayloadsOnly": true,
+            "ordinaryPersistenceFallback": false,
+            "networkEnabled": false,
+            "remoteDeliveryClaim": false,
+            "maxRecords": 256,
+            "maxPayloadBytes": 262144,
+            "maxMetadataBytes": 16384,
+            "maxTotalBytes": 8388608,
+            "lastFailure": null
+          },
+          "error": {
+            "name": "EncryptedOutboxError",
+            "code": "OUTBOX_DURABILITY_UNAVAILABLE",
+            "category": "durability",
+            "message": "private or ephemeral profiles are unsupported for durable M4 outbox use; no plaintext or ordinary-storage fallback is available"
+          }
+        }
+      },
+      "reason": "The explicit persistent-profile-only policy rejected private/ephemeral outbox use before any key or record write; no ordinary persistence fallback was used and non-durability was surfaced as OUTBOX_DURABILITY_UNAVAILABLE."
+    },
+    "B4": {
+      "status": "BLOCKED",
+      "reason": "Eviction requires an externally controlled browser/OS storage-eviction event; clearing storage is not accepted as eviction evidence."
+    },
+    "B6": {
+      "status": "BLOCKED",
+      "reason": "One or more required browser/device cases remain blocked or unverified."
+    }
+  }
+}

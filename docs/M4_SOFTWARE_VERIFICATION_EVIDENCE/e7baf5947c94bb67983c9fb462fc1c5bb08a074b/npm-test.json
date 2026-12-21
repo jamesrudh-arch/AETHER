@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "requirementId": "CANON-20-361-all-existing-tests-must-be-r",
+  "requirement": "All existing tests must be run and regressions fixed.",
+  "testedCommit": "e7baf5947c94bb67983c9fb462fc1c5bb08a074b",
+  "command": "npm test",
+  "suite": "node --test tests/*.test.mjs",
+  "environment": {
+    "node": "v22.22.3",
+    "npm": "10.9.8",
+    "testFileCountAtExecution": 24
+  },
+  "result": {
+    "status": "PASS",
+    "tests": 179,
+    "passed": 179,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "scope": "Repository regression suite only; this does not close physical-device, browser/OS eviction or independent-review requirements.",
+  "capturedFrom": "Completed terminal execution in the M4 checkpoint; no test output was altered or suppressed."
+}

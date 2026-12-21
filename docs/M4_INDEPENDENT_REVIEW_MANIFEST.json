@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "requirement": "C1-C4",
+  "reviewTargetCommit": "a5932715908f658f7619af21f22c65866c87e268",
+  "status": "UNVERIFIED",
+  "generatedAtUtc": "2026-12-08T09:37:04.012Z",
+  "scope": {
+    "C1": {
+      "status": "UNVERIFIED",
+      "title": "M2-derived key handling and lifecycle binding",
+      "requiredFinding": "key authority, scope/role/generation checks, non-extractability, missing/revoked/recovery-required behavior and absence of fallback"
+    },
+    "C2": {
+      "status": "UNVERIFIED",
+      "title": "HKDF context separation and key rotation",
+      "requiredFinding": "independent context-separation recomputation, canonical serialization, output constraints and rotation/data-availability disposition"
+    },
+    "C3": {
+      "status": "UNVERIFIED",
+      "title": "AES-GCM, AAD, nonce and frame binding",
+      "requiredFinding": "independent cryptographic analysis, positive/negative vectors, nonce assumptions, misuse resistance and declared endpoint/XSS limitations"
+    },
+    "C4": {
+      "status": "UNVERIFIED",
+      "title": "Rotation, revocation, deletion, migration and recovery-required interactions",
+      "requiredFinding": "lifecycle findings, migration atomicity/retry, tombstones, concurrent deletion, local acknowledgement and residual recovery risk"
+    },
+    "applicableBoundaries": {
+      "authentication": "Review the M3 authentication/session consumer and ensure M4 does not replace it; no production authorization is claimed.",
+      "enrollment": "Verify enrollment is absent from the M4 local-only boundary and remains an explicit M6 dependency, not an implied PASS.",
+      "endToEndEncryption": "Review M1/M2/M4 at-rest and frame encryption claims while preserving the explicit non-claim for production end-to-end transport encryption.",
+      "trustBoundaries": "Review M1/M2/M3/M4/Phase 4A separation, origin/profile assumptions, ordinary-store separation and no-network/no-delivery boundary."
+    }
+  },
+  "artifacts": [
+    {
+      "path": "src/core/secure-sync.js",
+      "role": "M1 cryptographic primitives, HKDF, AES-GCM, frame/AAD/nonce construction",
+      "bytes": 31612,
+      "sha256": "bbcedfe3d89a966f8de513ad29c6ca0f6fcfa296d983dbef304f33f450a8d634"
+    },
+    {
+      "path": "src/core/secure-key-store.js",
+      "role": "M2 persistent key authority, lifecycle and non-extractability boundary",
+      "bytes": 68905,
+      "sha256": "602f92ee12edbd50788a43486eb99023048f48997c4b5e7cc3f4f5eaa05cea54"
+    },
+    {
+      "path": "src/core/secure-session.js",
+      "role": "M3 authentication/session lifecycle and trust boundary",
+      "bytes": 47581,
+      "sha256": "b60cd638ff5167f7855c3c6a625d59b77caa4f352345bc605a609df520ffa008"
+    },
+    {
+      "path": "src/core/encrypted-outbox.js",
+      "role": "M4 encrypted persistence, migration, deletion and local-only boundary",
+      "bytes": 59339,
+      "sha256": "03994d06467595de65a54e8726ef312b5b036f95944082535c36ecf321317106"
+    },
+    {
+      "path": "src/core/sync.js",
+      "role": "Phase 4A authority and domain-separation context",
+      "bytes": 63260,
+      "sha256": "72f39404abca4d82c36b56f341a95ca0323bc06c885d66575e478defb9717403"
+    },
+    {
+      "path": "src/core/store.js",
+      "role": "ordinary store versus encrypted-outbox separation",
+      "bytes": 32023,
+      "sha256": "266537f564bd16433a8fbace373a0fedee1b53ab17c2ce9cac69cbe493576790"
+    },
+    {
+      "path": "tests/secure-sync.test.mjs",
+      "role": "M1 adversarial and negative evidence",
+      "bytes": 12227,
+      "sha256": "c2cb21931e57223152d07646602af025fba3d40dddabdb9abe00e1ba7a8d399b"
+    },
+    {
+      "path": "tests/secure-key-store.test.mjs",
+      "role": "M2 lifecycle evidence",
+      "bytes": 23051,
+      "sha256": "4e5f319b62f36d4e254cc3b8845f9f9b730a783a8c89d416f7a3c24b33a46df5"
+    },
+    {
+      "path": "tests/secure-session.test.mjs",
+      "role": "M3 authentication/lifecycle evidence",
+      "bytes": 21859,
+      "sha256": "f69e98b49b5b183ad1eaaa6d6663cdbba5c1ad1527e2f8d6416aa88f32534c55"
+    },
+    {
+      "path": "tests/encrypted-outbox.test.mjs",
+      "role": "M4 persistence, migration, deletion and failure evidence",
+      "bytes": 30978,
+      "sha256": "5287a8631b1a424c196640cb2a49cc136382e007c91f7ecfaa1ba7e46ca1131d"
+    },
+    {
+      "path": "docs/AUTHENTICATED_SYNC_PROTOCOL.md",
+      "role": "protocol and authentication boundary",
+      "bytes": 15290,
+      "sha256": "8d80f7b65ef7c68aa0f620aba1b752a0f65347183e623ed5865497e33720dd8e"
+    },
+    {
+      "path": "docs/AUTHENTICATED_SYNC_THREAT_MODEL.md",
+      "role": "trust model and explicit exclusions",
+      "bytes": 14756,
+      "sha256": "e881846c7b3f9141de53c2704eb14d19610763e56a7898d8614fd961e027040b"
+    },
+    {
+      "path": "docs/END_TO_END_ENCRYPTION_ADR.md",
+      "role": "at-rest encryption claim and production E2EE non-claim",
+      "bytes": 13833,
+      "sha256": "69ac01c2d488993f983418e89bc3ee7afb2fe9de5455ec386f776115f25548fa"
+    },
+    {
+      "path": "docs/M4_TRACEABILITY.md",
+      "role": "requirement matrix and owner decisions",
+      "bytes": 12583,
+      "sha256": "91f1a55da1745e98cf7a4bb466e4a30daa30e8be5a06dd7dd2bfaa116d433e16"
+    }
+  ],
+  "requiredReportFields": [
+    "reviewer.identity",
+    "reviewer.qualifications",
+    "reviewer.independenceDeclaration",
+    "methodology",
+    "reviewedCommit",
+    "verifiedArtifactHashes",
+    "findings.C1",
+    "findings.C2",
+    "findings.C3",
+    "findings.C4",
+    "remediation",
+    "retest",
+    "signature"
+  ],
+  "acceptanceRule": "C1-C4 remain UNVERIFIED until one independent qualified reviewer supplies a signed report bound to this commit and every artifact hash, with no unresolved critical/high findings."
+}

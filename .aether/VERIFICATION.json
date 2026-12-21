@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/aether-continuity.mjs",
+  "records": [
+    {
+      "id": "m4-local-focused-125bd24",
+      "requirement_ids": [
+        "M4-01",
+        "M4-02",
+        "M4-03",
+        "M4-04",
+        "M4-05",
+        "M4-06",
+        "M4-07",
+        "M4-08",
+        "M4-09",
+        "M4-10",
+        "M4-11",
+        "M4-12",
+        "M4-13",
+        "M4-14",
+        "M4-15",
+        "M4-16",
+        "M4-17",
+        "M4-18",
+        "M4-19"
+      ],
+      "command": "node --test tests/encrypted-outbox.test.mjs",
+      "working_directory": ".",
+      "commit": "125bd2456fc199e639e9cb5645f009c562e3fe41",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Node.js",
+        "storage": "fake-indexeddb",
+        "evidence_level": "local-contract-only"
+      },
+      "exit_status": 0,
+      "result": "PASS",
+      "summary": "11 focused encrypted-outbox fixtures passed; this does not establish browser/device acceptance.",
+      "evidence_path": "docs/M4_TRACEABILITY.md",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "m4-regression-125bd24",
+      "requirement_ids": [
+        "M4-01",
+        "M4-19"
+      ],
+      "command": "npm test",
+      "working_directory": ".",
+      "commit": "125bd2456fc199e639e9cb5645f009c562e3fe41",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Node.js",
+        "evidence_level": "repository-regression"
+      },
+      "exit_status": 0,
+      "result": "PASS",
+      "summary": "169 tests passed; the original 167-test regression baseline remained green.",
+      "evidence_path": "docs/AETHER_EXECUTION_STATUS.md",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "canon-20-361-full-regression-e7baf59",
+      "requirement_ids": [
+        "CANON-20-361-all-existing-tests-must-be-r"
+      ],
+      "command": "npm test",
+      "working_directory": ".",
+      "commit": "e7baf5947c94bb67983c9fb462fc1c5bb08a074b",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Node.js v22.22.3; npm 10.9.8; 24 test files",
+        "evidence_level": "repository-regression"
+      },
+      "exit_status": 0,
+      "result": "PASS",
+      "summary": "The complete node --test tests/*.test.mjs suite passed 179/179 tests with zero failures, cancellations or skips at the exact verified checkpoint commit. This closes the local regression requirement only; external browser/device/reviewer gates remain separate.",
+      "evidence_path": "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json",
+      "evidence_sha256": "d240a7249a0a3083a2b356b272d17822a5f7dbea4b832cd115be71109b5ec35a",
+      "reviewer": null
+    },
+    {
+      "id": "agency-acceptance-boundaries-4e0a033",
+      "requirement_ids": [
+        "CANON-6-104-classify-risk-and-side-effec",
+        "CANON-13-214-build-a-modular-registry-rat",
+        "CANON-13-217-tool-results-are-untrusted-d",
+        "CANON-13-218-use-idempotency-keys-for-ope",
+        "CANON-14-244-require-a-human-approval-gat"
+      ],
+      "command": "node --test tests/agency-acceptance-boundaries.test.mjs",
+      "working_directory": ".",
+      "commit": "4e0a033e33863396f06db07471dfc6bc946b17b3",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Node.js v22.22.3; focused repository boundary suite",
+        "evidence_level": "repository-software-acceptance"
+      },
+      "exit_status": 0,
+      "result": "PASS",
+      "summary": "Focused agency boundary tests passed 5/5: modular tool registry, risk/side-effect classification, untrusted output validation, idempotency propagation/deduplication and exact human approval gating. These are repository-local criteria only.",
+      "evidence_path": "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json",
+      "evidence_sha256": "7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642",
+      "reviewer": null
+    },
+    {
+      "id": "m4-browser-preflight-125bd24",
+      "requirement_ids": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "command": "M4_RUN_ID=m4-browser-preflight-2026-12-05 node scripts/m4-browser-acceptance.mjs --preflight",
+      "working_directory": ".",
+      "commit": "125bd2456fc199e639e9cb5645f009c562e3fe41",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "Playwright 1.65.2 package",
+        "browser": "no executable installed",
+        "device": "no named physical iOS device"
+      },
+      "exit_status": null,
+      "result": "BLOCKED",
+      "summary": "No approved Playwright browser executable, device bridge or named physical device was available.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "m4-browser-installability-2cb3429",
+      "requirement_ids": [
+        "B1",
+        "B2",
+        "B3",
+        "B5"
+      ],
+      "command": "./node_modules/.bin/playwright install --dry-run chromium",
+      "working_directory": ".",
+      "commit": "2cb3429829c8a84a17f9e6957cc739b958813b76",
+      "created_at": "2026-12-05",
+      "environment": {
+        "npm_registry": "reachable",
+        "required_download_hosts": [
+          "cdn.playwright.dev",
+          "playwright.download.prss.microsoft.com"
+        ]
+      },
+      "exit_status": null,
+      "result": "BLOCKED",
+      "summary": "Browser artifacts require hosts outside the authorized outbound allowlist; no disallowed-host download was attempted.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "m4-independent-review-package-a593271",
+      "requirement_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "command": null,
+      "working_directory": ".",
+      "commit": "a5932715908f658f7619af21f22c65866c87e268",
+      "created_at": "2026-12-05",
+      "environment": {
+        "evidence_level": "package-prepared; independent execution absent",
+        "review_target": "a5932715908f658f7619af21f22c65866c87e268",
+        "manifest": "docs/M4_INDEPENDENT_REVIEW_MANIFEST.json",
+        "reviewer": "not assigned"
+      },
+      "exit_status": null,
+      "result": "UNVERIFIED",
+      "summary": "Exact current implementation commit, machine-readable artifact/hash manifest, applicable authentication/enrollment/E2EE/trust-boundary scope and signed-report validator are prepared; no named independent reviewer, conflict disclosure or signed report exists.",
+      "evidence_path": "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "m4-browser-gha-47968405390",
+      "requirement_ids": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "command": "gh run 47968405390; GitHub Actions workflow m4-browser-acceptance.yml",
+      "working_directory": ".",
+      "commit": "8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "GitHub Actions ubuntu-latest",
+        "browser": "Playwright Chromium 159.0.8154.6",
+        "origin": "http://127.0.0.1:4173",
+        "evidence_level": "genuine-browser-remote-evidence"
+      },
+      "exit_status": 1,
+      "result": "UNVERIFIED",
+      "summary": "B1, B3 and B5 PASS in genuine Chromium; B2 remains UNVERIFIED; the separate B4 native filesystem-pressure attempt did not evict the record and B4/B6 remain BLOCKED. Aggregate M4 acceptance remains open.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47968405390/evidence.json",
+      "evidence_sha256": "9bc070cde119ecefa4dd2bbadcef824259e8d2200850761e8ffecd7d292cac3d",
+      "reviewer": null
+    },
+    {
+      "id": "m4-browser-gha-47996905042",
+      "requirement_ids": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "command": "gh run 47996905042; GitHub Actions workflow m4-browser-acceptance.yml",
+      "working_directory": ".",
+      "commit": "1ffe19a75a569d437ceed8423f8d7debe5bfb329",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "GitHub Actions ubuntu-latest",
+        "browser": "Playwright Chromium 159.0.8154.6",
+        "origin": "http://127.0.0.1:4173",
+        "evidence_level": "genuine-browser-remote-evidence",
+        "evidence_commit": "7749de7afe786a12bfa63329972159e57fea2457"
+      },
+      "exit_status": 0,
+      "result": "UNVERIFIED",
+      "summary": "B1, B2, B3 and B5 PASS in genuine Chromium under the explicit persistent-profile-only outbox policy; B4 and B6 remain BLOCKED. Aggregate M4 acceptance remains open.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json",
+      "evidence_sha256": "742db0957fad37498537a27c31734e987b7e5cf433bb6257ce6090242f52263f",
+      "reviewer": null
+    },
+    {
+      "id": "m4-b4-disk-gha-48009200106",
+      "requirement_ids": [
+        "B4"
+      ],
+      "command": "gh run 48009200106; GitHub Actions workflow_dispatch run_mode=b4-disk-backed",
+      "working_directory": ".",
+      "commit": "950da4561b847f61c50146a91efe930c39f82e2e",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "GitHub Actions ubuntu-latest; Ubuntu 26.04.1 LTS; Linux 7.0.0-1020-azure",
+        "browser": "Playwright Chromium 159.0.8154.6",
+        "storage": "ext4 /dev/nvme0n1p1 mounted at /; 10 GiB fallocate pressure target with 2 GiB target-free threshold",
+        "origin": "http://127.0.0.1:4173",
+        "evidence_level": "genuine-disk-backed-browser-remote-evidence",
+        "evidence_commit": "529d937a20e148e083f65207fed7c9a571a6af24"
+      },
+      "exit_status": 0,
+      "result": "BLOCKED",
+      "summary": "Disk-backed Chromium B4 execution completed on ext4 with CDP usage/quota and fresh-context recovery capture; the encrypted record survived reload and fresh restart, no browser diagnostic was available, and no attributable eviction occurred.",
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
+      "evidence_sha256": "d4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36",
+      "reviewer": null
+    },
+    {
+      "id": "m4-b4-loopback-setup-gha-48031962525",
+      "requirement_ids": [
+        "B4"
+      ],
+      "command": "gh run 48031962525; GitHub Actions workflow_dispatch run_mode=b4-loopback-ext4",
+      "working_directory": ".",
+      "commit": "45fcfb486e562a3c6857387dd3272e860772de9c",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "GitHub Actions ubuntu-latest; loopback-ext4 setup route",
+        "evidence_level": "genuine-browser-route-setup-failed-before-harness",
+        "route": "b4-loopback-ext4",
+        "no_acceptance_artifact": true
+      },
+      "exit_status": 1,
+      "result": "BLOCKED",
+      "summary": "The materially different loopback-ext4 workflow failed during environment preparation and raw-evidence persistence before the server or B4 harness ran; no pressure case, record observation or evidence hash exists.",
+      "evidence_path": "docs/M4_B4_EVICTION_ANALYSIS.md",
+      "evidence_sha256": null,
+      "reviewer": null
+    },
+    {
+      "id": "m4-b4-loopback-setup-gha-48032519696",
+      "requirement_ids": [
+        "B4"
+      ],
+      "command": "gh run 48032519696; GitHub Actions workflow_dispatch run_mode=b4-loopback-ext4",
+      "working_directory": ".",
+      "commit": "de9986514e06911e4f7a97bd8fa8fa5fa4eba50b",
+      "created_at": "2026-12-05",
+      "environment": {
+        "runtime": "GitHub Actions ubuntu-latest; loopback-ext4 setup route after explicit losetup fallback correction",
+        "evidence_level": "genuine-browser-route-setup-failed-before-harness",
+        "route": "b4-loopback-ext4",
+        "no_acceptance_artifact": true
+      },
+      "exit_status": 1,
+      "result": "BLOCKED",
+      "summary": "The corrected loopback-ext4 workflow again failed during environment preparation and raw-evidence persistence before the server or B4 harness ran; no pressure case, record observation or evidence hash exists. No failure cause is inferred because the runner log host was inaccessible.",
+      "evidence_path": "docs/M4_B4_EVICTION_ANALYSIS.md",
+      "evidence_sha256": null,
+      "reviewer": null
+    }
+  ]
+}

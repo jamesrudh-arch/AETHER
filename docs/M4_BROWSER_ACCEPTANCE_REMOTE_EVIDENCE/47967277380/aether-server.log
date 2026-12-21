@@ -1,0 +1,5 @@
+
+> aether-local-runtime@0.1.0 dev
+> node server.mjs
+
+AETHER listening on http://0.0.0.0:4173

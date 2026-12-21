@@ -1,0 +1,19 @@
+=== B5 ===
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: EncryptedOutboxError: encrypted outbox operation failed
+    at asOutboxError (http://127.0.0.1:4173/src/core/encrypted-outbox.js:141:10)
+    at EncryptedAetherOutbox.enqueue (http://127.0.0.1:4173/src/core/encrypted-outbox.js:908:20)
+    at async eval (eval at evaluate (:370:30), <anonymous>:29:20)
+    at async <anonymous>:381:23
+    at createRecord (/home/runner/work/AETHER/AETHER/scripts/m4-browser-acceptance.mjs:111:15)
+    at runB5 (/home/runner/work/AETHER/AETHER/scripts/m4-browser-acceptance.mjs:353:23)
+    at async safeCase (/home/runner/work/AETHER/AETHER/scripts/m4-browser-acceptance.mjs:74:12)
+    at async run (/home/runner/work/AETHER/AETHER/scripts/m4-browser-acceptance.mjs:420:78)
+    at async file:///home/runner/work/AETHER/AETHER/scripts/m4-browser-acceptance.mjs:434:3 {
+  log: []
+}
+
+Node.js v22.23.5

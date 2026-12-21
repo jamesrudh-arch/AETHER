@@ -1,0 +1,11 @@
+runner_os=Linux
+runner_arch=X64
+runner_name=GitHub Actions 1000001925
+node=v22.23.5
+npm=10.9.9
+playwright=1.65.2
+browser_path=/home/runner/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome
+Google Chrome for Testing 159.0.8154.6 
+commit=697f7e5f150964f64e64bb916bb451ccd7d39d9d
+origin=http://127.0.0.1:4173
+2026-12-08T18:43:36Z

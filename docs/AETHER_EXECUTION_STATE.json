@@ -1,0 +1,692 @@
+{
+  "schema_version": 3,
+  "project": "AETHER",
+  "canon": "AETHER_MASTER_CANON.html",
+  "canon_requirement_inventory": {
+    "path": "docs/AETHER_REQUIREMENTS.json",
+    "count": 408,
+    "source_sha256": "a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2"
+  },
+  "branch": "arena/525782f8-aether",
+  "base_commit": "900e1bb278b16aa384db806afad481ee2ab7fbb6",
+  "latest_verified_commit": "4e0a033e33863396f06db07471dfc6bc946b17b3",
+  "pull_request": {
+    "number": 1,
+    "state": "OPEN",
+    "base": "main",
+    "head": "arena/525782f8-aether",
+    "merge_state": "OPEN_UNMERGED",
+    "latest_recorded_pr_workflow": 47774119008,
+    "status_check_rollup": "Historical CI metadata is retained for prior AETHER evidence only; no current check result is treated as cleanup acceptance.",
+    "head_sha": "e7baf5947c94bb67983c9fb462fc1c5bb08a074b"
+  },
+  "working_tree": "CANON_IMPLEMENTATION_IN_PROGRESS",
+  "execution_status": "PARTIALLY_VERIFIED",
+  "active_workstream": "authenticated-sync-durable-local-outbox-final-closure",
+  "current_task": "Advance the remaining M4 external workstreams without restarting completed work: preserve B4 run 48009200106 as BLOCKED, await the Browser/OS diagnostics in issue #4, obtain genuine physical iPhone 13 mini/iPhone 16 B6 bundles through issue #2, continue the independent C1-C4 appointment through issue #3, and preserve the newly closed repository-local agency boundary requirements.",
+  "completed_implementation": [
+    "Preserved the existing local-first provider, persistence, voice and capture-only vision boundaries.",
+    "Generated and synchronized a 408-item requirement inventory from the complete Master Canon.",
+    "Added bounded local plan execution with dependency order, step outputs, checkpoints, cancellation, recovery and no-external-side-effect verification.",
+    "Integrated approved local task execution through the existing deterministic agency approval boundary.",
+    "Added explicit response cancellation that discards stale output instead of appending a fallback response.",
+    "Extended event envelopes with event name, component, environment, correlation/request/task IDs and duration.",
+    "Added working and project-scoped memory classes and project-aware retrieval isolation.",
+    "Added bounded remote-provider timeout handling.",
+    "Added persisted fallback policy control so provider errors can remain visible instead of silently switching.",
+    "Added durable task metadata, tool-call status and safe restart reconciliation for active local runs.",
+    "Added declared agency tool contracts, bounded tool timeouts and a 32-step/30-second local-runner safety budget.",
+    "Added exact-target WebLLM browser/WebGPU integration with model/artifact/cache provenance, streaming, structured output, cancellation, duplicate protection and unload cleanup.",
+    "Added structured model-decision validation with approval-bound planner handoff, unsafe-instruction rejection and dependency-cycle checks.",
+    "Added explicit agency permission enforcement and expanded automated coverage for duplicate execution, failure ordering, model unload and genuine/fallback provenance.",
+    "Forwarded deterministic temperature, top_p and seed controls through ModelOrchestrator to the selected provider.",
+    "Kept structured agency planning independent of prior model prose so historical output cannot consume the structured JSON budget.",
+    "Normalized genuine provider/task-result provenance to strict booleans and covered it with regression tests.",
+    "Repaired concurrent durable snapshot writes by merging each queued write against the latest IndexedDB envelope while preserving each runtime session identity.",
+    "Added explicit corrupt-envelope recovery overwrite behavior so an integrity failure is surfaced once and the replacement snapshot can be persisted.",
+    "Made the genuine acceptance workflow fail closed when the multi-tab isolation boundary reports FAIL.",
+    "Added current and previous checksummed IndexedDB snapshots with previous-snapshot recovery and corrupt-current repair.",
+    "Added explicit storage error categories, storage usage/quota/persisted-state telemetry and export-visible fallback diagnostics.",
+    "Added WebLLM Cache Storage accounting where exposed and explicit catalogue artifact-integrity metadata when no digest is available.",
+    "Added stable agency idempotency keys and propagated them to tool execution contexts.",
+    "Added microphone mute and speech volume controls, front/rear camera switching and page visibility/pagehide sensor cleanup.",
+    "Added iOS/PWA manifest metadata, low-resource avatar animation suppression and a reviewed external acceptance package.",
+    "Added a manually reviewed five-vocabulary 408-row Phase 3.5 matrix and package validation command.",
+    "Normalized persisted speech rate and volume values at state migration and covered the persisted-volume constructor path.",
+    "Made the research Today field derive from the current UTC date instead of a stale hardcoded date.",
+    "Repaired the genuine WebLLM acceptance harness to wait for durable task.started state and verify running/verifying persistence before browser reload recovery.",
+    "Added a separate actionable Phase 3.5 external acceptance register covering device, sensor, vision, storage, termination, resource and remote-provider gates.",
+    "Added a Phase 4 readiness handoff that preserves canonical workstream dependencies and the paper-trading-only restriction.",
+    "Confirmed the repaired genuine WebLLM restart-recovery workflow on push run 47707574234; raw evidence is committed at docs/real-webllm-evidence/47707574234/.",
+    "Formally separated Phase 3.5 engineering completion from full external acceptance and refreshed the external register and Phase 4 readiness handoff.",
+    "Added Phase 4A versioned local-only synchronization contracts for identities, records, revisions, tombstones, corrections, conflicts, consent, key lifecycle, operations, exports and migration metadata.",
+    "Added deterministic conflict/merge behavior with matching idempotency, stale/concurrent/deletion/correction conflicts, explicit approved resolution, tombstone resurrection prevention and correction supersession.",
+    "Added explicit consent/key lifecycle gates, disabled-by-default authorization, key-free diagnostics/exports, interrupted-operation recovery and migration rollback states.",
+    "Added 14 behavior-driven (124-suite regression) Phase 4A contract fixtures, prohibited-infrastructure guard, ADR, verification record and canon traceability mappings.",
+    "Removed the unrelated Phase 5 trading implementation, fixtures, records and contaminated status claims without transferring them into AETHER; preserved the canonical DY-TRADES separation and general paper-only/no-live-financial-execution safety boundaries. See docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md.",
+    "Implemented the M0/M1 authenticated sync milestone: documented transport/E2EE architecture, protocol, threat model and implementation plan; added a Web Crypto-only P-256/HKDF/AES-GCM session and replay contract with negative security fixtures. No transport or production E2EE claim was added; M2 owns persistent key storage.",
+    "Implemented M2 dedicated IndexedDB cryptographic key storage in src/core/secure-key-store.js with non-extractable ECDSA P-256 identity/ECDH P-256 device keys, public SPKI/fingerprint/scope/generation metadata, version-2 lifecycle-store upgrade migration, local rotation/invalidation/revocation/deletion behavior, fail-closed storage errors, non-enumerable key handles, sync.js lifecycle reconciliation and no silent regeneration; added 13 deterministic fixtures in tests/secure-key-store.test.mjs.",
+    "Implemented M3 in-process authenticated session endpoints in src/core/secure-session.js with strict hello/proof/finished validation, M2 identity/device outcome mapping, explicit authorization callbacks, fresh ephemeral agreement, encrypted finished confirmation, lifecycle/replay ownership, redacted snapshots and 13 adversarial/lifecycle fixtures in tests/secure-session.test.mjs.",
+    "Implemented the owner-approved M4 closure in src/core/encrypted-outbox.js: required database-version-2 opening and v1-to-v2 decrypt/re-encrypt migration with atomic completion marker, tombstone/unknown-field handling and fail-closed legacy retention; both-success concurrent deletion semantics; diagnostics for migration/version boundaries; and two closure fixtures while preserving the original 167-test regression baseline.",
+    "Built and executed the audit-only M4 browser acceptance harness in scripts/m4-browser-acceptance.mjs; the historical local preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 recorded missing local browser binaries, ADB/xcrun and named physical devices, while the authorized remote run 47968405390 later recorded B1/B3/B5 PASS, B2 UNVERIFIED and B4/B6 BLOCKED without fake-browser substitution.",
+    "Prepared docs/M4_INDEPENDENT_REVIEW_PACKAGE.md, docs/M4_INDEPENDENT_REVIEW_MANIFEST.json and scripts/m4-review-package.mjs with exact review-target source/test hashes for a5932715908f658f7619af21f22c65866c87e268, C1-C4 review questions, applicable authentication/enrollment/E2EE/trust-boundary scope, independence requirements and signed-report validation; no reviewer approval or signature was invented.",
+    "Prepared docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md, docs/M4_B4_EVICTION_ANALYSIS.md and docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md with requirement-level owner roles, exact missing evidence, execution dependencies, captures, hashes and pass conditions; no external result was invented.",
+    "Implemented the owner-authorized persistent-profile-only B2 policy: ephemeral/private and unknown durability modes fail closed before key/record persistence with OUTBOX_DURABILITY_UNAVAILABLE and no plaintext/ordinary-storage fallback; focused tests passed and genuine Chromium run 47996905042 recorded B2 PASS.",
+    "Reconciled evidence identity: run 47968405390 remains bound to tested runtime/harness commit 8a1eed3a55d88b8dedeed5cf3ecabfebc76e7be0 because the range through closure-control commit 4b76671a639035fce663cadd86ca8b10a68f741b changed no runtime or browser-harness path.",
+    "Performed the one-time browser installability assessment at evidence commit 2cb3429829c8a84a17f9e6957cc739b958813b76: npm registry access works, but Playwright Chromium 1255 and companion artifacts resolve to unauthorized download hosts; no disallowed-host download or repeated preflight was performed.",
+    "Recorded the consolidated M4 final acceptance closure in docs/M4_FINAL_ACCEPTANCE_CLOSURE.md: M4 remains not accepted, PR #1 remains open/unmerged, B1/B2/B3/B5 are bounded PASS within the recorded Chromium/policy boundary, B4/B6 are BLOCKED and C1-C4 remain UNVERIFIED.",
+    "Implemented a consent-gated remote vision path: bounded image data URLs, no arbitrary remote image URLs, multimodal server request validation, result provenance and UI rendering; real visual inference remains unverified until a configured vision-capable endpoint is exercised.",
+    "Implemented the Canon persistent continuity projection under .aether/ with requirement normalization, artifact registry, verification index, blocker register, decisions, execution log, handoff and scripts/aether-continuity.mjs validation.",
+    "Executed genuine disk-backed B4 run 48009200106 at tested commit 950da4561b847f61c50146a91efe930c39f82e2e on ext4 /dev/nvme0n1p1; captured browser/filesystem/web/CDP evidence and fresh-context recovery, observed record survival with no attributable browser diagnostic, and persisted BLOCKED evidence at commit 529d937a20e148e083f65207fed7c9a571a6af24.",
+    "Implemented a materially different B4 loopback-ext4 verification route with a real-disk-backed small ext4 volume, near-low-free-space pressure floor, same-mount verification, Chromium stderr/vmodule capture and CDP storage trace capture; no new B4 result is claimed until the route executes.",
+    "Added scripts/m4-b6-evidence.mjs and docs/M4_B6_EVIDENCE_SCHEMA.json to validate exact-commit, named-device, Safari/PWA, offline-reconnection, capture-hash and operator-signature requirements without manufacturing physical-device evidence.",
+    "Added docs/M4_INDEPENDENT_REVIEW_MANIFEST.json and scripts/m4-review-package.mjs to bind C1-C4 to implementation commit a5932715908f658f7619af21f22c65866c87e268, exact SHA-256 artifacts, applicable authentication/enrollment/E2EE/trust boundaries and signed-report validation; no independent result is claimed."
+  ],
+  "dependency_graph": {
+    "canon-and-inventory": {
+      "depends_on": [],
+      "status": "IMPLEMENTED"
+    },
+    "local-runtime-and-persistence": {
+      "depends_on": [
+        "canon-and-inventory"
+      ],
+      "status": "AUTOMATED TESTED + IMPLEMENTATION REFRESHED"
+    },
+    "bounded-task-and-agency-runtime": {
+      "depends_on": [
+        "local-runtime-and-persistence"
+      ],
+      "status": "AUTOMATED TESTED"
+    },
+    "real-webgpu-model-runtime": {
+      "depends_on": [
+        "local-runtime-and-persistence"
+      ],
+      "status": "REAL RUNTIME VERIFIED (EXTERNAL DESKTOP ROUTE)"
+    },
+    "browser-continuity-and-real-indexeddb": {
+      "depends_on": [
+        "real-webgpu-model-runtime"
+      ],
+      "status": "REAL RUNTIME VERIFIED (EXERCISED DESKTOP ROUTE; PRIVATE/QUOTA/KILL OPEN)"
+    },
+    "voice-vision-mobile-acceptance": {
+      "depends_on": [
+        "real-webgpu-model-runtime"
+      ],
+      "status": "BLOCKED BY EXTERNAL REQUIREMENT / NOT TESTED"
+    },
+    "phase4a-local-sync-contracts": {
+      "depends_on": [
+        "local-runtime-and-persistence",
+        "canon-and-inventory"
+      ],
+      "status": "AUTOMATED TESTED \u2014 LOCAL-ONLY CONTRACT COMPLETE"
+    },
+    "authenticated-sync-design-and-crypto": {
+      "depends_on": [
+        "phase4a-local-sync-contracts"
+      ],
+      "status": "DESIGN COMPLETE FOR INTERNAL REVIEW + AUTOMATED TESTED CRYPTO CONTRACT; NETWORK OUT OF SCOPE"
+    },
+    "authenticated-sync-persistent-key-store": {
+      "depends_on": [
+        "authenticated-sync-design-and-crypto",
+        "phase4a-local-sync-contracts"
+      ],
+      "status": "AUTOMATED TESTED \u2014 LOCAL NODE/FAKE-INDEXEDDB CONTRACT; BROWSER/DEVICE ACCEPTANCE OPEN"
+    },
+    "authenticated-sync-in-process-session": {
+      "depends_on": [
+        "authenticated-sync-design-and-crypto",
+        "authenticated-sync-persistent-key-store",
+        "phase4a-local-sync-contracts"
+      ],
+      "status": "AUTOMATED TESTED \u2014 LOCAL IN-PROCESS CONTRACT; NETWORK/ENROLLMENT OUT OF SCOPE"
+    },
+    "authenticated-sync-durable-local-outbox": {
+      "depends_on": [
+        "authenticated-sync-design-and-crypto",
+        "authenticated-sync-persistent-key-store",
+        "authenticated-sync-in-process-session",
+        "phase4a-local-sync-contracts"
+      ],
+      "status": "AUTOMATED TESTED \u2014 LOCAL NODE/FAKE-INDEXEDDB CONTRACT; NO DELIVERY OR AUTHORITY CHANGE"
+    },
+    "authenticated-sync-offline-reconnect": {
+      "depends_on": [
+        "authenticated-sync-durable-local-outbox"
+      ],
+      "status": "NOT IMPLEMENTED \u2014 M5 FUTURE"
+    },
+    "authenticated-sync-production-transport": {
+      "depends_on": [
+        "authenticated-sync-offline-reconnect"
+      ],
+      "status": "NOT IMPLEMENTED \u2014 M6 FUTURE; AUTHORIZATION/DEPLOYMENT REVIEW REQUIRED"
+    }
+  },
+  "automated_evidence": {
+    "npm_ci": "PASS: dependency tree installed from package-lock.json; 0 vulnerabilities reported by install audit",
+    "npm_audit": "PASS: 0 vulnerabilities",
+    "npm_test": "PASS: 169 passed, 0 failed; the original 167-test regression baseline remains green, with 2 focused M4 closure fixtures added; M1/M2/M3 coverage remains unchanged.",
+    "npm_run_check": "PASS: syntax checks include src/core/secure-sync.js, src/core/secure-key-store.js, src/core/secure-session.js and src/core/encrypted-outbox.js.",
+    "npm_run_build": "PASS: 32 deployable shell/module files; 408 canon requirements synchronized.",
+    "npm_run_requirements": "PASS: 408 requirements; canon SHA a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2 synchronized",
+    "npm_run_phase35_matrix": "PASS: 408 reviewed rows; 50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED",
+    "npm_run_phase35_package": "PASS: 408 reviewed rows; 12 required handoff artifacts; 14 referenced evidence paths and 38 mapped source/test paths.",
+    "git_diff_check": "PASS",
+    "meaning": "Automated evidence is supplemented by direct controlled browser evidence from runs 47662375223, 47667391104, 47668336301, 47669683747 and 47707574234; it does not establish untested physical-device, voice, visual, private/quota/termination, thermal, controlled battery or configured remote-provider capabilities.",
+    "server_smoke": "PASS on PORT=4174: root 200 with CSP/Permissions-Policy/nosniff, health 200 configured false, unconfigured inference POST 503, traversal 403",
+    "github_webllm_pr_47694880113": "PASS: pull_request run for implementation commit 56df228 completed the Genuine WebLLM browser job; raw evidence was uploaded as a GitHub artifact and not persisted because the workflow skips branch persistence for pull_request events.",
+    "github_webllm_push_47694875517": "FAIL: real WebGPU/model/inference/continuity path ran, then the old harness timed out waiting for task.recovery_required because browser reload occurred before durable task.started state was observed; failure evidence is preserved at docs/real-webllm-evidence/47694875517/evidence.json.",
+    "github_webllm_harness_repair": "CONFIRMED: scripts/real-webllm-e2e.mjs waits for task.started, verifies the persisted task is running/verifying before reload, and requires task.recovery_required after reload.",
+    "github_webllm_push_47707574234": "PASS: repaired genuine WebLLM browser job completed on authorized macOS 15 arm64 with real WebGPU/model/inference/continuity, durable restart recovery, model reload lifecycle and evidence persistence; committed evidence is docs/real-webllm-evidence/47707574234/evidence.json.",
+    "github_webllm_pr_47707578302": "PASS: matching pull_request browser job completed the genuine WebLLM route for merge commit 3d780a7.",
+    "github_webllm_pr_47708548336": "ACTION_REQUIRED: historical pull_request-triggered workflow for evidence commit e03589f was not run to a browser job; later push run 47773449283 passed. Historical PR metadata is retained for provenance only; the current AETHER-only cleanup was validated at c15e1f5afcbd637350bdf1e9312c164fc032fb43.",
+    "phase4a_sync": "PASS: 14 sync contract fixtures; full suite 124 passed; default-disabled policy, explicit consent/key gates, invalid transitions, deterministic merge/conflicts, tombstones, corrections, export integrity, migration/operation recovery and prohibited-path guard",
+    "phase4a_boundary": "PASS: source guard found no transport, connector, browser credential or external side-effect path in src/core/sync.js.",
+    "github_webllm_push_47773449283": "PASS: push run completed the genuine WebLLM browser job on the authorized macOS arm64 route, persisted raw acceptance evidence and committed docs/real-webllm-evidence/47773449283/evidence.json plus final.png; this remains desktop evidence only.",
+    "github_webllm_pr_47773457531": "PASS: matching pull_request run for implementation head f26443b completed the genuine WebLLM browser job.",
+    "github_webllm_pr_47774119008": "ACTION_REQUIRED: historical pull_request run for evidence head c2f11cf had no browser job; it is not current AETHER cleanup acceptance evidence.",
+    "aether_contamination_cleanup": "PASS: removed Phase 5 trading modules, fixtures, records and contaminated status claims; restored last genuine AETHER source baseline at d6f571c. See docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md.",
+    "authenticated_sync_crypto": "PASS: 8 fixtures cover non-extractable keys, transcript proofs, P-256 ECDH, HKDF-SHA-256 direction separation, AES-256-GCM frames, header binding, peer/session checks and replay behavior.",
+    "authenticated_sync_boundary": "PASS: secure-sync remains a pure crypto module; the separate secure-key-store adapter owns IndexedDB and reports the persistent key-store boundary as local-contract-only.",
+    "authenticated_sync_external": "NOT CLAIMED: no server, TLS deployment, browser/device key-store acceptance, hardware-backed status, interoperability or independent security review.",
+    "authenticated_sync_key_store": "PASS: 13 M2 fixtures cover v1-to-v2 upgrade migration, dedicated namespace, identity/device creation and retrieval, restart retrieval, non-extractability, fingerprints, missing/corrupt markers, transaction/quota/connection/permission failures, local rotation, invalidation, deletion tombstones, revocation, recovery lifecycle reconciliation, exposure attempts and concurrent operations.",
+    "authenticated_sync_session": "PASS: 13 fixtures cover both-role authenticated handshakes, M2 available/invalidated/revoked/recovery-required/missing/corrupt/deleted outcomes, authorization, downgrade/tamper/replay, encrypted finished confirmation, frame replay, expiration, suspension/resume, invalidation, revocation and redacted snapshots; local in-process only.",
+    "authenticated_sync_outbox": "PASS locally: original M4 coverage plus v1-to-v2 migration/tombstone/corruption fixtures and two-adapter both-success concurrent deletion; Node/fake-IndexedDB only; browser/device and independent review remain unverified.",
+    "m4_targeted": "PASS: node --test tests/encrypted-outbox.test.mjs returned 11 passed, 0 failed; npm test returned 169 passed, 0 failed, preserving the 167-test regression baseline.",
+    "post_m4_gate_run": "PASS: node --test tests/encrypted-outbox.test.mjs (11/11); npm test (169/169, original 167-test regression baseline green); npm run check; npm run build (32 deployable files); npm run requirements (408 requirements); npm run phase35:package (50 VERIFIED, 222 PARTIALLY VERIFIED, 34 BLOCKED BY EXTERNAL REQUIREMENT, 102 NOT TESTED, 0 FAILED); npm audit --omit=dev --audit-level=high (0 vulnerabilities); git diff --check.",
+    "m4_browser_preflight": "HISTORICAL LOCAL BLOCKED: scripts/m4-browser-acceptance.mjs --preflight at commit 125bd2456fc199e639e9cb5645f009c562e3fe41 found no local Playwright browser/device executable; authorized GitHub Actions run 47996905042 at tested commit 1ffe19a75a569d437ceed8423f8d7debe5bfb329 produced genuine Chromium evidence with B1/B2/B3/B5 PASS and B4/B6 BLOCKED at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json. Earlier run 47968405390 remains preserved under its original 8a1eed3... binding.",
+    "m4_independent_review_package": "PREPARED / NOT PERFORMED: docs/M4_INDEPENDENT_REVIEW_PACKAGE.md fixes the exact commit, SHA-256 review set, C1-C4 scope and report format; reviewer identity, signature and findings are absent.",
+    "m4_browser_installability": "BLOCKED_BY_AUTHORIZED_NETWORK_POLICY: Playwright 1.65.2 dry-run requires cdn.playwright.dev and playwright.download.prss.microsoft.com; @playwright/browser-chromium@1.65.2 from registry.npmjs.org is only a 15,615-byte installer wrapper and contains no browser binary. No disallowed-host download or repeated preflight was performed.",
+    "m4_final_acceptance_closure": "NOT ACCEPTED: docs/M4_FINAL_ACCEPTANCE_CLOSURE.md records the final requirement-level matrix, exact external dependencies, independent-review appointment requirements and no-merge decision.",
+    "canon_continuity_projection": "PASS: scripts/aether-continuity.mjs snapshot/check; 408 canonical requirements projected with strict PASS/FAIL/BLOCKED/UNVERIFIED statuses and exact source digest.",
+    "remote_vision_contract": "PASS at contract boundary: focused provider/server/phase33 run passed 19/19 after adding consent-gated multimodal data-image handling; no real configured vision endpoint or visual understanding acceptance claim."
+  },
+  "runtime_evidence": [
+    {
+      "scope": "local static/gateway server",
+      "status": "REAL RUNTIME VERIFIED",
+      "observations": [
+        "root 200",
+        "cognition module 200",
+        "inference health 200 configured false",
+        "unconfigured inference POST 503",
+        "traversal 403",
+        "CSP/Permissions-Policy/nosniff present"
+      ]
+    },
+    {
+      "scope": "local task runner",
+      "status": "AUTOMATED TESTED",
+      "observations": [
+        "bounded preparation completes and verifies",
+        "cancellation does not report completion",
+        "failure remains recoverable"
+      ]
+    },
+    {
+      "scope": "WebLLM adapter boundary",
+      "status": "AUTOMATED TESTED",
+      "observations": [
+        "exact catalogue model lookup",
+        "WebGPU probe reports Node unavailability honestly",
+        "engine-shaped load/progress/stream/structured-format lifecycle",
+        "load/inference cancellation and unload cleanup are covered by injected adapter tests"
+      ],
+      "limitation": "Injected engine tests are not genuine browser/model evidence; direct genuine evidence is recorded separately under run 47662375223."
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47662375223",
+      "evidence_path": "docs/real-webllm-evidence/47662375223/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "exact target model loaded through the real WebLLM artifact/cache path",
+        "genuine streamed structured planning and post-lifecycle inference used webllm/browser-webgpu with fallback false",
+        "unapproved rejection, explicit approval, bounded local execution, verification and genuine boolean task-result provenance passed",
+        "pre-inference, active-task and streaming cancellation passed",
+        "browser reload emitted task.recovery_required; model load after reload, unload/reload and recovery inference passed",
+        "zero page errors and zero failed network requests were recorded"
+      ],
+      "limitations": [
+        "no controlled model-load-failure recovery was induced",
+        "follow-up gates were run separately in 47667391104; private-mode/quota, interactive voice, physical iPhone and visual analyzer remain open"
+      ]
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47667391104",
+      "evidence_path": "docs/real-webllm-evidence/47667391104/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "controlled module-discovery/download failure recorded retryable provenance without activating the provider; restored route loaded the exact target model on retry",
+        "eight consecutive genuine turns passed with bounded context evidence and maxContextCharacters 2710",
+        "two-tab model contention was classified as coordination/contention; both tab memories persisted in IndexedDB and runtime session IDs were distinct",
+        "zero page errors; resource samples and battery snapshots were captured, while thermal telemetry and controlled battery-discharge measurement were unavailable"
+      ],
+      "limitations": [
+        "private-mode/quota and browser-killed IndexedDB write recovery remain open",
+        "no physical-device, Mobile Safari, interactive voice or genuine visual analyzer acceptance"
+      ]
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47668336301",
+      "evidence_path": "docs/real-webllm-evidence/47668336301/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "controlled module-discovery/download failure recorded retryable provenance without activating the provider; restored route loaded the exact target model on retry",
+        "eight consecutive genuine turns passed with bounded context evidence and maxContextCharacters 2971",
+        "two-tab model contention was classified as coordination/contention; both tab memories persisted in IndexedDB and runtime session IDs were distinct",
+        "zero page errors; resource samples and battery snapshots were captured, while thermal telemetry and controlled battery-discharge measurement were unavailable"
+      ],
+      "limitations": [
+        "private-mode/quota and browser-killed IndexedDB write recovery remain open",
+        "no physical-device, Mobile Safari, interactive voice or genuine visual analyzer acceptance"
+      ]
+    },
+    {
+      "scope": "controlled genuine WebLLM browser acceptance",
+      "status": "REAL RUNTIME VERIFIED",
+      "run_id": "47669683747",
+      "evidence_path": "docs/real-webllm-evidence/47669683747/evidence.json",
+      "host": "GitHub macOS 15 arm64",
+      "observations": [
+        "non-fallback WebGPU adapter, device creation and shader-f16 passed with SwiftShader disabled",
+        "controlled module-discovery/download failure recorded retryable provenance without activating the provider; restored route loaded the exact target model on retry",
+        "eight consecutive genuine turns passed with bounded context evidence and maxContextCharacters 2585",
+        "two-tab model contention was classified as coordination/contention; both tab memories persisted in IndexedDB and runtime session IDs were distinct",
+        "zero page errors; resource samples and battery snapshots were captured, while thermal telemetry and controlled battery-discharge measurement were unavailable"
+      ],
+      "limitations": [
+        "private-mode/quota and browser-killed IndexedDB write recovery remain open",
+        "no physical-device, Mobile Safari, interactive voice or genuine visual analyzer acceptance"
+      ]
+    },
+    {
+      "scope": "persistence and storage resilience boundary",
+      "status": "AUTOMATED TESTED",
+      "observations": [
+        "current-plus-previous checksummed snapshots",
+        "corrupt-current recovery and repair",
+        "concurrent durable writer merge preserves runtime sessions",
+        "quota/private-mode classification and storage estimate signals"
+      ],
+      "limitation": "fake IndexedDB and throwing storage doubles do not prove private-mode, quota exhaustion or browser-killed transaction behavior."
+    },
+    {
+      "scope": "browser sensor and lifecycle boundary",
+      "status": "AUTOMATED TESTED",
+      "observations": [
+        "microphone mute and speech volume controls",
+        "front/rear camera switching",
+        "camera track cleanup on stop and page lifecycle pause",
+        "pagehide unload provider/resource cleanup"
+      ],
+      "limitation": "no physical microphone, camera, Mobile Safari or iPhone session was available."
+    },
+    {
+      "scope": "Phase 3.5 requirement matrix and handoff",
+      "status": "AUTOMATED TESTED",
+      "observations": [
+        "408 canon rows synchronized by canon SHA",
+        "every row carries a manual-review basis",
+        "five required final classifications only",
+        "external acceptance package validates required artifacts"
+      ],
+      "limitation": "matrix classification is evidence accounting, not a substitute for the missing external runs."
+    },
+    {
+      "scope": "local static/gateway smoke after finalization edits",
+      "status": "REAL RUNTIME VERIFIED",
+      "observations": [
+        "root 200",
+        "CSP/Permissions-Policy/nosniff present",
+        "inference health 200 configured false",
+        "unconfigured inference POST 503",
+        "traversal 403"
+      ],
+      "host": "local Debian Node server on PORT=4174"
+    },
+    {
+      "scope": "M2 persistent cryptographic key store",
+      "status": "AUTOMATED TESTED \u2014 LOCAL CONTRACT ONLY",
+      "implementation": "src/core/secure-key-store.js",
+      "fixtures": "tests/secure-key-store.test.mjs",
+      "observations": [
+        "dedicated aether-secure-keyring-v1 database with keys and public-only lifecycle stores; ordinary snapshots are not used",
+        "ECDSA P-256 identity and ECDH P-256 device private CryptoKeys remain non-extractable across fake-IndexedDB restart retrieval",
+        "SPKI, SHA-256 fingerprints, generation, scope, status and redacted lifecycle metadata are retained without private handles in enumerable/JSON metadata",
+        "missing/corrupt/revoked/unavailable keys fail closed; missing identities use a lifecycle marker to block silent regeneration",
+        "sync.js lifecycle reconciliation keeps synchronization disabled"
+      ],
+      "limitations": [
+        "fake-indexeddb and Node Web Crypto do not establish target-browser restart, quota/private-mode, physical-device, hardware-backed or external-review evidence",
+        "ordinary AETHER snapshots remain unencrypted at rest; M2 does not encrypt them"
+      ]
+    },
+    {
+      "scope": "M4 final acceptance closure",
+      "status": "NOT ACCEPTED",
+      "observations": [
+        "local browser installation remains blocked by authorized network policy",
+        "aggregate genuine Chromium run 47996905042 records B1/B2/B3/B5 PASS and B4/B6 BLOCKED",
+        "disk-backed B4 run 48009200106 at tested commit 950da4561b847f61c50146a91efe930c39f82e2e used ext4 and captured web/CDP/filesystem/fresh-context evidence; record survived and no browser diagnostic attributed eviction",
+        "physical iPhone 13 mini/iPhone 16 and independent C1-C4 review remain unverified",
+        "loopback-ext4 dispatch 48031962525 failed during environment preparation/persistence before the server or B4 harness ran; no acceptance artifact or hash exists",
+        "after the explicit losetup fallback correction, loopback-ext4 dispatch 48032519696 again failed during environment preparation/persistence before the server or B4 harness ran; no acceptance artifact or hash exists and no cause is inferred because runner logs were inaccessible"
+      ],
+      "evidence_path": "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
+      "evidence_commit": "529d937a20e148e083f65207fed7c9a571a6af24",
+      "evidence_sha256": "d4fb90500e1b3ea08dea007e0c9cbdfac8a981c32441fa067c4ec3ce73d7ef36"
+    },
+    {
+      "scope": "CANON-20-361 local regression gate",
+      "status": "PASS",
+      "tested_commit": "e7baf5947c94bb67983c9fb462fc1c5bb08a074b",
+      "evidence_path": "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json",
+      "evidence_sha256": "d240a7249a0a3083a2b356b272d17822a5f7dbea4b832cd115be71109b5ec35a",
+      "observations": [
+        "npm test executed all 24 tests/*.test.mjs files",
+        "179 passed, 0 failed, 0 cancelled, 0 skipped"
+      ],
+      "limitations": [
+        "This closes only the repository regression criterion; it does not establish browser/device, B4, B6 or independent C1-C4 acceptance."
+      ]
+    },
+    {
+      "scope": "Repository-local agency boundary gates",
+      "status": "PASS",
+      "tested_commit": "4e0a033e33863396f06db07471dfc6bc946b17b3",
+      "evidence_path": "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json",
+      "evidence_sha256": "7d65e22d919d63d2c1c0ea71cf058557dfe20cb794d70d7205dbd1ac26206642",
+      "observations": [
+        "focused agency acceptance boundary suite passed 5/5",
+        "risk/side-effect classification, modular registry, untrusted output validation, idempotency and exact approval were exercised"
+      ],
+      "limitations": [
+        "local software criteria only; no B4/B6/C1-C4 closure"
+      ]
+    }
+  ],
+  "environment_findings": {
+    "os": "Debian GNU/Linux 12 (bookworm)",
+    "node": "v22.22.3",
+    "npm": "10.9.8",
+    "browser_executables": [],
+    "navigator_gpu": false,
+    "node_webgpu_global": false,
+    "dri_device": false,
+    "ios_simulator": false,
+    "physical_iphone_13_mini": false,
+    "physical_iphone_16": false,
+    "configured_remote_provider": false,
+    "authorized_github_codespace": false,
+    "authorized_github_runner_inventory": "unavailable: GitHub API returned 403 Resource not accessible by integration",
+    "playwright_registry_access": true,
+    "playwright_download_hosts_outside_allowlist": [
+      "cdn.playwright.dev",
+      "playwright.download.prss.microsoft.com"
+    ],
+    "browser_installability": "BLOCKED_BY_AUTHORIZED_NETWORK_POLICY",
+    "physical_ios_acceptance": "UNAVAILABLE"
+  },
+  "failed_operations_and_repairs": [
+    {
+      "operation": "remote provider timeout regression test",
+      "classification": "APPLICATION DEFECT",
+      "root_cause": "A fetch implementation that ignored AbortSignal could leave the provider promise pending after the controller timeout.",
+      "repair": "Added an independent Promise.race timeout while retaining AbortController cancellation.",
+      "retest": "tests/provider-boundary.test.mjs passed"
+    },
+    {
+      "operation": "genuine WebLLM push rerun 47694875517 restart recovery",
+      "classification": "HARNESS TIMING DEFECT",
+      "root_cause": "The acceptance harness waited a fixed 30 ms after approval and could reload before the asynchronous store write containing task.started became durable.",
+      "repair": "Wait for the persisted task.started event, inspect the persisted task status, and only then reload; require task.recovery_required after reload.",
+      "evidence": "docs/real-webllm-evidence/47694875517/evidence.json",
+      "retest": "Replacement GitHub push workflow pending after this repair."
+    }
+  ],
+  "known_defects": [
+    "No physical-device, Mobile Safari, interactive voice or sustained thermal/battery evidence exists.",
+    "No visual analyzer is installed; vision remains capture-only and BLOCKED BY EXTERNAL REQUIREMENT for understanding.",
+    "Browser Speech Recognition/Synthesis behavior remains browser/vendor-managed and physically NOT TESTED; offline/local processing is not claimed.",
+    "The avatar remains a layered CSS character without rigged audio-viseme synchronization; speech motion is approximate.",
+    "No remote upstream endpoint, model or credential is configured.",
+    "The selected model licence requires separate review; the installed catalogue exposes no artifact digest, so AETHER reports integrity as declared/unvalidated rather than inventing verification.",
+    "Cache Storage byte accounting is partial when response content-length headers are absent.",
+    "Quota/private-mode behavior and browser-killed IndexedDB transaction recovery remain external acceptance gates despite deterministic boundary coverage.",
+    "Authenticated sync has no production network transport, enrollment service, M5 offline/reconnection recovery, M6 production authorization, authenticated protocol rotation/recovery implementation or independent security review; M1/M2/M3/M4 are local contracts only. M2/M4 browser/device persistence, private/quota/termination behavior and cross-process/interoperability remain unverified.",
+    "No authorized Playwright Chromium/Firefox/WebKit browser executable is installed in the current environment; browser/device B1-B6 cannot run.",
+    "No adb, xcrun/iOS simulator, or physical iPhone 13 mini/iPhone 16 is available for named-device acceptance.",
+    "Independent C1-C4 reviewer is not assigned; the review package is prepared but no approval/signature exists.",
+    "Playwright browser installation is blocked by the authorized network policy: the npm registry is reachable but required browser artifacts are hosted outside the allowlist; no disallowed-host download was attempted.",
+    "The consolidated M4 final acceptance decision remains NOT ACCEPTED because B4/B6 are BLOCKED and C1-C4 are UNVERIFIED; B1/B2/B3/B5 are PASS only within the recorded genuine Chromium/policy boundary.",
+    "Remote vision request path is implemented and contract-tested, but no configured vision-capable endpoint or real visual-understanding result is available in this environment."
+  ],
+  "external_requirements": [
+    "Authorized Chromium-family browser with genuine WebGPU adapter/device and DevTools/network export (already satisfied only by preserved external runs).",
+    "Permitted access to the selected WebLLM model/config/tokenizer/WASM artifact hosts.",
+    "Physical iPhone 13 mini and iPhone 16 with current Mobile Safari/PWA access.",
+    "Real microphone/camera permissions and consented voice/camera sessions.",
+    "Authorized visual-capable analyzer/provider for genuine image understanding.",
+    "Private/incognito and controlled quota test environments plus a browser-termination/interrupted-write run.",
+    "Sustained battery and thermal instrumentation or a documented device method.",
+    "Configured remote provider only if the remote-provider rows are to be exercised.",
+    "Reviewed HTTPS/TLS or WSS deployment and server-side device authorization/receipt relay.",
+    "Browser IndexedDB support for non-extractable CryptoKey persistence with quota/private-mode recovery evidence.",
+    "Independent cryptographic/protocol/security review before any remote sync endpoint is enabled.",
+    "Named browser/device interoperability and secure-context acceptance for Web Crypto primitives.",
+    "Browser/device acceptance of the M4 encrypted outbox, including private-mode/quota behavior and browser termination during the persisted-to-ready recovery boundary.",
+    "Installed supported Chromium/Firefox/WebKit runtime or authorized remote browser execution.",
+    "Authorized persistent-profile browser run and private/incognito context for B1/B2.",
+    "Controlled native quota-pressure and attributable browser/OS eviction mechanism for B3/B4.",
+    "Real browser context/process termination capability for B5.",
+    "Independent qualified cryptographic/protocol reviewer with conflict disclosure and signed C1-C4 report.",
+    "Pre-seeded matching Playwright Chromium 1255 cache or authorized access to cdn.playwright.dev and playwright.download.prss.microsoft.com.",
+    "Authorized physical iOS/Safari/PWA operator environment for named-device acceptance.",
+    "Named independent qualified reviewer, conflict disclosure, exact source-hash verification and signed C1-C4 report.",
+    "Configured vision-capable OpenAI-compatible endpoint with explicit user consent for remote image processing."
+  ],
+  "evidence_references": [
+    "PHASE3_5_AUDIT.md",
+    "PHASE3_4_AUDIT.md",
+    "TEST_REPORT.md",
+    "docs/AETHER_REQUIREMENTS.json",
+    "docs/AETHER_EXECUTION_STATUS.md",
+    "docs/real-webllm-evidence/47662375223/evidence.json",
+    "docs/real-webllm-evidence/47667391104/evidence.json",
+    "docs/real-webllm-evidence/47667391104/final.png",
+    "docs/real-webllm-evidence/47668336301/evidence.json",
+    "docs/real-webllm-evidence/47668336301/final.png",
+    "docs/real-webllm-evidence/47669683747/evidence.json",
+    "docs/real-webllm-evidence/47669683747/final.png",
+    "docs/PHASE3_5_REQUIREMENT_MATRIX.json",
+    "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_PACKAGE.md",
+    "scripts/generate-phase35-matrix.mjs",
+    "scripts/phase35-package-check.mjs",
+    "docs/PHASE3_5_EXTERNAL_ACCEPTANCE_REGISTER.md",
+    "docs/PHASE4_READINESS.md",
+    "docs/real-webllm-evidence/47694875517/evidence.json",
+    "docs/real-webllm-evidence/47694875517/final.png",
+    "docs/real-webllm-evidence/47707574234/evidence.json",
+    "docs/real-webllm-evidence/47707574234/final.png",
+    "src/core/sync.js",
+    "tests/sync.test.mjs",
+    "docs/PHASE4A_SYNC_ADR.md",
+    "docs/PHASE4A_VERIFICATION.md",
+    "docs/real-webllm-evidence/47773449283/evidence.json",
+    "docs/real-webllm-evidence/47773449283/final.png",
+    "docs/AETHER_CONTAMINATION_REMOVAL_REPORT.md",
+    "src/core/secure-sync.js",
+    "tests/secure-sync.test.mjs",
+    "docs/AUTHENTICATED_TRANSPORT_ADR.md",
+    "docs/END_TO_END_ENCRYPTION_ADR.md",
+    "docs/AUTHENTICATED_SYNC_PROTOCOL.md",
+    "docs/AUTHENTICATED_SYNC_THREAT_MODEL.md",
+    "docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md",
+    "docs/AUTHENTICATED_SYNC_VERIFICATION.md",
+    "src/core/secure-session.js",
+    "tests/secure-session.test.mjs",
+    "src/core/encrypted-outbox.js",
+    "tests/encrypted-outbox.test.mjs",
+    "docs/M4_TRACEABILITY.md",
+    "docs/M4_ACCEPTANCE_CLOSURE_PLAN.md",
+    "docs/M4_INDEPENDENT_AUDIT.md",
+    "scripts/m4-browser-acceptance.mjs",
+    "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.json",
+    "docs/M4_BROWSER_ACCEPTANCE_EVIDENCE.md",
+    "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json",
+    "docs/M4_INDEPENDENT_REVIEW_PACKAGE.md",
+    "docs/M4_EXTERNAL_ACCEPTANCE_ACTION_REGISTER.md",
+    "docs/M4_B4_EVICTION_ANALYSIS.md",
+    "docs/M4_B6_PHYSICAL_DEVICE_PROCEDURE.md",
+    "docs/M4_FINAL_ACCEPTANCE_CLOSURE.md",
+    "docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/48009200106/evidence.json",
+    "docs/M4_B6_EVIDENCE_SCHEMA.json",
+    "scripts/m4-b6-evidence.mjs",
+    "docs/M4_INDEPENDENT_REVIEW_MANIFEST.json",
+    "scripts/m4-review-package.mjs",
+    "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/e7baf5947c94bb67983c9fb462fc1c5bb08a074b/npm-test.json",
+    "docs/M4_SOFTWARE_VERIFICATION_EVIDENCE/4e0a033e33863396f06db07471dfc6bc946b17b3/agency-boundaries.json"
+  ],
+  "secrets_present": false,
+  "next_operation": "Await attributable responses from issue #4, issue #2 and issue #3. Do not dispatch B4 again without environment diagnostics or a materially different approved environment; do not simulate B6; do not self-appoint C1-C4. Preserve the local PASS closures and do not repeat their focused tests absent a material implementation/test change.",
+  "genuine_acceptance": {
+    "run_id": "47773449283",
+    "status": "REAL RUNTIME VERIFIED",
+    "provider_id": "webllm",
+    "model_id": "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+    "execution_mode": "browser-webgpu",
+    "fallback": false,
+    "genuine": true,
+    "streamed": true,
+    "structured_decision_valid": true,
+    "task_result_genuine": true,
+    "task_result_fallback": false,
+    "evidence_path": "docs/real-webllm-evidence/47773449283/evidence.json",
+    "additional_evidence": [
+      "47669683747",
+      "47668336301",
+      "47667391104",
+      "47662375223",
+      "47707574234"
+    ],
+    "controlled_failure_recovery": true,
+    "long_continuity_turns": 8,
+    "multi_tab_state_isolation": true,
+    "remaining_scope": [
+      "quota/private mode",
+      "browser-killed IndexedDB write recovery",
+      "interactive voice",
+      "physical Mobile Safari/iPhone",
+      "sustained resource/thermal/battery",
+      "visual analyzer",
+      "configured remote inference"
+    ],
+    "latest_workflow_observations": {
+      "push_run": "47707574234 PASS for repaired workflow; evidence committed at e03589f",
+      "pull_request_run": "47707578302 PASS for matching genuine browser job",
+      "latest_pr_run": "47708548336 ACTION_REQUIRED with no browser job; historical workflow metadata is retained for provenance only; current AETHER-only cleanup validation is recorded at c15e1f5afcbd637350bdf1e9312c164fc032fb43",
+      "old_failed_run": "47694875517 FAIL preserved as harness timing-defect evidence",
+      "repair": "scripts/real-webllm-e2e.mjs waits for durable task.started before reload"
+    },
+    "restart_recovery": true
+  },
+  "date": "2026-12-05",
+  "latest_verified_implementation_commit": "1ffe19a75a569d437ceed8423f8d7debe5bfb329",
+  "latest_genuine_acceptance_commit": "c2f11cf",
+  "phase35_matrix": {
+    "path": "docs/PHASE3_5_REQUIREMENT_MATRIX.json",
+    "schema_version": 2,
+    "reviewed_at": "2026-12-06",
+    "canon_sha256": "a60aa342da6e18a97cc88e5d6758123177e47b803632ea7cdae2409d11895ef2",
+    "requirement_count": 408,
+    "counts": {
+      "VERIFIED": 50,
+      "PARTIALLY VERIFIED": 222,
+      "BLOCKED BY EXTERNAL REQUIREMENT": 34,
+      "NOT TESTED": 102,
+      "FAILED": 0
+    }
+  },
+  "engineering_status": "PHASE 3.5/4A COMPLETE; AUTHENTICATED SYNC M1 CRYPTO + M2 KEY STORE + M3 SESSION + M4 LOCAL ENCRYPTED OUTBOX AUTOMATED TESTED",
+  "external_acceptance_status": "NOT ACCEPTED: B1/B2/B3/B5 PASS within recorded Chromium/policy boundary; B4/B6 BLOCKED; C1-C4 UNVERIFIED",
+  "phase35_disposition": "AETHER engineering and repository-solvable acceptance work are complete through the Phase 4A local milestone and authenticated-sync M1/M2/M3/M4 contracts; physical-device/provider acceptance remains open, and production transport/E2EE remains unapproved pending review.",
+  "phase4a": {
+    "status": "AUTOMATED TESTED",
+    "implementation": "src/core/sync.js",
+    "fixtures": "tests/sync.test.mjs",
+    "adr": "docs/PHASE4A_SYNC_ADR.md",
+    "verification": "docs/PHASE4A_VERIFICATION.md",
+    "external_verification": "NOT CLAIMED"
+  },
+  "authenticated_sync": {
+    "status": "DESIGN COMPLETE FOR INTERNAL REVIEW; M1 CRYPTO + M2 KEY STORE + M3 IN-PROCESS SESSION + M4 DURABLE LOCAL ENCRYPTED OUTBOX AUTOMATED TESTED",
+    "implementation": [
+      "src/core/secure-sync.js",
+      "src/core/secure-key-store.js",
+      "src/core/secure-session.js",
+      "src/core/encrypted-outbox.js"
+    ],
+    "fixtures": [
+      "tests/secure-sync.test.mjs",
+      "tests/secure-key-store.test.mjs",
+      "tests/secure-session.test.mjs",
+      "tests/encrypted-outbox.test.mjs"
+    ],
+    "protocol": "docs/AUTHENTICATED_SYNC_PROTOCOL.md",
+    "transport_adr": "docs/AUTHENTICATED_TRANSPORT_ADR.md",
+    "encryption_adr": "docs/END_TO_END_ENCRYPTION_ADR.md",
+    "threat_model": "docs/AUTHENTICATED_SYNC_THREAT_MODEL.md",
+    "implementation_plan": "docs/AUTHENTICATED_SYNC_IMPLEMENTATION_PLAN.md",
+    "verification": "docs/AUTHENTICATED_SYNC_VERIFICATION.md",
+    "transport_implemented": false,
+    "persistent_key_store_implemented": true,
+    "production_e2ee_claim": false,
+    "external_security_review": "NOT_PERFORMED",
+    "persistent_key_store_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY",
+    "persistent_key_store_database": "aether-secure-keyring-v1",
+    "persistent_key_store_scope": "Non-extractable identity/device CryptoKeys in dedicated IndexedDB schema version 2; public-only metadata and lifecycle markers; local rotation/invalidation/revocation/deletion tombstones; no ordinary-state/localStorage/memory fallback; sync remains disabled.",
+    "persistent_key_store_database_version": 2,
+    "in_process_session_implemented": true,
+    "in_process_session_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_IN_PROCESS_CONTRACT_ONLY",
+    "in_process_session_scope": "Two function-call endpoints consume M2 loadKey outcomes, authenticate both roles with existing Web Crypto proofs, derive fresh ephemeral material, exchange encrypted handshake.finished confirmations, enforce session lifecycle/replay/failure state and keep synchronization disabled; no network, enrollment or Phase 4A policy mutation.",
+    "local_encrypted_outbox_implemented": true,
+    "local_encrypted_outbox_evidence": "LOCAL_NODE_FAKE_INDEXEDDB_CONTRACT_ONLY; genuine Chromium B1/B2/B3/B5 evidence additionally recorded at docs/M4_BROWSER_ACCEPTANCE_REMOTE_EVIDENCE/47996905042/evidence.json; owner-authorized persistent-profile-only policy tested at 1ffe19a75a569d437ceed8423f8d7debe5bfb329; disk-backed B4 run 48009200106 at 950da4561b847f61c50146a91efe930c39f82e2e remained BLOCKED after record survival and absent attribution, with evidence commit 529d937a20e148e083f65207fed7c9a571a6af24; earlier tmpfs evidence remains historically bound to run 47968405390.",
+    "local_encrypted_outbox_database": "aether-encrypted-outbox-v1",
+    "local_encrypted_outbox_database_version": 2,
+    "local_encrypted_outbox_scope": "Structured records in a separate records store; database version 2 requires v1-to-v2 migration when legacy records exist; active records are validated/decrypted/re-encrypted under v2 M1 AES-GCM/AAD bindings, tombstones remain ciphertext-free, unknown fields are dropped, migration is atomic/fail-closed; both racing deletion callers succeed when a valid tombstone wins; M2-derived non-extractable key on demand; bounded resources; persisted-to-ready interruption recovery; local states only; no transport, receipt or remote delivery.",
+    "local_encrypted_outbox_states": [
+      "created",
+      "encrypted",
+      "persisted",
+      "ready",
+      "reserved",
+      "acknowledged-locally",
+      "failed",
+      "deleted"
+    ],
+    "offline_reconnect_implemented": false,
+    "production_transport_implemented": false,
+    "production_authorization_implemented": false,
+    "remote_delivery_claim": false,
+    "local_encrypted_outbox_migration": "REQUIRED AND LOCALLY VERIFIED: supported v1 records migrate forward on open; failure leaves legacy records available for retry; browser/device upgrade evidence remains BLOCKED.",
+    "local_encrypted_outbox_concurrent_delete": "APPROVED AND LOCALLY VERIFIED: both racing callers receive successful deleted outcomes when the final state is a valid tombstone; no remote-delivery claim.",
+    "hardware_backed": "NOT_ASSERTED: explicitly unclaimed and not an M4 acceptance requirement; non-extractability is not hardware attestation.",
+    "browser_device_acceptance": "PARTIALLY VERIFIED / NOT ACCEPTED: aggregate run 47996905042 provides genuine Chromium B1/B2/B3/B5 PASS within the owner-approved persistent-profile policy; run 48009200106 is a genuine large-root ext4 B4 BLOCKED negative result; loopback-ext4 runs 48031962525 and 48032519696 both failed before the server/harness and produced no acceptance artifact; B6 remains BLOCKED pending physical-device bundles from issue #2.",
+    "independent_review": "UNVERIFIED: exact target a5932715908f658f7619af21f22c65866c87e268 is bound by docs/M4_INDEPENDENT_REVIEW_MANIFEST.json and scripts/m4-review-package.mjs; reviewer appointment is initiated at issue #3, but no identity, signed report, findings or retest exists."
+  },
+  "latest_b4_tested_commit": "950da4561b847f61c50146a91efe930c39f82e2e"
+}

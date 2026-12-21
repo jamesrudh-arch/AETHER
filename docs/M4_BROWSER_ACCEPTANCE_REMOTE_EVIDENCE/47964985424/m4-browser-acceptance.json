@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "runId": "m4-browser-gha-47964985424",
+  "commit": "4c891b73be612cefe878a78d82b4df9e6bd2d295",
+  "baseUrl": "http://127.0.0.1:4173",
+  "requestedBrowser": "chromium",
+  "cases": {
+    "B1": {
+      "status": "PASS",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "persistent-profile",
+      "origin": "http://127.0.0.1:4173",
+      "recordId": "m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+      "initial": {
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-browser-gha-47964985424-B1-b1",
+          "keyGeneration": 1,
+          "persistedBytes": 1684,
+          "recordDigest": "UsN5_E7esxIUxPW0m0AMTxBRIdHExzldcWhX8XhPj2g",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+            "senderDeviceId": "device:m4-browser-m4-browser-gha-47964985424-B1-b1",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        }
+      },
+      "afterReload": {
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-browser-gha-47964985424-B1-b1",
+          "keyGeneration": 1,
+          "persistedBytes": 1684,
+          "recordDigest": "UsN5_E7esxIUxPW0m0AMTxBRIdHExzldcWhX8XhPj2g",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+            "senderDeviceId": "device:m4-browser-m4-browser-gha-47964985424-B1-b1",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        }
+      },
+      "afterContextRestart": {
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-browser-gha-47964985424-B1-b1",
+          "keyGeneration": 1,
+          "persistedBytes": 1684,
+          "recordDigest": "UsN5_E7esxIUxPW0m0AMTxBRIdHExzldcWhX8XhPj2g",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+            "senderDeviceId": "device:m4-browser-m4-browser-gha-47964985424-B1-b1",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-browser-gha-47964985424-B1-b1",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        },
+        "payloadRecovered": true
+      }
+    },
+    "B2": {
+      "status": "UNVERIFIED",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "non-persistent-incognito-context",
+      "origin": "http://127.0.0.1:4173",
+      "observation": {
+        "first": {
+          "result": {
+            "ok": true,
+            "status": "ready",
+            "code": "OUTBOX_RECORD_READY",
+            "state": "ready",
+            "stateHistory": [
+              "created",
+              "encrypted",
+              "persisted",
+              "ready"
+            ],
+            "record": {
+              "schema": "aether.encrypted-outbox.record",
+              "schemaVersion": 2,
+              "recordId": "m4-browser-record-m4-browser-gha-47964985424-B2-b2",
+              "recordType": "browser-acceptance",
+              "scopeId": "local:m4-browser-acceptance",
+              "keyId": "device:m4-browser-m4-browser-gha-47964985424-B2-b2",
+              "keyGeneration": 1,
+              "state": "ready",
+              "createdAt": "2026-12-08T01:44:50.490Z",
+              "updatedAt": "2026-12-08T01:44:50.511Z",
+              "metadata": {
+                "harness": "m4-browser-acceptance",
+                "run": "m4-browser-gha-47964985424-B2"
+              },
+              "attemptCount": 0,
+              "reservationId": null,
+              "acknowledgedAt": null,
+              "failedAt": null,
+              "failureCode": null,
+              "failureCategory": null,
+              "deletedAt": null,
+              "encrypted": true,
+              "persistedBytes": 1684
+            }
+          },
+          "raw": {
+            "schema": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-browser-gha-47964985424-B2-b2",
+            "recordType": "browser-acceptance",
+            "scopeId": "local:m4-browser-acceptance",
+            "keyId": "device:m4-browser-m4-browser-gha-47964985424-B2-b2",
+            "keyGeneration": 1,
+            "state": "ready",
+            "createdAt": "2026-12-08T01:44:50.490Z",
+            "updatedAt": "2026-12-08T01:44:50.511Z",
+            "metadata": {
+              "harness": "m4-browser-acceptance",
+              "run": "m4-browser-gha-47964985424-B2"
+            },
+            "attemptCount": 0,
+            "reservationId": null,
+            "acknowledgedAt": null,
+            "failedAt": null,
+            "failureCode": null,
+            "failureCategory": null,
+            "deletedAt": null,
+            "aad": {
+              "protocol": "aether.encrypted-outbox.record",
+              "schemaVersion": 2,
+              "recordId": "m4-browser-record-m4-browser-gha-47964985424-B2-b2",
+              "recordType": "browser-acceptance",
+              "scopeId": "local:m4-browser-acceptance",
+              "keyId": "device:m4-browser-m4-browser-gha-47964985424-B2-b2",
+              "keyGeneration": 1,
+              "createdAt": "2026-12-08T01:44:50.490Z",
+              "metadata": {
+                "harness": "m4-browser-acceptance",
+                "run": "m4-browser-gha-47964985424-B2"
+              }
+            },
+            "frame": {
+              "header": {
+                "protocol": "aether.secure-sync",
+                "version": 1,
+                "type": "sync.frame",
+                "sessionId": "outbox:m4-browser-record-m4-browser-gha-47964985424-B2-b2",
+                "senderDeviceId": "device:m4-browser-m4-browser-gha-47964985424-B2-b2",
+                "direction": "client-to-server",
+                "sequence": "0",
+                "messageId": "m4-browser-record-m4-browser-gha-47964985424-B2-b2",
+                "scopeId": "local:m4-browser-acceptance",
+                "schemaVersion": 2,
+                "contentType": "application/json"
+              },
+              "nonce": "JPOU_QAAAAAAAAAA",
+              "ciphertext": "hTkqrnAHYoA6Z2aAsy39cnD5QnyroN8T-gsH0l2-MBXODQB2jfvoF75oYwFhW6i8xQvSEyf-9yRLoZEkYjiFGWoa90OejH1NAIpfuh64hwHYeZOrAs-X085LSVJRCw"
+            },
+            "persistedBytes": 1684,
+            "recordDigest": "mqAnWMTvVjxEAYf9uWjQO2j9skB4f6tbEYthHNFt9tM"
+          },
+          "diagnostics": {
+            "ok": true,
+            "backend": "indexeddb",
+            "databaseName": "aether-m4-browser-outbox-m4-browser-gha-47964985424-B2-b2",
+            "databaseVersion": 2,
+            "objectStore": "records",
+            "recordVersion": 2,
+            "legacyRecordVersion": 1,
+            "migration": "v1-to-v2-required-on-open",
+            "hardwareBacked": "not-asserted",
+            "encryptedPayloadsOnly": true,
+            "ordinaryPersistenceFallback": false,
+            "networkEnabled": false,
+            "remoteDeliveryClaim": false,
+            "maxRecords": 256,
+            "maxPayloadBytes": 262144,
+            "maxMetadataBytes": 16384,
+            "maxTotalBytes": 8388608,
+            "lastFailure": null
+          },
+          "keyId": "device:m4-browser-m4-browser-gha-47964985424-B2-b2"
+        },
+        "firstStorage": {
+          "localStorageKeys": [],
+          "sessionStorageKeys": []
+        },
+        "afterContextClose": {
+          "result": {
+            "ok": true,
+            "status": "missing",
+            "code": "OUTBOX_RECORD_NOT_FOUND",
+            "record": null
+          },
+          "raw": null,
+          "diagnostics": {
+            "ok": true,
+            "backend": "indexeddb",
+            "databaseName": "aether-m4-browser-outbox-m4-browser-gha-47964985424-B2-b2",
+            "databaseVersion": 2,
+            "objectStore": "records",
+            "recordVersion": 2,
+            "legacyRecordVersion": 1,
+            "migration": "v1-to-v2-required-on-open",
+            "hardwareBacked": "not-asserted",
+            "encryptedPayloadsOnly": true,
+            "ordinaryPersistenceFallback": false,
+            "networkEnabled": false,
+            "remoteDeliveryClaim": false,
+            "maxRecords": 256,
+            "maxPayloadBytes": 262144,
+            "maxMetadataBytes": 16384,
+            "maxTotalBytes": 8388608,
+            "lastFailure": null
+          }
+        }
+      },
+      "reason": "Owner policy must classify private-profile success/ephemeral lifetime or explicit rejection; this harness records behavior without inferring acceptance."
+    },
+    "B3": {
+      "status": "UNVERIFIED",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "nativeQuotaObservation": {
+        "before": {
+          "quota": 10737491968,
+          "usage": 73728,
+          "usageDetails": {
+            "indexedDB": 73728
+          }
+        },
+        "afterPressure": {
+          "quota": 10738281054,
+          "usage": 862814,
+          "usageDetails": {
+            "caches": 697192,
+            "indexedDB": 163840,
+            "serviceWorkerRegistrations": 1782
+          }
+        },
+        "written": 67108864,
+        "quotaError": null
+      },
+      "outboxAttempt": {
+        "result": {
+          "ok": true,
+          "status": "ready",
+          "code": "OUTBOX_RECORD_READY",
+          "state": "ready",
+          "stateHistory": [
+            "created",
+            "encrypted",
+            "persisted",
+            "ready"
+          ],
+          "record": {
+            "schema": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-browser-gha-47964985424-B3-b3",
+            "recordType": "message",
+            "scopeId": "local:m4-browser-acceptance",
+            "keyId": "device:m4-browser-m4-browser-gha-47964985424-B3-b3",
+            "keyGeneration": 1,
+            "state": "ready",
+            "createdAt": "2026-12-08T01:44:51.608Z",
+            "updatedAt": "2026-12-08T01:44:51.615Z",
+            "metadata": {
+              "harness": "m4-browser-acceptance"
+            },
+            "attemptCount": 0,
+            "reservationId": null,
+            "acknowledgedAt": null,
+            "failedAt": null,
+            "failureCode": null,
+            "failureCategory": null,
+            "deletedAt": null,
+            "encrypted": true,
+            "persistedBytes": 1562
+          }
+        },
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-browser-gha-47964985424-B3-b3",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-browser-gha-47964985424-B3-b3",
+          "keyGeneration": 1,
+          "persistedBytes": 1562,
+          "recordDigest": "ezfJa_6CBFr9w7Dt6g7Sy5NgpC7siL6CUnIJx7oMP2I",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-browser-gha-47964985424-B3-b3",
+            "senderDeviceId": "device:m4-browser-m4-browser-gha-47964985424-B3-b3",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-browser-gha-47964985424-B3-b3",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        }
+      },
+      "reason": "Native quota exhaustion is only acceptance evidence when quota pressure is confirmed by the browser; a large logical fill without QuotaExceededError is not a PASS."
+    },
+    "B5": {
+      "status": "PASS",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "persistent-profile; real context close during persisted-to-ready gap",
+      "storedAfterClose": {
+        "schema": "aether.encrypted-outbox.record",
+        "schemaVersion": 2,
+        "recordId": "m4-browser-record-m4-browser-gha-47964985424-B5-b5",
+        "state": "ready",
+        "keyId": "device:m4-browser-m4-browser-gha-47964985424-B5-b5",
+        "keyGeneration": 1,
+        "persistedBytes": 1684,
+        "recordDigest": "ChaEViAh5ki_Q1k39regh2KanUu54Rz-XPFdrkFBhy4",
+        "hasFrame": true,
+        "hasAad": true,
+        "containsPayloadField": false,
+        "containsPlaintextSentinel": false,
+        "frameHeader": {
+          "protocol": "aether.secure-sync",
+          "version": 1,
+          "type": "sync.frame",
+          "sessionId": "outbox:m4-browser-record-m4-browser-gha-47964985424-B5-b5",
+          "senderDeviceId": "device:m4-browser-m4-browser-gha-47964985424-B5-b5",
+          "direction": "client-to-server",
+          "sequence": "0",
+          "messageId": "m4-browser-record-m4-browser-gha-47964985424-B5-b5",
+          "scopeId": "local:m4-browser-acceptance",
+          "schemaVersion": 2,
+          "contentType": "application/json"
+        }
+      },
+      "operationOutcome": {
+        "error": "page.evaluate: EncryptedOutboxError: encrypted outbox operation failed\n    at asOutboxError (http://127.0.0.1:4173/src/core/encrypted-outbox.js:141:10)\n    at EncryptedAetherOutbox.enqueue (http://127.0.0.1:4173/src/core/encrypted-outbox.js:908:20)\n    at async eval (eval at evaluate (:370:30), <anonymous>:28:20)\n    at async <anonymous>:381:23"
+      },
+      "reason": "A deterministic interruption was injected immediately after the committed persisted boundary; the persistent context was then closed and reopened before recovery."
+    },
+    "B4": {
+      "status": "BLOCKED",
+      "reason": "Attributable browser/OS eviction requires an external platform trigger; storage clearing is not substituted."
+    },
+    "B6": {
+      "status": "BLOCKED",
+      "reason": "Named physical-device evidence is not produced by desktop Chromium."
+    }
+  }
+}

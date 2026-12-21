@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "evidenceType": "repository-software-acceptance",
+  "testedCommit": "4e0a033e33863396f06db07471dfc6bc946b17b3",
+  "command": "node --test tests/agency-acceptance-boundaries.test.mjs",
+  "testFile": {
+    "path": "tests/agency-acceptance-boundaries.test.mjs",
+    "sha256": "c76e832e72be79ceed32d9075a710f4313858c53572bf446896ba9fbe3c1a664"
+  },
+  "result": {
+    "status": "PASS",
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "requirements": [
+    {
+      "id": "CANON-6-104-classify-risk-and-side-effec",
+      "criterion": "Classify risk and side effects.",
+      "implementation": ["src/core/agency.js:127-133", "src/core/agency.js:139-151"],
+      "tests": ["tests/agency-acceptance-boundaries.test.mjs:49-55", "tests/agency.test.mjs:9-14"]
+    },
+    {
+      "id": "CANON-13-214-build-a-modular-registry-rat",
+      "criterion": "Build a modular registry rather than hard-coding tool behaviour into prompts.",
+      "implementation": ["src/core/agency.js:118-137"],
+      "tests": ["tests/agency-acceptance-boundaries.test.mjs:9-15"]
+    },
+    {
+      "id": "CANON-13-217-tool-results-are-untrusted-d",
+      "criterion": "Tool results are untrusted data until validated.",
+      "implementation": ["src/core/agency.js:268-302"],
+      "tests": ["tests/agency-acceptance-boundaries.test.mjs:17-30"]
+    },
+    {
+      "id": "CANON-13-218-use-idempotency-keys-for-ope",
+      "criterion": "Use idempotency keys for operations that may be retried.",
+      "implementation": ["src/core/agency.js:81-89", "src/core/agency.js:139-151", "src/core/agency.js:268-271"],
+      "tests": ["tests/agency-acceptance-boundaries.test.mjs:32-43"]
+    },
+    {
+      "id": "CANON-14-244-require-a-human-approval-gat",
+      "criterion": "Require a human approval gate for high-impact external side effects.",
+      "implementation": ["src/core/agency.js:90-98", "src/core/agency.js:164-172", "src/core/agency.js:226-247"],
+      "tests": ["tests/agency-acceptance-boundaries.test.mjs:45-55", "tests/agency-acceptance-boundaries.test.mjs:57-64", "tests/agency.test.mjs:117-125", "tests/planner.test.mjs:33-42", "tests/tasks.test.mjs:84-100"]
+    }
+  ],
+  "limitations": [
+    "This evidence closes repository-local software criteria only.",
+    "It does not establish external browser/device behavior, B4 eviction attribution, B6 physical-device acceptance or independent C1-C4 review.",
+    "The existing full-suite evidence remains separately bound to e7baf5947c94bb67983c9fb462fc1c5bb08a074b."
+  ]
+}

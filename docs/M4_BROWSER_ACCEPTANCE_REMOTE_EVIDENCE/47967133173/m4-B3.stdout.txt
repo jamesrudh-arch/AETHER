@@ -1,0 +1,138 @@
+=== B3 ===
+{
+  "schemaVersion": 1,
+  "runDate": "2026-12-05",
+  "runId": "m4-browser-gha-47967133173-B3",
+  "commit": "2c3273cb756ccfd4760c0d32236fe363fde6eb9d",
+  "baseUrl": "http://127.0.0.1:4173",
+  "requestedBrowser": "chromium",
+  "headless": true,
+  "playwright": "1.65.2",
+  "browserInventory": {
+    "chromium": {
+      "executable": "/home/runner/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+      "available": true
+    },
+    "firefox": {
+      "executable": "/home/runner/.cache/ms-playwright/firefox-1572/firefox/firefox",
+      "available": false
+    },
+    "webkit": {
+      "executable": "/home/runner/.cache/ms-playwright/webkit-2388/pw_run.sh",
+      "available": false
+    }
+  },
+  "deviceInventory": {
+    "adbInstalled": false,
+    "adbDevices": null,
+    "xcrunInstalled": false,
+    "iosSimulatorInventory": null,
+    "physicalIphone13Mini": false,
+    "physicalIphone16": false
+  },
+  "generatedBy": "scripts/m4-browser-acceptance.mjs",
+  "cases": {
+    "B3": {
+      "status": "UNVERIFIED",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "profileMode": "persistent-profile-on-constrained-native-filesystem",
+      "nativeQuotaObservation": {
+        "before": {
+          "quota": 1073743215,
+          "usage": 1391,
+          "usageDetails": {
+            "indexedDB": 1391
+          }
+        },
+        "afterPressure": {
+          "quota": 1076191333,
+          "usage": 2449509,
+          "usageDetails": {
+            "caches": 708352,
+            "indexedDB": 1739375,
+            "serviceWorkerRegistrations": 1782
+          }
+        },
+        "written": 536870912,
+        "targetBytes": 536870912,
+        "quotaError": null
+      },
+      "outboxAttempt": {
+        "result": {
+          "ok": true,
+          "status": "ready",
+          "code": "OUTBOX_RECORD_READY",
+          "state": "ready",
+          "stateHistory": [
+            "created",
+            "encrypted",
+            "persisted",
+            "ready"
+          ],
+          "record": {
+            "schema": "aether.encrypted-outbox.record",
+            "schemaVersion": 2,
+            "recordId": "m4-browser-record-m4-browser-gha-47967133173-B3-b3",
+            "recordType": "message",
+            "scopeId": "local:m4-browser-acceptance",
+            "keyId": "device:m4-browser-m4-browser-gha-47967133173-B3-b3",
+            "keyGeneration": 1,
+            "state": "ready",
+            "createdAt": "2026-12-08T01:59:59.202Z",
+            "updatedAt": "2026-12-08T01:59:59.208Z",
+            "metadata": {
+              "harness": "m4-browser-acceptance"
+            },
+            "attemptCount": 0,
+            "reservationId": null,
+            "acknowledgedAt": null,
+            "failedAt": null,
+            "failureCode": null,
+            "failureCategory": null,
+            "deletedAt": null,
+            "encrypted": true,
+            "persistedBytes": 1562
+          }
+        },
+        "raw": {
+          "schema": "aether.encrypted-outbox.record",
+          "schemaVersion": 2,
+          "recordId": "m4-browser-record-m4-browser-gha-47967133173-B3-b3",
+          "state": "ready",
+          "keyId": "device:m4-browser-m4-browser-gha-47967133173-B3-b3",
+          "keyGeneration": 1,
+          "persistedBytes": 1562,
+          "recordDigest": "SJBNcCTB8Eudj2THK0p25akcO_-MnA2pUcWHISTxhQ4",
+          "hasFrame": true,
+          "hasAad": true,
+          "containsPayloadField": false,
+          "containsPlaintextSentinel": false,
+          "frameHeader": {
+            "protocol": "aether.secure-sync",
+            "version": 1,
+            "type": "sync.frame",
+            "sessionId": "outbox:m4-browser-record-m4-browser-gha-47967133173-B3-b3",
+            "senderDeviceId": "device:m4-browser-m4-browser-gha-47967133173-B3-b3",
+            "direction": "client-to-server",
+            "sequence": "0",
+            "messageId": "m4-browser-record-m4-browser-gha-47967133173-B3-b3",
+            "scopeId": "local:m4-browser-acceptance",
+            "schemaVersion": 2,
+            "contentType": "application/json"
+          }
+        },
+        "inspectionError": null
+      },
+      "reason": "Native quota exhaustion is only acceptance evidence when browser-confirmed QuotaExceededError and a safe outbox rejection are both observed; logical filling alone is not a PASS."
+    },
+    "B4": {
+      "status": "BLOCKED",
+      "reason": "Eviction requires an externally controlled browser/OS storage-eviction event; clearing storage is not accepted as eviction evidence."
+    },
+    "B6": {
+      "status": "BLOCKED",
+      "reason": "One or more required browser/device cases remain blocked or unverified."
+    }
+  }
+}
