@@ -9,6 +9,7 @@ This is an evidence register, not an authorization override. A row is `PASS` onl
 | Gate | Status | Exact evidence and boundary |
 | --- | --- | --- |
 | Canon inventory | PASS | `docs/AETHER_REQUIREMENTS.json` matches `AETHER_MASTER_CANON.html`; 408 requirements. `npm run build` validates this hash. |
+| Phase 3.5 acceptance package | PASS | `npm run phase35:package` validates 408 manually reviewed rows, 12 required artifacts, 14 evidence paths and 38 mapped source/test paths; no matrix row is stale or unaudited. |
 | Syntax/check | PASS | `npm run check` passed on the implementation branch before the acceptance evidence commit. |
 | Automated regression | PASS | `npm test`: 184 passed, 0 failed. `npm audit --omit=dev --audit-level=high`: 0 vulnerabilities. |
 | Local production shell | PASS | `npm run build` passed with 33 deployable shell/module files. `AETHER_BUILD_DIR=... npm run build` emitted the static artifact, `404.html`, `.nojekyll`, deployment commit marker and the locked WebLLM module. |
