@@ -433,7 +433,11 @@ async function main() {
   await approveButton.click();
   const approvalGranted = await waitForEvent(page, (event) => event.type === 'action.approval_granted' && event.payload?.task_id === approvedTaskId, 'explicit agency approval', 30_000, { afterEventId: approvedPlanEventId });
   const taskCompleted = await waitForEvent(page, (event) => event.type === 'task.completed' && event.payload?.task_id === approvedTaskId, 'validated local agency execution', 120_000, { afterEventId: approvalGranted.event.event_id });
-  const taskResult = await waitForEvent(page, (event) => event.type === 'cognition.task_result_response' && event.payload?.task_id === approvedTaskId, 'model task-result response', 120_000, { afterEventId: taskCompleted.event.event_id });
+  // The task-result inference is emitted while verification is still in
+  // progress and can legitimately precede task.completed. Use the approval
+  // boundary as the lower bound instead of assuming an event order that the
+  // runtime does not promise.
+  const taskResult = await waitForEvent(page, (event) => event.type === 'cognition.task_result_response' && event.payload?.task_id === approvedTaskId, 'model task-result response', 120_000, { afterEventId: approvalGranted.event.event_id });
   evidence.agency = {
     rejectedUnapprovedPlan: rejected.event,
     planCreated: approvedPlan.event,
