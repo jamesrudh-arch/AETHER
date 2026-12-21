@@ -4,6 +4,18 @@ on:
   push:
     branches:
       - arena/525782f8-aether
+    paths:
+      - 'AETHER_MASTER_CANON.html'
+      - 'index.html'
+      - 'styles.css'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/build.mjs'
+      - 'src/**'
+      - 'docs/AETHER_REQUIREMENTS.json'
+      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
